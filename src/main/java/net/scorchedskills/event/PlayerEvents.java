@@ -8,6 +8,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -18,6 +19,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.command.SkillCommands;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.network.ModNetwork;
@@ -40,6 +42,9 @@ import java.util.WeakHashMap;
 public final class PlayerEvents {
     /** Attribute modifiers currently applied to each player, so they can be removed on refresh. */
     private static final Map<Player, List<Applied>> APPLIED = new WeakHashMap<>();
+
+    /** The main-hand item at the last refresh, so switching weapons refreshes at once. */
+    private static final Map<Player, Item> LAST_HELD = new WeakHashMap<>();
 
     private PlayerEvents() {}
 
@@ -91,15 +96,26 @@ public final class PlayerEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide || player.tickCount % 10 != 0) return;
+        if (player.level().isClientSide) return;
+        if (player.tickCount % 10 != 0 && LAST_HELD.get(player) == player.getMainHandItem().getItem()) return;
         refreshAttributes(player);
     }
 
-    /** Re-applies ATTRIBUTE effects: unconditional ones always, keyword ones only while a matching gun is held. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        EnchantBonuses.forget(event.getEntity());
+    }
+
+    /**
+     * Re-applies ATTRIBUTE effects (unconditional ones always, keyword ones only while a matching gun is
+     * held) and ENCHANTMENT effects for the held gun.
+     */
     public static void refreshAttributes(Player player) {
         List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
         Set<String> held = ScorchedGunsCompat.isGun(player.getMainHandItem())
                 ? Keywords.forHeld(player, player.getMainHandItem(), effects) : Set.of();
+        LAST_HELD.put(player, player.getMainHandItem().getItem());
+        if (EnchantBonuses.refresh(player, effects, held) && player instanceof ServerPlayer p) ModNetwork.syncEnchantBonus(p);
 
         // Sum the wanted amount per (attribute, operation).
         Map<String, double[]> wanted = new java.util.LinkedHashMap<>();

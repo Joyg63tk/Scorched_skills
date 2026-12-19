@@ -3,8 +3,7 @@
     "flamethrower": ["fire"],
     "plasma": ["energy"],
     "laser": ["energy"],
-    "shock": ["energy", "shock"],
-    "heavy": ["explosive"]
+    "shock": ["energy", "shock"]
   },
   "items": {
     "scguns:blaze_fuel": ["fire"],
@@ -14,6 +13,7 @@
     "scguns:gas_grenade_round": ["explosive", "toxic"],
     "scguns:rocket": ["explosive"],
     "scguns:microjet": ["explosive"],
+    "scguns:shatter_round": ["explosive"],
     "scguns:energy_cell": ["energy"],
     "scguns:energy_core": ["energy"],
     "scguns:shock_cell": ["energy", "shock"],
@@ -27,10 +27,5 @@
     "scguns:syringe": ["toxic"],
     "scguns:needle": ["toxic"],
     "scguns:frog_dart": ["toxic"]
-  },
-  "advantages": {
-    "fire": ["fire"],
-    "wither": ["wither"],
-    "water": ["water"]
   }
 }

@@ -6,6 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.enchant.HeldBonus;
 import net.scorchedskills.player.PlayerSkills;
 
 import java.util.HashMap;
@@ -31,6 +32,16 @@ public final class Payloads {
         public static final Type<SyncSkills> TYPE = new Type<>(ScorchedSkills.id("sync_skills"));
         public static final StreamCodec<ByteBuf, SyncSkills> STREAM_CODEC =
                 PlayerSkills.STREAM_CODEC.map(SyncSkills::new, SyncSkills::skills);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: talent enchantment levels on the gun the player is holding. */
+    public record SyncEnchantBonus(HeldBonus bonus) implements CustomPacketPayload {
+        public static final Type<SyncEnchantBonus> TYPE = new Type<>(ScorchedSkills.id("sync_enchant_bonus"));
+        public static final StreamCodec<ByteBuf, SyncEnchantBonus> STREAM_CODEC =
+                HeldBonus.STREAM_CODEC.map(SyncEnchantBonus::new, SyncEnchantBonus::bonus);
 
         @Override
         public Type<? extends CustomPacketPayload> type() { return TYPE; }

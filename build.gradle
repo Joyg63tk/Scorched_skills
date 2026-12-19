@@ -27,6 +27,14 @@ repositories {
     }
 }
 
+// In-game tests, kept out of the mod jar. Run them with: gradlew runGameTestServer
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
 neoForge {
     version = neo_version
 
@@ -45,6 +53,12 @@ neoForge {
             gameDirectory = project.file('run')
             programArgument '--nogui'
         }
+        gameTestServer {
+            type = "gameTestServer"
+            gameDirectory = project.file('run')
+            // Tests are filtered by the namespace of their structure, and ours use a vanilla one.
+            systemProperty 'neoforge.enabledGameTestNamespaces', "minecraft,${mod_id}"
+        }
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
         }
@@ -53,6 +67,7 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
         }
     }
 }

@@ -86,6 +86,7 @@ replace any class. Example node:
 | `lifesteal` | `value` | heals you for a fraction of damage dealt |
 | `damage_reduction` | `value` | reduces **incoming** damage whose keywords match (`any`, `bullet`, `projectile`, `explosive`, `fire`, `melee`, `fall`) |
 | `attribute` | `attribute`, `value`, `operation` | attribute bonus while holding a gun that matches (always, if no condition). Works with `scguns:reload_speed`, `scguns:spread_multiplier`, `minecraft:generic.movement_speed`, etc. |
+| `enchantment` | `enchantment`, `level` | adds enchantment levels to the held gun while its keywords match. Adds to the level the gun already has, up to the normal maximum + 2 (server config `maxEnchantOverLimit`). The gun itself is never changed. Only works on guns the enchantment supports; target keywords can't be used here |
 | `grant_keywords` | `grant` | adds keywords to matching hits and held guns |
 
 Each tree file also has `name`, `description`, `icon`, `color`, `order`, `innate` (effects for players of
@@ -99,6 +100,11 @@ this class) and `innate_description`. Extra keyword sources go in
 - `/scskills xp add <players> <amount>` (op)
 - `/scskills reset <players>` (op, free, also clears class)
 - `/scskills class set <players> <class>` (op)
+
+## Testing
+
+`./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. Scorched Guns also needs Curios and
+GeckoLib at runtime, so put their 1.21.1 NeoForge jars into `run/mods/` first (the same goes for `runClient`).
 
 ## Building
 

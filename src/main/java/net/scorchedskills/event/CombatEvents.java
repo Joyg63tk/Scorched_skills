@@ -114,7 +114,7 @@ public final class CombatEvents {
     @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && !event.loadedFromDisk()) {
-            ScorchedGunsCompat.recordAimOnSpawn(event.getEntity());
+            ScorchedGunsCompat.recordShotOnSpawn(event.getEntity());
         }
     }
 

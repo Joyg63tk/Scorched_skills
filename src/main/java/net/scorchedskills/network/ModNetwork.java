@@ -8,6 +8,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.client.ClientSkillData;
+import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillNode;
@@ -18,11 +19,13 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("1");
+        PayloadRegistrar r = event.registrar("2");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setSkills(p.skills())));
+        r.playToClient(Payloads.SyncEnchantBonus.TYPE, Payloads.SyncEnchantBonus.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> EnchantBonuses.setClient(ctx.player(), p.bonus())));
         r.playToServer(Payloads.Allocate.TYPE, Payloads.Allocate.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> handleAllocate(p, ctx)));
         r.playToServer(Payloads.ChooseClass.TYPE, Payloads.ChooseClass.STREAM_CODEC,
@@ -37,6 +40,10 @@ public final class ModNetwork {
 
     public static void syncSkills(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new Payloads.SyncSkills(PlayerSkills.get(player)));
+    }
+
+    public static void syncEnchantBonus(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new Payloads.SyncEnchantBonus(EnchantBonuses.get(player)));
     }
 
     private static void handleAllocate(Payloads.Allocate p, IPayloadContext ctx) {

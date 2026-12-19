@@ -16,6 +16,7 @@
   "gui.scorched_skills.tree_points": "Requires %s points in this tree (%s spent)",
   "gui.scorched_skills.reset": "Reset points",
   "gui.scorched_skills.reset_cost": "Reset points (%s levels)",
+  "tooltip.scorched_skills.talent_enchantment": "%s +%s (talent)",
   "message.scorched_skills.level_up": "Skill level %s! You have %s unspent points.",
   "message.scorched_skills.reset_cost": "Resetting costs %s experience levels.",
   "message.scorched_skills.cannot_allocate.max_rank": "That skill is already at max rank.",

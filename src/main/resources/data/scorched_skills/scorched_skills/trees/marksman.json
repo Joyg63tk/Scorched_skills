@@ -189,6 +189,30 @@
       ]
     },
     {
+      "id": "armor_piercing",
+      "name": "Armor Piercing",
+      "description": "Rifles and snipers you use gain +1 Puncturing per rank.",
+      "icon": "scguns:gibbs_round",
+      "x": 4,
+      "y": 3,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "penetrator"
+      ],
+      "effects": [
+        {
+          "type": "enchantment",
+          "enchantment": "scguns:puncturing",
+          "level": 1,
+          "when_any": [
+            "rifle",
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
       "id": "called_shot",
       "name": "Called Shot",
       "description": "+5% chance per rank for sniper hits to deal double damage.",

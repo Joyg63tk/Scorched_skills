@@ -130,6 +130,29 @@
       ]
     },
     {
+      "id": "shell_juggler",
+      "name": "Shell Juggler",
+      "description": "Shotguns you use gain +1 Quick Hands.",
+      "icon": "scguns:shotgun_shell",
+      "x": 0,
+      "y": 3,
+      "max_rank": 1,
+      "cost": 2,
+      "requires": [
+        "thick_skin"
+      ],
+      "effects": [
+        {
+          "type": "enchantment",
+          "enchantment": "scguns:quick_hands",
+          "level": 1,
+          "when": [
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
       "id": "kick",
       "name": "Kick",
       "description": "Shotgun hits knock targets back (more per rank).",

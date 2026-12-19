@@ -5,10 +5,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.minecraft.world.entity.Entity;
 import top.ribs.scguns.common.Gun;
@@ -30,6 +33,18 @@ public final class ScorchedGunsCompat {
     }
 
     /**
+     * Whether this is a gun bash or bayonet stab. Scorched Guns registers scguns:melee but deals these
+     * as ordinary player attacks, so a player attack with a gun in the main hand counts too. Its
+     * off-hand sword attack looks the same, except that it swings the off hand first.
+     */
+    public static boolean isGunMelee(DamageSource source, Player attacker) {
+        if (source.is(MELEE)) return true;
+        return source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker
+                && isGun(attacker.getMainHandItem())
+                && !(attacker.swinging && attacker.swingingArm == InteractionHand.OFF_HAND);
+    }
+
+    /**
      * The gun behind this damage, or empty if it was not gun damage. Bullets and explosions carry
      * their projectile; beams and gun melee come straight from the shooter's main hand.
      */
@@ -38,7 +53,7 @@ public final class ScorchedGunsCompat {
             ItemStack weapon = projectile.getWeapon();
             return weapon.isEmpty() ? shooter.getMainHandItem() : weapon;
         }
-        if (source.is(BULLET) || source.is(MELEE)) {
+        if (source.is(BULLET) || isGunMelee(source, shooter)) {
             ItemStack held = shooter.getMainHandItem();
             return isGun(held) ? held : ItemStack.EMPTY;
         }
@@ -54,10 +69,11 @@ public final class ScorchedGunsCompat {
         return aiming != null && aiming;
     }
 
-    /** Called when a projectile spawns: remember whether its player shooter was aiming at that moment. */
-    public static void recordAimOnSpawn(Entity entity) {
+    /** Called when a projectile spawns: remember whether its player shooter was aiming, and their talent enchantments. */
+    public static void recordShotOnSpawn(Entity entity) {
         if (entity instanceof ProjectileEntity projectile && projectile.getShooter() instanceof Player shooter) {
             projectile.getPersistentData().putBoolean(AIMED_TAG, isAiming(shooter));
+            EnchantBonuses.stampBulletCopy(shooter, projectile.getWeapon());
         }
     }
 

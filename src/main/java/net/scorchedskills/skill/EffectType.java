@@ -23,7 +23,9 @@ public enum EffectType {
     /** Reduces incoming damage whose keywords match by "value" (fraction). */
     DAMAGE_REDUCTION,
     /** Adds an attribute modifier while the held item's keywords match (or always, with no condition). */
-    ATTRIBUTE;
+    ATTRIBUTE,
+    /** Adds "level" levels of "enchantment" per rank to the held gun while its keywords match, without changing the item. */
+    ENCHANTMENT;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));

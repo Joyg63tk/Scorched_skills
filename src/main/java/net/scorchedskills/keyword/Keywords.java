@@ -46,7 +46,9 @@ public final class Keywords {
         ScorchedGunsCompat.addWeaponKeywords(weapon, out);
         addDamageKeywords(source, out);
         if (ScorchedGunsCompat.isProjectile(source)) out.add("projectile");
-        if (!source.is(ScorchedGunsCompat.MELEE)) {
+        if (ScorchedGunsCompat.isGunMelee(source, attacker)) {
+            out.add("melee");
+        } else {
             out.add(ScorchedGunsCompat.wasAimed(source, attacker) ? "aiming" : "hip_fire");
         }
 

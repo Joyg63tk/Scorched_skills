@@ -1,15 +1,24 @@
 package net.scorchedskills.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.enchant.EnchantBonuses;
 import org.lwjgl.glfw.GLFW;
 
 public final class ClientSetup {
@@ -35,6 +44,35 @@ public final class ClientSetup {
             while (OPEN_SKILLS.consumeClick()) {
                 if (mc.player != null && mc.screen == null) mc.setScreen(new SkillTreeScreen());
             }
+        }
+
+        /** Respawning and changing dimension replace the player, so point the bonus at the new one. */
+        @SubscribeEvent
+        public static void onClone(ClientPlayerNetworkEvent.Clone event) {
+            EnchantBonuses.clientPlayerReplaced(event.getNewPlayer());
+        }
+
+        @SubscribeEvent
+        public static void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
+            EnchantBonuses.clearClient();
+        }
+
+        /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */
+        @SubscribeEvent
+        public static void onTooltip(ItemTooltipEvent event) {
+            ItemStack stack = event.getItemStack();
+            var bonuses = EnchantBonuses.forStack(stack);
+            var registries = event.getContext().registries();
+            if (bonuses.isEmpty() || registries == null) return;
+            var lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
+            bonuses.forEach((id, bonus) -> lookup.get(ResourceKey.create(Registries.ENCHANTMENT, id)).ifPresent(h -> {
+                int stored = EnchantmentHelper.getTagEnchantmentLevel(h, stack);
+                int extra = bonus.applyTo(stored) - stored;
+                if (extra > 0) {
+                    event.getToolTip().add(Component.translatable("tooltip.scorched_skills.talent_enchantment",
+                            h.value().description(), extra).withStyle(ChatFormatting.AQUA));
+                }
+            }));
         }
     }
 }
