@@ -13,6 +13,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.keyword.KeywordText;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillNode;
@@ -39,6 +40,15 @@ public class SkillTreeScreen extends Screen {
     private double panX, panY;
     private int seenRevision = -1;
 
+    /** Node whose tooltip is held in place, and where the mouse was when that started. */
+    private String pinnedNode;
+    private int pinX, pinY;
+    /** Keyword clicked in the held tooltip; its definition stays open until the key is released. */
+    private String pinnedKeyword;
+    private KeywordTooltip heldTooltip, definitionTooltip;
+    /** Keyword under the mouse in the side panel. */
+    private String panelKeyword;
+
     public SkillTreeScreen() {
         super(Component.translatable("gui.scorched_skills.title"));
     }
@@ -63,7 +73,7 @@ public class SkillTreeScreen extends Screen {
         int tabW = trees.isEmpty() ? 0 : Math.min(72, PANEL_W / trees.size());
         for (int i = 0; i < trees.size(); i++) {
             SkillTree tree = trees.get(i);
-            Button tab = Button.builder(Component.literal(tree.name()), b -> select(tree))
+            Button tab = Button.builder(Component.literal(KeywordText.text(tree.name())), b -> select(tree))
                     .bounds(left + i * tabW, top - 22, tabW - 2, 20).build();
             tab.active = tree != selected;
             addRenderableWidget(tab);
@@ -73,9 +83,9 @@ public class SkillTreeScreen extends Screen {
             int colX = left + AREA_W + 10;
             int colW = PANEL_W - AREA_W - 18;
             if (skills.playerClass() == null) {
-                addRenderableWidget(Button.builder(Component.translatable("gui.scorched_skills.choose_class", selected.name()),
+                addRenderableWidget(Button.builder(Component.translatable("gui.scorched_skills.choose_class", KeywordText.text(selected.name())),
                                 b -> ModNetwork.sendChooseClass(selected))
-                        .bounds(colX, top + PANEL_H - 70, colW, 20).build());
+                        .bounds(colX, top + PANEL_H - 80, colW, 20).build());
             }
             int cost = SkillsConfig.RESPEC_COST_LEVELS.get();
             Button reset = Button.builder(cost > 0
@@ -91,6 +101,7 @@ public class SkillTreeScreen extends Screen {
         selected = tree;
         lastTab = tree.id();
         panX = panY = 0;
+        pinnedNode = pinnedKeyword = null;
         rebuildWidgets();
     }
 
@@ -121,7 +132,7 @@ public class SkillTreeScreen extends Screen {
             return;
         }
         PlayerSkills skills = ClientSkillData.skills();
-        renderInfo(g, skills);
+        renderInfo(g, skills, mouseX, mouseY);
 
         SkillNode hovered = null;
         g.enableScissor(left + 1, top + 1, left + AREA_W, top + PANEL_H - 1);
@@ -134,36 +145,87 @@ public class SkillTreeScreen extends Screen {
         }
         g.disableScissor();
 
-        if (hovered != null) renderNodeTooltip(g, skills, hovered, mouseX, mouseY);
+        renderTooltips(g, skills, hovered, mouseX, mouseY);
     }
 
-    private void renderInfo(GuiGraphics g, PlayerSkills skills) {
+    protected boolean isPinHeld() {
+        return ClientSetup.isPinHeld();
+    }
+
+    private void renderTooltips(GuiGraphics g, PlayerSkills skills, SkillNode hovered, int mouseX, int mouseY) {
+        heldTooltip = definitionTooltip = null;
+        if (!isPinHeld()) {
+            pinnedNode = pinnedKeyword = null;
+        } else if (pinnedNode == null && hovered != null) {
+            pinnedNode = hovered.id();
+            pinX = mouseX;
+            pinY = mouseY;
+        }
+        SkillNode pinned = pinnedNode == null ? null : selected.node(pinnedNode);
+        SkillNode node = pinned != null ? pinned : hovered;
+        if (node == null) {
+            if (panelKeyword != null) {
+                definitionTooltip = KeywordTooltip.atMouse(font, definitionLines(panelKeyword), mouseX, mouseY, width, height);
+                definitionTooltip.render(g, 400);
+            }
+            return;
+        }
+        KeywordTooltip tip = KeywordTooltip.atMouse(font, nodeLines(skills, node),
+                pinned != null ? pinX : mouseX, pinned != null ? pinY : mouseY, width, height);
+        tip.render(g, 400);
+        if (pinned == null) return;
+
+        heldTooltip = tip;
+        String keyword = tip.keywordAt(mouseX, mouseY);
+        if (keyword == null) keyword = pinnedKeyword;
+        if (keyword != null) {
+            definitionTooltip = KeywordTooltip.beside(font, definitionLines(keyword), tip, mouseY, width, height);
+            definitionTooltip.render(g, 450);
+        }
+    }
+
+    private List<FormattedCharSequence> definitionLines(String keyword) {
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        lines.add(KeywordText.name(keyword).copy().withStyle(s -> s.withColor(0x7FD4FF).withBold(true)).getVisualOrderText());
+        Component definition = KeywordText.definition(keyword);
+        if (!definition.getString().isEmpty()) lines.addAll(font.split(definition, 150));
+        return lines;
+    }
+
+    /** Draws wrapped text with keywords in the side panel and returns the y below it. */
+    private int panelText(GuiGraphics g, String text, int x, int y, int w, int color, int mouseX, int mouseY) {
+        for (FormattedCharSequence line : font.split(KeywordText.parse(text), w)) {
+            g.drawString(font, line, x, y, color);
+            String keyword = KeywordTooltip.keywordAt(font, line, x, y, mouseX, mouseY);
+            if (keyword != null) panelKeyword = keyword;
+            y += 10;
+        }
+        return y;
+    }
+
+    private void renderInfo(GuiGraphics g, PlayerSkills skills, int mouseX, int mouseY) {
+        panelKeyword = null;
         int x = left + AREA_W + 10;
         int w = PANEL_W - AREA_W - 18;
         int y = top + 8;
         g.renderItem(icon(selected.icon()), x, y - 2);
-        g.drawString(font, Component.literal(selected.name()).withStyle(ChatFormatting.BOLD), x + 20, y + 2, 0xFF000000 | selected.color());
+        g.drawString(font, Component.literal(KeywordText.text(selected.name())).withStyle(ChatFormatting.BOLD), x + 20, y + 2, 0xFF000000 | selected.color());
         y += 20;
-        for (FormattedCharSequence line : font.split(Component.literal(selected.description()), w)) {
-            g.drawString(font, line, x, y, 0xFFBBBBBB);
-            y += 10;
-        }
-        if (!selected.innateDescription().isEmpty()) {
+        y = panelText(g, KeywordText.description(selected.description()), x, y, w, 0xFFBBBBBB, mouseX, mouseY);
+        String innate = KeywordText.description(selected.innateDescription());
+        if (!innate.isEmpty()) {
             y += 4;
             boolean mine = selected.id().equals(skills.playerClass());
             g.drawString(font, Component.translatable(mine ? "gui.scorched_skills.innate_active" : "gui.scorched_skills.innate"),
                     x, y, mine ? 0xFF55FF55 : 0xFF888888);
             y += 10;
-            for (FormattedCharSequence line : font.split(Component.literal(selected.innateDescription()), w)) {
-                g.drawString(font, line, x, y, mine ? 0xFFDDDDDD : 0xFF888888);
-                y += 10;
-            }
+            panelText(g, innate, x, y, w, mine ? 0xFFDDDDDD : 0xFF888888, mouseX, mouseY);
         }
 
         int fy = top + PANEL_H - 46;
         SkillTree cls = SkillTrees.CLIENT.get(skills.playerClass());
         if (cls != null) {
-            g.drawString(font, Component.translatable("gui.scorched_skills.class", cls.name()), x, top + PANEL_H - 70, 0xFF000000 | cls.color());
+            g.drawString(font, Component.translatable("gui.scorched_skills.class", KeywordText.text(cls.name())), x, top + PANEL_H - 70, 0xFF000000 | cls.color());
         }
         g.drawString(font, Component.translatable("gui.scorched_skills.level", skills.level()), x, fy - 12, 0xFFFFFFFF);
         Component pts = Component.translatable("gui.scorched_skills.points", skills.unspentPoints());
@@ -172,7 +234,7 @@ public class SkillTreeScreen extends Screen {
         int filled = need <= 0 ? 0 : (int) (w * Math.min(1.0, skills.xp() / (double) need));
         g.fill(x, fy, x + w, fy + 5, 0xFF303030);
         g.fill(x, fy, x + filled, fy + 5, 0xFF000000 | selected.color());
-        g.drawString(font, skills.xp() + " / " + need + " XP", x, fy + 8, 0xFF888888);
+        g.drawString(font, Component.translatable("gui.scorched_skills.xp", skills.xp(), need), x, fy + 8, 0xFF888888);
     }
 
     private void renderLinks(GuiGraphics g, PlayerSkills skills) {
@@ -222,18 +284,19 @@ public class SkillTreeScreen extends Screen {
         g.pose().popPose();
     }
 
-    private void renderNodeTooltip(GuiGraphics g, PlayerSkills skills, SkillNode node, int mouseX, int mouseY) {
+    private List<FormattedCharSequence> nodeLines(PlayerSkills skills, SkillNode node) {
         List<FormattedCharSequence> lines = new ArrayList<>();
         int rank = skills.rank(selected.id(), node.id());
-        lines.add(Component.literal(node.name()).withStyle(s -> s.withColor(selected.color()).withBold(true)).getVisualOrderText());
+        lines.add(Component.literal(KeywordText.text(node.name())).withStyle(s -> s.withColor(selected.color()).withBold(true)).getVisualOrderText());
         lines.add(Component.translatable("gui.scorched_skills.rank", rank, node.maxRank()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
-        lines.addAll(font.split(Component.literal(node.description()), 200));
+        String description = KeywordText.description(node.description());
+        if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), 200));
         int cost = skills.costOf(selected, node);
         lines.add(Component.translatable("gui.scorched_skills.cost", cost).withStyle(ChatFormatting.DARK_AQUA).getVisualOrderText());
         for (String req : node.requires()) {
             SkillNode parent = selected.node(req);
             if (parent != null && skills.rank(selected.id(), req) <= 0) {
-                lines.add(Component.translatable("gui.scorched_skills.requires", parent.name()).withStyle(ChatFormatting.RED).getVisualOrderText());
+                lines.add(Component.translatable("gui.scorched_skills.requires", KeywordText.text(parent.name())).withStyle(ChatFormatting.RED).getVisualOrderText());
             }
         }
         if (node.treePoints() > 0) {
@@ -241,11 +304,21 @@ public class SkillTreeScreen extends Screen {
             lines.add(Component.translatable("gui.scorched_skills.tree_points", node.treePoints(), spent)
                     .withStyle(spent >= node.treePoints() ? ChatFormatting.DARK_GREEN : ChatFormatting.RED).getVisualOrderText());
         }
-        g.renderTooltip(font, lines, mouseX, mouseY);
+        if (KeywordText.hasKeywords(description)) {
+            lines.add(Component.translatable("gui.scorched_skills.pin_hint", ClientSetup.PIN_TOOLTIP.getTranslatedKeyMessage())
+                    .withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
+        }
+        return lines;
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (heldTooltip != null && heldTooltip.contains(mouseX, mouseY)) {
+            String keyword = heldTooltip.keywordAt(mouseX, mouseY);
+            if (keyword != null) pinnedKeyword = keyword.equals(pinnedKeyword) ? null : keyword;
+            return true;
+        }
+        if (heldTooltip != null && definitionTooltip != null && definitionTooltip.contains(mouseX, mouseY)) return true;
         if (button == 0 && selected != null && inArea(mouseX, mouseY)) {
             PlayerSkills skills = ClientSkillData.skills();
             for (SkillNode node : selected.nodes().values()) {

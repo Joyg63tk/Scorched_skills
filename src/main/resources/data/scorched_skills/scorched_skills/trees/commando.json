@@ -1,14 +1,11 @@
 {
-  "name": "Commando",
   "order": 4,
   "color": "#4A86E8",
   "icon": "scguns:gattaler",
-  "description": "SMGs and LMGs. Sustained fire, suppression and staying in the fight.",
   "class_weapons": [
     "smg",
     "lmg"
   ],
-  "innate_description": "+8% damage with SMGs and LMGs.",
   "innate": [
     {
       "type": "damage_percent",
@@ -22,8 +19,6 @@
   "nodes": [
     {
       "id": "trigger_discipline",
-      "name": "Trigger Discipline",
-      "description": "+3% damage with SMGs and LMGs per rank.",
       "icon": "scguns:compact_advanced_round",
       "x": 2,
       "y": 0,
@@ -42,8 +37,6 @@
     },
     {
       "id": "spray_and_pray",
-      "name": "Spray and Pray",
-      "description": "-6% spread per rank with SMGs and LMGs while firing from the hip.",
       "icon": "minecraft:dispenser",
       "x": 4,
       "y": 0,
@@ -70,8 +63,6 @@
     },
     {
       "id": "spray_control",
-      "name": "Spray Control",
-      "description": "-5% spread with SMGs and LMGs per rank.",
       "icon": "minecraft:compass",
       "x": 0,
       "y": 1,
@@ -95,8 +86,6 @@
     },
     {
       "id": "fast_hands",
-      "name": "Fast Hands",
-      "description": "+8% reload speed with SMGs and LMGs per rank.",
       "icon": "minecraft:sugar",
       "x": 4,
       "y": 1,
@@ -120,8 +109,6 @@
     },
     {
       "id": "run_and_gun",
-      "name": "Run and Gun",
-      "description": "+3% movement speed per rank while holding an SMG.",
       "icon": "minecraft:leather_boots",
       "x": 0,
       "y": 2,
@@ -144,8 +131,6 @@
     },
     {
       "id": "belt_fed",
-      "name": "Belt Fed",
-      "description": "+4% LMG damage per rank.",
       "icon": "minecraft:chain",
       "x": 2,
       "y": 2,
@@ -167,8 +152,6 @@
     },
     {
       "id": "suppressive_fire",
-      "name": "Suppressive Fire",
-      "description": "+8% chance per rank for LMG hits to slow the target.",
       "icon": "minecraft:cobweb",
       "x": 4,
       "y": 2,
@@ -192,8 +175,6 @@
     },
     {
       "id": "body_armor",
-      "name": "Body Armor",
-      "description": "Take 4% less bullet and projectile damage per rank.",
       "icon": "minecraft:iron_chestplate",
       "x": 1,
       "y": 3,
@@ -216,8 +197,6 @@
     },
     {
       "id": "adrenaline",
-      "name": "Adrenaline",
-      "description": "+8% gun damage per rank while below 35% health.",
       "icon": "minecraft:golden_apple",
       "x": 3,
       "y": 3,
@@ -240,8 +219,6 @@
     },
     {
       "id": "combat_medic",
-      "name": "Combat Medic",
-      "description": "Heal for 2% of SMG and LMG damage dealt per rank.",
       "icon": "minecraft:glistering_melon_slice",
       "x": 2,
       "y": 4,
@@ -265,8 +242,6 @@
     },
     {
       "id": "lead_storm",
-      "name": "Lead Storm",
-      "description": "+12% damage with SMGs and LMGs; LMG hits have a 10% chance to weaken.",
       "icon": "scguns:earths_corpse",
       "x": 2,
       "y": 5,

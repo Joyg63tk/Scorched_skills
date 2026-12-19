@@ -1,15 +1,12 @@
 {
-  "name": "Technician",
   "order": 6,
   "color": "#3CC8D8",
   "icon": "scguns:plasgun",
-  "description": "Lasers, plasma and shock weapons. Overcharge your cells and cook your enemies.",
   "class_weapons": [
     "laser",
     "plasma",
     "shock"
   ],
-  "innate_description": "+10% damage with energy weapons.",
   "innate": [
     {
       "type": "damage_percent",
@@ -22,8 +19,6 @@
   "nodes": [
     {
       "id": "capacitors",
-      "name": "Capacitors",
-      "description": "+3% energy damage per rank.",
       "icon": "scguns:energy_cell",
       "x": 2,
       "y": 0,
@@ -41,8 +36,6 @@
     },
     {
       "id": "coolant",
-      "name": "Coolant",
-      "description": "+8% reload speed with energy weapons per rank.",
       "icon": "minecraft:blue_ice",
       "x": 0,
       "y": 1,
@@ -65,8 +58,6 @@
     },
     {
       "id": "focusing_lens",
-      "name": "Focusing Lens",
-      "description": "+5% laser damage per rank.",
       "icon": "minecraft:amethyst_shard",
       "x": 4,
       "y": 1,
@@ -87,8 +78,6 @@
     },
     {
       "id": "arc_discharge",
-      "name": "Arc Discharge",
-      "description": "+10% chance per rank for shock hits to weaken the target.",
       "icon": "scguns:shock_cell",
       "x": 0,
       "y": 2,
@@ -112,8 +101,6 @@
     },
     {
       "id": "overcharge",
-      "name": "Overcharge",
-      "description": "+5% chance per rank for energy hits to deal 75% extra damage.",
       "icon": "minecraft:redstone",
       "x": 2,
       "y": 2,
@@ -136,8 +123,6 @@
     },
     {
       "id": "ionized",
-      "name": "Ionized",
-      "description": "+20% chance per rank for energy hits to make the target glow.",
       "icon": "minecraft:glowstone_dust",
       "x": 4,
       "y": 2,
@@ -161,8 +146,6 @@
     },
     {
       "id": "plasma_burn",
-      "name": "Plasma Burn",
-      "description": "Plasma weapons gain the fire keyword (fire skills apply) and have a 20% chance to ignite.",
       "icon": "scguns:energy_core",
       "x": 1,
       "y": 3,
@@ -195,8 +178,6 @@
     },
     {
       "id": "grounding",
-      "name": "Grounding",
-      "description": "Take 5% less projectile damage per rank.",
       "icon": "minecraft:lightning_rod",
       "x": 3,
       "y": 3,
@@ -218,8 +199,6 @@
     },
     {
       "id": "feedback_loop",
-      "name": "Feedback Loop",
-      "description": "Heal for 2% of energy damage dealt per rank.",
       "icon": "minecraft:beacon",
       "x": 2,
       "y": 4,
@@ -242,8 +221,6 @@
     },
     {
       "id": "singularity",
-      "name": "Singularity",
-      "description": "+15% energy damage and +1 damage per energy hit.",
       "icon": "scguns:dark_matter",
       "x": 2,
       "y": 5,

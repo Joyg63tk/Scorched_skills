@@ -15,10 +15,15 @@ import java.util.Map;
 public final class SkillTreeParser {
     private SkillTreeParser() {}
 
+    /**
+     * Names and descriptions are translation keys or plain text. Left out of the file, they default to
+     * skill.(namespace).(tree).name / .desc / .innate, and skill.(namespace).(tree).(node).name / .desc.
+     */
     public static SkillTree parse(ResourceLocation id, JsonObject json) {
+        String lang = id.toLanguageKey("skill");
         Map<String, SkillNode> nodes = new LinkedHashMap<>();
         for (JsonElement el : GsonHelper.getAsJsonArray(json, "nodes", new JsonArray())) {
-            SkillNode node = parseNode(el.getAsJsonObject());
+            SkillNode node = parseNode(lang, el.getAsJsonObject());
             if (nodes.put(node.id(), node) != null) {
                 throw new IllegalArgumentException("Duplicate node id " + node.id());
             }
@@ -32,25 +37,26 @@ public final class SkillTreeParser {
         }
         return new SkillTree(
                 id,
-                GsonHelper.getAsString(json, "name", id.getPath()),
-                GsonHelper.getAsString(json, "description", ""),
+                GsonHelper.getAsString(json, "name", lang + ".name"),
+                GsonHelper.getAsString(json, "description", lang + ".desc"),
                 GsonHelper.getAsString(json, "icon", "minecraft:iron_sword"),
                 parseColor(GsonHelper.getAsString(json, "color", "#AAAAAA")),
                 GsonHelper.getAsInt(json, "order", 100),
                 Condition.strings(json.get("class_weapons")),
                 effects(GsonHelper.getAsJsonArray(json, "innate", new JsonArray())),
-                GsonHelper.getAsString(json, "innate_description", ""),
+                GsonHelper.getAsString(json, "innate_description", lang + ".innate"),
                 nodes
         );
     }
 
-    private static SkillNode parseNode(JsonObject obj) {
+    private static SkillNode parseNode(String treeLang, JsonObject obj) {
         String id = GsonHelper.getAsString(obj, "id");
+        String lang = treeLang + "." + id;
         try {
             return new SkillNode(
                     id,
-                    GsonHelper.getAsString(obj, "name", id),
-                    GsonHelper.getAsString(obj, "description", ""),
+                    GsonHelper.getAsString(obj, "name", lang + ".name"),
+                    GsonHelper.getAsString(obj, "description", lang + ".desc"),
                     GsonHelper.getAsString(obj, "icon", "minecraft:paper"),
                     GsonHelper.getAsInt(obj, "x", 0),
                     GsonHelper.getAsInt(obj, "y", 0),

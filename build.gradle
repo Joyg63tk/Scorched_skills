@@ -76,6 +76,16 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// One Spanish file serves every Spanish the game offers, not just Spain's.
+processResources {
+    ['es_mx', 'es_ar', 'es_cl', 'es_ec', 'es_uy', 'es_ve'].each { code ->
+        from('src/main/resources/assets/scorched_skills/lang/es_es.json') {
+            into 'assets/scorched_skills/lang'
+            rename { "${code}.json" }
+        }
+    }
+}
+
 dependencies {
     // Scorched Guns: a local jar in libs/ wins, otherwise the Modrinth maven version.
     def localJars = fileTree(dir: 'libs', include: '*.jar')

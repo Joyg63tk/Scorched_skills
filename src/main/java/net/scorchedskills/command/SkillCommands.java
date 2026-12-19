@@ -64,7 +64,7 @@ public final class SkillCommands {
         PlayerSkills s = PlayerSkills.get(p);
         SkillTree cls = SkillTrees.SERVER.get(s.playerClass());
         c.getSource().sendSuccess(() -> Component.translatable("command.scorched_skills.info",
-                p.getDisplayName(), cls == null ? Component.translatable("gui.scorched_skills.no_class") : Component.literal(cls.name()),
+                p.getDisplayName(), cls == null ? Component.translatable("gui.scorched_skills.no_class") : Component.translatable(cls.name()),
                 s.level(), s.xp(), PlayerSkills.xpToNext(s.level()), s.unspentPoints(), s.earnedPoints()), false);
         return 1;
     }

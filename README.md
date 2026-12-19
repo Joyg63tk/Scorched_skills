@@ -55,8 +55,6 @@ replace any class. Example node:
 ```json
 {
   "id": "dragons_breath",
-  "name": "Dragon's Breath",
-  "description": "Shotguns gain the fire keyword and can ignite.",
   "icon": "minecraft:blaze_powder",
   "x": 1, "y": 3,
   "max_rank": 1,
@@ -70,6 +68,8 @@ replace any class. Example node:
 }
 ```
 
+- `name` and `description` can be plain text or a translation key. Leave them out to use the default keys, see
+  *Text and translations* below.
 - `x` (0 to 5) and `y` (0 to 5) are grid cells on screen. `requires` lists nodes in the same tree that need
   a rank first; `tree_points` is how many points must already be spent in this tree.
 - Each effect can have `when` (all of these keywords), `when_any` (at least one) and `unless` (none of these).
@@ -90,8 +90,29 @@ replace any class. Example node:
 | `grant_keywords` | `grant` | adds keywords to matching hits and held guns |
 
 Each tree file also has `name`, `description`, `icon`, `color`, `order`, `innate` (effects for players of
-this class) and `innate_description`. Extra keyword sources go in
+this class) and `innate_description` (text, like `name`). Extra keyword sources go in
 `data/<namespace>/scorched_skills/keyword_mappings/*.json` with `items`, `weapon_types` and `advantages`.
+
+## Text and translations
+
+All text players see is in `assets/scorched_skills/lang/`: `en_us.json` (the main one) and `es_es.json`. The
+build copies `es_es.json` for the other Spanish variants (Mexico, Argentina and so on). When you add or change
+text, change both files; `runGameTestServer` fails if one is missing a line.
+
+| Text | Key |
+|---|---|
+| Class name, description, class bonus | `skill.<namespace>.<tree>.name`, `.desc`, `.innate` |
+| Skill name, description | `skill.<namespace>.<tree>.<node>.name`, `.desc` |
+| Keyword name, definition | `keyword.scorched_skills.<keyword>.name`, `.desc` |
+
+Mark keywords in descriptions so players can look them up:
+
+- `{fire}` shows the keyword's own name ("Fire").
+- `{fire|burning}` shows your text ("burning") and still links to Fire.
+- `{enchantment:scguns:quick_hands}` links to an enchantment.
+
+In the skill tree, holding Shift (rebindable under Controls) keeps a skill's tooltip in place. Point at a
+highlighted keyword to see its definition, or click it to keep the definition open.
 
 ## Commands
 

@@ -1,14 +1,11 @@
 {
-  "name": "Marksman",
   "order": 3,
   "color": "#6FB548",
   "icon": "scguns:big_bore",
-  "description": "Rifles and snipers. Patience, distance and one perfect shot.",
   "class_weapons": [
     "rifle",
     "sniper"
   ],
-  "innate_description": "+10% damage with rifles and snipers.",
   "innate": [
     {
       "type": "damage_percent",
@@ -22,8 +19,6 @@
   "nodes": [
     {
       "id": "rifling",
-      "name": "Rifling",
-      "description": "+3% damage with rifles and snipers per rank.",
       "icon": "scguns:standard_copper_round",
       "x": 2,
       "y": 0,
@@ -42,8 +37,6 @@
     },
     {
       "id": "scope_in",
-      "name": "Scope In",
-      "description": "+4% rifle and sniper damage per rank while aiming down sights.",
       "icon": "minecraft:spyglass",
       "x": 4,
       "y": 0,
@@ -68,8 +61,6 @@
     },
     {
       "id": "breath_control",
-      "name": "Breath Control",
-      "description": "-6% spread with rifles and snipers per rank.",
       "icon": "minecraft:spyglass",
       "x": 0,
       "y": 1,
@@ -93,8 +84,6 @@
     },
     {
       "id": "bolt_discipline",
-      "name": "Bolt Discipline",
-      "description": "+6% reload speed with rifles and snipers per rank.",
       "icon": "minecraft:tripwire_hook",
       "x": 4,
       "y": 1,
@@ -118,8 +107,6 @@
     },
     {
       "id": "long_shot",
-      "name": "Long Shot",
-      "description": "+6% gun damage per rank against targets 30+ blocks away.",
       "icon": "minecraft:arrow",
       "x": 0,
       "y": 2,
@@ -141,8 +128,6 @@
     },
     {
       "id": "silver_bullets",
-      "name": "Silver Bullets",
-      "description": "+6% rifle and sniper damage per rank against undead.",
       "icon": "minecraft:iron_nugget",
       "x": 2,
       "y": 2,
@@ -168,8 +153,6 @@
     },
     {
       "id": "penetrator",
-      "name": "Penetrator",
-      "description": "+1.5 damage per sniper hit per rank.",
       "icon": "scguns:advanced_round",
       "x": 4,
       "y": 2,
@@ -190,8 +173,6 @@
     },
     {
       "id": "armor_piercing",
-      "name": "Armor Piercing",
-      "description": "Rifles and snipers you use gain +1 Puncturing per rank.",
       "icon": "scguns:gibbs_round",
       "x": 4,
       "y": 3,
@@ -214,8 +195,6 @@
     },
     {
       "id": "called_shot",
-      "name": "Called Shot",
-      "description": "+5% chance per rank for sniper hits to deal double damage.",
       "icon": "minecraft:target",
       "x": 1,
       "y": 3,
@@ -239,8 +218,6 @@
     },
     {
       "id": "spotter",
-      "name": "Spotter",
-      "description": "+25% chance per rank for rifle and sniper hits to make the target glow.",
       "icon": "minecraft:glow_ink_sac",
       "x": 3,
       "y": 3,
@@ -266,8 +243,6 @@
     },
     {
       "id": "camouflage",
-      "name": "Camouflage",
-      "description": "Take 5% less projectile damage per rank.",
       "icon": "minecraft:fern",
       "x": 2,
       "y": 4,
@@ -290,8 +265,6 @@
     },
     {
       "id": "one_shot",
-      "name": "One Shot",
-      "description": "+25% sniper damage at long range.",
       "icon": "scguns:howler",
       "x": 2,
       "y": 5,

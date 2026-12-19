@@ -26,13 +26,28 @@ public final class ClientSetup {
             "key.scorched_skills.open", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.scorched_skills");
 
+    /** Held in the skill tree to keep a tooltip in place while the mouse moves onto its keywords. */
+    public static final KeyMapping PIN_TOOLTIP = new KeyMapping(
+            "key.scorched_skills.pin_tooltip", KeyConflictContext.GUI,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT, "key.categories.scorched_skills");
+
     private ClientSetup() {}
+
+    /** Key mappings do not track presses while a screen is open, so ask the window. */
+    public static boolean isPinHeld() {
+        InputConstants.Key key = PIN_TOOLTIP.getKey();
+        long window = Minecraft.getInstance().getWindow().getWindow();
+        if (key.getValue() < 0) return false;
+        if (key.getType() == InputConstants.Type.MOUSE) return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+        return key.getType() == InputConstants.Type.KEYSYM && InputConstants.isKeyDown(window, key.getValue());
+    }
 
     @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
     public static final class ModBus {
         @SubscribeEvent
         public static void onKeys(RegisterKeyMappingsEvent event) {
             event.register(OPEN_SKILLS);
+            event.register(PIN_TOOLTIP);
         }
     }
 

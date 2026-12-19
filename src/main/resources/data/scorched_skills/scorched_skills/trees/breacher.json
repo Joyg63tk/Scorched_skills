@@ -1,13 +1,10 @@
 {
-  "name": "Breacher",
   "order": 2,
   "color": "#D9682B",
   "icon": "scguns:combat_shotgun",
-  "description": "Shotguns. Kick in the door, fill the room with pellets, never back down.",
   "class_weapons": [
     "shotgun"
   ],
-  "innate_description": "+10% shotgun damage.",
   "innate": [
     {
       "type": "damage_percent",
@@ -20,8 +17,6 @@
   "nodes": [
     {
       "id": "buckshot_training",
-      "name": "Buckshot Training",
-      "description": "+3% shotgun damage per rank.",
       "icon": "scguns:shotgun_shell",
       "x": 2,
       "y": 0,
@@ -39,8 +34,6 @@
     },
     {
       "id": "hip_shooter",
-      "name": "Hip Shooter",
-      "description": "+4% shotgun damage per rank when firing from the hip.",
       "icon": "minecraft:leather_leggings",
       "x": 4,
       "y": 0,
@@ -62,8 +55,6 @@
     },
     {
       "id": "pump_action",
-      "name": "Pump Action",
-      "description": "+8% reload speed with shotguns per rank.",
       "icon": "minecraft:piston",
       "x": 0,
       "y": 1,
@@ -86,8 +77,6 @@
     },
     {
       "id": "point_blank",
-      "name": "Point Blank",
-      "description": "+6% shotgun damage per rank at close range.",
       "icon": "minecraft:tnt_minecart",
       "x": 4,
       "y": 1,
@@ -109,8 +98,6 @@
     },
     {
       "id": "thick_skin",
-      "name": "Thick Skin",
-      "description": "Take 4% less melee damage per rank.",
       "icon": "minecraft:leather_chestplate",
       "x": 0,
       "y": 2,
@@ -131,8 +118,6 @@
     },
     {
       "id": "shell_juggler",
-      "name": "Shell Juggler",
-      "description": "Shotguns you use gain +1 Quick Hands.",
       "icon": "scguns:shotgun_shell",
       "x": 0,
       "y": 3,
@@ -154,8 +139,6 @@
     },
     {
       "id": "kick",
-      "name": "Kick",
-      "description": "Shotgun hits knock targets back (more per rank).",
       "icon": "minecraft:slime_ball",
       "x": 2,
       "y": 2,
@@ -177,8 +160,6 @@
     },
     {
       "id": "shell_shock",
-      "name": "Shell Shock",
-      "description": "+15% chance per rank for shotgun hits to slow the target.",
       "icon": "minecraft:cobweb",
       "x": 4,
       "y": 2,
@@ -202,8 +183,6 @@
     },
     {
       "id": "dragons_breath",
-      "name": "Dragon's Breath",
-      "description": "Shotguns become FIRE weapons: they gain the fire keyword (so every fire skill applies) and have a 25% chance to ignite.",
       "icon": "minecraft:blaze_powder",
       "x": 1,
       "y": 3,
@@ -235,8 +214,6 @@
     },
     {
       "id": "slug_thrower",
-      "name": "Slug Thrower",
-      "description": "+1 damage per shotgun hit per rank.",
       "icon": "scguns:osborne_slug",
       "x": 3,
       "y": 3,
@@ -257,8 +234,6 @@
     },
     {
       "id": "doorkicker",
-      "name": "Doorkicker",
-      "description": "+4% movement speed per rank while holding a shotgun.",
       "icon": "minecraft:oak_door",
       "x": 2,
       "y": 4,
@@ -282,8 +257,6 @@
     },
     {
       "id": "breach_and_clear",
-      "name": "Breach and Clear",
-      "description": "+15% shotgun damage and take 10% less damage from projectiles.",
       "icon": "scguns:super_shotgun",
       "x": 2,
       "y": 5,

@@ -1,14 +1,11 @@
 {
-  "name": "Demolitionist",
   "order": 5,
   "color": "#C0392B",
   "icon": "scguns:dozier_rl",
-  "description": "Heavy weapons, flamethrowers, fire and explosives. Its fire and explosive skills apply to ANY weapon that gains those keywords.",
   "class_weapons": [
     "heavy",
     "flamethrower"
   ],
-  "innate_description": "+10% damage with heavy weapons, flamethrowers, and anything fire or explosive.",
   "innate": [
     {
       "type": "damage_percent",
@@ -24,8 +21,6 @@
   "nodes": [
     {
       "id": "accelerant",
-      "name": "Accelerant",
-      "description": "+4% damage per rank with anything that has the fire keyword.",
       "icon": "minecraft:blaze_powder",
       "x": 1,
       "y": 0,
@@ -43,8 +38,6 @@
     },
     {
       "id": "bigger_boom",
-      "name": "Bigger Boom",
-      "description": "+4% damage per rank with anything that has the explosive keyword.",
       "icon": "minecraft:gunpowder",
       "x": 3,
       "y": 0,
@@ -62,8 +55,6 @@
     },
     {
       "id": "napalm",
-      "name": "Napalm",
-      "description": "+15% chance per rank for fire hits to ignite for 4 seconds.",
       "icon": "minecraft:fire_charge",
       "x": 0,
       "y": 1,
@@ -85,8 +76,6 @@
     },
     {
       "id": "fireproof",
-      "name": "Fireproof",
-      "description": "Take 8% less fire damage per rank.",
       "icon": "minecraft:magma_cream",
       "x": 2,
       "y": 1,
@@ -107,8 +96,6 @@
     },
     {
       "id": "blast_shielding",
-      "name": "Blast Shielding",
-      "description": "Take 8% less explosion damage per rank.",
       "icon": "minecraft:obsidian",
       "x": 4,
       "y": 1,
@@ -129,8 +116,6 @@
     },
     {
       "id": "scorch",
-      "name": "Scorch",
-      "description": "+8% gun damage per rank against burning targets, whatever the weapon.",
       "icon": "minecraft:campfire",
       "x": 1,
       "y": 2,
@@ -153,8 +138,6 @@
     },
     {
       "id": "heavy_lifter",
-      "name": "Heavy Lifter",
-      "description": "+4% movement speed per rank while holding a heavy weapon or flamethrower.",
       "icon": "minecraft:anvil",
       "x": 3,
       "y": 2,
@@ -178,8 +161,6 @@
     },
     {
       "id": "incendiary_payload",
-      "name": "Incendiary Payload",
-      "description": "Explosives also count as fire, so fire skills boost them too.",
       "icon": "scguns:fire_grenade_round",
       "x": 2,
       "y": 3,
@@ -204,8 +185,6 @@
     },
     {
       "id": "shrapnel",
-      "name": "Shrapnel",
-      "description": "+1 damage per explosive hit per rank.",
       "icon": "minecraft:iron_nugget",
       "x": 4,
       "y": 3,
@@ -226,8 +205,6 @@
     },
     {
       "id": "inferno",
-      "name": "Inferno",
-      "description": "+20% fire damage; fire hits have a 20% chance to slow.",
       "icon": "scguns:blasphemy",
       "x": 2,
       "y": 5,
