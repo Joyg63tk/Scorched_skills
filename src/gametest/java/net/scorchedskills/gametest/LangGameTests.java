@@ -75,19 +75,22 @@ public final class LangGameTests {
     public static void treesAndKeywordsAreTranslated(GameTestHelper t) {
         JsonObject en = lang("en_us");
         List<String> problems = new ArrayList<>();
+        Set<String> unused = new TreeSet<>(en.keySet());
+        unused.removeIf(k -> !k.startsWith("skill."));
         Set<String> used = new TreeSet<>(List.of("pistol", "magnum", "smg", "rifle", "lmg", "shotgun", "sniper", "heavy",
                 "flamethrower", "shock", "plasma", "laser", "special", "gun", "bullet", "projectile", "explosive", "fire",
                 "melee", "energy", "sculk", "toxic", "shell", "black_powder", "any", "fall", "aiming", "hip_fire",
                 "close_range", "long_range", "target_burning", "target_undead", "low_health"));
         for (SkillTree tree : SkillTrees.SERVER.all()) {
-            List<String> keys = new ArrayList<>(List.of(tree.name(), tree.description(), tree.innateDescription()));
-            List<SkillEffect> effects = new ArrayList<>(tree.innate());
+            List<String> keys = new ArrayList<>(List.of(tree.name(), tree.description()));
+            List<SkillEffect> effects = new ArrayList<>();
             for (SkillNode node : tree.nodes().values()) {
                 keys.add(node.name());
                 keys.add(node.description());
                 effects.addAll(node.effects());
             }
             for (String key : keys) {
+                unused.remove(key);
                 if (en.has(key)) used.addAll(keywords(en.get(key).getAsString()));
                 else problems.add("no text for " + key);
             }
@@ -98,6 +101,7 @@ public final class LangGameTests {
                 used.addAll(e.grant());
             }
         }
+        for (String key : unused) problems.add(key + " belongs to no tree or skill");
         for (String k : used) {
             if (k.contains(":")) continue; // named by the item or enchantment itself
             for (String part : List.of("name", "desc")) {

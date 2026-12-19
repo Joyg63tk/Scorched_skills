@@ -59,16 +59,6 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Client to server: pick a class (only allowed while the player has none). */
-    public record ChooseClass(ResourceLocation tree) implements CustomPacketPayload {
-        public static final Type<ChooseClass> TYPE = new Type<>(ScorchedSkills.id("choose_class"));
-        public static final StreamCodec<ByteBuf, ChooseClass> STREAM_CODEC =
-                ResourceLocation.STREAM_CODEC.map(ChooseClass::new, ChooseClass::tree);
-
-        @Override
-        public Type<? extends CustomPacketPayload> type() { return TYPE; }
-    }
-
     /** Client to server: refund all points (costs vanilla XP levels per config). */
     public record Reset() implements CustomPacketPayload {
         public static final Type<Reset> TYPE = new Type<>(ScorchedSkills.id("reset"));

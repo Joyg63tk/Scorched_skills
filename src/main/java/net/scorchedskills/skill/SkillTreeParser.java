@@ -17,7 +17,7 @@ public final class SkillTreeParser {
 
     /**
      * Names and descriptions are translation keys or plain text. Left out of the file, they default to
-     * skill.(namespace).(tree).name / .desc / .innate, and skill.(namespace).(tree).(node).name / .desc.
+     * skill.(namespace).(tree).name / .desc, and skill.(namespace).(tree).(node).name / .desc.
      */
     public static SkillTree parse(ResourceLocation id, JsonObject json) {
         String lang = id.toLanguageKey("skill");
@@ -42,9 +42,6 @@ public final class SkillTreeParser {
                 GsonHelper.getAsString(json, "icon", "minecraft:iron_sword"),
                 parseColor(GsonHelper.getAsString(json, "color", "#AAAAAA")),
                 GsonHelper.getAsInt(json, "order", 100),
-                Condition.strings(json.get("class_weapons")),
-                effects(GsonHelper.getAsJsonArray(json, "innate", new JsonArray())),
-                GsonHelper.getAsString(json, "innate_description", lang + ".innate"),
                 nodes
         );
     }

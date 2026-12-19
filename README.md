@@ -1,26 +1,25 @@
 # Scorched Skills
 
 A NeoForge 1.21.1 addon for [Scorched Guns](https://github.com/sadeast69/ScorchedGunsNeoforge) that adds
-class skill trees for every gun type, linked together by a **keyword system**.
+four skill trees covering every gun type, linked together by a **keyword system**.
 
-Press **K** in game to open the skill trees.
+Press **K** in game to open the skill screen.
 
 ## How it works
 
-- **Classes.** Each class has its own tree and an innate bonus. You pick one class (the "Become a ..." button),
-  which turns on its innate bonus. Six classes ship by default:
+- **Specializations.** Four trees stand side by side on one screen, so you always see your whole build:
 
-  | Class | Weapons | Focus |
+  | Tree | Weapons | Focus |
   |---|---|---|
-  | Gunslinger | pistol, magnum | crits, reload, mobility |
-  | Breacher | shotgun | close range, knockback, Dragon's Breath |
-  | Marksman | rifle, sniper | long range, spread, big single hits |
-  | Commando | smg, lmg | sustained fire, suppression, sustain |
-  | Demolitionist | heavy, flamethrower | everything with the `fire` or `explosive` keyword |
-  | Technician | laser, plasma, shock | everything with the `energy` keyword |
+  | Precision | pistol, magnum, rifle, sniper | crits, aiming, range, big single hits |
+  | Assault | shotgun, smg, lmg | close range, hip fire, suppression, sustain |
+  | Demolition | heavy, flamethrower | everything with the `fire` or `explosive` keyword, and armor |
+  | Engineering | laser, plasma, shock, and any gun | gun tuning (spread, reload, projectile speed, enchantments) and `energy` weapons |
 
-- **Hybrid builds.** Points can go into **any** tree, not just your class's. Go deep in one tree for its
-  capstone, or spread out. (Server config `offClassExtraCost` can make off-class nodes cost more.)
+- **Hybrid builds.** There are no classes to pick. Points can go into any tree: go deep in one for its
+  capstones, or spread out.
+- **Starter talents.** Each tree has several starters on its top row that need nothing first. The rest branches
+  down from them.
 - **Skill points.** Killing mobs with a gun gives skill XP (by default 1 XP per point of the mob's max health).
   Every skill level gives a point. Resetting refunds all points for a few vanilla XP levels (configurable).
 
@@ -42,15 +41,15 @@ Keywords come from:
 | `keyword_mappings` data | extras such as `fire` for blaze fuel and flamethrowers, `energy` for energy cells and lasers, `explosive` for rockets and grenades |
 | Skills | `grant_keywords` effects |
 
-**Grants are how classes cross over.** The Breacher's *Dragon's Breath* gives shotguns the `fire` keyword,
-so the Demolitionist's *Accelerant* (+fire damage), *Napalm* (fire ignites) and *Inferno* now affect
-your shotgun too. The Technician's *Plasma Burn* does the same for plasma guns, and the Demolitionist's
-*Incendiary Payload* makes every explosive count as fire.
+**Grants are how trees cross over.** Assault's *Dragon's Breath* gives shotguns the `fire` keyword, so
+Demolition's *Accelerant* (+fire damage), *Napalm* (fire ignites) and *Inferno* now affect your shotgun too.
+Engineering's *Plasma Burn* does the same for plasma guns, and Demolition's *Incendiary Payload* makes every
+explosive count as fire.
 
 ## Writing trees (datapacks)
 
-Trees are data, in `data/<namespace>/scorched_skills/trees/<class>.json`. A datapack can change, add or
-replace any class. Example node:
+Trees are data, in `data/<namespace>/scorched_skills/trees/<tree>.json`. A datapack can change, add or
+replace any specialization. Example node:
 
 ```json
 {
@@ -70,7 +69,8 @@ replace any class. Example node:
 
 - `name` and `description` can be plain text or a translation key. Leave them out to use the default keys, see
   *Text and translations* below.
-- `x` (0 to 5) and `y` (0 to 5) are grid cells on screen. `requires` lists nodes in the same tree that need
+- `x` and `y` are grid cells within the tree's column, from the top left. The shipped trees use 4 columns and 5
+  rows; bigger trees work too, but make every column wider. Nodes at `y` 0 with no `requires` are starters. `requires` lists nodes in the same tree that need
   a rank first; `tree_points` is how many points must already be spent in this tree.
 - Each effect can have `when` (all of these keywords), `when_any` (at least one) and `unless` (none of these).
 - Numbers scale with rank: a 3-rank node with `"value": 0.04` gives 12% at rank 3.
@@ -89,8 +89,8 @@ replace any class. Example node:
 | `enchantment` | `enchantment`, `level` | adds enchantment levels to the held gun while its keywords match. Adds to the level the gun already has, up to the normal maximum + 2 (server config `maxEnchantOverLimit`). The gun itself is never changed. Only works on guns the enchantment supports; target keywords can't be used here |
 | `grant_keywords` | `grant` | adds keywords to matching hits and held guns |
 
-Each tree file also has `name`, `description`, `icon`, `color`, `order`, `innate` (effects for players of
-this class) and `innate_description` (text, like `name`). Extra keyword sources go in
+Each tree file also has `name`, `description`, `icon`, `color` and `order` (its place on screen, lowest on the
+left). Extra keyword sources go in
 `data/<namespace>/scorched_skills/keyword_mappings/*.json` with `items`, `weapon_types` and `advantages`.
 
 ## Text and translations
@@ -101,7 +101,7 @@ text, change both files; `runGameTestServer` fails if one is missing a line.
 
 | Text | Key |
 |---|---|
-| Class name, description, class bonus | `skill.<namespace>.<tree>.name`, `.desc`, `.innate` |
+| Tree name, description | `skill.<namespace>.<tree>.name`, `.desc` |
 | Skill name, description | `skill.<namespace>.<tree>.<node>.name`, `.desc` |
 | Keyword name, definition | `keyword.scorched_skills.<keyword>.name`, `.desc` |
 
@@ -111,7 +111,8 @@ Mark keywords in descriptions so players can look them up:
 - `{fire|burning}` shows your text ("burning") and still links to Fire.
 - `{enchantment:scguns:quick_hands}` links to an enchantment.
 
-In the skill tree, holding Shift (rebindable under Controls) keeps a skill's tooltip in place. Point at a
+On the skill screen, holding Shift (rebindable under Controls) keeps a tooltip in place, for skills and for the
+tree names at the top. Point at a
 highlighted keyword to see its definition, or click it to keep the definition open.
 
 ## Commands
@@ -119,8 +120,7 @@ highlighted keyword to see its definition, or click it to keep the definition op
 - `/scskills info [player]`
 - `/scskills points add <players> <amount>` (op)
 - `/scskills xp add <players> <amount>` (op)
-- `/scskills reset <players>` (op, free, also clears class)
-- `/scskills class set <players> <class>` (op)
+- `/scskills reset <players>` (op, free)
 
 ## Testing
 

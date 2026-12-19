@@ -3,7 +3,7 @@ package net.scorchedskills.skill;
 import java.util.List;
 
 /**
- * A node in a class tree. x/y are grid cells in the tree screen; requires lists node ids in the
+ * A node in a skill tree. x/y are grid cells within the tree's column; requires lists node ids in the
  * same tree that need at least one rank; treePoints is how many points must already be spent in
  * this tree before the node unlocks.
  */

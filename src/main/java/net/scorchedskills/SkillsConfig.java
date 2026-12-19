@@ -13,8 +13,6 @@ public final class SkillsConfig {
     public static final ModConfigSpec.IntValue XP_PER_LEVEL;
     public static final ModConfigSpec.DoubleValue XP_PER_MAX_HEALTH;
     public static final ModConfigSpec.IntValue RESPEC_COST_LEVELS;
-    public static final ModConfigSpec.BooleanValue RESPEC_CLEARS_CLASS;
-    public static final ModConfigSpec.IntValue OFF_CLASS_EXTRA_COST;
     public static final ModConfigSpec.DoubleValue MAX_DAMAGE_REDUCTION;
     public static final ModConfigSpec.DoubleValue MAX_LIFESTEAL;
     public static final ModConfigSpec.IntValue MAX_ENCHANT_OVER_LIMIT;
@@ -32,11 +30,9 @@ public final class SkillsConfig {
 
         b.push("respec");
         RESPEC_COST_LEVELS = b.comment("Vanilla XP levels it costs to reset your skill points (0 = free).").defineInRange("respecCostLevels", 3, 0, 1000);
-        RESPEC_CLEARS_CLASS = b.comment("Whether a reset also lets you pick a new class.").define("respecClearsClass", true);
         b.pop();
 
         b.push("balance");
-        OFF_CLASS_EXTRA_COST = b.comment("Extra points per rank for nodes outside your chosen class's tree (0 = hybrids pay the same).").defineInRange("offClassExtraCost", 0, 0, 10);
         MAX_DAMAGE_REDUCTION = b.comment("Cap on total damage reduction from skills (0.6 = 60%).").defineInRange("maxDamageReduction", 0.6, 0.0, 1.0);
         MAX_LIFESTEAL = b.comment("Cap on total lifesteal from skills (0.25 = 25% of damage dealt).").defineInRange("maxLifesteal", 0.25, 0.0, 1.0);
         MAX_ENCHANT_OVER_LIMIT = b.comment("How many levels past an enchantment's normal maximum talents can raise it.").defineInRange("maxEnchantOverLimit", 2, 0, 100);

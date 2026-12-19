@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import java.util.List;
 import java.util.Locale;
 
-/** One effect of a skill node or class innate. Parsed from JSON, evaluated on the server. */
+/** One effect of a skill node. Parsed from JSON, evaluated on the server. */
 public record SkillEffect(
         EffectType type,
         Condition condition,

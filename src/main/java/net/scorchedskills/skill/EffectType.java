@@ -8,7 +8,7 @@ public enum EffectType {
     DAMAGE_PERCENT,
     /** Adds "value" flat damage to matching hits. */
     DAMAGE_FLAT,
-    /** Adds the "grant" keywords to any hit or weapon whose keywords match. This is how classes cross over. */
+    /** Adds the "grant" keywords to any hit or weapon whose keywords match. This is how trees cross over. */
     GRANT_KEYWORDS,
     /** "chance" per rank to multiply a matching hit by "multiplier". */
     CRIT,

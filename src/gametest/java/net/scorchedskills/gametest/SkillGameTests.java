@@ -5,6 +5,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +26,8 @@ import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
+import net.scorchedskills.skill.SkillEffect;
+import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTree;
 import net.scorchedskills.skill.SkillTrees;
 import top.ribs.scguns.common.Gun;
@@ -80,7 +84,7 @@ public final class SkillGameTests {
         ItemStack shotgun = gun("combat_shotgun");
         FakePlayer p = player(t, shotgun);
         same(t, level(ModEnchantments.QUICK_HANDS, shotgun), 0, "before the talent");
-        learn(p, "breacher", "shell_juggler", 1);
+        learn(p, "engineering", "shell_juggler", 1);
         same(t, level(ModEnchantments.QUICK_HANDS, shotgun), 1, "Scorched Guns lookup");
         same(t, level(registered(t, ModEnchantments.QUICK_HANDS), shotgun), 1, "registry lookup");
         t.assertTrue(shotgun.get(DataComponents.ENCHANTMENTS).isEmpty(), "the gun was written to");
@@ -101,9 +105,9 @@ public final class SkillGameTests {
         Holder<Enchantment> quickHands = registered(t, ModEnchantments.QUICK_HANDS);
         shotgun.enchant(quickHands, 1);
         FakePlayer p = player(t, shotgun);
-        learn(p, "breacher", "shell_juggler", 1);
+        learn(p, "engineering", "shell_juggler", 1);
         same(t, level(ModEnchantments.QUICK_HANDS, shotgun), 2, "1 on the gun + 1 from the talent");
-        learn(p, "breacher", "shell_juggler", 50);
+        learn(p, "engineering", "shell_juggler", 50);
         same(t, level(ModEnchantments.QUICK_HANDS, shotgun),
                 quickHands.value().getMaxLevel() + SkillsConfig.MAX_ENCHANT_OVER_LIMIT.get(), "capped level");
         same(t, shotgun.get(DataComponents.ENCHANTMENTS).getLevel(quickHands), 1, "level stored on the gun");
@@ -113,7 +117,7 @@ public final class SkillGameTests {
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void talentOnlyAppliesToMatchingGuns(GameTestHelper t) {
         ItemStack pistol = gun("defender_pistol");
-        learn(player(t, pistol), "breacher", "shell_juggler", 1);
+        learn(player(t, pistol), "engineering", "shell_juggler", 1);
         same(t, level(ModEnchantments.QUICK_HANDS, pistol), 0, "pistol with a shotgun talent");
         t.succeed();
     }
@@ -122,7 +126,7 @@ public final class SkillGameTests {
     public static void bulletKeepsTalentLevelAfterWeaponSwitch(GameTestHelper t) {
         ItemStack sniper = gun("iron_spear");
         FakePlayer p = player(t, sniper);
-        learn(p, "marksman", "armor_piercing", 2);
+        learn(p, "engineering", "armor_piercing", 2);
         GunItem item = (GunItem) sniper.getItem();
         Gun gun = item.getModifiedGun(sniper);
         ProjectileEntity bullet = ProjectileManager.getInstance()
@@ -174,12 +178,96 @@ public final class SkillGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void allTreesLoad(GameTestHelper t) {
-        same(t, SkillTrees.SERVER.all().size(), 6, "skill trees");
+        List<String> ids = SkillTrees.SERVER.all().stream().map(tree -> tree.id().getPath()).toList();
+        t.assertTrue(ids.equals(List.of("precision", "assault", "demolition", "engineering")), "specializations: " + ids);
         for (SkillTree tree : SkillTrees.SERVER.all()) {
             Set<String> cells = new HashSet<>();
             tree.nodes().values().forEach(n ->
                     t.assertTrue(cells.add(n.x() + "," + n.y()), "overlapping node " + tree.id() + "#" + n.id()));
         }
+        t.succeed();
+    }
+
+    /** Several starters on the top row with no conditions, and everything else hanging below another node. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void treesBranchDownFromStarters(GameTestHelper t) {
+        for (SkillTree tree : SkillTrees.SERVER.all()) {
+            int starters = 0, points = 0;
+            for (SkillNode node : tree.nodes().values()) {
+                String name = tree.id() + "#" + node.id();
+                points += node.cost() * node.maxRank();
+                t.assertTrue(node.x() >= 0 && node.x() < 4 && node.y() >= 0 && node.y() < 5, name + " is off the grid");
+                if (node.requires().isEmpty()) {
+                    starters++;
+                    t.assertTrue(node.y() == 0 && node.treePoints() == 0, name + " has no parent but is not a starter");
+                }
+                for (String req : node.requires()) {
+                    t.assertTrue(tree.node(req).y() < node.y(), name + " is not below " + req);
+                }
+            }
+            t.assertTrue(starters >= 2, tree.id() + " has " + starters + " starters");
+            for (SkillNode node : tree.nodes().values()) {
+                t.assertTrue(node.treePoints() <= points - node.cost() * node.maxRank(), node.id() + " can never unlock");
+            }
+        }
+        t.succeed();
+    }
+
+    /** A typo in an id would otherwise just make a skill do nothing. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void treesOnlyUseThingsThatExist(GameTestHelper t) {
+        var enchantments = t.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        for (SkillTree tree : SkillTrees.SERVER.all()) {
+            t.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(tree.icon())), "no item " + tree.icon());
+            for (SkillNode node : tree.nodes().values()) {
+                t.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(node.icon())), "no item " + node.icon());
+                for (SkillEffect e : node.effects()) {
+                    boolean ok = switch (e.type()) {
+                        case ATTRIBUTE -> BuiltInRegistries.ATTRIBUTE.containsKey(e.id());
+                        case APPLY_EFFECT -> BuiltInRegistries.MOB_EFFECT.containsKey(e.id());
+                        case ENCHANTMENT -> enchantments.get(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, e.id())).isPresent();
+                        default -> true;
+                    };
+                    t.assertTrue(ok, node.id() + " uses unknown " + e.type() + " " + e.id());
+                }
+            }
+        }
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void engineeringTunesAnyGun(GameTestHelper t) {
+        FakePlayer p = player(t, gun("defender_pistol"));
+        var speed = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse("scguns:projectile_speed")).orElseThrow();
+        double before = p.getAttributeValue(speed);
+        learn(p, "engineering", "high_velocity", 3);
+        double after = p.getAttributeValue(speed);
+        t.assertTrue(Math.abs(after - before * 1.24) < 1e-6, "projectile speed went from " + before + " to " + after);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        PlayerEvents.refreshAttributes(p);
+        t.assertTrue(Math.abs(p.getAttributeValue(speed) - before) < 1e-6, "the bonus stayed without a gun");
+        t.succeed();
+    }
+
+    /** Saves from when there were classes still load, and get the points back that were in the old trees. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void oldClassSavesAreRefunded(GameTestHelper t) {
+        CompoundTag ranks = new CompoundTag();
+        ranks.putInt("scorched_skills:breacher#buckshot_training", 5);
+        CompoundTag save = new CompoundTag();
+        save.putString("class", "scorched_skills:breacher");
+        save.putInt("level", 9);
+        save.putInt("earned", 9);
+        save.putInt("spent", 5);
+        save.put("ranks", ranks);
+        PlayerSkills skills = PlayerSkills.CODEC.parse(NbtOps.INSTANCE, save).getOrThrow();
+        same(t, skills.level(), 9, "level");
+        t.assertTrue(skills.refundRemovedTrees(SkillTrees.SERVER), "nothing was refunded");
+        same(t, skills.unspentPoints(), 9, "unspent points");
+        SkillTree assault = SkillTrees.SERVER.get(ScorchedSkills.id("assault"));
+        skills.allocate(assault, assault.node("buckshot_training"));
+        t.assertFalse(skills.refundRemovedTrees(SkillTrees.SERVER), "a current build was refunded");
+        same(t, skills.unspentPoints(), 8, "unspent points after spending one");
         t.succeed();
     }
 }

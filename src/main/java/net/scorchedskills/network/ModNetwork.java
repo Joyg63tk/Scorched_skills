@@ -19,7 +19,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("2");
+        PayloadRegistrar r = event.registrar("3");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
@@ -28,8 +28,6 @@ public final class ModNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> EnchantBonuses.setClient(ctx.player(), p.bonus())));
         r.playToServer(Payloads.Allocate.TYPE, Payloads.Allocate.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> handleAllocate(p, ctx)));
-        r.playToServer(Payloads.ChooseClass.TYPE, Payloads.ChooseClass.STREAM_CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> handleChooseClass(p, ctx)));
         r.playToServer(Payloads.Reset.TYPE, Payloads.Reset.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> handleReset(ctx)));
     }
@@ -60,16 +58,6 @@ public final class ModNetwork {
         syncSkills(player);
     }
 
-    private static void handleChooseClass(Payloads.ChooseClass p, IPayloadContext ctx) {
-        if (!(ctx.player() instanceof ServerPlayer player)) return;
-        PlayerSkills skills = PlayerSkills.get(player);
-        if (skills.playerClass() == null && SkillTrees.SERVER.get(p.tree()) != null) {
-            skills.setPlayerClass(p.tree());
-            PlayerEvents.refreshAttributes(player);
-        }
-        syncSkills(player);
-    }
-
     private static void handleReset(IPayloadContext ctx) {
         if (!(ctx.player() instanceof ServerPlayer player)) return;
         int cost = SkillsConfig.RESPEC_COST_LEVELS.get();
@@ -78,7 +66,7 @@ public final class ModNetwork {
             return;
         }
         if (!player.isCreative() && cost > 0) player.giveExperienceLevels(-cost);
-        PlayerSkills.get(player).reset(SkillsConfig.RESPEC_CLEARS_CLASS.get());
+        PlayerSkills.get(player).reset();
         PlayerEvents.refreshAttributes(player);
         syncSkills(player);
     }
@@ -86,10 +74,6 @@ public final class ModNetwork {
     /** Client-side helpers that send requests. */
     public static void sendAllocate(SkillTree tree, SkillNode node) {
         PacketDistributor.sendToServer(new Payloads.Allocate(tree.id(), node.id()));
-    }
-
-    public static void sendChooseClass(SkillTree tree) {
-        PacketDistributor.sendToServer(new Payloads.ChooseClass(tree.id()));
     }
 
     public static void sendReset() {

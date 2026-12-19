@@ -76,6 +76,7 @@ public final class PlayerEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             PlayerSkills.get(p).ensureInitialized();
+            PlayerSkills.get(p).refundRemovedTrees(SkillTrees.SERVER);
             ModNetwork.syncSkills(p);
         }
     }

@@ -1,0 +1,106 @@
+{
+  "order": 2,
+  "color": "#E0762F",
+  "icon": "scguns:combat_shotgun",
+  "nodes": [
+    {
+      "id": "buckshot_training", "icon": "scguns:shotgun_shell", "x": 0, "y": 0, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "damage_percent", "value": 0.05, "when": ["shotgun"] }
+      ]
+    },
+    {
+      "id": "trigger_discipline", "icon": "scguns:compact_advanced_round", "x": 2, "y": 0, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "damage_percent", "value": 0.05, "when": ["smg"] }
+      ]
+    },
+    {
+      "id": "belt_fed", "icon": "minecraft:chain", "x": 3, "y": 0, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "damage_percent", "value": 0.05, "when": ["lmg"] }
+      ]
+    },
+    {
+      "id": "point_blank", "icon": "minecraft:tnt_minecart", "x": 0, "y": 1, "max_rank": 3, "cost": 1, "requires": ["buckshot_training"],
+      "effects": [
+        { "type": "damage_percent", "value": 0.06, "when": ["shotgun", "close_range"] }
+      ]
+    },
+    {
+      "id": "pump_action", "icon": "minecraft:piston", "x": 1, "y": 1, "max_rank": 3, "cost": 1, "requires": ["buckshot_training"],
+      "effects": [
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when": ["shotgun"] }
+      ]
+    },
+    {
+      "id": "run_and_gun", "icon": "minecraft:leather_boots", "x": 2, "y": 1, "max_rank": 3, "cost": 1, "requires": ["trigger_discipline"],
+      "effects": [
+        { "type": "attribute", "attribute": "minecraft:generic.movement_speed", "value": 0.03, "operation": "add_multiplied_base", "when": ["smg"] }
+      ]
+    },
+    {
+      "id": "suppressive_fire", "icon": "minecraft:cobweb", "x": 3, "y": 1, "max_rank": 3, "cost": 1, "requires": ["belt_fed"],
+      "effects": [
+        { "type": "apply_effect", "effect": "minecraft:slowness", "chance": 0.08, "duration": 40, "amplifier": 0, "when": ["lmg"] }
+      ]
+    },
+    {
+      "id": "hip_shooter", "icon": "minecraft:leather_leggings", "x": 0, "y": 2, "max_rank": 3, "cost": 1, "requires": ["point_blank"],
+      "effects": [
+        { "type": "damage_percent", "value": 0.04, "when": ["shotgun", "hip_fire"] }
+      ]
+    },
+    {
+      "id": "kick", "icon": "minecraft:slime_ball", "x": 1, "y": 2, "max_rank": 2, "cost": 1, "requires": ["pump_action"],
+      "effects": [
+        { "type": "knockback", "value": 0.15, "when": ["shotgun"] }
+      ]
+    },
+    {
+      "id": "spray_and_pray", "icon": "minecraft:dispenser", "x": 2, "y": 2, "max_rank": 3, "cost": 1, "requires": ["run_and_gun"],
+      "effects": [
+        { "type": "attribute", "attribute": "scguns:spread_multiplier", "value": -0.06, "operation": "add_multiplied_base", "when": ["hip_fire"], "when_any": ["smg", "lmg"] }
+      ]
+    },
+    {
+      "id": "fast_hands", "icon": "minecraft:sugar", "x": 3, "y": 2, "max_rank": 3, "cost": 1, "requires": ["suppressive_fire"],
+      "effects": [
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when_any": ["smg", "lmg"] }
+      ]
+    },
+    {
+      "id": "dragons_breath", "icon": "minecraft:blaze_powder", "x": 1, "y": 3, "max_rank": 1, "cost": 2, "requires": ["kick"], "tree_points": 6,
+      "effects": [
+        { "type": "grant_keywords", "grant": ["fire"], "when": ["shotgun"] },
+        { "type": "ignite", "chance": 0.25, "seconds": 3, "when": ["shotgun"] }
+      ]
+    },
+    {
+      "id": "adrenaline", "icon": "minecraft:golden_apple", "x": 2, "y": 3, "max_rank": 2, "cost": 1, "requires": ["spray_and_pray"],
+      "effects": [
+        { "type": "damage_percent", "value": 0.08, "when": ["gun", "low_health"] }
+      ]
+    },
+    {
+      "id": "breach_and_clear", "icon": "scguns:super_shotgun", "x": 0, "y": 4, "max_rank": 1, "cost": 2, "requires": ["hip_shooter"], "tree_points": 12,
+      "effects": [
+        { "type": "damage_percent", "value": 0.15, "when": ["shotgun"] },
+        { "type": "damage_reduction", "value": 0.1, "when": ["projectile"] }
+      ]
+    },
+    {
+      "id": "combat_medic", "icon": "minecraft:glistering_melon_slice", "x": 2, "y": 4, "max_rank": 2, "cost": 1, "requires": ["adrenaline"], "tree_points": 8,
+      "effects": [
+        { "type": "lifesteal", "value": 0.02, "when_any": ["smg", "lmg"] }
+      ]
+    },
+    {
+      "id": "lead_storm", "icon": "scguns:earths_corpse", "x": 3, "y": 4, "max_rank": 1, "cost": 2, "requires": ["fast_hands"], "tree_points": 12,
+      "effects": [
+        { "type": "damage_percent", "value": 0.12, "when_any": ["smg", "lmg"] },
+        { "type": "apply_effect", "effect": "minecraft:weakness", "chance": 0.1, "duration": 60, "amplifier": 0, "when": ["lmg"] }
+      ]
+    }
+  ]
+}

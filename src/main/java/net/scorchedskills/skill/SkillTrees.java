@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The loaded class trees. One instance holds the server's copy (from datapacks) and one the
+ * The loaded skill trees. One instance holds the server's copy (from datapacks) and one the
  * client's copy (synced from the server), so singleplayer never mixes the two.
  */
 public final class SkillTrees {

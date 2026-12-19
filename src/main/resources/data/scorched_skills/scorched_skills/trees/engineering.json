@@ -1,0 +1,106 @@
+{
+  "order": 4,
+  "color": "#3CC8D8",
+  "icon": "scguns:gun_bench",
+  "nodes": [
+    {
+      "id": "calibration", "icon": "minecraft:compass", "x": 0, "y": 0, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scguns:spread_multiplier", "value": -0.03, "operation": "add_multiplied_base", "when": ["gun"] }
+      ]
+    },
+    {
+      "id": "oiled_parts", "icon": "minecraft:honey_bottle", "x": 1, "y": 0, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.04, "operation": "add_multiplied_base", "when": ["gun"] }
+      ]
+    },
+    {
+      "id": "capacitors", "icon": "scguns:energy_cell", "x": 2, "y": 0, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "damage_percent", "value": 0.05, "when": ["energy"] }
+      ]
+    },
+    {
+      "id": "focusing_lens", "icon": "minecraft:amethyst_shard", "x": 3, "y": 0, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "damage_percent", "value": 0.05, "when": ["laser"] }
+      ]
+    },
+    {
+      "id": "high_velocity", "icon": "scguns:gun_barrel", "x": 0, "y": 1, "max_rank": 3, "cost": 1, "requires": ["calibration"],
+      "effects": [
+        { "type": "attribute", "attribute": "scguns:projectile_speed", "value": 0.08, "operation": "add_multiplied_base", "when": ["gun"] }
+      ]
+    },
+    {
+      "id": "shell_juggler", "icon": "scguns:shotgun_shell", "x": 1, "y": 1, "max_rank": 1, "cost": 2, "requires": ["oiled_parts"],
+      "effects": [
+        { "type": "enchantment", "enchantment": "scguns:quick_hands", "level": 1, "when": ["shotgun"] }
+      ]
+    },
+    {
+      "id": "coolant", "icon": "minecraft:blue_ice", "x": 2, "y": 1, "max_rank": 3, "cost": 1, "requires": ["capacitors"],
+      "effects": [
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when": ["energy"] }
+      ]
+    },
+    {
+      "id": "arc_discharge", "icon": "scguns:shock_cell", "x": 3, "y": 1, "max_rank": 3, "cost": 1, "requires": ["focusing_lens"],
+      "effects": [
+        { "type": "apply_effect", "effect": "minecraft:weakness", "chance": 0.1, "duration": 60, "amplifier": 0, "when": ["shock"] }
+      ]
+    },
+    {
+      "id": "armor_piercing", "icon": "scguns:gibbs_round", "x": 0, "y": 2, "max_rank": 2, "cost": 1, "requires": ["high_velocity"],
+      "effects": [
+        { "type": "enchantment", "enchantment": "scguns:puncturing", "level": 1, "when_any": ["rifle", "sniper"] }
+      ]
+    },
+    {
+      "id": "lightweight_frame", "icon": "minecraft:feather", "x": 1, "y": 2, "max_rank": 2, "cost": 1, "requires": ["shell_juggler"],
+      "effects": [
+        { "type": "attribute", "attribute": "minecraft:generic.movement_speed", "value": 0.03, "operation": "add_multiplied_base", "when": ["gun"] }
+      ]
+    },
+    {
+      "id": "plasma_burn", "icon": "scguns:energy_core", "x": 2, "y": 2, "max_rank": 1, "cost": 2, "requires": ["coolant"], "tree_points": 6,
+      "effects": [
+        { "type": "grant_keywords", "grant": ["fire"], "when": ["plasma"] },
+        { "type": "ignite", "chance": 0.2, "seconds": 3, "when": ["plasma"] }
+      ]
+    },
+    {
+      "id": "grounding", "icon": "minecraft:lightning_rod", "x": 3, "y": 2, "max_rank": 2, "cost": 1, "requires": ["arc_discharge"],
+      "effects": [
+        { "type": "damage_reduction", "value": 0.05, "when": ["projectile"] }
+      ]
+    },
+    {
+      "id": "overcharge", "icon": "minecraft:redstone", "x": 2, "y": 3, "max_rank": 3, "cost": 1, "requires": ["plasma_burn"],
+      "effects": [
+        { "type": "crit", "chance": 0.05, "multiplier": 1.75, "when": ["energy"] }
+      ]
+    },
+    {
+      "id": "feedback_loop", "icon": "minecraft:beacon", "x": 3, "y": 3, "max_rank": 2, "cost": 1, "requires": ["grounding"], "tree_points": 8,
+      "effects": [
+        { "type": "lifesteal", "value": 0.02, "when": ["energy"] }
+      ]
+    },
+    {
+      "id": "masterwork", "icon": "minecraft:smithing_table", "x": 0, "y": 4, "max_rank": 1, "cost": 2, "requires": ["armor_piercing"], "tree_points": 12,
+      "effects": [
+        { "type": "damage_percent", "value": 0.1, "when": ["gun"] },
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.1, "operation": "add_multiplied_base", "when": ["gun"] }
+      ]
+    },
+    {
+      "id": "singularity", "icon": "scguns:dark_matter", "x": 2, "y": 4, "max_rank": 1, "cost": 2, "requires": ["overcharge"], "tree_points": 12,
+      "effects": [
+        { "type": "damage_percent", "value": 0.15, "when": ["energy"] },
+        { "type": "damage_flat", "value": 1.0, "when": ["energy"] }
+      ]
+    }
+  ]
+}

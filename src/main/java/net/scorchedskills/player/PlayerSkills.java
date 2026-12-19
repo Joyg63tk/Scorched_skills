@@ -18,15 +18,18 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
 
 /**
- * A player's class, skill level and allocated ranks. Ranks are keyed "tree_id#node_id".
+ * A player's skill level and allocated ranks. Ranks are keyed "tree_id#node_id".
  * Points are tracked as earned and spent so a reset refunds exactly what was paid.
  */
 public class PlayerSkills {
+    /** The six class trees from before the specializations. Points still in them are handed back. */
+    private static final Set<String> REMOVED_TREES = Set.of("scorched_skills:gunslinger", "scorched_skills:breacher",
+            "scorched_skills:marksman", "scorched_skills:commando", "scorched_skills:demolitionist", "scorched_skills:technician");
+
     public static final Codec<PlayerSkills> CODEC = RecordCodecBuilder.create(i -> i.group(
-            ResourceLocation.CODEC.optionalFieldOf("class").forGetter(s -> Optional.ofNullable(s.playerClass)),
             Codec.INT.optionalFieldOf("level", 1).forGetter(s -> s.level),
             Codec.INT.optionalFieldOf("xp", 0).forGetter(s -> s.xp),
             Codec.INT.optionalFieldOf("earned", -1).forGetter(s -> s.earnedPoints),
@@ -36,7 +39,6 @@ public class PlayerSkills {
 
     public static final StreamCodec<ByteBuf, PlayerSkills> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
-    private ResourceLocation playerClass;
     private int level;
     private int xp;
     /** -1 until the first time the server sees this player, then starting points are granted. */
@@ -45,11 +47,10 @@ public class PlayerSkills {
     private final Map<String, Integer> ranks;
 
     public PlayerSkills() {
-        this(Optional.empty(), 1, 0, -1, 0, Map.of());
+        this(1, 0, -1, 0, Map.of());
     }
 
-    private PlayerSkills(Optional<ResourceLocation> cls, int level, int xp, int earned, int spent, Map<String, Integer> ranks) {
-        this.playerClass = cls.orElse(null);
+    private PlayerSkills(int level, int xp, int earned, int spent, Map<String, Integer> ranks) {
         this.level = level;
         this.xp = xp;
         this.earnedPoints = earned;
@@ -61,8 +62,6 @@ public class PlayerSkills {
         return tree + "#" + node;
     }
 
-    public ResourceLocation playerClass() { return playerClass; }
-    public void setPlayerClass(ResourceLocation cls) { this.playerClass = cls; }
     public int level() { return level; }
     public int xp() { return xp; }
     public int earnedPoints() { return Math.max(0, earnedPoints); }
@@ -72,6 +71,18 @@ public class PlayerSkills {
 
     public void ensureInitialized() {
         if (earnedPoints < 0) earnedPoints = SkillsConfig.STARTING_POINTS.get();
+    }
+
+    /** Refunds everything if this save has ranks in a class tree that no longer exists. */
+    public boolean refundRemovedTrees(SkillTrees trees) {
+        for (String key : ranks.keySet()) {
+            String tree = key.substring(0, Math.max(0, key.indexOf('#')));
+            if (REMOVED_TREES.contains(tree) && trees.get(ResourceLocation.tryParse(tree)) == null) {
+                reset();
+                return true;
+            }
+        }
+        return false;
     }
 
     public int rank(ResourceLocation tree, String node) {
@@ -110,12 +121,6 @@ public class PlayerSkills {
         return gained;
     }
 
-    /** What a rank of this node costs this player (off-class nodes may cost extra). */
-    public int costOf(SkillTree tree, SkillNode node) {
-        int extra = playerClass != null && !playerClass.equals(tree.id()) ? SkillsConfig.OFF_CLASS_EXTRA_COST.get() : 0;
-        return node.cost() + extra;
-    }
-
     public enum AllocateResult { OK, MAX_RANK, NOT_ENOUGH_POINTS, MISSING_REQUIREMENT, NEEDS_TREE_POINTS, UNKNOWN }
 
     public AllocateResult canAllocate(SkillTree tree, SkillNode node) {
@@ -125,26 +130,24 @@ public class PlayerSkills {
             if (rank(tree.id(), req) <= 0) return AllocateResult.MISSING_REQUIREMENT;
         }
         if (pointsInTree(tree) < node.treePoints()) return AllocateResult.NEEDS_TREE_POINTS;
-        if (unspentPoints() < costOf(tree, node)) return AllocateResult.NOT_ENOUGH_POINTS;
+        if (unspentPoints() < node.cost()) return AllocateResult.NOT_ENOUGH_POINTS;
         return AllocateResult.OK;
     }
 
     public AllocateResult allocate(SkillTree tree, SkillNode node) {
         AllocateResult r = canAllocate(tree, node);
         if (r != AllocateResult.OK) return r;
-        spentPoints += costOf(tree, node);
+        spentPoints += node.cost();
         ranks.merge(key(tree.id(), node.id()), 1, Integer::sum);
         return r;
     }
 
-    public void reset(boolean clearClass) {
+    public void reset() {
         ranks.clear();
         spentPoints = 0;
-        if (clearClass) playerClass = null;
     }
 
     public void copyFrom(PlayerSkills other) {
-        this.playerClass = other.playerClass;
         this.level = other.level;
         this.xp = other.xp;
         this.earnedPoints = other.earnedPoints;
@@ -156,11 +159,9 @@ public class PlayerSkills {
     /** An effect together with the rank it applies at. */
     public record ActiveEffect(SkillEffect effect, int rank) {}
 
-    /** Every effect this player has: the chosen class's innate effects plus all allocated nodes. */
+    /** Every effect this player has, from all allocated nodes. */
     public List<ActiveEffect> activeEffects(SkillTrees trees) {
         List<ActiveEffect> out = new ArrayList<>();
-        SkillTree cls = trees.get(playerClass);
-        if (cls != null) for (SkillEffect e : cls.innate()) out.add(new ActiveEffect(e, 1));
         for (SkillTree tree : trees.all()) {
             for (SkillNode node : tree.nodes().values()) {
                 int r = rank(tree.id(), node.id());
