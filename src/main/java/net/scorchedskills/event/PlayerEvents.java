@@ -1,0 +1,143 @@
+package net.scorchedskills.event;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.command.SkillCommands;
+import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.keyword.KeywordMappings;
+import net.scorchedskills.keyword.Keywords;
+import net.scorchedskills.network.ModNetwork;
+import net.scorchedskills.player.PlayerSkills;
+import net.scorchedskills.skill.EffectType;
+import net.scorchedskills.skill.SkillEffect;
+import net.scorchedskills.skill.SkillTreeLoader;
+import net.scorchedskills.skill.SkillTrees;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/** Login sync, datapack reloads, commands, and skill attribute modifiers (refreshed twice a second). */
+@EventBusSubscriber(modid = ScorchedSkills.MODID)
+public final class PlayerEvents {
+    /** Attribute modifiers currently applied to each player, so they can be removed on refresh. */
+    private static final Map<Player, List<Applied>> APPLIED = new WeakHashMap<>();
+
+    private PlayerEvents() {}
+
+    @SubscribeEvent
+    public static void onReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(new SkillTreeLoader());
+        event.addListener(new KeywordMappings());
+    }
+
+    @SubscribeEvent
+    public static void onDatapackSync(OnDatapackSyncEvent event) {
+        if (event.getPlayer() != null) {
+            ModNetwork.syncTrees(event.getPlayer());
+            ModNetwork.syncSkills(event.getPlayer());
+        } else {
+            for (ServerPlayer p : event.getPlayerList().getPlayers()) {
+                ModNetwork.syncTrees(p);
+                ModNetwork.syncSkills(p);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        SkillCommands.register(event.getDispatcher());
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) {
+            PlayerSkills.get(p).ensureInitialized();
+            ModNetwork.syncSkills(p);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) {
+            APPLIED.remove(p);
+            ModNetwork.syncSkills(p);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) ModNetwork.syncSkills(p);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide || player.tickCount % 10 != 0) return;
+        refreshAttributes(player);
+    }
+
+    /** Re-applies ATTRIBUTE effects: unconditional ones always, keyword ones only while a matching gun is held. */
+    public static void refreshAttributes(Player player) {
+        List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
+        Set<String> held = ScorchedGunsCompat.isGun(player.getMainHandItem())
+                ? Keywords.forHeld(player, player.getMainHandItem(), effects) : Set.of();
+
+        // Sum the wanted amount per (attribute, operation).
+        Map<String, double[]> wanted = new java.util.LinkedHashMap<>();
+        Map<String, Holder<Attribute>> holders = new HashMap<>();
+        Map<String, AttributeModifier.Operation> ops = new HashMap<>();
+        for (PlayerSkills.ActiveEffect a : effects) {
+            SkillEffect e = a.effect();
+            if (e.type() != EffectType.ATTRIBUTE) continue;
+            if (!e.condition().isAlways() && !e.condition().test(held)) continue;
+            var holder = BuiltInRegistries.ATTRIBUTE.getHolder(e.id());
+            if (holder.isEmpty()) continue;
+            String key = e.id() + "/" + e.operation().name();
+            wanted.computeIfAbsent(key, k -> new double[1])[0] += e.value() * a.rank();
+            holders.put(key, holder.get());
+            ops.put(key, e.operation());
+        }
+
+        List<Applied> next = new ArrayList<>();
+        for (Map.Entry<String, double[]> e : wanted.entrySet()) {
+            AttributeModifier.Operation op = ops.get(e.getKey());
+            ResourceLocation id = ScorchedSkills.id("skill_bonus/" + op.name().toLowerCase(Locale.ROOT));
+            next.add(new Applied(holders.get(e.getKey()), id, e.getValue()[0], op));
+        }
+        List<Applied> previous = APPLIED.getOrDefault(player, List.of());
+        if (previous.equals(next)) return;
+
+        for (Applied old : previous) {
+            AttributeInstance inst = player.getAttribute(old.attribute());
+            if (inst != null) inst.removeModifier(old.id());
+        }
+        for (Applied a : next) {
+            AttributeInstance inst = player.getAttribute(a.attribute());
+            if (inst == null) continue;
+            inst.removeModifier(a.id());
+            inst.addTransientModifier(new AttributeModifier(a.id(), a.amount(), a.operation()));
+        }
+        APPLIED.put(player, next);
+    }
+
+    private record Applied(Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation operation) {}
+}

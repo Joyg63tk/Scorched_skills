@@ -1,0 +1,273 @@
+{
+  "name": "Commando",
+  "order": 4,
+  "color": "#4A86E8",
+  "icon": "scguns:gattaler",
+  "description": "SMGs and LMGs. Sustained fire, suppression and staying in the fight.",
+  "class_weapons": [
+    "smg",
+    "lmg"
+  ],
+  "innate_description": "+8% damage with SMGs and LMGs.",
+  "innate": [
+    {
+      "type": "damage_percent",
+      "value": 0.08,
+      "when_any": [
+        "smg",
+        "lmg"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "trigger_discipline",
+      "name": "Trigger Discipline",
+      "description": "+3% damage with SMGs and LMGs per rank.",
+      "icon": "scguns:compact_advanced_round",
+      "x": 2,
+      "y": 0,
+      "max_rank": 5,
+      "cost": 1,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.03,
+          "when_any": [
+            "smg",
+            "lmg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spray_control",
+      "name": "Spray Control",
+      "description": "-5% spread with SMGs and LMGs per rank.",
+      "icon": "minecraft:compass",
+      "x": 0,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "trigger_discipline"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "scguns:spread_multiplier",
+          "value": -0.05,
+          "operation": "add_multiplied_base",
+          "when_any": [
+            "smg",
+            "lmg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fast_hands",
+      "name": "Fast Hands",
+      "description": "+8% reload speed with SMGs and LMGs per rank.",
+      "icon": "minecraft:sugar",
+      "x": 4,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "trigger_discipline"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "scguns:reload_speed",
+          "value": 0.08,
+          "operation": "add_multiplied_base",
+          "when_any": [
+            "smg",
+            "lmg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run_and_gun",
+      "name": "Run and Gun",
+      "description": "+3% movement speed per rank while holding an SMG.",
+      "icon": "minecraft:leather_boots",
+      "x": 0,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "spray_control"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "value": 0.03,
+          "operation": "add_multiplied_base",
+          "when": [
+            "smg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "belt_fed",
+      "name": "Belt Fed",
+      "description": "+4% LMG damage per rank.",
+      "icon": "minecraft:chain",
+      "x": 2,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "spray_control",
+        "fast_hands"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.04,
+          "when": [
+            "lmg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suppressive_fire",
+      "name": "Suppressive Fire",
+      "description": "+8% chance per rank for LMG hits to slow the target.",
+      "icon": "minecraft:cobweb",
+      "x": 4,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "fast_hands"
+      ],
+      "effects": [
+        {
+          "type": "apply_effect",
+          "effect": "minecraft:slowness",
+          "chance": 0.08,
+          "duration": 40,
+          "amplifier": 0,
+          "when": [
+            "lmg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "body_armor",
+      "name": "Body Armor",
+      "description": "Take 4% less bullet and projectile damage per rank.",
+      "icon": "minecraft:iron_chestplate",
+      "x": 1,
+      "y": 3,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "run_and_gun",
+        "belt_fed"
+      ],
+      "effects": [
+        {
+          "type": "damage_reduction",
+          "value": 0.04,
+          "when_any": [
+            "projectile",
+            "bullet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adrenaline",
+      "name": "Adrenaline",
+      "description": "+8% gun damage per rank while below 35% health.",
+      "icon": "minecraft:golden_apple",
+      "x": 3,
+      "y": 3,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "belt_fed",
+        "suppressive_fire"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.08,
+          "when": [
+            "gun",
+            "low_health"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combat_medic",
+      "name": "Combat Medic",
+      "description": "Heal for 2% of SMG and LMG damage dealt per rank.",
+      "icon": "minecraft:glistering_melon_slice",
+      "x": 2,
+      "y": 4,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "body_armor",
+        "adrenaline"
+      ],
+      "tree_points": 8,
+      "effects": [
+        {
+          "type": "lifesteal",
+          "value": 0.02,
+          "when_any": [
+            "smg",
+            "lmg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lead_storm",
+      "name": "Lead Storm",
+      "description": "+12% damage with SMGs and LMGs; LMG hits have a 10% chance to weaken.",
+      "icon": "scguns:earths_corpse",
+      "x": 2,
+      "y": 5,
+      "max_rank": 1,
+      "cost": 2,
+      "requires": [
+        "combat_medic"
+      ],
+      "tree_points": 12,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.12,
+          "when_any": [
+            "smg",
+            "lmg"
+          ]
+        },
+        {
+          "type": "apply_effect",
+          "effect": "minecraft:weakness",
+          "chance": 0.1,
+          "duration": 60,
+          "amplifier": 0,
+          "when": [
+            "lmg"
+          ]
+        }
+      ]
+    }
+  ]
+}

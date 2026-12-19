@@ -1,0 +1,266 @@
+{
+  "name": "Marksman",
+  "order": 3,
+  "color": "#6FB548",
+  "icon": "scguns:big_bore",
+  "description": "Rifles and snipers. Patience, distance and one perfect shot.",
+  "class_weapons": [
+    "rifle",
+    "sniper"
+  ],
+  "innate_description": "+10% damage with rifles and snipers.",
+  "innate": [
+    {
+      "type": "damage_percent",
+      "value": 0.1,
+      "when_any": [
+        "rifle",
+        "sniper"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "rifling",
+      "name": "Rifling",
+      "description": "+3% damage with rifles and snipers per rank.",
+      "icon": "scguns:standard_copper_round",
+      "x": 2,
+      "y": 0,
+      "max_rank": 5,
+      "cost": 1,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.03,
+          "when_any": [
+            "rifle",
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "breath_control",
+      "name": "Breath Control",
+      "description": "-6% spread with rifles and snipers per rank.",
+      "icon": "minecraft:spyglass",
+      "x": 0,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "rifling"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "scguns:spread_multiplier",
+          "value": -0.06,
+          "operation": "add_multiplied_base",
+          "when_any": [
+            "rifle",
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bolt_discipline",
+      "name": "Bolt Discipline",
+      "description": "+6% reload speed with rifles and snipers per rank.",
+      "icon": "minecraft:tripwire_hook",
+      "x": 4,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "rifling"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "scguns:reload_speed",
+          "value": 0.06,
+          "operation": "add_multiplied_base",
+          "when_any": [
+            "rifle",
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long_shot",
+      "name": "Long Shot",
+      "description": "+6% gun damage per rank against targets 30+ blocks away.",
+      "icon": "minecraft:arrow",
+      "x": 0,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "breath_control"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.06,
+          "when": [
+            "gun",
+            "long_range"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "silver_bullets",
+      "name": "Silver Bullets",
+      "description": "+6% rifle and sniper damage per rank against undead.",
+      "icon": "minecraft:iron_nugget",
+      "x": 2,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "breath_control",
+        "bolt_discipline"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.06,
+          "when": [
+            "target_undead"
+          ],
+          "when_any": [
+            "rifle",
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penetrator",
+      "name": "Penetrator",
+      "description": "+1.5 damage per sniper hit per rank.",
+      "icon": "scguns:advanced_round",
+      "x": 4,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "bolt_discipline"
+      ],
+      "effects": [
+        {
+          "type": "damage_flat",
+          "value": 1.5,
+          "when": [
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "called_shot",
+      "name": "Called Shot",
+      "description": "+5% chance per rank for sniper hits to deal double damage.",
+      "icon": "minecraft:target",
+      "x": 1,
+      "y": 3,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "long_shot",
+        "silver_bullets"
+      ],
+      "tree_points": 6,
+      "effects": [
+        {
+          "type": "crit",
+          "chance": 0.05,
+          "multiplier": 2.0,
+          "when": [
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spotter",
+      "name": "Spotter",
+      "description": "+25% chance per rank for rifle and sniper hits to make the target glow.",
+      "icon": "minecraft:glow_ink_sac",
+      "x": 3,
+      "y": 3,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "silver_bullets",
+        "penetrator"
+      ],
+      "effects": [
+        {
+          "type": "apply_effect",
+          "effect": "minecraft:glowing",
+          "chance": 0.25,
+          "duration": 100,
+          "amplifier": 0,
+          "when_any": [
+            "rifle",
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camouflage",
+      "name": "Camouflage",
+      "description": "Take 5% less projectile damage per rank.",
+      "icon": "minecraft:fern",
+      "x": 2,
+      "y": 4,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "called_shot",
+        "spotter"
+      ],
+      "tree_points": 8,
+      "effects": [
+        {
+          "type": "damage_reduction",
+          "value": 0.05,
+          "when": [
+            "projectile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_shot",
+      "name": "One Shot",
+      "description": "+25% sniper damage at long range.",
+      "icon": "scguns:howler",
+      "x": 2,
+      "y": 5,
+      "max_rank": 1,
+      "cost": 2,
+      "requires": [
+        "camouflage"
+      ],
+      "tree_points": 12,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.25,
+          "when": [
+            "sniper",
+            "long_range"
+          ]
+        }
+      ]
+    }
+  ]
+}

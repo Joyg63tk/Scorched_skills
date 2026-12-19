@@ -1,0 +1,268 @@
+{
+  "name": "Gunslinger",
+  "order": 1,
+  "color": "#E8B84A",
+  "icon": "scguns:m22_waltz",
+  "description": "Pistols and magnums. Fast hands, sharp eyes and big critical hits.",
+  "class_weapons": [
+    "pistol",
+    "magnum"
+  ],
+  "innate_description": "+10% damage with pistols and magnums.",
+  "innate": [
+    {
+      "type": "damage_percent",
+      "value": 0.1,
+      "when_any": [
+        "pistol",
+        "magnum"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "quick_draw",
+      "name": "Quick Draw",
+      "description": "+3% damage with pistols and magnums per rank.",
+      "icon": "scguns:defender_pistol",
+      "x": 2,
+      "y": 0,
+      "max_rank": 5,
+      "cost": 1,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.03,
+          "when_any": [
+            "pistol",
+            "magnum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fan_the_hammer",
+      "name": "Fan the Hammer",
+      "description": "+8% reload speed with pistols and magnums per rank.",
+      "icon": "minecraft:clock",
+      "x": 0,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "quick_draw"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "scguns:reload_speed",
+          "value": 0.08,
+          "operation": "add_multiplied_base",
+          "when_any": [
+            "pistol",
+            "magnum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steady_hand",
+      "name": "Steady Hand",
+      "description": "-6% spread with pistols and magnums per rank.",
+      "icon": "minecraft:spyglass",
+      "x": 4,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "quick_draw"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "scguns:spread_multiplier",
+          "value": -0.06,
+          "operation": "add_multiplied_base",
+          "when_any": [
+            "pistol",
+            "magnum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hollow_point",
+      "name": "Hollow Point",
+      "description": "+1 damage per hit with pistols per rank.",
+      "icon": "scguns:compact_copper_round",
+      "x": 1,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "fan_the_hammer"
+      ],
+      "effects": [
+        {
+          "type": "damage_flat",
+          "value": 1.0,
+          "when": [
+            "pistol"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dead_eye",
+      "name": "Dead Eye",
+      "description": "+5% chance per rank for pistol and magnum hits to deal 75% extra damage.",
+      "icon": "minecraft:ender_eye",
+      "x": 3,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "steady_hand"
+      ],
+      "effects": [
+        {
+          "type": "crit",
+          "chance": 0.05,
+          "multiplier": 1.75,
+          "when_any": [
+            "pistol",
+            "magnum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light_feet",
+      "name": "Light Feet",
+      "description": "+3% movement speed per rank while holding a pistol.",
+      "icon": "minecraft:feather",
+      "x": 0,
+      "y": 3,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "hollow_point"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "value": 0.03,
+          "operation": "add_multiplied_base",
+          "when": [
+            "pistol"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "close_call",
+      "name": "Close Call",
+      "description": "+10% gun damage per rank while below 35% health.",
+      "icon": "minecraft:totem_of_undying",
+      "x": 2,
+      "y": 3,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "hollow_point",
+        "dead_eye"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.1,
+          "when": [
+            "gun",
+            "low_health"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showdown",
+      "name": "Showdown",
+      "description": "+6% damage per rank with pistols and magnums at close range.",
+      "icon": "minecraft:bell",
+      "x": 4,
+      "y": 3,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "dead_eye"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.06,
+          "when": [
+            "close_range"
+          ],
+          "when_any": [
+            "pistol",
+            "magnum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lucky_streak",
+      "name": "Lucky Streak",
+      "description": "Heal for 3% of gun damage dealt per rank.",
+      "icon": "minecraft:rabbit_foot",
+      "x": 1,
+      "y": 4,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "close_call"
+      ],
+      "tree_points": 8,
+      "effects": [
+        {
+          "type": "lifesteal",
+          "value": 0.03,
+          "when": [
+            "gun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hand_cannon",
+      "name": "Hand Cannon",
+      "description": "Magnums deal +20% damage and knock targets back.",
+      "icon": "scguns:sequoia",
+      "x": 3,
+      "y": 5,
+      "max_rank": 1,
+      "cost": 2,
+      "requires": [
+        "close_call",
+        "showdown"
+      ],
+      "tree_points": 12,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.2,
+          "when": [
+            "magnum"
+          ]
+        },
+        {
+          "type": "knockback",
+          "value": 0.4,
+          "when": [
+            "magnum"
+          ]
+        }
+      ]
+    }
+  ]
+}

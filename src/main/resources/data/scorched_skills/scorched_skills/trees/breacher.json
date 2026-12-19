@@ -1,0 +1,268 @@
+{
+  "name": "Breacher",
+  "order": 2,
+  "color": "#D9682B",
+  "icon": "scguns:combat_shotgun",
+  "description": "Shotguns. Kick in the door, fill the room with pellets, never back down.",
+  "class_weapons": [
+    "shotgun"
+  ],
+  "innate_description": "+10% shotgun damage.",
+  "innate": [
+    {
+      "type": "damage_percent",
+      "value": 0.1,
+      "when": [
+        "shotgun"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "buckshot_training",
+      "name": "Buckshot Training",
+      "description": "+3% shotgun damage per rank.",
+      "icon": "scguns:shotgun_shell",
+      "x": 2,
+      "y": 0,
+      "max_rank": 5,
+      "cost": 1,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.03,
+          "when": [
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pump_action",
+      "name": "Pump Action",
+      "description": "+8% reload speed with shotguns per rank.",
+      "icon": "minecraft:piston",
+      "x": 0,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "buckshot_training"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "scguns:reload_speed",
+          "value": 0.08,
+          "operation": "add_multiplied_base",
+          "when": [
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "point_blank",
+      "name": "Point Blank",
+      "description": "+6% shotgun damage per rank at close range.",
+      "icon": "minecraft:tnt_minecart",
+      "x": 4,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "buckshot_training"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.06,
+          "when": [
+            "shotgun",
+            "close_range"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thick_skin",
+      "name": "Thick Skin",
+      "description": "Take 4% less melee damage per rank.",
+      "icon": "minecraft:leather_chestplate",
+      "x": 0,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "pump_action"
+      ],
+      "effects": [
+        {
+          "type": "damage_reduction",
+          "value": 0.04,
+          "when": [
+            "melee"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kick",
+      "name": "Kick",
+      "description": "Shotgun hits knock targets back (more per rank).",
+      "icon": "minecraft:slime_ball",
+      "x": 2,
+      "y": 2,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "pump_action",
+        "point_blank"
+      ],
+      "effects": [
+        {
+          "type": "knockback",
+          "value": 0.15,
+          "when": [
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shell_shock",
+      "name": "Shell Shock",
+      "description": "+15% chance per rank for shotgun hits to slow the target.",
+      "icon": "minecraft:cobweb",
+      "x": 4,
+      "y": 2,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "point_blank"
+      ],
+      "effects": [
+        {
+          "type": "apply_effect",
+          "effect": "minecraft:slowness",
+          "chance": 0.15,
+          "duration": 40,
+          "amplifier": 0,
+          "when": [
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragons_breath",
+      "name": "Dragon's Breath",
+      "description": "Shotguns become FIRE weapons: they gain the fire keyword (so every fire skill applies) and have a 25% chance to ignite.",
+      "icon": "minecraft:blaze_powder",
+      "x": 1,
+      "y": 3,
+      "max_rank": 1,
+      "cost": 2,
+      "requires": [
+        "kick"
+      ],
+      "tree_points": 6,
+      "effects": [
+        {
+          "type": "grant_keywords",
+          "grant": [
+            "fire"
+          ],
+          "when": [
+            "shotgun"
+          ]
+        },
+        {
+          "type": "ignite",
+          "chance": 0.25,
+          "seconds": 3,
+          "when": [
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slug_thrower",
+      "name": "Slug Thrower",
+      "description": "+1 damage per shotgun hit per rank.",
+      "icon": "scguns:osborne_slug",
+      "x": 3,
+      "y": 3,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "kick"
+      ],
+      "effects": [
+        {
+          "type": "damage_flat",
+          "value": 1.0,
+          "when": [
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "doorkicker",
+      "name": "Doorkicker",
+      "description": "+4% movement speed per rank while holding a shotgun.",
+      "icon": "minecraft:oak_door",
+      "x": 2,
+      "y": 4,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "dragons_breath",
+        "slug_thrower"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "value": 0.04,
+          "operation": "add_multiplied_base",
+          "when": [
+            "shotgun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "breach_and_clear",
+      "name": "Breach and Clear",
+      "description": "+15% shotgun damage and take 10% less damage from projectiles.",
+      "icon": "scguns:super_shotgun",
+      "x": 2,
+      "y": 5,
+      "max_rank": 1,
+      "cost": 2,
+      "requires": [
+        "doorkicker"
+      ],
+      "tree_points": 12,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.15,
+          "when": [
+            "shotgun"
+          ]
+        },
+        {
+          "type": "damage_reduction",
+          "value": 0.1,
+          "when": [
+            "projectile"
+          ]
+        }
+      ]
+    }
+  ]
+}

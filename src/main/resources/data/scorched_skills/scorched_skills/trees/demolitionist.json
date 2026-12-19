@@ -1,0 +1,261 @@
+{
+  "name": "Demolitionist",
+  "order": 5,
+  "color": "#C0392B",
+  "icon": "scguns:dozier_rl",
+  "description": "Heavy weapons, flamethrowers, fire and explosives. Its fire and explosive skills apply to ANY weapon that gains those keywords.",
+  "class_weapons": [
+    "heavy",
+    "flamethrower"
+  ],
+  "innate_description": "+10% damage with heavy weapons, flamethrowers, and anything fire or explosive.",
+  "innate": [
+    {
+      "type": "damage_percent",
+      "value": 0.1,
+      "when_any": [
+        "heavy",
+        "flamethrower",
+        "explosive",
+        "fire"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "accelerant",
+      "name": "Accelerant",
+      "description": "+4% damage per rank with anything that has the fire keyword.",
+      "icon": "minecraft:blaze_powder",
+      "x": 1,
+      "y": 0,
+      "max_rank": 5,
+      "cost": 1,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.04,
+          "when": [
+            "fire"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bigger_boom",
+      "name": "Bigger Boom",
+      "description": "+4% damage per rank with anything that has the explosive keyword.",
+      "icon": "minecraft:gunpowder",
+      "x": 3,
+      "y": 0,
+      "max_rank": 5,
+      "cost": 1,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.04,
+          "when": [
+            "explosive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "napalm",
+      "name": "Napalm",
+      "description": "+15% chance per rank for fire hits to ignite for 4 seconds.",
+      "icon": "minecraft:fire_charge",
+      "x": 0,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "accelerant"
+      ],
+      "effects": [
+        {
+          "type": "ignite",
+          "chance": 0.15,
+          "seconds": 4,
+          "when": [
+            "fire"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fireproof",
+      "name": "Fireproof",
+      "description": "Take 8% less fire damage per rank.",
+      "icon": "minecraft:magma_cream",
+      "x": 2,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "accelerant"
+      ],
+      "effects": [
+        {
+          "type": "damage_reduction",
+          "value": 0.08,
+          "when": [
+            "fire"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blast_shielding",
+      "name": "Blast Shielding",
+      "description": "Take 8% less explosion damage per rank.",
+      "icon": "minecraft:obsidian",
+      "x": 4,
+      "y": 1,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "bigger_boom"
+      ],
+      "effects": [
+        {
+          "type": "damage_reduction",
+          "value": 0.08,
+          "when": [
+            "explosive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorch",
+      "name": "Scorch",
+      "description": "+8% gun damage per rank against burning targets, whatever the weapon.",
+      "icon": "minecraft:campfire",
+      "x": 1,
+      "y": 2,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "napalm",
+        "fireproof"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.08,
+          "when": [
+            "gun",
+            "target_burning"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_lifter",
+      "name": "Heavy Lifter",
+      "description": "+4% movement speed per rank while holding a heavy weapon or flamethrower.",
+      "icon": "minecraft:anvil",
+      "x": 3,
+      "y": 2,
+      "max_rank": 2,
+      "cost": 1,
+      "requires": [
+        "blast_shielding"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "value": 0.04,
+          "operation": "add_multiplied_base",
+          "when_any": [
+            "heavy",
+            "flamethrower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incendiary_payload",
+      "name": "Incendiary Payload",
+      "description": "Explosives also count as fire, so fire skills boost them too.",
+      "icon": "scguns:fire_grenade_round",
+      "x": 2,
+      "y": 3,
+      "max_rank": 1,
+      "cost": 2,
+      "requires": [
+        "scorch",
+        "heavy_lifter"
+      ],
+      "tree_points": 8,
+      "effects": [
+        {
+          "type": "grant_keywords",
+          "grant": [
+            "fire"
+          ],
+          "when": [
+            "explosive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shrapnel",
+      "name": "Shrapnel",
+      "description": "+1 damage per explosive hit per rank.",
+      "icon": "minecraft:iron_nugget",
+      "x": 4,
+      "y": 3,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "heavy_lifter"
+      ],
+      "effects": [
+        {
+          "type": "damage_flat",
+          "value": 1.0,
+          "when": [
+            "explosive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inferno",
+      "name": "Inferno",
+      "description": "+20% fire damage; fire hits have a 20% chance to slow.",
+      "icon": "scguns:blasphemy",
+      "x": 2,
+      "y": 5,
+      "max_rank": 1,
+      "cost": 2,
+      "requires": [
+        "incendiary_payload"
+      ],
+      "tree_points": 12,
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.2,
+          "when": [
+            "fire"
+          ]
+        },
+        {
+          "type": "apply_effect",
+          "effect": "minecraft:slowness",
+          "chance": 0.2,
+          "duration": 40,
+          "amplifier": 0,
+          "when": [
+            "fire"
+          ]
+        }
+      ]
+    }
+  ]
+}

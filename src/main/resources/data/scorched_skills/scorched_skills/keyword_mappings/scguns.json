@@ -1,0 +1,36 @@
+{
+  "weapon_types": {
+    "flamethrower": ["fire"],
+    "plasma": ["energy"],
+    "laser": ["energy"],
+    "shock": ["energy", "shock"],
+    "heavy": ["explosive"]
+  },
+  "items": {
+    "scguns:blaze_fuel": ["fire"],
+    "scguns:fire_grenade_round": ["fire", "explosive"],
+    "scguns:he_grenade_round": ["explosive"],
+    "scguns:bouncy_grenade_round": ["explosive"],
+    "scguns:gas_grenade_round": ["explosive", "toxic"],
+    "scguns:rocket": ["explosive"],
+    "scguns:microjet": ["explosive"],
+    "scguns:energy_cell": ["energy"],
+    "scguns:energy_core": ["energy"],
+    "scguns:shock_cell": ["energy", "shock"],
+    "scguns:sculk_cell": ["energy", "sculk"],
+    "scguns:shotgun_shell": ["shell"],
+    "scguns:bearpack_shell": ["shell"],
+    "scguns:grapeshot": ["shell"],
+    "scguns:buckshot": ["shell"],
+    "scguns:nitro_buckshot": ["shell", "explosive"],
+    "scguns:powder_and_ball": ["black_powder"],
+    "scguns:syringe": ["toxic"],
+    "scguns:needle": ["toxic"],
+    "scguns:frog_dart": ["toxic"]
+  },
+  "advantages": {
+    "fire": ["fire"],
+    "wither": ["wither"],
+    "water": ["water"]
+  }
+}
