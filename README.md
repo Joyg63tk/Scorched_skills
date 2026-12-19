@@ -38,7 +38,7 @@ Keywords come from:
 | Ammo | `ammo:<item>` (e.g. `ammo:shotgun_shell`) |
 | Projectile advantage | `advantage:<name>` (e.g. `advantage:undead`) |
 | Damage | `bullet`, `projectile`, `explosive`, `fire`, `melee` |
-| Situation | `close_range` (6 blocks or less), `long_range` (30+), `target_burning`, `target_undead`, `low_health` (you're under 35%) |
+| Situation | `aiming` / `hip_fire` (stance when the shot was fired), `close_range` (6 blocks or less), `long_range` (30+), `target_burning`, `target_undead`, `low_health` (you're under 35%) |
 | `keyword_mappings` data | extras such as `fire` for blaze fuel and flamethrowers, `energy` for energy cells and lasers, `explosive` for rockets and grenades |
 | Skills | `grant_keywords` effects |
 
@@ -103,4 +103,5 @@ this class) and `innate_description`. Extra keyword sources go in
 ## Building
 
 Needs Java 21. Put a Scorched Guns 1.21.1 jar into `libs/` (or set `scguns_modrinth_version` in
-`gradle.properties`) and run `./gradlew build`. The jar ends up in `build/libs/`.
+`gradle.properties`). Framework, which holds Scorched Guns' aiming flag, comes from CurseMaven unless a
+`framework*.jar` is also in `libs/`. and run `./gradlew build`. The jar ends up in `build/libs/`.

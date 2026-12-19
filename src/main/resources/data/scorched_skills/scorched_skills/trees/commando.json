@@ -41,6 +41,34 @@
       ]
     },
     {
+      "id": "spray_and_pray",
+      "name": "Spray and Pray",
+      "description": "-6% spread per rank with SMGs and LMGs while firing from the hip.",
+      "icon": "minecraft:dispenser",
+      "x": 4,
+      "y": 0,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "trigger_discipline"
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "scguns:spread_multiplier",
+          "value": -0.06,
+          "operation": "add_multiplied_base",
+          "when": [
+            "hip_fire"
+          ],
+          "when_any": [
+            "smg",
+            "lmg"
+          ]
+        }
+      ]
+    },
+    {
       "id": "spray_control",
       "name": "Spray Control",
       "description": "-5% spread with SMGs and LMGs per rank.",

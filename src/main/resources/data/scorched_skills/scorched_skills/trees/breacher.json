@@ -38,6 +38,29 @@
       ]
     },
     {
+      "id": "hip_shooter",
+      "name": "Hip Shooter",
+      "description": "+4% shotgun damage per rank when firing from the hip.",
+      "icon": "minecraft:leather_leggings",
+      "x": 4,
+      "y": 0,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "buckshot_training"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.04,
+          "when": [
+            "shotgun",
+            "hip_fire"
+          ]
+        }
+      ]
+    },
+    {
       "id": "pump_action",
       "name": "Pump Action",
       "description": "+8% reload speed with shotguns per rank.",

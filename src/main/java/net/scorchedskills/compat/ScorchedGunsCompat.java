@@ -10,8 +10,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.keyword.KeywordMappings;
+import net.minecraft.world.entity.Entity;
 import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
+import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
 
 import java.util.Set;
@@ -41,6 +43,35 @@ public final class ScorchedGunsCompat {
             return isGun(held) ? held : ItemStack.EMPTY;
         }
         return ItemStack.EMPTY;
+    }
+
+    /** Persistent-data tag on a fired projectile: whether its shooter was aiming down sights when it spawned. */
+    public static final String AIMED_TAG = "scorched_skills:aimed";
+
+    /** Whether the player is aiming down sights right now (synced by Scorched Guns). */
+    public static boolean isAiming(Player player) {
+        Boolean aiming = ModSyncedDataKeys.AIMING.getValue(player);
+        return aiming != null && aiming;
+    }
+
+    /** Called when a projectile spawns: remember whether its player shooter was aiming at that moment. */
+    public static void recordAimOnSpawn(Entity entity) {
+        if (entity instanceof ProjectileEntity projectile && projectile.getShooter() instanceof Player shooter) {
+            projectile.getPersistentData().putBoolean(AIMED_TAG, isAiming(shooter));
+        }
+    }
+
+    /**
+     * Whether this hit was fired while aiming. Bullets use the stance recorded when they were fired,
+     * since the shooter may have stopped aiming while the bullet was in flight; beams and melee use
+     * the current stance.
+     */
+    public static boolean wasAimed(DamageSource source, Player shooter) {
+        if (source.getDirectEntity() instanceof ProjectileEntity projectile
+                && projectile.getPersistentData().contains(AIMED_TAG)) {
+            return projectile.getPersistentData().getBoolean(AIMED_TAG);
+        }
+        return isAiming(shooter);
     }
 
     public static boolean isProjectile(DamageSource source) {

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
@@ -107,6 +108,13 @@ public final class CombatEvents {
         if (reduction > 0) {
             reduction = Math.min(reduction, SkillsConfig.MAX_DAMAGE_REDUCTION.get());
             event.setAmount(event.getAmount() * (float) (1.0 - reduction));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && !event.loadedFromDisk()) {
+            ScorchedGunsCompat.recordAimOnSpawn(event.getEntity());
         }
     }
 

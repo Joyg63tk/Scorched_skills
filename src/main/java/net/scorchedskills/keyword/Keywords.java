@@ -19,7 +19,7 @@ import java.util.Set;
  * <ol>
  *   <li>the gun (weapon type, gun id, ammo, advantage) and data-driven keyword_mappings;</li>
  *   <li>the damage itself (bullet, projectile, explosive, fire, melee);</li>
- *   <li>the situation (close_range, long_range, target_burning, target_undead, low_health);</li>
+ *   <li>the situation (aiming or hip_fire, close_range, long_range, target_burning, target_undead, low_health);</li>
  *   <li>the player's own grant_keywords skills, applied until nothing new is added.</li>
  * </ol>
  * Skills then match on the final set, so a skill that gives shotguns "fire" makes every fire skill
@@ -32,6 +32,7 @@ public final class Keywords {
     public static Set<String> forHeld(Player player, ItemStack stack, List<PlayerSkills.ActiveEffect> effects) {
         Set<String> out = new HashSet<>();
         ScorchedGunsCompat.addWeaponKeywords(stack, out);
+        out.add(ScorchedGunsCompat.isAiming(player) ? "aiming" : "hip_fire");
         if (player.getHealth() <= player.getMaxHealth() * 0.35f) out.add("low_health");
         applyGrants(out, effects);
         return out;
@@ -45,6 +46,9 @@ public final class Keywords {
         ScorchedGunsCompat.addWeaponKeywords(weapon, out);
         addDamageKeywords(source, out);
         if (ScorchedGunsCompat.isProjectile(source)) out.add("projectile");
+        if (!source.is(ScorchedGunsCompat.MELEE)) {
+            out.add(ScorchedGunsCompat.wasAimed(source, attacker) ? "aiming" : "hip_fire");
+        }
 
         double dist = attacker.distanceTo(target);
         if (dist <= 6.0) out.add("close_range");

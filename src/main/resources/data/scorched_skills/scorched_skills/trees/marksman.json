@@ -41,6 +41,32 @@
       ]
     },
     {
+      "id": "scope_in",
+      "name": "Scope In",
+      "description": "+4% rifle and sniper damage per rank while aiming down sights.",
+      "icon": "minecraft:spyglass",
+      "x": 4,
+      "y": 0,
+      "max_rank": 3,
+      "cost": 1,
+      "requires": [
+        "rifling"
+      ],
+      "effects": [
+        {
+          "type": "damage_percent",
+          "value": 0.04,
+          "when": [
+            "aiming"
+          ],
+          "when_any": [
+            "rifle",
+            "sniper"
+          ]
+        }
+      ]
+    },
+    {
       "id": "breath_control",
       "name": "Breath Control",
       "description": "-6% spread with rifles and snipers per rank.",
