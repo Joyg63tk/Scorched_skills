@@ -87,7 +87,7 @@ replace any specialization. Example node:
 | `damage_reduction` | `value` | reduces **incoming** damage whose keywords match (`any`, `bullet`, `projectile`, `explosive`, `fire`, `melee`, `fall`) |
 | `attribute` | `attribute`, `value`, `operation` | attribute bonus while holding a gun that matches (always, if no condition). Works with `scguns:reload_speed`, `scguns:spread_multiplier`, `minecraft:generic.movement_speed`, etc. |
 | `enchantment` | `enchantment`, `level` | adds enchantment levels to the held gun while its keywords match. Adds to the level the gun already has, up to the normal maximum + 2 (server config `maxEnchantOverLimit`). The gun itself is never changed. Only works on guns the enchantment supports; target keywords can't be used here |
-| `dual_wield` | none | lets the player hold a matching gun in each hand; every shot switches hands. Guns that fire in bursts, beams or after a charge-up can't be paired |
+| `dual_wield` | none | lets the player hold a matching gun in each hand. Left click fires the left gun and right click the right one, so a pair can't aim down sights. The reload key reloads the main-hand gun, or the off-hand one if the main gun is full or out of ammo; firing the main gun stops an off-hand reload. Right click still opens doors, chests and trades unless sneaking. Guns that fire in bursts, beams or after a charge-up can't be paired |
 | `grant_keywords` | `grant` | adds keywords to matching hits and held guns |
 
 Each tree file also has `name`, `description`, `icon`, `color` and `order` (its place on screen, lowest on the

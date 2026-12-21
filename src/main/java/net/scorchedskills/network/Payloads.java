@@ -69,6 +69,25 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Client to server: reload the off-hand gun while dual wielding. */
+    public record ReloadOffHand() implements CustomPacketPayload {
+        public static final Type<ReloadOffHand> TYPE = new Type<>(ScorchedSkills.id("reload_off_hand"));
+        public static final StreamCodec<ByteBuf, ReloadOffHand> STREAM_CODEC = StreamCodec.unit(new ReloadOffHand());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: the off-hand reload started or ended. */
+    public record OffHandReloading(boolean reloading) implements CustomPacketPayload {
+        public static final Type<OffHandReloading> TYPE = new Type<>(ScorchedSkills.id("off_hand_reloading"));
+        public static final StreamCodec<ByteBuf, OffHandReloading> STREAM_CODEC =
+                ByteBufCodecs.BOOL.map(OffHandReloading::new, OffHandReloading::reloading);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: refund all points (costs vanilla XP levels per config). */
     public record Reset() implements CustomPacketPayload {
         public static final Type<Reset> TYPE = new Type<>(ScorchedSkills.id("reset"));

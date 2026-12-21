@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -14,14 +15,19 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -32,15 +38,19 @@ import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import software.bernie.geckolib.animatable.GeoItem;
+import top.ribs.scguns.client.KeyBinds;
+import top.ribs.scguns.client.handler.AimingHandler;
 import top.ribs.scguns.common.Gun;
+import top.ribs.scguns.init.ModSyncedDataKeys;
+import top.ribs.scguns.item.GunItem;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Drives a real client with real key presses: makes a flat world, clicks with a gun in each hand without and with
- * the Akimbo talent, checks which gun lost ammo after every click, and saves frames for a GIF.
+ * Drives a real client with real key presses: makes a flat world, left and right clicks with a gun in each hand
+ * without and with the Akimbo talent, checks which gun lost ammo after every click, and saves frames for a GIF.
  * Only runs under: gradlew runDualWieldDemo
  */
 @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT)
@@ -107,22 +117,71 @@ public final class DualWieldDemo {
         }));
         // Without the talent only the main hand fires.
         then(40, () -> checkAmmo("holding two pistols", AMMO, AMMO));
-        click();
-        click();
-        then(6, () -> checkAmmo("2 clicks without the talent", AMMO - 2, AMMO));
+        click(true);
+        click(true);
+        click(false);
+        then(6, () -> checkAmmo("2 left clicks and a right without the talent", AMMO - 2, AMMO));
 
         pair("defender_pistol", "defender_pistol", "pistols");
         pair("sequoia", "sequoia", "magnums");
         pair("greaser_smg", "greaser_smg", "smgs");
         pair("m22_waltz", "defender_pistol", "mixed");
-        // An SMG pair fires for as long as the button is held.
+        // Right click still works a lever, unless sneaking.
+        then(5, () -> server(p -> {
+            give(p, "defender_pistol", "defender_pistol");
+            p.serverLevel().setBlockAndUpdate(lever(p).below(), Blocks.STONE.defaultBlockState());
+            p.serverLevel().setBlockAndUpdate(lever(p), Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR));
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), 0f, 13f);
+        }));
+        then(20, () -> expect("looking at the lever", Minecraft.getInstance().hitResult instanceof BlockHitResult h
+                && Minecraft.getInstance().level.getBlockState(h.getBlockPos()).is(Blocks.LEVER)));
+        click(false);
+        then(6, () -> {
+            checkAmmo("right click on a lever", AMMO, AMMO);
+            LocalPlayer p = Minecraft.getInstance().player;
+            expect("lever flipped", p.level().getBlockState(lever(p)).getValue(LeverBlock.POWERED));
+        });
+        then(1, () -> server(p -> {
+            p.serverLevel().setBlockAndUpdate(lever(p), Blocks.AIR.defaultBlockState());
+            p.serverLevel().setBlockAndUpdate(lever(p).below(), Blocks.AIR.defaultBlockState());
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), 0f, 0f);
+            give(p, "defender_pistol", "greaser_smg");
+            CustomData.update(DataComponents.CUSTOM_DATA, p.getOffhandItem(), tag -> tag.putInt("AmmoCount", 0));
+        }));
+        // An empty left gun only clicks: nothing else fires or reloads.
+        then(30, () -> {});
+        click(true);
+        then(6, () -> checkAmmo("left click with an empty left gun", AMMO, 0));
+        // Reload with a full right gun fills the left one, and the right one still reloads first when it can.
+        then(5, () -> server(p -> {
+            give(p, "defender_pistol", "defender_pistol");
+            setAmmo(p.getMainHandItem(), 12);
+            setAmmo(p.getOffhandItem(), 1);
+            ItemStack gun = p.getMainHandItem();
+            p.getInventory().add(new ItemStack(Gun.getSelectedProjectileItem(gun, ((GunItem) gun.getItem()).getModifiedGun(gun)), 40));
+        }));
+        then(35, () -> record("reload"));
+        click(true);
+        then(12, () -> checkAmmo("left gun emptied", 12, 0));
+        pressReload();
+        then(20, () -> checkAmmo("halfway through the left reload", 12, 0));
+        then(45, () -> {
+            checkAmmo("reload with a full right gun", 12, 12);
+            expect("reload took 12 rounds", rounds() == 28);
+        });
+        click(true);
+        click(false);
+        then(12, () -> { checkAmmo("both fire after the reload", 11, 11); record(null); });
+        pressReload();
+        then(80, () -> checkAmmo("reload with a right gun that is not full", 12, 11));
+        // Both buttons held at once.
         then(5, () -> server(p -> give(p, "greaser_smg", "greaser_smg")));
-        then(35, () -> { record("smgs_held"); hold(true); });
-        then(16, () -> hold(false));
+        then(35, () -> { record("smgs_held"); hold(true, true); hold(false, true); });
+        then(16, () -> { hold(true, false); hold(false, false); });
         then(14, () -> {
             record(null);
             int main = ammo(InteractionHand.MAIN_HAND), off = ammo(InteractionHand.OFF_HAND);
-            expect("held trigger drains both (" + main + ", " + off + ")", main < AMMO && off < AMMO && Math.abs(main - off) <= 1);
+            expect("both buttons held drain both (" + main + ", " + off + ")", main < AMMO - 1 && off < AMMO - 1);
         });
         then(5, () -> {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
@@ -143,10 +202,16 @@ public final class DualWieldDemo {
                     || GeoItem.getId(p.getMainHandItem()) != GeoItem.getId(p.getOffhandItem()));
             record(name);
         });
-        for (int i = 1; i <= 6; i++) {
-            int n = i;
-            click();
-            then(9, () -> checkAmmo(name + " click " + n, AMMO - (n + 1) / 2, AMMO - n / 2));
+        // Right, left, then twice each: the button picks the gun, not the order.
+        int m = AMMO, o = AMMO;
+        for (char side : "RLRRLL".toCharArray()) {
+            click(side == 'L');
+            if (side == 'L') o--;
+            else m--;
+            int mainLeft = m, offLeft = o;
+            then(3, () -> expect(name + " not aiming", !ModSyncedDataKeys.AIMING.getValue(Minecraft.getInstance().player)
+                    && AimingHandler.get().getNormalisedAdsProgress() == 0));
+            then(9, () -> checkAmmo(name + " " + side + " click", mainLeft, offLeft));
         }
         then(12, () -> record(null));
     }
@@ -166,16 +231,42 @@ public final class DualWieldDemo {
         STEPS.add(new Step(wait, run));
     }
 
-    /** Presses the attack key the way the mouse handler does, and lets go the next tick. */
-    private static void click() {
-        then(2, () -> hold(true));
-        then(0, () -> hold(false));
+    /** Presses a mouse button the way the mouse handler does, and lets go the next tick. */
+    private static void click(boolean left) {
+        then(2, () -> hold(left, true));
+        then(0, () -> hold(left, false));
     }
 
-    private static void hold(boolean down) {
-        InputConstants.Key key = Minecraft.getInstance().options.keyAttack.getKey();
+    private static void hold(boolean left, boolean down) {
+        var options = Minecraft.getInstance().options;
+        InputConstants.Key key = (left ? options.keyAttack : options.keyUse).getKey();
         KeyMapping.set(key, down);
         if (down) KeyMapping.click(key);
+    }
+
+    /** Goes through the keyboard handler, since Scorched Guns listens for the key event. */
+    private static void pressReload() {
+        then(2, () -> key(1));
+        then(1, () -> key(0));
+    }
+
+    private static void key(int action) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), KeyBinds.KEY_RELOAD.getKey().getValue(), 0, action, 0);
+    }
+
+    private static int rounds() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        ItemStack gun = p.getMainHandItem();
+        return p.getInventory().countItem(Gun.getSelectedProjectileItem(gun, ((GunItem) gun.getItem()).getModifiedGun(gun)));
+    }
+
+    private static void setAmmo(ItemStack gun, int ammo) {
+        CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putInt("AmmoCount", ammo));
+    }
+
+    private static BlockPos lever(Player p) {
+        return p.blockPosition().offset(0, 1, 2);
     }
 
     private static void server(java.util.function.Consumer<ServerPlayer> action) {

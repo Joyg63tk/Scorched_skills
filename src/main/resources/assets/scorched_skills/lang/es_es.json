@@ -138,7 +138,7 @@
   "skill.scorched_skills.precision.long_shot.name": "Tiro largo",
   "skill.scorched_skills.precision.long_shot.desc": "+6 % de daño con {gun|armas de fuego} por rango a {long_range|larga distancia}.",
   "skill.scorched_skills.precision.akimbo.name": "Akimbo",
-  "skill.scorched_skills.precision.akimbo.desc": "Lleva una {pistol|pistola}, {magnum|magnum} o {smg|subfusil} en cada mano. Cada disparo alterna entre las dos armas.",
+  "skill.scorched_skills.precision.akimbo.desc": "Lleva una {pistol|pistola}, {magnum|magnum} o {smg|subfusil} en cada mano. El clic izquierdo dispara la izquierda y el derecho, la derecha. No puedes apuntar con la mira. Al recargar se llena primero la derecha y luego la izquierda.",
   "skill.scorched_skills.precision.silver_bullets.name": "Balas de plata",
   "skill.scorched_skills.precision.silver_bullets.desc": "+6 % de daño con {rifle|rifles} y armas de {sniper|francotirador} por rango contra {target_undead|no muertos}.",
   "skill.scorched_skills.precision.called_shot.name": "Tiro anunciado",

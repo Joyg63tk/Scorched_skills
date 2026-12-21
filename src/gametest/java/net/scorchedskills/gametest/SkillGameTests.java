@@ -25,6 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.dualwield.DualWield;
+import net.scorchedskills.dualwield.OffHandReload;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
@@ -39,6 +40,7 @@ import top.ribs.scguns.entity.projectile.ProjectileEntity;
 import top.ribs.scguns.init.ModEnchantments;
 import top.ribs.scguns.item.GunItem;
 import top.ribs.scguns.network.message.C2SMessageShoot;
+import top.ribs.scguns.util.GunModifierHelper;
 
 import java.util.HashSet;
 import java.util.List;
@@ -119,8 +121,43 @@ public final class SkillGameTests {
         t.succeed();
     }
 
-    @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
+@GameTest(template = TEMPLATE, templateNamespace = NS)
+public static void offHandReloadFillsOnlyTheOffHand(GameTestHelper t) {
+    // A magazine gun, and one loaded round by round. Both start with 6 rounds in the main hand.
+    for (String id : List.of("defender_pistol", "sequoia")) {
+        FakePlayer p = player(t, loaded(id));
+        ItemStack main = p.getMainHandItem(), off = loaded(id);
+        p.setItemInHand(InteractionHand.OFF_HAND, off);
+        CustomData.update(DataComponents.CUSTOM_DATA, off, tag -> tag.putInt("AmmoCount", 4));
+        Gun gun = ((GunItem) off.getItem()).getModifiedGun(off);
+        var round = Gun.getSelectedProjectileItem(off, gun);
+        int capacity = GunModifierHelper.getModifiedAmmoCapacity(off, gun);
+        p.getInventory().add(new ItemStack(round, 40));
+
+        OffHandReload.start(p);
+        t.assertFalse(OffHandReload.isReloading(p), id + " reloaded without the talent");
+        learn(p, "precision", "akimbo", 1);
+        OffHandReload.start(p);
+        t.assertTrue(OffHandReload.isReloading(p), id + " did not start reloading");
+        shoot(p, true);
+        same(t, Gun.getAmmoCount(off), 4, id + " fired while it was reloading");
+        shoot(p, false);
+        t.assertFalse(OffHandReload.isReloading(p), id + " kept reloading after a main-hand shot");
+
+        OffHandReload.start(p);
+        OffHandReload.tick(p);
+        same(t, Gun.getAmmoCount(off), 4, id + " reloaded at once");
+        for (int i = 0; i < 100; i++) OffHandReload.tick(p);
+        same(t, Gun.getAmmoCount(off), capacity, id + " off hand after the reload");
+        same(t, Gun.getAmmoCount(main), 5, id + " main hand after the reload");
+        same(t, p.getInventory().countItem(round), 40 - (capacity - 4), id + " rounds left");
+        t.assertFalse(OffHandReload.isReloading(p), id + " never finished");
+    }
+    t.succeed();
+}
+
+@GameTest(template = TEMPLATE, templateNamespace = NS)
+public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
         for (String other : List.of("combat_shotgun", "iron_spear", "rat_king_and_queen", "whizzbanger", "micina")) {
             FakePlayer p = player(t, loaded("defender_pistol"));
             p.setItemInHand(InteractionHand.OFF_HAND, loaded(other));

@@ -21,6 +21,7 @@ import top.ribs.scguns.entity.projectile.ProjectileEntity;
 import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
 import top.ribs.scguns.item.animated.AnimatedDualWieldGunItem;
+import top.ribs.scguns.util.GunModifierHelper;
 
 import java.util.Set;
 
@@ -54,6 +55,14 @@ public final class ScorchedGunsCompat {
     public static boolean hasShot(Player player, ItemStack stack) {
         if (stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage() - 1) return false;
         return player.isCreative() || (Gun.hasAmmo(stack) && Gun.canShoot(stack));
+    }
+
+    /** Whether this gun has room for more ammo and the player carries some that fits. */
+    public static boolean canReload(Player player, ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item)) return false;
+        Gun gun = item.getModifiedGun(stack);
+        return Gun.getAmmoCount(stack) < GunModifierHelper.getModifiedAmmoCapacity(stack, gun)
+                && !Gun.findReloadAmmo(player, stack, gun).stack().isEmpty();
     }
 
     /**

@@ -1,24 +1,48 @@
 package net.scorchedskills.mixin.client;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.scorchedskills.client.DualWieldClient;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import top.ribs.scguns.client.handler.ShootingHandler;
+import top.ribs.scguns.compat.PlayerReviveHelper;
 
-/** Alternates hands on each shot while dual wielding, with a cooldown per hand. */
+/** Gives each hand its own trigger and cooldown while dual wielding. */
 @Mixin(value = ShootingHandler.class, remap = false)
 public abstract class ShootingHandlerMixin {
-    @WrapMethod(method = "fire")
-    private void scorched_skills$alternate(Player player, ItemStack heldItem, Operation<Void> original) {
-        if (DualWieldClient.isActive()) DualWieldClient.fire(player, stack -> original.call(player, stack));
-        else original.call(player, heldItem);
+    @Shadow private boolean doEmptyClick;
+    @Shadow private int slot;
+
+    @Shadow public abstract void fire(Player player, ItemStack heldItem);
+    @Shadow private boolean isInGame() { throw new AssertionError(); }
+
+    /** Each hand has its own trigger while dual wielding. */
+    @Inject(method = "onPostClientTick", at = @At("HEAD"), cancellable = true)
+    private void scorched_skills$twoTriggers(ClientTickEvent.Post event, CallbackInfo ci) {
+        Player player = Minecraft.getInstance().player;
+        // Despite its name, isInGame is true when a screen is open or the window is not focused.
+        if (player == null || !DualWieldClient.isActive() || isInGame() || PlayerReviveHelper.isBleeding(player)) return;
+        ci.cancel();
+        if (!DualWieldClient.isTriggerDown()) doEmptyClick = true;
+        DualWieldClient.pullTriggers(player, gun -> fire(player, gun));
+        slot = player.getInventory().selected;
+    }
+
+    /** Tells the server the player is shooting for either trigger. */
+    @WrapOperation(method = "onHandleShooting", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z"))
+    private boolean scorched_skills$eitherTrigger(KeyMapping key, Operation<Boolean> original) {
+        return DualWieldClient.isActive() ? DualWieldClient.isTriggerDown() : original.call(key);
     }
 
     @WrapOperation(method = "fire", at = @At(value = "INVOKE",

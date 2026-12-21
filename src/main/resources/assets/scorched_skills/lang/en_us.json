@@ -138,7 +138,7 @@
   "skill.scorched_skills.precision.long_shot.name": "Long Shot",
   "skill.scorched_skills.precision.long_shot.desc": "+6% {gun|gun} damage per rank at {long_range|long range}.",
   "skill.scorched_skills.precision.akimbo.name": "Akimbo",
-  "skill.scorched_skills.precision.akimbo.desc": "Hold a {pistol|pistol}, {magnum|magnum} or {smg|SMG} in each hand. Every shot switches between the two.",
+  "skill.scorched_skills.precision.akimbo.desc": "Hold a {pistol|pistol}, {magnum|magnum} or {smg|SMG} in each hand. Left click fires the left one and right click the right one. You can't aim down sights. Reload fills the right gun first, then the left.",
   "skill.scorched_skills.precision.silver_bullets.name": "Silver Bullets",
   "skill.scorched_skills.precision.silver_bullets.desc": "+6% {rifle|rifle} and {sniper|sniper} damage per rank against {target_undead|undead}.",
   "skill.scorched_skills.precision.called_shot.name": "Called Shot",

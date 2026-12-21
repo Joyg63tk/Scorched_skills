@@ -26,7 +26,7 @@ public enum EffectType {
     ATTRIBUTE,
     /** Adds "level" levels of "enchantment" per rank to the held gun while its keywords match, without changing the item. */
     ENCHANTMENT,
-    /** Lets the player fire a gun in each hand, one after the other, while the keywords of both guns match. */
+    /** Lets the player fire a gun in each hand, one per mouse button, while the keywords of both guns match. */
     DUAL_WIELD;
 
     public static EffectType parse(String s) {

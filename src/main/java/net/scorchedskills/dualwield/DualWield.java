@@ -54,12 +54,15 @@ public final class DualWield {
         else OFF_HAND_NEXT.remove(player);
     }
 
-    /** Runs a server-side shot from the hand the client chose, or the main hand if the player may not dual wield. */
+    /** Runs a server-side shot from the hand the client chose, or the main hand if the player may not dual wield.
+     * The off hand can't fire while it reloads, and firing the main hand stops that reload. */
     public static void fireOnServer(ServerPlayer player, Runnable shot) {
         if (!OFF_HAND_NEXT.remove(player) || !canDualWield(player, PlayerSkills.get(player), SkillTrees.SERVER)) {
+            OffHandReload.stop(player);
             shot.run();
             return;
         }
+        if (OffHandReload.isReloading(player)) return;
         firingOffHand = true;
         try {
             withHandsSwapped(player, shot);
