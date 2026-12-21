@@ -29,8 +29,10 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.network.Payloads;
 import net.scorchedskills.skill.SkillTrees;
+import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.event.GunFireEvent;
 import top.ribs.scguns.init.ModSyncedDataKeys;
+import top.ribs.scguns.item.GunItem;
 
 import java.util.function.Consumer;
 
@@ -54,6 +56,8 @@ public final class DualWieldClient {
     private static final int[] start = {-100, -100};
     private static final int[] end = {-100, -100};
     private static boolean offHandReloading;
+    /** Rounds carried for the off-hand gun, counted once a tick for the ammo counter. */
+    private static int offHandReserve;
     /** How far the off-hand gun is lowered while either one reloads, 0 to 1. */
     private static float lowered, prevLowered;
     private static boolean drawingOffHand;
@@ -80,6 +84,10 @@ public final class DualWieldClient {
             offHandReloading = false;
             leftClicked = false;
             rightClick = RightClick.NONE;
+        }
+        if (active) {
+            ItemStack off = p.getOffhandItem();
+            offHandReserve = Gun.getReserveAmmoCount(p, off, ((GunItem) off.getItem()).getModifiedGun(off));
         }
         prevLowered = lowered;
         boolean reloading = offHandReloading || p != null && ModSyncedDataKeys.RELOADING.getValue(p);
@@ -171,6 +179,14 @@ public final class DualWieldClient {
         if (ScorchedGunsCompat.canReload(p, p.getMainHandItem())) return false;
         if (!offHandReloading) PacketDistributor.sendToServer(new Payloads.ReloadOffHand());
         return true;
+    }
+
+    public static boolean isOffHandReloading() {
+        return offHandReloading;
+    }
+
+    public static int offHandReserve() {
+        return offHandReserve;
     }
 
     public static void setOffHandReloading(boolean value) {

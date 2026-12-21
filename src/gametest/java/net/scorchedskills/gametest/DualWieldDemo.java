@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -116,7 +117,8 @@ public final class DualWieldDemo {
             give(p, "defender_pistol", "defender_pistol");
         }));
         // Without the talent only the main hand fires.
-        then(40, () -> checkAmmo("holding two pistols", AMMO, AMMO));
+        then(40, () -> { checkAmmo("holding two pistols", AMMO, AMMO); record("no_talent"); });
+        then(3, () -> record(null));
         click(true);
         click(true);
         click(false);
@@ -174,6 +176,14 @@ public final class DualWieldDemo {
         then(12, () -> { checkAmmo("both fire after the reload", 11, 11); record(null); });
         pressReload();
         then(80, () -> checkAmmo("reload with a right gun that is not full", 12, 11));
+        // The left ammo counter moves up to clear the exosuit status text.
+        then(1, () -> server(p -> p.setItemSlot(EquipmentSlot.CHEST,
+                new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "exo_suit_chestplate"))))));
+        then(10, () -> {
+            expect("wearing an exosuit", !Minecraft.getInstance().player.getItemBySlot(EquipmentSlot.CHEST).isEmpty());
+            record("exosuit");
+        });
+        then(3, () -> { record(null); server(p -> p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY)); });
         // Both buttons held at once.
         then(5, () -> server(p -> give(p, "greaser_smg", "greaser_smg")));
         then(35, () -> { record("smgs_held"); hold(true, true); hold(false, true); });
