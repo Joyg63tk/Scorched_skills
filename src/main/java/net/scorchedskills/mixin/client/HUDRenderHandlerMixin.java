@@ -14,7 +14,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import top.ribs.scguns.client.handler.HUDRenderHandler;
 import top.ribs.scguns.common.Gun;
@@ -24,13 +26,10 @@ import top.ribs.scguns.util.GunModifierHelper;
 /** While dual wielding, mirrors the ammo counter to the left of the hotbar for the off-hand gun. */
 @Mixin(value = HUDRenderHandler.class, remap = false)
 public abstract class HUDRenderHandlerMixin {
-    @Shadow private static int cachedScreenWidth;
-    @Shadow private static int cachedScreenHeight;
-    @Shadow private static boolean cachedHasCreativeBox;
+    /** Chat always ends this far above the bottom of the screen, whatever the GUI or chat scale. */
+    @Unique private static final int CHAT_BOTTOM = 40;
 
-    @Shadow private static boolean hasAnyExoSuitPiece(Player player) {
-        throw new AssertionError();
-    }
+    @Shadow private static boolean cachedHasCreativeBox;
 
     @Shadow private static void renderAmmoTypeTexture(ItemStack ammo, int x, int y, GuiGraphics graphics, Minecraft mc) {
         throw new AssertionError();
@@ -48,20 +47,32 @@ public abstract class HUDRenderHandlerMixin {
         String count = creative ? "∞ / ∞" : ammo + " / " + GunModifierHelper.getModifiedAmmoCapacity(stack, gun);
         String left = creative || cachedHasCreativeBox ? "∞" : String.valueOf(reserve);
 
-        // Same distances from the left edge as the original has from the right.
-        int right = cachedScreenWidth - (int) (cachedScreenWidth * 0.88), y = (int) (cachedScreenHeight * 0.8);
-        right = Math.max(right, mc.font.width(Component.literal(count).withStyle(ChatFormatting.BOLD)) + 2);
-        // The exosuit status lines start 60 pixels from the bottom of this corner.
-        if (hasAnyExoSuitPiece(player)) y = Math.min(y, cachedScreenHeight - 82);
+        // As far from the left edge as the original is from the right, in the strip between chat and the bottom.
+        int width = graphics.guiWidth(), y = graphics.guiHeight() - CHAT_BOTTOM + 12;
+        int textWidth = mc.font.width(Component.literal(count).withStyle(ChatFormatting.BOLD));
+        int right = Math.max(width - (int) (width * 0.88), textWidth + 2);
+        boolean reloading = DualWieldClient.isOffHandReloading();
+        // With no room beside the off-hand slot, squeeze in above it, where only two lines fit.
+        boolean narrow = right + 20 > width / 2 - 122;
+        if (narrow) y = graphics.guiHeight() - CHAT_BOTTOM;
+
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        if (DualWieldClient.isOffHandReloading()) {
-            graphics.drawString(mc.font, "Reloading...", Math.max(2, right - mc.font.width("Reloading...")), y - 10, 0xFFFF55);
+        if (reloading) {
+            graphics.drawString(mc.font, "Reloading...", Math.max(2, right - mc.font.width("Reloading...")), narrow ? y : y - 10, 0xFFFF55);
         }
-        scorched_skills$rightAligned(graphics, mc.font, count, right, y, ammo > 0 || creative ? 0xFFFFFF : 0xFF5555);
+        if (!reloading || !narrow) {
+            scorched_skills$rightAligned(graphics, mc.font, count, right, y, ammo > 0 || creative ? 0xFFFFFF : 0xFF5555);
+            renderAmmoTypeTexture(new ItemStack(Gun.getDisplayProjectile(stack, gun).getItem()), right + 4, y, graphics, mc);
+        }
         scorched_skills$rightAligned(graphics, mc.font, left, right, y + 10, reserve <= 0 && !Gun.hasUnlimitedReloads(stack) ? 0x555555 : 0xAAAAAA);
-        renderAmmoTypeTexture(new ItemStack(Gun.getDisplayProjectile(stack, gun).getItem()), right + 4, y, graphics, mc);
         RenderSystem.disableBlend();
+    }
+
+    /** The exosuit status text starts 60 pixels up and can reach down into the counter, so lift it clear. */
+    @ModifyConstant(method = "renderExoSuitStatusHUD", constant = @Constant(intValue = 60))
+    private static int scorched_skills$liftExoSuitText(int offset) {
+        return DualWieldClient.isActive() ? offset + 20 : offset;
     }
 
     @Unique

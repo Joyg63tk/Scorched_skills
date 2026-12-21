@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -35,6 +36,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.client.DualWieldClient;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -176,14 +178,29 @@ public final class DualWieldDemo {
         then(12, () -> { checkAmmo("both fire after the reload", 11, 11); record(null); });
         pressReload();
         then(80, () -> checkAmmo("reload with a right gun that is not full", 12, 11));
-        // The left ammo counter moves up to clear the exosuit status text.
+        // The left ammo counter stays clear of a full chat and the exosuit text. The window is 480 pixels high, so
+        // these give the same layouts as GUI scales 1 to 4 on a 1080p screen, then the narrowest one Minecraft allows.
         then(1, () -> server(p -> p.setItemSlot(EquipmentSlot.CHEST,
                 new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "exo_suit_chestplate"))))));
-        then(10, () -> {
-            expect("wearing an exosuit", !Minecraft.getInstance().player.getItemBySlot(EquipmentSlot.CHEST).isEmpty());
-            record("exosuit");
+        double[] scales = {480 / 1080.0, 960 / 1080.0, 1440 / 1080.0, 1920 / 1080.0, 854 / 320.0};
+        for (int i = 0; i < scales.length; i++) {
+            double scale = scales[i];
+            String name = "scale_" + (i + 1);
+            then(1, () -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.getWindow().setGuiScale(scale);
+                for (int line = 0; line < 12; line++) mc.gui.getChat().addMessage(Component.literal("Chat line " + line + " that is long enough to reach across the left ammo counter"));
+            });
+            then(30, () -> record(name));
+            then(3, () -> { record(null); DualWieldClient.setOffHandReloading(true); });
+            then(6, () -> record(name + "_reloading"));
+            then(3, () -> { record(null); DualWieldClient.setOffHandReloading(false); });
+        }
+        then(1, () -> {
+            Minecraft.getInstance().resizeDisplay();
+            Minecraft.getInstance().gui.getChat().clearMessages(true);
+            server(p -> p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY));
         });
-        then(3, () -> { record(null); server(p -> p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY)); });
         // Both buttons held at once.
         then(5, () -> server(p -> give(p, "greaser_smg", "greaser_smg")));
         then(35, () -> { record("smgs_held"); hold(true, true); hold(false, true); });
