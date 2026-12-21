@@ -8,6 +8,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.client.ClientSkillData;
+import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.player.PlayerSkills;
@@ -19,7 +20,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("3");
+        PayloadRegistrar r = event.registrar("4");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
@@ -30,6 +31,9 @@ public final class ModNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> handleAllocate(p, ctx)));
         r.playToServer(Payloads.Reset.TYPE, Payloads.Reset.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> handleReset(ctx)));
+        r.playToServer(Payloads.SelectHand.TYPE, Payloads.SelectHand.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player) DualWield.selectHand(player, p.offHand());
+        }));
     }
 
     public static void syncTrees(ServerPlayer player) {

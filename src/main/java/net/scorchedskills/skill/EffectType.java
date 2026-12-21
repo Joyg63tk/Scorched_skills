@@ -25,7 +25,9 @@ public enum EffectType {
     /** Adds an attribute modifier while the held item's keywords match (or always, with no condition). */
     ATTRIBUTE,
     /** Adds "level" levels of "enchantment" per rank to the held gun while its keywords match, without changing the item. */
-    ENCHANTMENT;
+    ENCHANTMENT,
+    /** Lets the player fire a gun in each hand, one after the other, while the keywords of both guns match. */
+    DUAL_WIELD;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));

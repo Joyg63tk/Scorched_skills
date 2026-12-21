@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
@@ -23,6 +24,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
@@ -32,9 +34,11 @@ import net.scorchedskills.skill.SkillTree;
 import net.scorchedskills.skill.SkillTrees;
 import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.common.ProjectileManager;
+import top.ribs.scguns.common.network.ServerPlayHandler;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
 import top.ribs.scguns.init.ModEnchantments;
 import top.ribs.scguns.item.GunItem;
+import top.ribs.scguns.network.message.C2SMessageShoot;
 
 import java.util.HashSet;
 import java.util.List;
@@ -77,6 +81,59 @@ public final class SkillGameTests {
 
     private static void same(GameTestHelper t, int actual, int expected, String what) {
         t.assertTrue(actual == expected, what + ": expected " + expected + ", got " + actual);
+    }
+
+    private static ItemStack loaded(String id) {
+        ItemStack stack = gun(id);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("AmmoCount", 6));
+        return stack;
+    }
+
+    private static void shoot(FakePlayer p, boolean offHand) {
+        DualWield.selectHand(p, offHand);
+        ServerPlayHandler.handleShoot(new C2SMessageShoot(0f, 0f), p);
+    }
+
+    /** Both shots land in one tick, so this also checks that two of the same gun do not share a cooldown. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void dualWieldNeedsTheTalentAndFiresTheChosenHand(GameTestHelper t) {
+        ItemStack main = loaded("defender_pistol"), off = loaded("defender_pistol");
+        FakePlayer p = player(t, main);
+        p.setItemInHand(InteractionHand.OFF_HAND, off);
+        shoot(p, true);
+        same(t, Gun.getAmmoCount(main), 5, "main hand, asked for the off hand without the talent");
+        same(t, Gun.getAmmoCount(off), 6, "off hand without the talent");
+
+        FakePlayer dual = player(t, loaded("defender_pistol"));
+        dual.setItemInHand(InteractionHand.OFF_HAND, loaded("defender_pistol"));
+        main = dual.getMainHandItem();
+        off = dual.getOffhandItem();
+        learn(dual, "precision", "akimbo", 1);
+        shoot(dual, false);
+        shoot(dual, true);
+        same(t, Gun.getAmmoCount(main), 5, "main hand");
+        same(t, Gun.getAmmoCount(off), 5, "off hand");
+        t.assertTrue(dual.getMainHandItem() == main && dual.getOffhandItem() == off, "the guns did not end up back in their hands");
+        shoot(dual, true);
+        same(t, Gun.getAmmoCount(off), 5, "off hand fired again during its cooldown");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
+        for (String other : List.of("combat_shotgun", "iron_spear", "rat_king_and_queen", "whizzbanger", "micina")) {
+            FakePlayer p = player(t, loaded("defender_pistol"));
+            p.setItemInHand(InteractionHand.OFF_HAND, loaded(other));
+            learn(p, "precision", "akimbo", 1);
+            t.assertFalse(DualWield.canDualWield(p, PlayerSkills.get(p), SkillTrees.SERVER), "paired a pistol with " + other);
+        }
+        for (String other : List.of("sequoia", "greaser_smg", "mak_mkii")) {
+            FakePlayer p = player(t, loaded("defender_pistol"));
+            p.setItemInHand(InteractionHand.OFF_HAND, loaded(other));
+            learn(p, "precision", "akimbo", 1);
+            t.assertTrue(DualWield.canDualWield(p, PlayerSkills.get(p), SkillTrees.SERVER), "could not pair a pistol with " + other);
+        }
+        t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)

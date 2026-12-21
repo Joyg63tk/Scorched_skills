@@ -70,6 +70,12 @@
       ]
     },
     {
+      "id": "akimbo", "icon": "scguns:m22_waltz", "x": 1, "y": 3, "max_rank": 1, "cost": 2, "requires": ["hollow_point"], "tree_points": 6,
+      "effects": [
+        { "type": "dual_wield", "when_any": ["pistol", "magnum", "smg"] }
+      ]
+    },
+    {
       "id": "silver_bullets", "icon": "minecraft:iron_nugget", "x": 2, "y": 3, "max_rank": 3, "cost": 1, "requires": ["bolt_discipline"],
       "effects": [
         { "type": "damage_percent", "value": 0.06, "when": ["target_undead"], "when_any": ["rifle", "sniper"] }

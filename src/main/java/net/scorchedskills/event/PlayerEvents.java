@@ -19,6 +19,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.command.SkillCommands;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.scorchedskills.keyword.Keywords;
@@ -116,6 +117,7 @@ public final class PlayerEvents {
         Set<String> held = ScorchedGunsCompat.isGun(player.getMainHandItem())
                 ? Keywords.forHeld(player, player.getMainHandItem(), effects) : Set.of();
         LAST_HELD.put(player, player.getMainHandItem().getItem());
+        if (player instanceof ServerPlayer p) DualWield.separateAnimations(p);
         if (EnchantBonuses.refresh(player, effects, held) && player instanceof ServerPlayer p) ModNetwork.syncEnchantBonus(p);
 
         // Sum the wanted amount per (attribute, operation).

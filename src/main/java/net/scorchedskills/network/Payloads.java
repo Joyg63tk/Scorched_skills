@@ -59,6 +59,16 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Client to server: which hand the next shot comes from while dual wielding. Sent just before the shot. */
+    public record SelectHand(boolean offHand) implements CustomPacketPayload {
+        public static final Type<SelectHand> TYPE = new Type<>(ScorchedSkills.id("select_hand"));
+        public static final StreamCodec<ByteBuf, SelectHand> STREAM_CODEC =
+                ByteBufCodecs.BOOL.map(SelectHand::new, SelectHand::offHand);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: refund all points (costs vanilla XP levels per config). */
     public record Reset() implements CustomPacketPayload {
         public static final Type<Reset> TYPE = new Type<>(ScorchedSkills.id("reset"));

@@ -4,7 +4,16 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
-    "EnchantmentHelperMixin"
+    "EnchantmentHelperMixin",
+    "ServerPlayHandlerMixin"
+  ],
+  "client": [
+    "client.AnimatedGunItemMixin",
+    "client.AnimatedGunRendererMixin",
+    "client.GunMixin",
+    "client.GunRenderingHandlerMixin",
+    "client.RecoilHandlersMixin",
+    "client.ShootingHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
