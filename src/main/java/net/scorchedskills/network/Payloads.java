@@ -59,6 +59,15 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Client to server: the fire mode switch key was pressed. */
+    public record ToggleFireMode() implements CustomPacketPayload {
+        public static final Type<ToggleFireMode> TYPE = new Type<>(ScorchedSkills.id("toggle_fire_mode"));
+        public static final StreamCodec<ByteBuf, ToggleFireMode> STREAM_CODEC = StreamCodec.unit(new ToggleFireMode());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: refund all points (costs vanilla XP levels per config). */
     public record Reset() implements CustomPacketPayload {
         public static final Type<Reset> TYPE = new Type<>(ScorchedSkills.id("reset"));

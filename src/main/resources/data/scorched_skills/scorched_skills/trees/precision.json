@@ -24,7 +24,8 @@
     {
       "id": "fan_the_hammer", "icon": "minecraft:clock", "x": 0, "y": 1, "max_rank": 3, "cost": 1, "requires": ["quick_draw"],
       "effects": [
-        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when_any": ["pistol", "magnum"] }
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when_any": ["pistol", "magnum"] },
+        { "type": "fire_rate", "value": 0.08, "when_any": ["pistol", "magnum"] }
       ]
     },
     {
@@ -48,7 +49,8 @@
     {
       "id": "showdown", "icon": "minecraft:bell", "x": 0, "y": 2, "max_rank": 3, "cost": 1, "requires": ["fan_the_hammer"],
       "effects": [
-        { "type": "damage_percent", "value": 0.06, "when": ["close_range"], "when_any": ["pistol", "magnum"] }
+        { "type": "damage_percent", "value": 0.06, "when": ["close_range"], "when_any": ["pistol", "magnum"] },
+        { "type": "load_ammo", "trigger": "on_kill", "chance": 0.15, "value": 1, "when_any": ["pistol", "magnum"] }
       ]
     },
     {

@@ -80,14 +80,35 @@ replace any specialization. Example node:
 | `damage_percent` | `value` | +value damage multiplier (0.05 = +5%) |
 | `damage_flat` | `value` | +value damage per hit |
 | `crit` | `chance`, `multiplier` | chance to multiply the hit |
-| `ignite` | `chance`, `seconds` | chance to set the target on fire |
-| `apply_effect` | `effect`, `chance`, `duration` (ticks), `amplifier` | chance to apply a mob effect |
+| `ignite` | `chance`, `seconds` | chance to set the target on fire (a trigger effect, see below) |
+| `apply_effect` | `effect`, `chance`, `duration` (ticks), `amplifier` | chance to apply a mob effect (a trigger effect, see below) |
 | `knockback` | `value` | knocks the target back |
 | `lifesteal` | `value` | heals you for a fraction of damage dealt |
 | `damage_reduction` | `value` | reduces **incoming** damage whose keywords match (`any`, `bullet`, `projectile`, `explosive`, `fire`, `melee`, `fall`) |
 | `attribute` | `attribute`, `value`, `operation` | attribute bonus while holding a gun that matches (always, if no condition). Works with `scguns:reload_speed`, `scguns:spread_multiplier`, `minecraft:generic.movement_speed`, etc. |
 | `enchantment` | `enchantment`, `level` | adds enchantment levels to the held gun while its keywords match. Adds to the level the gun already has, up to the normal maximum + 2 (server config `maxEnchantOverLimit`). The gun itself is never changed. Only works on guns the enchantment supports; target keywords can't be used here |
 | `grant_keywords` | `grant` | adds keywords to matching hits and held guns |
+| `load_ammo` | `value` (rounds, default 1), `chance` | loads rounds into the held gun, up to its magazine size (a trigger effect, default `on_kill`). Energy guns get that many shots of charge instead; guns with infinite ammo get nothing. Only the gun that made the kill is loaded, and only while it is still in your hand |
+| `fire_rate` | `value` | the held gun fires `value` faster per rank (0.08 = 8%) while its keywords match. Capped by the server config `maxFireRateBonus` (default 1.0, twice as fast); no gun fires faster than once per tick. Scorched Guns counts the wait between shots in whole ticks, so the client carries the leftover from shot to shot (a 4-tick pistol at +24% waits 3, 3, 3, 3, 4, ...) |
+| `fire_mode` | `mode` (`automatic`) | semi-automatic guns whose keywords match fire for as long as the trigger is held. Burst, pulse and beam guns keep their own mode. Players switch between full auto and semi-auto with the Switch Fire Mode key (G by default); the gun itself is never changed |
+
+### Triggers
+
+`apply_effect`, `ignite` and `load_ammo` happen when their trigger does, each with `chance` per rank:
+
+| `trigger` | When | Keywords tested |
+|---|---|---|
+| `on_hit` (default for `apply_effect`, `ignite`) | a gun hit lands | the hit's |
+| `on_kill` (default for `load_ammo`) | a gun hit kills | the killing hit's |
+| `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
+
+`"target": "self"` puts `apply_effect` and `ignite` on you instead of the target; `on_kill` and `on_reload`
+always use `self` unless `on_kill` says `"target": "target"`. Example: *Fast Hands* gives you Speed after a
+reload:
+
+```json
+{ "type": "apply_effect", "trigger": "on_reload", "effect": "minecraft:speed", "chance": 0.2, "duration": 60, "when_any": ["smg", "lmg"] }
+```
 
 Each tree file also has `name`, `description`, `icon`, `color` and `order` (its place on screen, lowest on the
 left). Extra keyword sources go in

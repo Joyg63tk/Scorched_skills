@@ -16,6 +16,7 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue MAX_DAMAGE_REDUCTION;
     public static final ModConfigSpec.DoubleValue MAX_LIFESTEAL;
     public static final ModConfigSpec.IntValue MAX_ENCHANT_OVER_LIMIT;
+    public static final ModConfigSpec.DoubleValue MAX_FIRE_RATE_BONUS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -35,7 +36,8 @@ public final class SkillsConfig {
         b.push("balance");
         MAX_DAMAGE_REDUCTION = b.comment("Cap on total damage reduction from skills (0.6 = 60%).").defineInRange("maxDamageReduction", 0.6, 0.0, 1.0);
         MAX_LIFESTEAL = b.comment("Cap on total lifesteal from skills (0.25 = 25% of damage dealt).").defineInRange("maxLifesteal", 0.25, 0.0, 1.0);
-        MAX_ENCHANT_OVER_LIMIT = b.comment("How many levels past an enchantment's normal maximum talents can raise it.").defineInRange("maxEnchantOverLimit", 2, 0, 100);
+        MAX_ENCHANT_OVER_LIMIT = b.comment("How many levels past an enchantment's normal maximum talents can raise it.").defineInRange("maxEnchantOverLimit", 2, 0, 100);
+        MAX_FIRE_RATE_BONUS = b.comment("Cap on the fire rate bonus from skills (1.0 = twice as fast). Guns never fire faster than once per tick.").defineInRange("maxFireRateBonus", 1.0, 0.0, 10.0);
         b.pop();
         SPEC = b.build();
     }

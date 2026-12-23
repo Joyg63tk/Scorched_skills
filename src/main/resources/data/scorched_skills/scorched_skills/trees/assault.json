@@ -66,7 +66,8 @@
     {
       "id": "fast_hands", "icon": "minecraft:sugar", "x": 3, "y": 2, "max_rank": 3, "cost": 1, "requires": ["suppressive_fire"],
       "effects": [
-        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when_any": ["smg", "lmg"] }
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when_any": ["smg", "lmg"] },
+        { "type": "apply_effect", "trigger": "on_reload", "target": "self", "effect": "minecraft:speed", "chance": 0.2, "duration": 60, "amplifier": 0, "when_any": ["smg", "lmg"] }
       ]
     },
     {
@@ -79,7 +80,8 @@
     {
       "id": "adrenaline", "icon": "minecraft:golden_apple", "x": 2, "y": 3, "max_rank": 2, "cost": 1, "requires": ["spray_and_pray"],
       "effects": [
-        { "type": "damage_percent", "value": 0.08, "when": ["gun", "low_health"] }
+        { "type": "damage_percent", "value": 0.08, "when": ["gun", "low_health"] },
+        { "type": "apply_effect", "trigger": "on_hit", "target": "self", "effect": "minecraft:regeneration", "chance": 0.1, "duration": 40, "amplifier": 0, "when": ["gun", "low_health"] }
       ]
     },
     {
@@ -99,7 +101,8 @@
       "id": "lead_storm", "icon": "scguns:earths_corpse", "x": 3, "y": 4, "max_rank": 1, "cost": 2, "requires": ["fast_hands"], "tree_points": 12,
       "effects": [
         { "type": "damage_percent", "value": 0.12, "when_any": ["smg", "lmg"] },
-        { "type": "apply_effect", "effect": "minecraft:weakness", "chance": 0.1, "duration": 60, "amplifier": 0, "when": ["lmg"] }
+        { "type": "apply_effect", "effect": "minecraft:weakness", "chance": 0.1, "duration": 60, "amplifier": 0, "when": ["lmg"] },
+        { "type": "fire_mode", "mode": "automatic", "when": ["pistol"] }
       ]
     }
   ]

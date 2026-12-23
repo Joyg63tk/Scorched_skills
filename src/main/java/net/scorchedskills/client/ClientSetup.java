@@ -31,6 +31,11 @@ public final class ClientSetup {
             "key.scorched_skills.pin_tooltip", KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT, "key.categories.scorched_skills");
 
+    /** Switches a gun between talent full auto and semi-auto. */
+    public static final KeyMapping FIRE_MODE = new KeyMapping(
+            "key.scorched_skills.fire_mode", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.scorched_skills");
+
     private ClientSetup() {}
 
     /** Key mappings do not track presses while a screen is open, so ask the window. */
@@ -48,6 +53,7 @@ public final class ClientSetup {
         public static void onKeys(RegisterKeyMappingsEvent event) {
             event.register(OPEN_SKILLS);
             event.register(PIN_TOOLTIP);
+            event.register(FIRE_MODE);
         }
     }
 
@@ -58,6 +64,9 @@ public final class ClientSetup {
             Minecraft mc = Minecraft.getInstance();
             while (OPEN_SKILLS.consumeClick()) {
                 if (mc.player != null && mc.screen == null) mc.setScreen(new SkillTreeScreen());
+            }
+            while (FIRE_MODE.consumeClick()) {
+                if (mc.player != null && mc.screen == null) net.scorchedskills.network.ModNetwork.sendToggleFireMode();
             }
         }
 

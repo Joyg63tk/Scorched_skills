@@ -105,6 +105,7 @@ public final class PlayerEvents {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         EnchantBonuses.forget(event.getEntity());
+        net.scorchedskills.gun.FireModes.forget(event.getEntity());
     }
 
     /**

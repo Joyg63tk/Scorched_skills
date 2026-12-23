@@ -8,9 +8,19 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.HashMap;
 import java.util.Map;
 
-/** The talent enchantment levels a player's held gun has right now. Item is the gun they were worked out for. */
-public record HeldBonus(ResourceLocation item, Map<ResourceLocation, Bonus> enchantments) {
-    public static final HeldBonus NONE = new HeldBonus(ResourceLocation.withDefaultNamespace("air"), Map.of());
+/**
+ * What talents add to a player's held gun right now: enchantment levels, a fire rate bonus and full
+ * auto. Item is the gun they were worked out for.
+ *
+ * @param fireRate 0.25 = fires 25% faster
+ * @param fullAuto whether the gun, if semi-automatic, fires as long as the trigger is held
+ */
+public record HeldBonus(ResourceLocation item, Map<ResourceLocation, Bonus> enchantments, float fireRate, boolean fullAuto) {
+    public static final HeldBonus NONE = new HeldBonus(ResourceLocation.withDefaultNamespace("air"), Map.of(), 0f, false);
+
+    public boolean isEmpty() {
+        return enchantments.isEmpty() && fireRate <= 0f && !fullAuto;
+    }
 
     /** Extra levels, and the highest total level those extras may reach. */
     public record Bonus(int levels, int cap) {
@@ -29,5 +39,7 @@ public record HeldBonus(ResourceLocation item, Map<ResourceLocation, Bonus> ench
             ResourceLocation.STREAM_CODEC, HeldBonus::item,
             ByteBufCodecs.<ByteBuf, ResourceLocation, Bonus, Map<ResourceLocation, Bonus>>map(
                     HashMap::new, ResourceLocation.STREAM_CODEC, Bonus.STREAM_CODEC), HeldBonus::enchantments,
+            ByteBufCodecs.FLOAT, HeldBonus::fireRate,
+            ByteBufCodecs.BOOL, HeldBonus::fullAuto,
             HeldBonus::new);
 }

@@ -15,6 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.gun.FireModes;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.EffectType;
 import net.scorchedskills.skill.SkillEffect;
@@ -52,15 +53,23 @@ public final class EnchantBonuses {
     private static HeldBonus compute(Player player, List<PlayerSkills.ActiveEffect> effects, Set<String> keywords) {
         if (!keywords.contains("gun")) return HeldBonus.NONE;
         Map<ResourceLocation, Integer> levels = new HashMap<>();
+        double fireRate = 0;
+        boolean autoTalent = false;
         for (PlayerSkills.ActiveEffect a : effects) {
             SkillEffect e = a.effect();
-            if (e.type() == EffectType.ENCHANTMENT && e.condition().test(keywords)) {
-                levels.merge(e.id(), (int) Math.round(e.value() * a.rank()), Integer::sum);
+            if (!e.condition().test(keywords)) continue;
+            switch (e.type()) {
+                case ENCHANTMENT -> levels.merge(e.id(), (int) Math.round(e.value() * a.rank()), Integer::sum);
+                case FIRE_RATE -> fireRate += e.value() * a.rank();
+                case FIRE_MODE -> autoTalent = true;
+                default -> {}
             }
         }
-        if (levels.isEmpty()) return HeldBonus.NONE;
-
         ItemStack stack = player.getMainHandItem();
+        fireRate = Math.max(0, Math.min(fireRate, SkillsConfig.MAX_FIRE_RATE_BONUS.get()));
+        boolean fullAuto = autoTalent && FireModes.canConvert(stack) && !FireModes.prefersSemi(player);
+        if (levels.isEmpty() && fireRate <= 0 && !fullAuto) return HeldBonus.NONE;
+
         HolderLookup.RegistryLookup<Enchantment> lookup = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Map<ResourceLocation, HeldBonus.Bonus> out = new HashMap<>();
         levels.forEach((id, n) -> {
@@ -74,7 +83,8 @@ public final class EnchantBonuses {
             if (n <= 0 || !enchantment.canEnchant(stack)) return;
             out.put(id, new HeldBonus.Bonus(n, enchantment.getMaxLevel() + SkillsConfig.MAX_ENCHANT_OVER_LIMIT.get()));
         });
-        return out.isEmpty() ? HeldBonus.NONE : new HeldBonus(BuiltInRegistries.ITEM.getKey(stack.getItem()), Map.copyOf(out));
+        HeldBonus bonus = new HeldBonus(BuiltInRegistries.ITEM.getKey(stack.getItem()), Map.copyOf(out), (float) fireRate, fullAuto);
+        return bonus.isEmpty() ? HeldBonus.NONE : bonus;
     }
 
     public static HeldBonus get(Player player) {
@@ -101,17 +111,22 @@ public final class EnchantBonuses {
         client = null;
     }
 
-    /** The bonuses on this exact stack, if someone with talents is holding it in their main hand. */
+    /** The talent enchantments on this exact stack, if someone with talents is holding it in their main hand. */
     public static Map<ResourceLocation, HeldBonus.Bonus> forStack(ItemStack stack) {
+        return bonusFor(stack).enchantments();
+    }
+
+    /** Everything talents add to this exact stack, if someone with talents is holding it in their main hand. */
+    public static HeldBonus bonusFor(ItemStack stack) {
         Entry c = client;
-        if (stack.isEmpty() || (c == null && SERVER.isEmpty())) return Map.of();
-        if (c != null && holds(c, stack)) return c.bonus().enchantments();
-        for (Entry e : SERVER.values()) if (holds(e, stack)) return e.bonus().enchantments();
-        return Map.of();
+        if (stack.isEmpty() || (c == null && SERVER.isEmpty())) return HeldBonus.NONE;
+        if (c != null && holds(c, stack)) return c.bonus();
+        for (Entry e : SERVER.values()) if (holds(e, stack)) return e.bonus();
+        return HeldBonus.NONE;
     }
 
     private static boolean holds(Entry e, ItemStack stack) {
-        return !e.bonus().enchantments().isEmpty()
+        return !e.bonus().isEmpty()
                 && e.player().getMainHandItem() == stack
                 && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(e.bonus().item());
     }

@@ -1,5 +1,6 @@
 package net.scorchedskills.compat;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -11,6 +12,12 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import top.ribs.scguns.interfaces.IEnergyGun;
+import top.ribs.scguns.util.GunModifierHelper;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.minecraft.world.entity.Entity;
@@ -120,5 +127,42 @@ public final class ScorchedGunsCompat {
             out.add("advantage:" + advantage.getPath());
             out.addAll(KeywordMappings.forAdvantage(advantage.getPath()));
         }
+    }
+
+    /** Scorched Guns' count of rounds loaded in a gun. */
+    public static final String AMMO_TAG = "AmmoCount";
+
+    public static int loadedAmmo(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(AMMO_TAG);
+    }
+
+    /** Whether the player is reloading right now (synced by Scorched Guns). */
+    public static boolean isReloading(Player player) {
+        Boolean reloading = ModSyncedDataKeys.RELOADING.getValue(player);
+        return reloading != null && reloading;
+    }
+
+    /**
+     * Loads up to "rounds" rounds into a gun, never past its magazine capacity, and returns how many
+     * went in. Energy guns fire on charge rather than rounds, so they get "rounds" shots' worth of
+     * charge instead. Guns with infinite ammo get nothing.
+     */
+    public static int loadRounds(ItemStack stack, int rounds) {
+        if (rounds <= 0 || !(stack.getItem() instanceof GunItem item)) return 0;
+        Gun gun = item.getModifiedGun(stack);
+        if (gun == null || gun.getGeneral().getInfiniteAmmo()) return 0;
+        int energyUse = gun.getGeneral().getEnergyUse();
+        if (stack.getItem() instanceof IEnergyGun && energyUse > 0) {
+            IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+            if (energy == null) return 0;
+            return energy.receiveEnergy(energyUse * rounds, false) / energyUse;
+        }
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        int loaded = tag.getInt(AMMO_TAG);
+        int added = Math.min(rounds, GunModifierHelper.getModifiedAmmoCapacity(stack, gun) - loaded);
+        if (added <= 0) return 0;
+        tag.putInt(AMMO_TAG, loaded + added);
+        CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+        return added;
     }
 }

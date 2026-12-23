@@ -19,7 +19,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("3");
+        PayloadRegistrar r = event.registrar("4");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
@@ -28,6 +28,10 @@ public final class ModNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> EnchantBonuses.setClient(ctx.player(), p.bonus())));
         r.playToServer(Payloads.Allocate.TYPE, Payloads.Allocate.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> handleAllocate(p, ctx)));
+        r.playToServer(Payloads.ToggleFireMode.TYPE, Payloads.ToggleFireMode.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) net.scorchedskills.gun.FireModes.toggle(player);
+                }));
         r.playToServer(Payloads.Reset.TYPE, Payloads.Reset.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> handleReset(ctx)));
     }
@@ -78,6 +82,10 @@ public final class ModNetwork {
 
     public static void sendReset() {
         PacketDistributor.sendToServer(new Payloads.Reset());
+    }
+
+    public static void sendToggleFireMode() {
+        PacketDistributor.sendToServer(new Payloads.ToggleFireMode());
     }
 
 }

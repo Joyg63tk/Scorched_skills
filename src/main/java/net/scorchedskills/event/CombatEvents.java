@@ -23,6 +23,8 @@ import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillEffect;
 import net.scorchedskills.skill.SkillTrees;
+import net.scorchedskills.skill.Trigger;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -68,18 +70,11 @@ public final class CombatEvents {
                     critChance += e.chance() * rank;
                     critMult = Math.max(critMult, e.multiplier());
                 }
-                case IGNITE -> {
-                    if (random.nextDouble() < e.chance() * rank) target.igniteForSeconds((float) e.seconds());
-                }
-                case APPLY_EFFECT -> {
-                    if (random.nextDouble() < e.chance() * rank) {
-                        Optional<Holder.Reference<MobEffect>> mob = BuiltInRegistries.MOB_EFFECT.getHolder(e.id());
-                        mob.ifPresent(h -> target.addEffect(new MobEffectInstance(h, e.duration(), e.amplifier()), attacker));
-                    }
-                }
                 default -> {}
             }
         }
+
+        Triggers.fire(Trigger.ON_HIT, attacker, keywords, target, ScorchedGunsCompat.weaponFor(source, attacker), effects, random);
 
         float amount = (float) ((event.getAmount() + flat) * Math.max(0.0, 1.0 + percent));
         if (critChance > 0 && random.nextDouble() < critChance) amount *= (float) critMult;
@@ -121,9 +116,17 @@ public final class CombatEvents {
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
-        if (dead.level().isClientSide || dead instanceof Player) return;
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-        if (ScorchedGunsCompat.weaponFor(event.getSource(), player).isEmpty()) return;
+        if (dead.level().isClientSide) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == dead) return;
+        ItemStack weapon = ScorchedGunsCompat.weaponFor(event.getSource(), player);
+        if (weapon.isEmpty()) return;
+
+        List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
+        if (!effects.isEmpty()) {
+            Set<String> keywords = Keywords.forAttack(player, dead, event.getSource(), effects);
+            if (!keywords.isEmpty()) Triggers.fire(Trigger.ON_KILL, player, keywords, dead, weapon, effects, player.getRandom());
+        }
+        if (dead instanceof Player) return;
 
         int xp = (int) Math.round(dead.getMaxHealth() * SkillsConfig.XP_PER_MAX_HEALTH.get());
         if (xp <= 0) return;

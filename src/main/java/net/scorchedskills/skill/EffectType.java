@@ -25,7 +25,13 @@ public enum EffectType {
     /** Adds an attribute modifier while the held item's keywords match (or always, with no condition). */
     ATTRIBUTE,
     /** Adds "level" levels of "enchantment" per rank to the held gun while its keywords match, without changing the item. */
-    ENCHANTMENT;
+    ENCHANTMENT,
+    /** On its trigger (default on_kill), "chance" per rank to load "value" rounds (default 1) into the held gun, up to its capacity. */
+    LOAD_AMMO,
+    /** The held gun fires "value" (0.05 = 5%) faster per rank while its keywords match. */
+    FIRE_RATE,
+    /** The held gun fires in "mode" (only "automatic" for now) while its keywords match, if it is semi-automatic. */
+    FIRE_MODE;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));
