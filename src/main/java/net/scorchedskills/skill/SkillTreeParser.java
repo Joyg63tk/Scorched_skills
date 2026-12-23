@@ -46,6 +46,12 @@ public final class SkillTreeParser {
         );
     }
 
+    /** Points needed in the tree, for a talent with no arrows into it: 5 per row unless "tree_points" says otherwise. */
+    private static int treePoints(JsonObject obj) {
+        if (obj.has("requires") && !Condition.strings(obj.get("requires")).isEmpty()) return 0;
+        return Math.max(0, GsonHelper.getAsInt(obj, "tree_points", SkillNode.POINTS_PER_ROW * GsonHelper.getAsInt(obj, "y", 0)));
+    }
+
     private static SkillNode parseNode(String treeLang, JsonObject obj) {
         String id = GsonHelper.getAsString(obj, "id");
         String lang = treeLang + "." + id;
@@ -59,7 +65,7 @@ public final class SkillTreeParser {
                     GsonHelper.getAsInt(obj, "y", 0),
                     Math.max(1, GsonHelper.getAsInt(obj, "max_rank", 1)),
                     Math.max(0, GsonHelper.getAsInt(obj, "cost", 1)),
-                    Math.max(0, GsonHelper.getAsInt(obj, "tree_points", 0)),
+                    treePoints(obj),
                     Condition.strings(obj.get("requires")),
                     effects(GsonHelper.getAsJsonArray(obj, "effects", new JsonArray()))
             );

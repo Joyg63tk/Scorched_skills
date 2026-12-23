@@ -22,68 +22,68 @@
       ]
     },
     {
-      "id": "napalm", "icon": "minecraft:fire_charge", "x": 0, "y": 1, "max_rank": 3, "cost": 1, "requires": ["accelerant"],
+      "id": "napalm", "icon": "minecraft:fire_charge", "x": 0, "y": 1, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "ignite", "chance": 0.15, "seconds": 4, "when": ["fire"] }
       ]
     },
     {
-      "id": "fireproof", "icon": "minecraft:magma_cream", "x": 1, "y": 1, "max_rank": 3, "cost": 1, "requires": ["accelerant"],
+      "id": "fireproof", "icon": "minecraft:magma_cream", "x": 1, "y": 1, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "damage_reduction", "value": 0.08, "when": ["fire"] }
       ]
     },
     {
-      "id": "heavy_lifter", "icon": "minecraft:anvil", "x": 2, "y": 1, "max_rank": 2, "cost": 1, "requires": ["heavy_hitter"],
+      "id": "heavy_lifter", "icon": "minecraft:anvil", "x": 2, "y": 1, "max_rank": 2, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "minecraft:generic.movement_speed", "value": 0.04, "operation": "add_multiplied_base", "when_any": ["heavy", "flamethrower"] }
       ]
     },
     {
-      "id": "blast_shielding", "icon": "minecraft:obsidian", "x": 3, "y": 1, "max_rank": 3, "cost": 1, "requires": ["bigger_boom"],
+      "id": "blast_shielding", "icon": "minecraft:obsidian", "x": 3, "y": 1, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "damage_reduction", "value": 0.08, "when": ["explosive"] }
       ]
     },
     {
-      "id": "scorch", "icon": "minecraft:campfire", "x": 0, "y": 2, "max_rank": 3, "cost": 1, "requires": ["napalm"],
+      "id": "scorch", "icon": "minecraft:campfire", "x": 0, "y": 2, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "damage_percent", "value": 0.08, "when": ["gun", "target_burning"] }
       ]
     },
     {
-      "id": "thick_skin", "icon": "minecraft:leather_chestplate", "x": 1, "y": 2, "max_rank": 3, "cost": 1, "requires": ["fireproof"],
+      "id": "thick_skin", "icon": "minecraft:leather_chestplate", "x": 1, "y": 2, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "damage_reduction", "value": 0.04, "when": ["melee"] }
       ]
     },
     {
-      "id": "body_armor", "icon": "minecraft:iron_chestplate", "x": 2, "y": 2, "max_rank": 3, "cost": 1, "requires": ["heavy_lifter"],
+      "id": "body_armor", "icon": "minecraft:iron_chestplate", "x": 2, "y": 2, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "damage_reduction", "value": 0.04, "when_any": ["projectile", "bullet"] }
       ]
     },
     {
-      "id": "shrapnel", "icon": "minecraft:iron_nugget", "x": 3, "y": 2, "max_rank": 3, "cost": 1, "requires": ["blast_shielding"],
+      "id": "shrapnel", "icon": "minecraft:iron_nugget", "x": 3, "y": 2, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "damage_flat", "value": 1.0, "when": ["explosive"] }
       ]
     },
     {
-      "id": "incendiary_payload", "icon": "scguns:fire_grenade_round", "x": 3, "y": 3, "max_rank": 1, "cost": 2, "requires": ["shrapnel"], "tree_points": 8,
+      "id": "incendiary_payload", "icon": "scguns:fire_grenade_round", "x": 3, "y": 3, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "grant_keywords", "grant": ["fire"], "when": ["explosive"] }
       ]
     },
     {
-      "id": "inferno", "icon": "scguns:blasphemy", "x": 0, "y": 4, "max_rank": 1, "cost": 2, "requires": ["scorch"], "tree_points": 12,
+      "id": "inferno", "icon": "scguns:blasphemy", "x": 0, "y": 4, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "damage_percent", "value": 0.2, "when": ["fire"] },
         { "type": "apply_effect", "effect": "minecraft:slowness", "chance": 0.2, "duration": 40, "amplifier": 0, "when": ["fire"] }
       ]
     },
     {
-      "id": "shockwave", "icon": "minecraft:tnt", "x": 3, "y": 4, "max_rank": 1, "cost": 2, "requires": ["incendiary_payload"], "tree_points": 12,
+      "id": "shockwave", "icon": "minecraft:tnt", "x": 3, "y": 4, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "damage_percent", "value": 0.15, "when": ["explosive"] },
         { "type": "knockback", "value": 0.4, "when": ["explosive"] }

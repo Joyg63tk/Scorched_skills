@@ -46,6 +46,8 @@ public final class PlayerEvents {
 
     /** The main-hand item at the last refresh, so switching weapons refreshes at once. */
     private static final Map<Player, Item> LAST_HELD = new WeakHashMap<>();
+    private static final ResourceLocation SPREAD = ResourceLocation.fromNamespaceAndPath("scguns", "spread_multiplier");
+    private static final Map<Player, Boolean> LAST_AIM = new WeakHashMap<>();
 
     private PlayerEvents() {}
 
@@ -99,7 +101,10 @@ public final class PlayerEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide) return;
-        if (player.tickCount % 10 != 0 && LAST_HELD.get(player) == player.getMainHandItem().getItem()) return;
+        boolean aiming = ScorchedGunsCompat.isAiming(player);
+        if (player.tickCount % 10 != 0 && LAST_HELD.get(player) == player.getMainHandItem().getItem()
+                && Boolean.valueOf(aiming).equals(LAST_AIM.get(player))) return;
+        LAST_AIM.put(player, aiming);
         refreshAttributes(player);
     }
 
@@ -125,14 +130,25 @@ public final class PlayerEvents {
         Map<String, double[]> wanted = new java.util.LinkedHashMap<>();
         Map<String, Holder<Attribute>> holders = new HashMap<>();
         Map<String, AttributeModifier.Operation> ops = new HashMap<>();
+        // Firm Grip: while aiming, spread increases that only apply when hip firing turn into decreases.
+        boolean flipHipSpread = held.contains("aiming") && effects.stream().anyMatch(a -> a.effect().type() == EffectType.FLIP_HIP_SPREAD);
+        Set<String> asHipFire = new java.util.HashSet<>(held);
+        asHipFire.remove("aiming");
+        asHipFire.add("hip_fire");
         for (PlayerSkills.ActiveEffect a : effects) {
             SkillEffect e = a.effect();
             if (e.type() != EffectType.ATTRIBUTE) continue;
-            if (!e.condition().isAlways() && !e.condition().test(held)) continue;
+            double sign = 1;
+            if (!e.condition().isAlways() && !e.condition().test(held)) {
+                boolean flips = flipHipSpread && e.value() > 0 && e.id().equals(SPREAD) && e.condition().all().contains("hip_fire")
+                        && e.condition().test(asHipFire);
+                if (!flips) continue;
+                sign = -1;
+            }
             var holder = BuiltInRegistries.ATTRIBUTE.getHolder(e.id());
             if (holder.isEmpty()) continue;
             String key = e.id() + "/" + e.operation().name();
-            wanted.computeIfAbsent(key, k -> new double[1])[0] += e.value() * a.rank();
+            wanted.computeIfAbsent(key, k -> new double[1])[0] += sign * e.value() * a.rank();
             holders.put(key, holder.get());
             ops.put(key, e.operation());
         }

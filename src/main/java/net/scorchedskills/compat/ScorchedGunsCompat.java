@@ -114,6 +114,7 @@ public final class ScorchedGunsCompat {
         if (entity instanceof ProjectileEntity projectile && projectile.getShooter() instanceof Player shooter) {
             projectile.getPersistentData().putBoolean(AIMED_TAG, isAiming(shooter));
             EnchantBonuses.stampBulletCopy(shooter, projectile.getWeapon());
+            net.scorchedskills.status.Statuses.stamp(shooter, projectile);
         }
     }
 
@@ -197,5 +198,50 @@ public final class ScorchedGunsCompat {
         tag.putInt(AMMO_TAG, loaded + added);
         CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
         return added;
+    }
+
+    /** Whether the gun is held in one hand (Scorched Guns' one-handed grips). */
+    public static boolean isOneHanded(ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item)) return false;
+        GripType grip = item.getModifiedGun(stack).getGeneral().getBaseGripType();
+        return grip == GripType.ONE_HANDED || grip == GripType.ONE_HANDED_2;
+    }
+
+    /** Whether the gun fires for as long as the trigger is held, including full auto from talents. */
+    public static boolean isFullAuto(ItemStack stack) {
+        return stack.getItem() instanceof GunItem item
+                && top.ribs.scguns.common.FireMode.AUTOMATIC.equals(item.getModifiedGun(stack).getGeneral().getFireMode());
+    }
+
+    /** How hot the player's gun of this type is, 0 to 1, from Scorched Guns' Hot Barrel. */
+    public static float heat(Player player, ItemStack stack) {
+        return isGun(stack) ? top.ribs.scguns.cache.HotBarrelCache.getSmoothHotBarrelPercentage(player, stack) : 0f;
+    }
+
+    /** Whether the gun reloads a few rounds at a time (shotgun tubes, revolvers) rather than a whole magazine. */
+    public static boolean loadsOneAtATime(ItemStack stack) {
+        return stack.getItem() instanceof GunItem item
+                && item.getModifiedGun(stack).getReloads().getReloadType() == top.ribs.scguns.common.ReloadType.MANUAL;
+    }
+
+    /** Loads up to this many more rounds, taking ammo from the player's inventory as Scorched Guns does. Creative players need none. */
+    public static int loadRoundsFromInventory(Player player, ItemStack stack, int rounds) {
+        if (!(stack.getItem() instanceof GunItem item)) return 0;
+        Gun gun = item.getModifiedGun(stack);
+        int room = GunModifierHelper.getModifiedAmmoCapacity(stack, gun) - loadedAmmo(stack);
+        rounds = Math.min(rounds, room);
+        if (rounds <= 0) return 0;
+        if (player.getAbilities().instabuild) return loadRounds(stack, rounds);
+        int loaded = 0;
+        while (loaded < rounds) {
+            top.ribs.scguns.common.AmmoContext ctx = Gun.findAmmo(player, gun);
+            ItemStack ammo = ctx.stack();
+            if (ammo.isEmpty()) break;
+            int take = Math.min(ammo.getCount(), rounds - loaded);
+            ammo.shrink(take);
+            if (ctx.container() != null) ctx.container().setChanged();
+            loaded += loadRounds(stack, take);
+        }
+        return loaded;
     }
 }

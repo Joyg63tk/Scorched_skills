@@ -33,7 +33,21 @@ public enum EffectType {
     /** The held gun fires in "mode" (only "automatic" for now) while its keywords match, if it is semi-automatic. */
     FIRE_MODE,
     /** Lets the player fire a gun in each hand, one per mouse button, while the keywords of both guns match. */
-    DUAL_WIELD;
+    DUAL_WIELD,
+    /** On its trigger, gives the player the status "status" (a keyword) for "duration" ticks, or "until" their next "reload" or "shot". Each trigger adds a stack, up to "max_stacks". */
+    GRANT_STATUS,
+    /** On hit: damages every enemy within "radius" of the target for "value" times the hit's damage. */
+    EXPLODE,
+    /** On hit: the nearest other enemy within "radius" of the target takes "value" times the hit's damage. */
+    RICOCHET,
+    /** On hit: up to "count" enemies in a cone behind the target, within "radius", take "value" times the hit's damage. */
+    FRAGMENT,
+    /** Enemies take "value" more damage from all sources per rank for each of "effects" (default blindness, slowness, glowing) the player put on them. */
+    VULNERABILITY,
+    /** While reloading a gun that loads one round at a time, each round loaded brings "value" more from your inventory. */
+    EXTRA_RELOAD_ROUNDS,
+    /** While aiming, attribute effects that raise spread only when hip firing lower it by the same amount instead. */
+    FLIP_HIP_SPREAD;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));

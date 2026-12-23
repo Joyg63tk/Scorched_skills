@@ -12,6 +12,12 @@ import net.scorchedskills.skill.EffectType;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import net.minecraft.world.effect.MobEffects;
+import net.scorchedskills.compat.Headshots;
+import net.scorchedskills.dualwield.DualWield;
+import net.scorchedskills.skill.SkillTrees;
+import net.scorchedskills.status.Statuses;
 import java.util.Set;
 
 /**
@@ -34,6 +40,7 @@ public final class Keywords {
         ScorchedGunsCompat.addWeaponKeywords(stack, out);
         out.add(ScorchedGunsCompat.isAiming(player) ? "aiming" : "hip_fire");
         if (player.getHealth() <= player.getMaxHealth() * 0.35f) out.add("low_health");
+        addPlayerKeywords(player, stack, Statuses.of(player), out);
         applyGrants(out, effects);
         return out;
     }
@@ -58,9 +65,34 @@ public final class Keywords {
         if (target.isOnFire()) out.add("target_burning");
         if (target.getType().is(EntityTypeTags.UNDEAD)) out.add("target_undead");
         if (attacker.getHealth() <= attacker.getMaxHealth() * 0.35f) out.add("low_health");
+        if (Headshots.isHeadshot(source.getDirectEntity())) out.add("headshot");
+        if (target.hasEffect(MobEffects.BLINDNESS)) out.add("target_blinded");
+        if (target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) out.add("target_slowed");
+        if (target.hasEffect(MobEffects.GLOWING)) out.add("target_glowing");
+        ItemStack held = attacker.getMainHandItem();
+        addPlayerKeywords(attacker, held.getItem() == weapon.getItem() ? held : weapon, Statuses.forHit(attacker, source.getDirectEntity()), out);
 
         applyGrants(out, effects);
         return out;
+    }
+
+    /** Guards against dual wield checks, which need the held keywords themselves. */
+    private static final ThreadLocal<Boolean> IN_DUAL_WIELD_CHECK = ThreadLocal.withInitial(() -> false);
+
+    /** Keywords from how the player holds and uses the gun, and from their statuses. */
+    private static void addPlayerKeywords(Player player, ItemStack gun, Map<String, Integer> statuses, Set<String> out) {
+        if (ScorchedGunsCompat.isFullAuto(gun)) out.add("full_auto");
+        if (ScorchedGunsCompat.isOneHanded(gun)) out.add("one_handed");
+        if (ScorchedGunsCompat.heat(player, gun) >= 0.6f) out.add("high_heat");
+        out.addAll(statuses.keySet());
+        if (!IN_DUAL_WIELD_CHECK.get() && !player.level().isClientSide) {
+            IN_DUAL_WIELD_CHECK.set(true);
+            try {
+                if (DualWield.canDualWield(player, PlayerSkills.get(player), SkillTrees.SERVER)) out.add("dual_wielding");
+            } finally {
+                IN_DUAL_WIELD_CHECK.set(false);
+            }
+        }
     }
 
     /** Keywords describing incoming damage to a player, for damage_reduction skills. */

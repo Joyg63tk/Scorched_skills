@@ -18,8 +18,9 @@ Press **K** in game to open the skill screen.
 
 - **Hybrid builds.** There are no classes to pick. Points can go into any tree: go deep in one for its
   capstones, or spread out.
-- **Starter talents.** Each tree has several starters on its top row that need nothing first. The rest branches
-  down from them.
+- **Unlocking talents.** A talent with arrows into it unlocks once **any one** of the talents the arrows come
+  from is at max rank. Any other talent unlocks by points spent in its tree: the top row is free, then 5, 10, 15
+  and 20 points for rows 2 to 5. The tooltip says what is still missing.
 - **Skill points.** Killing mobs with a gun gives skill XP (by default 1 XP per point of the mob's max health).
   Every skill level gives a point. Resetting refunds all points for a few vanilla XP levels (configurable).
 
@@ -37,7 +38,9 @@ Keywords come from:
 | Ammo | `ammo:<item>` (e.g. `ammo:shotgun_shell`) |
 | Projectile advantage | `advantage:<name>` (e.g. `advantage:undead`) |
 | Damage | `bullet`, `projectile`, `explosive`, `fire`, `melee` |
-| Situation | `aiming` / `hip_fire` (stance when the shot was fired), `close_range` (6 blocks or less), `long_range` (30+), `target_burning`, `target_undead`, `low_health` (you're under 35%) |
+| Situation | `aiming` / `hip_fire` (stance when the shot was fired), `headshot`, `close_range` (6 blocks or less), `long_range` (30+), `target_burning`, `target_blinded`, `target_slowed`, `target_glowing`, `target_undead`, `low_health` (you're under 35%) |
+| Gun in hand | `full_auto` (fires while the trigger is held, by itself or from a talent), `one_handed`, `dual_wielding`, `high_heat` (Hot Barrel heat 60% or more), `from:<weapon type>` (`on_swap` only: the gun you switched away from) |
+| Statuses | the name of every status a `grant_status` effect gave you, such as `side_arm` |
 | `keyword_mappings` data | extras such as `fire` for blaze fuel and flamethrowers, `energy` for energy cells and lasers, `explosive` for rockets and grenades |
 | Skills | `grant_keywords` effects |
 
@@ -55,11 +58,9 @@ replace any specialization. Example node:
 {
   "id": "dragons_breath",
   "icon": "minecraft:blaze_powder",
-  "x": 1, "y": 3,
+  "x": 2, "y": 3,
   "max_rank": 1,
-  "cost": 2,
-  "requires": ["kick"],
-  "tree_points": 6,
+  "cost": 1,
   "effects": [
     { "type": "grant_keywords", "when": ["shotgun"], "grant": ["fire"] },
     { "type": "ignite", "when": ["shotgun"], "chance": 0.25, "seconds": 3 }
@@ -69,10 +70,14 @@ replace any specialization. Example node:
 
 - `name` and `description` can be plain text or a translation key. Leave them out to use the default keys, see
   *Text and translations* below.
-- `x` and `y` are grid cells within the tree's column, from the top left. The shipped trees use 4 columns and 5
-  rows; bigger trees work too, but make every column wider. Nodes at `y` 0 with no `requires` are starters. `requires` lists nodes in the same tree that need
-  a rank first; `tree_points` is how many points must already be spent in this tree.
+- `x` and `y` are grid cells within the tree's column, from the top left. The shipped trees use 7 columns and 5
+  rows; the screen shrinks the grid to fit. `requires` lists the nodes with arrows into this one; any one of them at
+  max rank unlocks it. A node without `requires` needs 5 points spent in this tree per row below the top
+  (`tree_points` overrides that).
 - Each effect can have `when` (all of these keywords), `when_any` (at least one) and `unless` (none of these).
+  `when_any` can also be a list of lists, such as `[["pistol", "magnum"], ["from:rifle", "from:sniper"]]`: one
+  keyword from each list.
+- `per_stack` (a status name) multiplies a numeric effect by that status's stacks; with no stacks it does nothing.
 - Numbers scale with rank: a 3-rank node with `"value": 0.04` gives 12% at rank 3.
 
 | Effect `type` | Fields | What it does |
@@ -92,23 +97,34 @@ replace any specialization. Example node:
 | `load_ammo` | `value` (rounds, default 1), `chance` | loads rounds into the held gun, up to its magazine size (a trigger effect, default `on_kill`). Energy guns get that many shots of charge instead; guns with infinite ammo get nothing. Only the gun that made the kill is loaded, and only while it is still in your hand |
 | `fire_rate` | `value` | the held gun fires `value` faster per rank (0.08 = 8%) while its keywords match. Capped by the server config `maxFireRateBonus` (default 1.0, twice as fast); no gun fires faster than once per tick. Scorched Guns counts the wait between shots in whole ticks, so the client carries the leftover from shot to shot (a 4-tick pistol at +24% waits 3, 3, 3, 3, 4, ...) |
 | `fire_mode` | `mode` (`automatic`) | semi-automatic guns whose keywords match fire for as long as the trigger is held. Burst, pulse and beam guns keep their own mode. Players switch between full auto and semi-auto with the Switch Fire Mode key (G by default); the gun itself is never changed |
+| `grant_status` | `status`, `duration` (ticks, default 200), `until` (`reload` or `shot`), `max_stacks` | gives you a status (a trigger effect, default `on_hit`). A status is a keyword while it lasts, each trigger adds a stack, and it ends after `duration` or at your next finished reload or shot. Bullets keep the statuses you had when they were fired. |
+| `explode` | `value`, `radius` (default 3) | damages every enemy within `radius` of the target for `value` times the hit's damage (on hit). |
+| `ricochet` | `value`, `radius` (default 16) | the nearest other enemy within `radius` takes `value` times the hit's damage (on hit). |
+| `fragment` | `value` (default 0.25), `radius` (default 6), `count` (default 4) | up to `count` enemies in a cone behind the target take `value` times the hit's damage (on hit). |
+| `vulnerability` | `value`, `effects` (default blindness, slowness, glowing) | enemies take `value` more damage per rank from every source for each of `effects` that you put on them. |
+| `extra_reload_rounds` | `value` | guns that reload a few rounds at a time load `value` more per rank each time, from your inventory. |
+| `flip_hip_spread` | none | while aiming, `attribute` effects that raise `scguns:spread_multiplier` only when you `hip_fire` lower it instead. |
 
 ### Triggers
 
-`apply_effect`, `ignite` and `load_ammo` happen when their trigger does, each with `chance` per rank:
+`apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet` and `fragment` happen when their
+trigger does, each with `chance` per rank. Damage from `explode`, `ricochet` and `fragment` sets off no further
+talents.
 
 | `trigger` | When | Keywords tested |
 |---|---|---|
 | `on_hit` (default for `apply_effect`, `ignite`) | a gun hit lands | the hit's |
 | `on_kill` (default for `load_ammo`) | a gun hit kills | the killing hit's |
 | `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
+| `on_swap` | you switch from one gun straight to another | the new gun's, plus `from:<type>` for the old one |
 
-`"target": "self"` puts `apply_effect` and `ignite` on you instead of the target; `on_kill` and `on_reload`
-always use `self` unless `on_kill` says `"target": "target"`. Example: *Fast Hands* gives you Speed after a
-reload:
+`"target"` says who `apply_effect` and `ignite` land on: `"target"` (default on hit), `"self"` (default otherwise)
+or `"nearby"` (every enemy within `radius` of you). `load_ammo` with `"target": "hotbar"` loads another gun in
+your hotbar whose keywords match instead of the held one. Example: *Counter Measure* slows enemies near you
+after a reload:
 
 ```json
-{ "type": "apply_effect", "trigger": "on_reload", "effect": "minecraft:speed", "chance": 0.2, "duration": 60, "when_any": ["smg", "lmg"] }
+{ "type": "apply_effect", "trigger": "on_reload", "target": "nearby", "radius": 8, "effect": "minecraft:slowness", "duration": 60, "when": ["gun"] }
 ```
 
 Each tree file also has `name`, `description`, `icon`, `color` and `order` (its place on screen, lowest on the

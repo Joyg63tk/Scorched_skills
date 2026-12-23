@@ -158,13 +158,13 @@ public static void offHandReloadFillsOnlyTheOffHand(GameTestHelper t) {
 
 @GameTest(template = TEMPLATE, templateNamespace = NS)
 public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
-        for (String other : List.of("combat_shotgun", "iron_spear", "rat_king_and_queen", "whizzbanger", "micina")) {
+        for (String other : List.of("combat_shotgun", "iron_spear", "rat_king_and_queen", "whizzbanger", "micina", "greaser_smg", "mak_mkii")) {
             FakePlayer p = player(t, loaded("defender_pistol"));
             p.setItemInHand(InteractionHand.OFF_HAND, loaded(other));
             learn(p, "precision", "akimbo", 1);
             t.assertFalse(DualWield.canDualWield(p, PlayerSkills.get(p), SkillTrees.SERVER), "paired a pistol with " + other);
         }
-        for (String other : List.of("sequoia", "greaser_smg", "mak_mkii")) {
+        for (String other : List.of("sequoia", "defender_pistol")) {
             FakePlayer p = player(t, loaded("defender_pistol"));
             p.setItemInHand(InteractionHand.OFF_HAND, loaded(other));
             learn(p, "precision", "akimbo", 1);
@@ -282,21 +282,23 @@ public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
         t.succeed();
     }
 
-    /** Several starters on the top row with no conditions, and everything else hanging below another node. */
+    /** Several starters on the top row; a talent with arrows into it has no point gate, any other one is gated by its row. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void treesBranchDownFromStarters(GameTestHelper t) {
+    public static void treesFollowTheUnlockRules(GameTestHelper t) {
         for (SkillTree tree : SkillTrees.SERVER.all()) {
             int starters = 0, points = 0;
             for (SkillNode node : tree.nodes().values()) {
                 String name = tree.id() + "#" + node.id();
                 points += node.cost() * node.maxRank();
-                t.assertTrue(node.x() >= 0 && node.x() < 4 && node.y() >= 0 && node.y() < 5, name + " is off the grid");
+                t.assertTrue(node.x() >= 0 && node.x() < 7 && node.y() >= 0 && node.y() < 5, name + " is off the grid");
                 if (node.requires().isEmpty()) {
-                    starters++;
-                    t.assertTrue(node.y() == 0 && node.treePoints() == 0, name + " has no parent but is not a starter");
+                    t.assertTrue(node.treePoints() == SkillNode.POINTS_PER_ROW * node.y(), name + " needs " + node.treePoints() + " points");
+                    if (node.y() == 0) starters++;
+                } else {
+                    t.assertTrue(node.treePoints() == 0, name + " has arrows and a point gate");
                 }
                 for (String req : node.requires()) {
-                    t.assertTrue(tree.node(req).y() < node.y(), name + " is not below " + req);
+                    t.assertTrue(tree.node(req).y() <= node.y(), name + " is above " + req);
                 }
             }
             t.assertTrue(starters >= 2, tree.id() + " has " + starters + " starters");
@@ -304,6 +306,38 @@ public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
                 t.assertTrue(node.treePoints() <= points - node.cost() * node.maxRank(), node.id() + " can never unlock");
             }
         }
+        t.succeed();
+    }
+
+    /** Arrows need any one source at max rank; other talents need 5 points in the tree per row. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void unlockRulesUseMaxRankAndRowPoints(GameTestHelper t) {
+        SkillTree assault = SkillTrees.SERVER.get(ScorchedSkills.id("assault"));
+        PlayerSkills s = new PlayerSkills();
+        s.addPoints(100);
+        SkillNode twin = assault.node("twin_loading"), quad = assault.node("quad_loading"), pointBlank = assault.node("point_blank");
+        SkillNode crowd = assault.node("crowd_dispersal"), stand = assault.node("stand_your_ground");
+        t.assertTrue(s.canAllocate(assault, pointBlank) == PlayerSkills.AllocateResult.NEEDS_TREE_POINTS, "row 1 needs 5 points");
+        for (int i = 0; i < 5; i++) s.allocate(assault, assault.node("buckshot_training"));
+        t.assertTrue(s.canAllocate(assault, pointBlank) == PlayerSkills.AllocateResult.OK, "5 points open row 1");
+        t.assertTrue(s.canAllocate(assault, quad) == PlayerSkills.AllocateResult.MISSING_REQUIREMENT, "quad loading needs twin loading");
+        s.allocate(assault, twin);
+        t.assertTrue(s.canAllocate(assault, quad) == PlayerSkills.AllocateResult.OK, "maxed twin loading opens quad loading with no row gate");
+        for (int i = 0; i < 3; i++) s.allocate(assault, pointBlank);
+        for (int i = 0; i < 3; i++) s.allocate(assault, assault.node("pump_action"));
+        t.assertTrue(s.pointsInTree(assault) == 12, "12 points spent");
+        t.assertTrue(s.canAllocate(assault, crowd) == PlayerSkills.AllocateResult.NEEDS_TREE_POINTS, "row 3 needs 15 points");
+        for (int i = 0; i < 3; i++) s.allocate(assault, assault.node("hip_shooter"));
+        t.assertTrue(s.canAllocate(assault, crowd) == PlayerSkills.AllocateResult.OK, "15 points open row 3");
+        for (int i = 0; i < 4; i++) s.allocate(assault, crowd);
+        t.assertTrue(s.canAllocate(assault, stand) == PlayerSkills.AllocateResult.MISSING_REQUIREMENT, "crowd dispersal is not maxed");
+        s.allocate(assault, crowd);
+        t.assertTrue(s.canAllocate(assault, stand) == PlayerSkills.AllocateResult.OK, "maxed crowd dispersal opens stand your ground");
+        SkillTree precision = SkillTrees.SERVER.get(ScorchedSkills.id("precision"));
+        PlayerSkills p = new PlayerSkills();
+        p.addPoints(100);
+        for (int i = 0; i < 3; i++) p.allocate(precision, precision.node("side_arm"));
+        t.assertTrue(p.canAllocate(precision, precision.node("ready_to_draw")) == PlayerSkills.AllocateResult.OK, "either arrow source is enough");
         t.succeed();
     }
 

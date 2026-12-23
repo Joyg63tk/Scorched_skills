@@ -126,12 +126,20 @@ public class PlayerSkills {
     public AllocateResult canAllocate(SkillTree tree, SkillNode node) {
         if (tree == null || node == null) return AllocateResult.UNKNOWN;
         if (rank(tree.id(), node.id()) >= node.maxRank()) return AllocateResult.MAX_RANK;
-        for (String req : node.requires()) {
-            if (rank(tree.id(), req) <= 0) return AllocateResult.MISSING_REQUIREMENT;
-        }
+        if (!requirementMet(tree, node)) return AllocateResult.MISSING_REQUIREMENT;
         if (pointsInTree(tree) < node.treePoints()) return AllocateResult.NEEDS_TREE_POINTS;
         if (unspentPoints() < node.cost()) return AllocateResult.NOT_ENOUGH_POINTS;
         return AllocateResult.OK;
+    }
+
+    /** Any one of the nodes with arrows into this one at max rank (true if there are none). */
+    public boolean requirementMet(SkillTree tree, SkillNode node) {
+        if (node.requires().isEmpty()) return true;
+        for (String req : node.requires()) {
+            SkillNode parent = tree.node(req);
+            if (parent != null && rank(tree.id(), req) >= parent.maxRank()) return true;
+        }
+        return false;
     }
 
     public AllocateResult allocate(SkillTree tree, SkillNode node) {

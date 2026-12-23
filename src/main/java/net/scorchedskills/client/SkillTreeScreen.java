@@ -38,7 +38,7 @@ public class SkillTreeScreen extends Screen {
     private static final int FOOTER = 28;
     private static final int PAD = 4;
     private static final int MIN_GRID_W = 4, MIN_GRID_H = 5;
-    private static final int MIN_CELL = 22, MAX_CELL = 44;
+    private static final int MIN_CELL = 15, MAX_CELL = 44;
     private static final int MIN_ROW = 27;
 
     private final Map<String, ItemStack> icons = new HashMap<>();
@@ -79,7 +79,7 @@ public class SkillTreeScreen extends Screen {
         int availW = width - 2 * MARGIN, availH = height - 2 * MARGIN - HEADER - FOOTER;
         cellX = Mth.clamp((availW / columns - 2 * PAD) / gridW, MIN_CELL, MAX_CELL);
         cellY = Mth.clamp((availH - 2 * PAD) / gridH, MIN_ROW, MAX_CELL);
-        nodeSize = cellX >= 27 && cellY >= 30 ? 24 : 20;
+        nodeSize = cellX >= 27 && cellY >= 30 ? 24 : cellX >= 22 ? 20 : 13;
         colW = gridW * cellX + 2 * PAD;
         contentW = columns * colW;
         contentH = gridH * cellY + 2 * PAD;
@@ -244,15 +244,21 @@ public class SkillTreeScreen extends Screen {
         String description = KeywordText.description(node.description());
         if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), 200));
         lines.add(Component.translatable("gui.scorched_skills.cost", node.cost()).withStyle(ChatFormatting.DARK_AQUA).getVisualOrderText());
-        for (String req : node.requires()) {
-            SkillNode parent = tree.node(req);
-            if (parent != null && skills.rank(tree.id(), req) <= 0) {
-                lines.add(Component.translatable("gui.scorched_skills.requires", KeywordText.text(parent.name())).withStyle(ChatFormatting.RED).getVisualOrderText());
+        if (!skills.requirementMet(tree, node)) {
+            MutableComponent names = Component.empty();
+            boolean first = true;
+            for (String req : node.requires()) {
+                SkillNode parent = tree.node(req);
+                if (parent == null) continue;
+                if (!first) names.append(Component.translatable("gui.scorched_skills.or"));
+                names.append(KeywordText.text(parent.name()));
+                first = false;
             }
+            lines.add(Component.translatable("gui.scorched_skills.requires", names).withStyle(ChatFormatting.RED).getVisualOrderText());
         }
         if (node.treePoints() > 0) {
             int spent = skills.pointsInTree(tree);
-            lines.add(Component.translatable("gui.scorched_skills.tree_points", node.treePoints(), spent)
+            lines.add(Component.translatable("gui.scorched_skills.tree_points", node.treePoints(), KeywordText.text(tree.name()), spent)
                     .withStyle(spent >= node.treePoints() ? ChatFormatting.DARK_GREEN : ChatFormatting.RED).getVisualOrderText());
         }
         addPinHint(lines, description);
@@ -274,7 +280,7 @@ public class SkillTreeScreen extends Screen {
             for (String req : node.requires()) {
                 SkillNode parent = tree.node(req);
                 if (parent == null) continue;
-                boolean lit = skills.rank(tree.id(), parent.id()) > 0;
+                boolean lit = skills.rank(tree.id(), parent.id()) >= parent.maxRank();
                 int color = lit ? 0xFF000000 | tree.color() : 0xFF444444;
                 int px = nodeX(column, parent) + nodeSize / 2, py = nodeY(parent) + nodeSize / 2;
                 int cx = nodeX(column, node) + nodeSize / 2, cy = nodeY(node) + nodeSize / 2;
@@ -306,13 +312,30 @@ public class SkillTreeScreen extends Screen {
         int size = nodeSize, inset = (size - 16) / 2;
         g.fill(x - 1, y - 1, x + size + 1, y + size + 1, border);
         g.fill(x + 1, y + 1, x + size - 1, y + size - 1, over ? 0xFF3A3A44 : bg);
-        g.renderItem(icon(node.icon()), x + inset, y + inset);
+        if (size >= 16) {
+            g.renderItem(icon(node.icon()), x + inset, y + inset);
+        } else {
+            // Small windows: shrink the icon to fit the node.
+            g.pose().pushPose();
+            g.pose().translate(x + 0.5f, y + 0.5f, 0);
+            g.pose().scale((size - 1) / 16f, (size - 1) / 16f, 1);
+            g.renderItem(icon(node.icon()), 0, 0);
+            g.pose().popPose();
+        }
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         // Above the item, which is drawn in front of plain fills.
         if (rank == 0 && can != PlayerSkills.AllocateResult.OK) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x99000000);
         String label = rank + "/" + node.maxRank();
-        g.drawString(font, label, x + size - font.width(label), y + size - 6, rank > 0 ? 0xFFFFFFFF : 0xFF999999);
+        if (size >= 16) {
+            g.drawString(font, label, x + size - font.width(label), y + size - 6, rank > 0 ? 0xFFFFFFFF : 0xFF999999);
+        } else {
+            g.pose().pushPose();
+            g.pose().translate(x + size + 1, y + size - 3, 0);
+            g.pose().scale(0.5f, 0.5f, 1);
+            g.drawString(font, label, -font.width(label), 0, rank > 0 ? 0xFFFFFFFF : 0xFF999999);
+            g.pose().popPose();
+        }
         g.pose().popPose();
     }
 

@@ -4,108 +4,184 @@
   "icon": "scguns:big_bore",
   "nodes": [
     {
-      "id": "quick_draw", "icon": "scguns:defender_pistol", "x": 0, "y": 0, "max_rank": 5, "cost": 1,
+      "id": "quick_draw", "icon": "scguns:defender_pistol", "x": 0, "y": 0, "max_rank": 5,
       "effects": [
         { "type": "damage_percent", "value": 0.05, "when_any": ["pistol", "magnum"] }
       ]
     },
     {
-      "id": "rifling", "icon": "scguns:standard_copper_round", "x": 2, "y": 0, "max_rank": 5, "cost": 1,
+      "id": "side_arm", "icon": "minecraft:shield", "x": 2, "y": 0, "max_rank": 3,
       "effects": [
-        { "type": "damage_percent", "value": 0.05, "when": ["rifle"] }
+        { "type": "grant_status", "trigger": "on_swap", "status": "side_arm", "duration": 200,
+          "when_any": [["pistol", "magnum"], ["from:rifle", "from:sniper"]] },
+        { "type": "damage_percent", "value": 0.05, "when": ["side_arm"], "when_any": ["pistol", "magnum"] }
       ]
     },
     {
-      "id": "overwatch", "icon": "scguns:howler", "x": 3, "y": 0, "max_rank": 5, "cost": 1,
+      "id": "rifling", "icon": "scguns:standard_copper_round", "x": 4, "y": 0, "max_rank": 5,
       "effects": [
-        { "type": "damage_percent", "value": 0.05, "when": ["sniper"] }
+        { "type": "damage_percent", "value": 0.05, "when_any": ["rifle", "sniper"] }
       ]
     },
     {
-      "id": "fan_the_hammer", "icon": "minecraft:clock", "x": 0, "y": 1, "max_rank": 3, "cost": 1, "requires": ["quick_draw"],
+      "id": "overwatch", "icon": "scguns:howler", "x": 6, "y": 0, "max_rank": 5,
       "effects": [
-        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when_any": ["pistol", "magnum"] },
-        { "type": "fire_rate", "value": 0.08, "when_any": ["pistol", "magnum"] }
+        { "type": "grant_status", "trigger": "on_kill", "status": "overwatch", "until": "reload", "duration": 6000, "when": ["aiming"] },
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.05, "operation": "add_multiplied_base", "when": ["overwatch"] }
       ]
     },
     {
-      "id": "dead_eye", "icon": "minecraft:ender_eye", "x": 1, "y": 1, "max_rank": 3, "cost": 1, "requires": ["quick_draw"],
+      "id": "speed_loader", "icon": "minecraft:clock", "x": 0, "y": 1, "max_rank": 2,
       "effects": [
-        { "type": "crit", "chance": 0.05, "multiplier": 1.75, "when_any": ["pistol", "magnum"] }
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.10, "operation": "add_multiplied_base", "when_any": ["pistol", "magnum"] }
       ]
     },
     {
-      "id": "scope_in", "icon": "minecraft:spyglass", "x": 2, "y": 1, "max_rank": 3, "cost": 1, "requires": ["rifling"],
+      "id": "ready_to_draw", "icon": "minecraft:hopper", "x": 1, "y": 1, "max_rank": 1, "requires": ["quick_draw", "side_arm"],
       "effects": [
-        { "type": "damage_percent", "value": 0.04, "when": ["aiming"], "when_any": ["rifle", "sniper"] }
+        { "type": "load_ammo", "trigger": "on_reload", "target": "hotbar", "value": 1, "chance": 0.25, "when_any": ["pistol", "magnum"] },
+        { "type": "grant_keywords", "grant": ["side_arm"], "when": ["dual_wielding"], "when_any": ["pistol", "magnum"] }
       ]
     },
     {
-      "id": "breath_control", "icon": "minecraft:feather", "x": 3, "y": 1, "max_rank": 3, "cost": 1, "requires": ["overwatch"],
+      "id": "dead_eye", "icon": "minecraft:ender_eye", "x": 2, "y": 1, "max_rank": 3,
       "effects": [
-        { "type": "attribute", "attribute": "scguns:spread_multiplier", "value": -0.06, "operation": "add_multiplied_base", "when_any": ["rifle", "sniper"] }
+        { "type": "apply_effect", "effect": "minecraft:blindness", "duration": 60, "chance": 0.10, "when_any": ["pistol", "magnum"] }
       ]
     },
     {
-      "id": "showdown", "icon": "minecraft:bell", "x": 0, "y": 2, "max_rank": 3, "cost": 1, "requires": ["fan_the_hammer"],
+      "id": "aim_to_maim", "icon": "minecraft:cobweb", "x": 4, "y": 1, "max_rank": 3,
       "effects": [
-        { "type": "damage_percent", "value": 0.06, "when": ["close_range"], "when_any": ["pistol", "magnum"] },
-        { "type": "load_ammo", "trigger": "on_kill", "chance": 0.15, "value": 1, "when_any": ["pistol", "magnum"] }
+        { "type": "apply_effect", "effect": "minecraft:slowness", "duration": 60, "chance": 0.05, "when": ["aiming"] }
       ]
     },
     {
-      "id": "hollow_point", "icon": "scguns:compact_copper_round", "x": 1, "y": 2, "max_rank": 3, "cost": 1, "requires": ["dead_eye"],
+      "id": "tactician", "icon": "minecraft:map", "x": 5, "y": 1, "max_rank": 5, "requires": ["overwatch", "rifling"],
       "effects": [
-        { "type": "damage_flat", "value": 1.0, "when": ["pistol"] }
+        { "type": "load_ammo", "trigger": "on_reload", "target": "hotbar", "value": 1, "chance": 0.05, "when": ["sniper"] }
       ]
     },
     {
-      "id": "bolt_discipline", "icon": "minecraft:tripwire_hook", "x": 2, "y": 2, "max_rank": 3, "cost": 1, "requires": ["scope_in"],
+      "id": "breath_control", "icon": "minecraft:feather", "x": 6, "y": 1, "max_rank": 5,
+      "effects": [
+        { "type": "attribute", "attribute": "scguns:spread_multiplier", "value": -0.10, "operation": "add_multiplied_base", "when": ["aiming"] },
+        { "type": "damage_percent", "value": 0.10, "when": ["aiming", "sniper", "headshot"] }
+      ]
+    },
+    {
+      "id": "showdown", "icon": "minecraft:bell", "x": 0, "y": 2, "max_rank": 3,
+      "effects": [
+        { "type": "damage_percent", "value": 0.06, "when": ["close_range"], "when_any": ["pistol", "magnum"] }
+      ]
+    },
+    {
+      "id": "hollow_point", "icon": "scguns:compact_copper_round", "x": 2, "y": 2, "max_rank": 3,
+      "effects": [
+        { "type": "damage_flat", "value": 1.0, "when_any": ["pistol", "magnum"] }
+      ]
+    },
+    {
+      "id": "cull_the_weak", "icon": "minecraft:wither_rose", "x": 3, "y": 2, "max_rank": 5, "requires": ["dead_eye", "aim_to_maim"],
+      "effects": [
+        { "type": "damage_percent", "value": 0.10, "when_any": ["target_blinded", "target_slowed"] }
+      ]
+    },
+    {
+      "id": "bolt_discipline", "icon": "minecraft:tripwire_hook", "x": 4, "y": 2, "max_rank": 2,
       "effects": [
         { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.06, "operation": "add_multiplied_base", "when_any": ["rifle", "sniper"] }
       ]
     },
     {
-      "id": "long_shot", "icon": "minecraft:arrow", "x": 3, "y": 2, "max_rank": 3, "cost": 1, "requires": ["breath_control"],
+      "id": "counter_measure", "icon": "minecraft:powder_snow_bucket", "x": 5, "y": 2, "max_rank": 1, "requires": ["tactician"],
       "effects": [
-        { "type": "damage_percent", "value": 0.06, "when": ["gun", "long_range"] }
+        { "type": "apply_effect", "trigger": "on_reload", "target": "nearby", "radius": 8, "effect": "minecraft:slowness", "duration": 60, "when": ["gun"] }
       ]
     },
     {
-      "id": "akimbo", "icon": "scguns:m22_waltz", "x": 1, "y": 3, "max_rank": 1, "cost": 2, "requires": ["hollow_point"], "tree_points": 6,
+      "id": "long_shot", "icon": "minecraft:arrow", "x": 6, "y": 2, "max_rank": 2,
       "effects": [
-        { "type": "dual_wield", "when_any": ["pistol", "magnum", "smg"] }
+        { "type": "damage_percent", "value": 0.06, "when": ["long_range"] }
       ]
     },
     {
-      "id": "silver_bullets", "icon": "minecraft:iron_nugget", "x": 2, "y": 3, "max_rank": 3, "cost": 1, "requires": ["bolt_discipline"],
+      "id": "hand_cannon", "icon": "scguns:sequoia", "x": 0, "y": 3, "max_rank": 1,
       "effects": [
-        { "type": "damage_percent", "value": 0.06, "when": ["target_undead"], "when_any": ["rifle", "sniper"] }
+        { "type": "damage_percent", "value": 0.20, "when": ["magnum"] },
+        { "type": "knockback", "value": 0.5, "when": ["magnum"] }
       ]
     },
     {
-      "id": "called_shot", "icon": "minecraft:target", "x": 3, "y": 3, "max_rank": 3, "cost": 1, "requires": ["long_shot"], "tree_points": 6,
+      "id": "stopping_power", "icon": "minecraft:anvil", "x": 1, "y": 3, "max_rank": 2, "requires": ["showdown", "hollow_point"],
       "effects": [
-        { "type": "crit", "chance": 0.05, "multiplier": 2.0, "when": ["sniper"] }
+        { "type": "knockback", "value": 0.5, "when": ["close_range"], "when_any": ["pistol", "magnum"] }
       ]
     },
     {
-      "id": "hand_cannon", "icon": "scguns:sequoia", "x": 0, "y": 4, "max_rank": 1, "cost": 2, "requires": ["showdown"], "tree_points": 12,
+      "id": "akimbo", "icon": "scguns:m22_waltz", "x": 2, "y": 3, "max_rank": 1,
       "effects": [
-        { "type": "damage_percent", "value": 0.2, "when": ["magnum"] },
-        { "type": "knockback", "value": 0.4, "when": ["magnum"] }
+        { "type": "dual_wield", "when_any": ["pistol", "magnum"] }
       ]
     },
     {
-      "id": "spotter", "icon": "minecraft:glow_ink_sac", "x": 2, "y": 4, "max_rank": 2, "cost": 1, "requires": ["silver_bullets"], "tree_points": 8,
+      "id": "dirty_tricks", "icon": "minecraft:sand", "x": 3, "y": 3, "max_rank": 3, "requires": ["cull_the_weak"],
       "effects": [
-        { "type": "apply_effect", "effect": "minecraft:glowing", "chance": 0.25, "duration": 100, "amplifier": 0, "when_any": ["rifle", "sniper"] }
+        { "type": "damage_flat", "value": 1.0, "when_any": ["target_blinded", "target_slowed"] }
       ]
     },
     {
-      "id": "one_shot", "icon": "scguns:iron_spear", "x": 3, "y": 4, "max_rank": 1, "cost": 2, "requires": ["called_shot"], "tree_points": 12,
+      "id": "blaze_bullets", "icon": "minecraft:blaze_powder", "x": 4, "y": 3, "max_rank": 3,
       "effects": [
-        { "type": "damage_percent", "value": 0.25, "when": ["sniper", "long_range"] }
+        { "type": "damage_percent", "value": 0.06, "when": ["target_burning"], "when_any": ["rifle", "sniper"] }
+      ]
+    },
+    {
+      "id": "called_shot", "icon": "minecraft:target", "x": 6, "y": 3, "max_rank": 3,
+      "effects": [
+        { "type": "crit", "chance": 0.05, "multiplier": 2.0, "when": ["sniper", "target_glowing"] }
+      ]
+    },
+    {
+      "id": "big_iron", "icon": "minecraft:tnt", "x": 0, "y": 4, "max_rank": 1,
+      "effects": [
+        { "type": "explode", "value": 1.0, "radius": 3, "chance": 0.5, "when": ["magnum"], "unless": ["headshot"] },
+        { "type": "explode", "value": 1.0, "radius": 3, "chance": 1.0, "when": ["magnum", "headshot"] }
+      ]
+    },
+    {
+      "id": "high_noon", "icon": "minecraft:sunflower", "x": 1, "y": 4, "max_rank": 4, "requires": ["akimbo", "hand_cannon"],
+      "effects": [
+        { "type": "damage_flat", "value": 1.0, "when": ["headshot", "dual_wielding"], "when_any": ["pistol", "magnum"] }
+      ]
+    },
+    {
+      "id": "gunkata", "icon": "minecraft:echo_shard", "x": 2, "y": 4, "max_rank": 1,
+      "effects": [
+        { "type": "ricochet", "value": 1.0, "radius": 16, "when": ["pistol", "headshot"] }
+      ]
+    },
+    {
+      "id": "targeted_harassment", "icon": "minecraft:crossbow", "x": 3, "y": 4, "max_rank": 5, "requires": ["dirty_tricks"],
+      "effects": [
+        { "type": "vulnerability", "value": 0.05 }
+      ]
+    },
+    {
+      "id": "spotter", "icon": "minecraft:glow_ink_sac", "x": 4, "y": 4, "max_rank": 1,
+      "effects": [
+        { "type": "apply_effect", "effect": "minecraft:glowing", "duration": 200, "when_any": ["rifle", "sniper"] }
+      ]
+    },
+    {
+      "id": "firm_grip", "icon": "minecraft:leather", "x": 5, "y": 4, "max_rank": 1,
+      "effects": [
+        { "type": "flip_hip_spread" }
+      ]
+    },
+    {
+      "id": "one_shot", "icon": "scguns:iron_spear", "x": 6, "y": 4, "max_rank": 1,
+      "effects": [
+        { "type": "damage_percent", "value": 0.25, "when": ["sniper", "headshot", "long_range"] }
       ]
     }
   ]

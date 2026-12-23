@@ -9,6 +9,7 @@
     "GunGeneralAccessor",
     "GunItemMixin",
     "GunModifierHelperMixin",
+    "ProjectileEntityMixin",
     "ServerPlayHandlerMixin"
   ],
   "client": [

@@ -3,9 +3,9 @@ package net.scorchedskills.skill;
 import java.util.List;
 
 /**
- * A node in a skill tree. x/y are grid cells within the tree's column; requires lists node ids in the
- * same tree that need at least one rank; treePoints is how many points must already be spent in
- * this tree before the node unlocks.
+ * A node in a skill tree. x/y are grid cells within the tree's column. A node with arrows into it
+ * (requires) unlocks once any one of those nodes is at max rank. A node with no arrows unlocks once
+ * treePoints are spent in the tree: 5 per row below the top unless the tree file says otherwise.
  */
 public record SkillNode(
         String id,
@@ -20,4 +20,5 @@ public record SkillNode(
         List<String> requires,
         List<SkillEffect> effects
 ) {
+    public static final int POINTS_PER_ROW = 5;
 }

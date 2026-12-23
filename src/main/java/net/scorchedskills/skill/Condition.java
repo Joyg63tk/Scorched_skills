@@ -10,17 +10,18 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * A keyword test. "when" keywords must all be present, at least one "when_any" keyword must be
- * present (if any are given), and no "unless" keyword may be present.
+ * A keyword test. "when" keywords must all be present, at least one keyword of each "when_any" group
+ * must be present, and no "unless" keyword may be present. "when_any" is one list (one group) or a
+ * list of lists (several groups, all of which must match).
  */
-public record Condition(List<String> all, List<String> any, List<String> none) {
+public record Condition(List<String> all, List<List<String>> anyGroups, List<String> none) {
     public static final Condition ALWAYS = new Condition(List.of(), List.of(), List.of());
 
     public boolean test(Set<String> keywords) {
         for (String k : all) if (!keywords.contains(k)) return false;
-        if (!any.isEmpty()) {
+        for (List<String> group : anyGroups) {
             boolean found = false;
-            for (String k : any) if (keywords.contains(k)) { found = true; break; }
+            for (String k : group) if (keywords.contains(k)) { found = true; break; }
             if (!found) return false;
         }
         for (String k : none) if (keywords.contains(k)) return false;
@@ -28,11 +29,26 @@ public record Condition(List<String> all, List<String> any, List<String> none) {
     }
 
     public boolean isAlways() {
-        return all.isEmpty() && any.isEmpty() && none.isEmpty();
+        return all.isEmpty() && anyGroups.isEmpty() && none.isEmpty();
+    }
+
+    /** Every keyword in "when_any", across all groups. */
+    public List<String> any() {
+        List<String> out = new ArrayList<>();
+        anyGroups.forEach(out::addAll);
+        return out;
     }
 
     public static Condition parse(JsonObject obj) {
-        return new Condition(strings(obj.get("when")), strings(obj.get("when_any")), strings(obj.get("unless")));
+        List<List<String>> groups = new ArrayList<>();
+        JsonElement any = obj.get("when_any");
+        if (any != null && any.isJsonArray() && !any.getAsJsonArray().isEmpty() && any.getAsJsonArray().get(0).isJsonArray()) {
+            for (JsonElement g : any.getAsJsonArray()) groups.add(strings(g));
+        } else if (any != null) {
+            List<String> g = strings(any);
+            if (!g.isEmpty()) groups.add(g);
+        }
+        return new Condition(strings(obj.get("when")), List.copyOf(groups), strings(obj.get("unless")));
     }
 
     static List<String> strings(JsonElement el) {

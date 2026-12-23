@@ -12,7 +12,9 @@ public enum Trigger {
     /** A gun hit kills. Keywords are the killing hit's. */
     ON_KILL,
     /** A reload of the held gun finishes. Keywords are the held gun's. */
-    ON_RELOAD;
+    ON_RELOAD,
+    /** The player switches from one gun to another. Keywords are the new gun's, plus "from:<weapon type>" of the old one. */
+    ON_SWAP;
 
     public static Trigger parse(String s) {
         return Trigger.valueOf(s.trim().toUpperCase(Locale.ROOT));
