@@ -156,6 +156,38 @@ public static void offHandReloadFillsOnlyTheOffHand(GameTestHelper t) {
     t.succeed();
 }
 
+/** Akimbo SMGs pairs SMGs; an SMG with a pistol needs both Akimbo talents; Run and Gun doubles with two SMGs. */
+@GameTest(template = TEMPLATE, templateNamespace = NS)
+public static void akimboSmgsPairsSmgs(GameTestHelper t) {
+    FakePlayer p = player(t, loaded("greaser_smg"));
+    p.setItemInHand(InteractionHand.OFF_HAND, loaded("mak_mkii"));
+    learn(p, "precision", "akimbo", 1);
+    t.assertFalse(DualWield.canDualWield(p, PlayerSkills.get(p), SkillTrees.SERVER), "Akimbo alone paired two SMGs");
+    learn(p, "assault", "akimbo_smgs", 1);
+    t.assertTrue(DualWield.canDualWield(p, PlayerSkills.get(p), SkillTrees.SERVER), "Akimbo SMGs could not pair two SMGs");
+    p.setItemInHand(InteractionHand.OFF_HAND, loaded("defender_pistol"));
+    t.assertTrue(DualWield.canDualWield(p, PlayerSkills.get(p), SkillTrees.SERVER), "both talents: an SMG with a pistol");
+
+    FakePlayer q = player(t, loaded("greaser_smg"));
+    q.setItemInHand(InteractionHand.OFF_HAND, loaded("defender_pistol"));
+    learn(q, "assault", "akimbo_smgs", 1);
+    t.assertFalse(DualWield.canDualWield(q, PlayerSkills.get(q), SkillTrees.SERVER), "Akimbo SMGs alone paired an SMG with a pistol");
+    for (String other : List.of("marlin", "combat_shotgun")) {
+        q.setItemInHand(InteractionHand.OFF_HAND, loaded(other));
+        t.assertFalse(DualWield.canDualWield(q, PlayerSkills.get(q), SkillTrees.SERVER), "paired an SMG with " + other);
+    }
+
+    var speed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
+    q.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+    learn(q, "assault", "run_and_gun", 3);
+    double one = q.getAttributeValue(speed);
+    q.setItemInHand(InteractionHand.OFF_HAND, loaded("mak_mkii"));
+    PlayerEvents.refreshAttributes(q);
+    double two = q.getAttributeValue(speed);
+    t.assertTrue(two > one, "Run and Gun with two SMGs: " + two + " vs " + one);
+    t.succeed();
+}
+
 @GameTest(template = TEMPLATE, templateNamespace = NS)
 public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
         for (String other : List.of("combat_shotgun", "iron_spear", "rat_king_and_queen", "whizzbanger", "micina", "greaser_smg", "mak_mkii")) {
