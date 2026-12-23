@@ -1,0 +1,140 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content { includeGroup "maven.modrinth" }
+    }
+    maven {
+        name = "CurseMaven"
+        url = "https://www.cursemaven.com"
+        content { includeGroup "curse.maven" }
+    }
+}
+
+// In-game tests, kept out of the mod jar. Run them with: gradlew runGameTestServer
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+neoForge {
+    version = neo_version
+
+    parchment {
+        minecraftVersion = parchment_minecraft_version
+        mappingsVersion = parchment_mappings_version
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run')
+        }
+        // Plays the dual wield check in its own game folder, saves frames and closes: gradlew runDualWieldDemo
+        dualWieldDemo {
+            client()
+            gameDirectory = project.file('run/demo')
+            systemProperty 'scorched_skills.demo', 'dual_wield'
+        }
+        server {
+            server()
+            gameDirectory = project.file('run')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = "gameTestServer"
+            gameDirectory = project.file('run')
+            // Tests are filtered by the namespace of their structure, and ours use a vanilla one.
+            systemProperty 'neoforge.enabledGameTestNamespaces', "minecraft,${mod_id}"
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+// One Spanish file serves every Spanish the game offers, not just Spain's.
+processResources {
+    ['es_mx', 'es_ar', 'es_cl', 'es_ec', 'es_uy', 'es_ve'].each { code ->
+        from('src/main/resources/assets/scorched_skills/lang/es_es.json') {
+            into 'assets/scorched_skills/lang'
+            rename { "${code}.json" }
+        }
+    }
+}
+
+dependencies {
+    // Scorched Guns: a local jar in libs/ wins, otherwise the Modrinth maven version.
+    def localJars = fileTree(dir: 'libs', include: '*.jar')
+    if (!localJars.isEmpty()) {
+        compileOnly localJars
+        localRuntime localJars
+    } else {
+        compileOnly "maven.modrinth:scorched-guns:${scguns_modrinth_version}"
+    }
+    // Framework (a Scorched Guns dependency) holds the synced "aiming" flag.
+    // A framework*.jar in libs/ is used as is (picked up above); otherwise it comes from CurseMaven.
+    // GeckoLib (a Scorched Guns dependency) plays the gun animations. Put its jar in run/mods to run the game.
+    compileOnly "maven.modrinth:geckolib:${geckolib_modrinth_version}"
+    if (localJars.filter { it.name.toLowerCase().startsWith('framework') }.isEmpty()) {
+        compileOnly "curse.maven:framework-549225:${framework_file_id}"
+        localRuntime "curse.maven:framework-549225:${framework_file_id}"
+    }
+}
+
+def replaceProperties = [
+        minecraft_version      : minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        neo_version            : neo_version,
+        neo_version_range      : neo_version_range,
+        loader_version_range   : loader_version_range,
+        mod_id                 : mod_id,
+        mod_name               : mod_name,
+        mod_license            : mod_license,
+        mod_version            : mod_version,
+        mod_authors            : mod_authors,
+        mod_description        : mod_description,
+        scguns_version_range   : scguns_version_range
+]
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

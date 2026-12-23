@@ -1,0 +1,102 @@
+package net.scorchedskills.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.enchant.EnchantBonuses;
+import org.lwjgl.glfw.GLFW;
+
+public final class ClientSetup {
+    public static final KeyMapping OPEN_SKILLS = new KeyMapping(
+            "key.scorched_skills.open", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.scorched_skills");
+
+    /** Held in the skill tree to keep a tooltip in place while the mouse moves onto its keywords. */
+    public static final KeyMapping PIN_TOOLTIP = new KeyMapping(
+            "key.scorched_skills.pin_tooltip", KeyConflictContext.GUI,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT, "key.categories.scorched_skills");
+
+    /** Switches a gun between talent full auto and semi-auto. */
+    public static final KeyMapping FIRE_MODE = new KeyMapping(
+            "key.scorched_skills.fire_mode", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.scorched_skills");
+
+    private ClientSetup() {}
+
+    /** Key mappings do not track presses while a screen is open, so ask the window. */
+    public static boolean isPinHeld() {
+        InputConstants.Key key = PIN_TOOLTIP.getKey();
+        long window = Minecraft.getInstance().getWindow().getWindow();
+        if (key.getValue() < 0) return false;
+        if (key.getType() == InputConstants.Type.MOUSE) return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+        return key.getType() == InputConstants.Type.KEYSYM && InputConstants.isKeyDown(window, key.getValue());
+    }
+
+    @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
+        @SubscribeEvent
+        public static void onKeys(RegisterKeyMappingsEvent event) {
+            event.register(OPEN_SKILLS);
+            event.register(PIN_TOOLTIP);
+            event.register(FIRE_MODE);
+        }
+    }
+
+    @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT)
+    public static final class GameBus {
+        @SubscribeEvent
+        public static void onTick(ClientTickEvent.Post event) {
+            Minecraft mc = Minecraft.getInstance();
+            while (OPEN_SKILLS.consumeClick()) {
+                if (mc.player != null && mc.screen == null) mc.setScreen(new SkillTreeScreen());
+            }
+            while (FIRE_MODE.consumeClick()) {
+                if (mc.player != null && mc.screen == null) net.scorchedskills.network.ModNetwork.sendToggleFireMode();
+            }
+        }
+
+        /** Respawning and changing dimension replace the player, so point the bonus at the new one. */
+        @SubscribeEvent
+        public static void onClone(ClientPlayerNetworkEvent.Clone event) {
+            EnchantBonuses.clientPlayerReplaced(event.getNewPlayer());
+        }
+
+        @SubscribeEvent
+        public static void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
+            EnchantBonuses.clearClient();
+        }
+
+        /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */
+        @SubscribeEvent
+        public static void onTooltip(ItemTooltipEvent event) {
+            ItemStack stack = event.getItemStack();
+            var bonuses = EnchantBonuses.forStack(stack);
+            var registries = event.getContext().registries();
+            if (bonuses.isEmpty() || registries == null) return;
+            var lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
+            bonuses.forEach((id, bonus) -> lookup.get(ResourceKey.create(Registries.ENCHANTMENT, id)).ifPresent(h -> {
+                int stored = EnchantmentHelper.getTagEnchantmentLevel(h, stack);
+                int extra = bonus.applyTo(stored) - stored;
+                if (extra > 0) {
+                    event.getToolTip().add(Component.translatable("tooltip.scorched_skills.talent_enchantment",
+                            h.value().description(), extra).withStyle(ChatFormatting.AQUA));
+                }
+            }));
+        }
+    }
+}

@@ -1,2 +1,172 @@
-# Scorched_skills
-Talent point addon for scorched guns
+# Scorched Skills
+
+A NeoForge 1.21.1 addon for [Scorched Guns](https://github.com/sadeast69/ScorchedGunsNeoforge) that adds
+four skill trees covering every gun type, linked together by a **keyword system**.
+
+Press **K** in game to open the skill screen.
+
+## How it works
+
+- **Specializations.** Four trees stand side by side on one screen, so you always see your whole build:
+
+  | Tree | Weapons | Focus |
+  |---|---|---|
+  | Precision | pistol, magnum, rifle, sniper | crits, aiming, range, big single hits |
+  | Assault | shotgun, smg, lmg | close range, hip fire, suppression, sustain |
+  | Demolition | heavy, flamethrower | everything with the `fire` or `explosive` keyword, and armor |
+  | Engineering | laser, plasma, shock, and any gun | gun tuning (spread, reload, projectile speed, enchantments) and `energy` weapons |
+
+- **Hybrid builds.** There are no classes to pick. Points can go into any tree: go deep in one for its
+  capstones, or spread out.
+- **Unlocking talents.** A talent with arrows into it unlocks once **any one** of the talents the arrows come
+  from is at max rank. Any other talent unlocks by points spent in its tree: the top row is free, then 5, 10, 15
+  and 20 points for rows 2 to 5. The tooltip says what is still missing.
+- **Skill points.** Killing mobs with a gun gives skill XP (by default 1 XP per point of the mob's max health).
+  Every skill level gives a point. Resetting refunds all points for a few vanilla XP levels (configurable).
+
+## Keywords
+
+Every gun hit gets a set of keywords, and every skill effect says which keywords it needs. A skill applies
+whenever its keywords are present, no matter which tree it came from.
+
+Keywords come from:
+
+| Source | Keywords |
+|---|---|
+| Gun's `weaponType` | `pistol`, `magnum`, `smg`, `rifle`, `lmg`, `shotgun`, `sniper`, `heavy`, `flamethrower`, `shock`, `plasma`, `laser`, `special` |
+| Any gun | `gun`, `gun:<item>` (e.g. `gun:combat_shotgun`) |
+| Ammo | `ammo:<item>` (e.g. `ammo:shotgun_shell`) |
+| Projectile advantage | `advantage:<name>` (e.g. `advantage:undead`) |
+| Damage | `bullet`, `projectile`, `explosive`, `fire`, `melee` |
+| Situation | `aiming` / `hip_fire` (stance when the shot was fired), `headshot`, `close_range` (6 blocks or less), `long_range` (30+), `target_burning`, `target_blinded`, `target_slowed`, `target_glowing`, `target_undead`, `low_health` (you're under 35%) |
+| Gun in hand | `full_auto` (fires while the trigger is held, by itself or from a talent), `one_handed`, `dual_wielding`, `high_heat` (Hot Barrel heat 60% or more), `from:<weapon type>` (`on_swap` only: the gun you switched away from) |
+| Statuses | the name of every status a `grant_status` effect gave you, such as `side_arm` |
+| `keyword_mappings` data | extras such as `fire` for blaze fuel and flamethrowers, `energy` for energy cells and lasers, `explosive` for rockets and grenades |
+| Skills | `grant_keywords` effects |
+
+**Grants are how trees cross over.** Assault's *Dragon's Breath* gives shotguns the `fire` keyword, so
+Demolition's *Accelerant* (+fire damage), *Napalm* (fire ignites) and *Inferno* now affect your shotgun too.
+Engineering's *Plasma Burn* does the same for plasma guns, and Demolition's *Incendiary Payload* makes every
+explosive count as fire.
+
+## Writing trees (datapacks)
+
+Trees are data, in `data/<namespace>/scorched_skills/trees/<tree>.json`. A datapack can change, add or
+replace any specialization. Example node:
+
+```json
+{
+  "id": "dragons_breath",
+  "icon": "minecraft:blaze_powder",
+  "x": 2, "y": 3,
+  "max_rank": 1,
+  "cost": 1,
+  "effects": [
+    { "type": "grant_keywords", "when": ["shotgun"], "grant": ["fire"] },
+    { "type": "ignite", "when": ["shotgun"], "chance": 0.25, "seconds": 3 }
+  ]
+}
+```
+
+- `name` and `description` can be plain text or a translation key. Leave them out to use the default keys, see
+  *Text and translations* below.
+- `x` and `y` are grid cells within the tree's column, from the top left. The shipped trees use 7 columns and 5
+  rows; the screen shrinks the grid to fit. `requires` lists the nodes with arrows into this one; any one of them at
+  max rank unlocks it. A node without `requires` needs 5 points spent in this tree per row below the top
+  (`tree_points` overrides that).
+- Each effect can have `when` (all of these keywords), `when_any` (at least one) and `unless` (none of these).
+  `when_any` can also be a list of lists, such as `[["pistol", "magnum"], ["from:rifle", "from:sniper"]]`: one
+  keyword from each list.
+- `per_stack` (a status name) multiplies a numeric effect by that status's stacks; with no stacks it does nothing.
+- Numbers scale with rank: a 3-rank node with `"value": 0.04` gives 12% at rank 3.
+
+| Effect `type` | Fields | What it does |
+|---|---|---|
+| `damage_percent` | `value` | +value damage multiplier (0.05 = +5%) |
+| `damage_flat` | `value` | +value damage per hit |
+| `crit` | `chance`, `multiplier` | chance to multiply the hit |
+| `ignite` | `chance`, `seconds` | chance to set the target on fire (a trigger effect, see below) |
+| `apply_effect` | `effect`, `chance`, `duration` (ticks), `amplifier` | chance to apply a mob effect (a trigger effect, see below) |
+| `knockback` | `value` | knocks the target back |
+| `lifesteal` | `value` | heals you for a fraction of damage dealt |
+| `damage_reduction` | `value` | reduces **incoming** damage whose keywords match (`any`, `bullet`, `projectile`, `explosive`, `fire`, `melee`, `fall`) |
+| `attribute` | `attribute`, `value`, `operation` | attribute bonus while holding a gun that matches (always, if no condition). Works with `scguns:reload_speed`, `scguns:spread_multiplier`, `minecraft:generic.movement_speed`, etc. |
+| `enchantment` | `enchantment`, `level` | adds enchantment levels to the held gun while its keywords match. Adds to the level the gun already has, up to the normal maximum + 2 (server config `maxEnchantOverLimit`). The gun itself is never changed. Only works on guns the enchantment supports; target keywords can't be used here |
+| `dual_wield` | none | lets the player hold a matching gun in each hand. Left click fires the left gun and right click the right one, so a pair can't aim down sights. The reload key reloads the main-hand gun, or the off-hand one if the main gun is full or out of ammo; firing the main gun stops an off-hand reload. A second ammo counter shows the off-hand gun. Right click still opens doors, chests and trades unless sneaking. Guns that fire in bursts, beams or after a charge-up can't be paired |
+| `grant_keywords` | `grant` | adds keywords to matching hits and held guns |
+| `load_ammo` | `value` (rounds, default 1), `chance` | loads rounds into the held gun, up to its magazine size (a trigger effect, default `on_kill`). Energy guns get that many shots of charge instead; guns with infinite ammo get nothing. Only the gun that made the kill is loaded, and only while it is still in your hand |
+| `fire_rate` | `value` | the held gun fires `value` faster per rank (0.08 = 8%) while its keywords match. Capped by the server config `maxFireRateBonus` (default 1.0, twice as fast); no gun fires faster than once per tick. Scorched Guns counts the wait between shots in whole ticks, so the client carries the leftover from shot to shot (a 4-tick pistol at +24% waits 3, 3, 3, 3, 4, ...) |
+| `fire_mode` | `mode` (`automatic`) | semi-automatic guns whose keywords match fire for as long as the trigger is held. Burst, pulse and beam guns keep their own mode. Players switch between full auto and semi-auto with the Switch Fire Mode key (G by default); the gun itself is never changed |
+| `grant_status` | `status`, `duration` (ticks, default 200), `until` (`reload` or `shot`), `max_stacks` | gives you a status (a trigger effect, default `on_hit`). A status is a keyword while it lasts, each trigger adds a stack, and it ends after `duration` or at your next finished reload or shot. Bullets keep the statuses you had when they were fired. |
+| `explode` | `value`, `radius` (default 3) | damages every enemy within `radius` of the target for `value` times the hit's damage (on hit). |
+| `ricochet` | `value`, `radius` (default 16) | the nearest other enemy within `radius` takes `value` times the hit's damage (on hit). |
+| `fragment` | `value` (default 0.25), `radius` (default 6), `count` (default 4) | up to `count` enemies in a cone behind the target take `value` times the hit's damage (on hit). |
+| `vulnerability` | `value`, `effects` (default blindness, slowness, glowing) | enemies take `value` more damage per rank from every source for each of `effects` that you put on them. |
+| `extra_reload_rounds` | `value` | guns that reload a few rounds at a time load `value` more per rank each time, from your inventory. |
+| `flip_hip_spread` | none | while aiming, `attribute` effects that raise `scguns:spread_multiplier` only when you `hip_fire` lower it instead. |
+
+### Triggers
+
+`apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet` and `fragment` happen when their
+trigger does, each with `chance` per rank. Damage from `explode`, `ricochet` and `fragment` sets off no further
+talents.
+
+| `trigger` | When | Keywords tested |
+|---|---|---|
+| `on_hit` (default for `apply_effect`, `ignite`) | a gun hit lands | the hit's |
+| `on_kill` (default for `load_ammo`) | a gun hit kills | the killing hit's |
+| `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
+| `on_swap` | you switch from one gun straight to another | the new gun's, plus `from:<type>` for the old one |
+
+`"target"` says who `apply_effect` and `ignite` land on: `"target"` (default on hit), `"self"` (default otherwise)
+or `"nearby"` (every enemy within `radius` of you). `load_ammo` with `"target": "hotbar"` loads another gun in
+your hotbar whose keywords match instead of the held one. Example: *Counter Measure* slows enemies near you
+after a reload:
+
+```json
+{ "type": "apply_effect", "trigger": "on_reload", "target": "nearby", "radius": 8, "effect": "minecraft:slowness", "duration": 60, "when": ["gun"] }
+```
+
+Each tree file also has `name`, `description`, `icon`, `color` and `order` (its place on screen, lowest on the
+left). Extra keyword sources go in
+`data/<namespace>/scorched_skills/keyword_mappings/*.json` with `items`, `weapon_types` and `advantages`.
+
+## Text and translations
+
+All text players see is in `assets/scorched_skills/lang/`: `en_us.json` (the main one) and `es_es.json`. The
+build copies `es_es.json` for the other Spanish variants (Mexico, Argentina and so on). When you add or change
+text, change both files; `runGameTestServer` fails if one is missing a line.
+
+| Text | Key |
+|---|---|
+| Tree name, description | `skill.<namespace>.<tree>.name`, `.desc` |
+| Skill name, description | `skill.<namespace>.<tree>.<node>.name`, `.desc` |
+| Keyword name, definition | `keyword.scorched_skills.<keyword>.name`, `.desc` |
+
+Mark keywords in descriptions so players can look them up:
+
+- `{fire}` shows the keyword's own name ("Fire").
+- `{fire|burning}` shows your text ("burning") and still links to Fire.
+- `{enchantment:scguns:quick_hands}` links to an enchantment.
+
+On the skill screen, holding Shift (rebindable under Controls) keeps a tooltip in place, for skills and for the
+tree names at the top. Point at a
+highlighted keyword to see its definition, or click it to keep the definition open.
+
+## Commands
+
+- `/scskills info [player]`
+- `/scskills points add <players> <amount>` (op)
+- `/scskills xp add <players> <amount>` (op)
+- `/scskills reset <players>` (op, free)
+
+## Testing
+
+`./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. Scorched Guns also needs Curios and
+GeckoLib at runtime, so put their 1.21.1 NeoForge jars into `run/mods/` first (the same goes for `runClient`).
+
+## Building
+
+Needs Java 21. Put a Scorched Guns 1.21.1 jar into `libs/` (or set `scguns_modrinth_version` in
+`gradle.properties`). Framework, which holds Scorched Guns' aiming flag, comes from CurseMaven unless a
+`framework*.jar` is also in `libs/`. and run `./gradlew build`. The jar ends up in `build/libs/`.

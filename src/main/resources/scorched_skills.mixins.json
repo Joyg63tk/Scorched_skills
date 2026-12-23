@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "package": "net.scorchedskills.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "AnimatedGunItemAccessor",
+    "EnchantmentHelperMixin",
+    "GunGeneralAccessor",
+    "GunItemMixin",
+    "GunModifierHelperMixin",
+    "ProjectileEntityMixin",
+    "ServerPlayHandlerMixin"
+  ],
+  "client": [
+    "client.AnimatedGunItemMixin",
+    "client.AnimatedGunRendererMixin",
+    "client.GunMixin",
+    "client.GunRenderingHandlerMixin",
+    "client.HUDRenderHandlerMixin",
+    "client.RecoilHandlersMixin",
+    "client.ReloadHandlerMixin",
+    "client.ShootingHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
