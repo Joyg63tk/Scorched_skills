@@ -53,7 +53,7 @@ import java.util.List;
 
 /**
  * Drives a real client with real key presses: makes a flat world, left and right clicks with a gun in each hand
- * without and with the Akimbo talent, checks which gun lost ammo after every click, and saves frames for a GIF.
+ * without and with the Akimbo and Akimbo SMGs talents, checks which gun lost ammo after every click, and saves frames for a GIF.
  * Only runs under: gradlew runDualWieldDemo
  */
 @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT)
@@ -219,6 +219,7 @@ public final class DualWieldDemo {
     private static void pair(String main, String off, String name) {
         then(5, () -> server(p -> {
             PlayerSkills.get(p).ranks().put(PlayerSkills.key(ScorchedSkills.id("precision"), "akimbo"), 1);
+            PlayerSkills.get(p).ranks().put(PlayerSkills.key(ScorchedSkills.id("assault"), "akimbo_smgs"), 1);
             PlayerEvents.refreshAttributes(p);
             ModNetwork.syncSkills(p);
             give(p, main, off);

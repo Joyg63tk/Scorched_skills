@@ -77,6 +77,12 @@
       ]
     },
     {
+      "id": "akimbo_smgs", "icon": "scguns:greaser_smg", "x": 3, "y": 2, "max_rank": 1,
+      "effects": [
+        { "type": "dual_wield", "when": ["smg"] }
+      ]
+    },
+    {
       "id": "spray_and_pray", "icon": "minecraft:dispenser", "x": 4, "y": 2, "max_rank": 3,
       "effects": [
         { "type": "attribute", "attribute": "scguns:spread_multiplier", "value": 0.06, "operation": "add_multiplied_base", "when": ["hip_fire"] },
