@@ -21,10 +21,14 @@ import top.ribs.scguns.util.GunModifierHelper;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.minecraft.world.entity.Entity;
+import top.ribs.scguns.common.FireMode;
+import top.ribs.scguns.common.GripType;
 import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
 import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
+import top.ribs.scguns.item.animated.AnimatedDualWieldGunItem;
+import top.ribs.scguns.util.GunModifierHelper;
 
 import java.util.Set;
 
@@ -37,6 +41,35 @@ public final class ScorchedGunsCompat {
 
     public static boolean isGun(ItemStack stack) {
         return stack.getItem() instanceof GunItem;
+    }
+
+    /**
+     * Whether this gun can be one of a pair. Leaves out items that are already a pair of guns, and guns with
+     * bursts, beams or a charge-up, whose shots take more than one tick to fire.
+     */
+    public static boolean canPairInHands(ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item) || item instanceof AnimatedDualWieldGunItem) return false;
+        Gun.General general = item.getModifiedGun(stack).getGeneral();
+        return general.getBaseGripType() != GripType.DUAL_WIELD && general.getFireTimer() == 0
+                && (general.getFireMode() == FireMode.SEMI_AUTO || general.getFireMode() == FireMode.AUTOMATIC);
+    }
+
+    public static boolean isAutomatic(ItemStack stack) {
+        return stack.getItem() instanceof GunItem item && item.getModifiedGun(stack).getGeneral().getFireMode() == FireMode.AUTOMATIC;
+    }
+
+    /** Whether this gun has a round loaded and is not worn out. */
+    public static boolean hasShot(Player player, ItemStack stack) {
+        if (stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage() - 1) return false;
+        return player.isCreative() || (Gun.hasAmmo(stack) && Gun.canShoot(stack));
+    }
+
+    /** Whether this gun has room for more ammo and the player carries some that fits. */
+    public static boolean canReload(Player player, ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item)) return false;
+        Gun gun = item.getModifiedGun(stack);
+        return Gun.getAmmoCount(stack) < GunModifierHelper.getModifiedAmmoCapacity(stack, gun)
+                && !Gun.findReloadAmmo(player, stack, gun).stack().isEmpty();
     }
 
     /**

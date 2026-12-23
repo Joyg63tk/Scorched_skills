@@ -31,7 +31,9 @@ public enum EffectType {
     /** The held gun fires "value" (0.05 = 5%) faster per rank while its keywords match. */
     FIRE_RATE,
     /** The held gun fires in "mode" (only "automatic" for now) while its keywords match, if it is semi-automatic. */
-    FIRE_MODE;
+    FIRE_MODE,
+    /** Lets the player fire a gun in each hand, one per mouse button, while the keywords of both guns match. */
+    DUAL_WIELD;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));
