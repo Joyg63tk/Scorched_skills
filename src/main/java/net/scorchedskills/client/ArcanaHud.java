@@ -16,6 +16,7 @@ import java.util.List;
 /**
  * An upright Arcana bar on the left edge with the skill slots beside it. It sits above the chat, clear of
  * the hotbar and both ammo counters, and hides while Arcana is full and no active talent is in a slot.
+ * Screens too short for four slots above the chat get two rows of two instead.
  */
 public final class ArcanaHud {
     private static final int SLOT = 20, BAR = 5, X = 4;
@@ -34,20 +35,23 @@ public final class ArcanaHud {
         float max = PlayerArcana.max(player), amount = Math.min(ClientArcana.amount(), max);
         if (max <= 0 || (amount >= max && slots.stream().allMatch(String::isEmpty))) return;
 
-        int y = Math.max(14, Math.min((g.guiHeight() - HEIGHT) / 2, g.guiHeight() - CHAT_TOP - HEIGHT));
-        g.drawString(mc.font, Integer.toString((int) amount), X, y - 11, COLOR_LIGHT);
-        g.fill(X - 1, y - 1, X + BAR + 1, y + HEIGHT + 1, 0xC0000000);
-        int filled = Math.round(HEIGHT * amount / max);
-        g.fillGradient(X, y + HEIGHT - filled, X + BAR, y + HEIGHT, COLOR_LIGHT, COLOR);
+        boolean compact = g.guiHeight() < 14 + HEIGHT + CHAT_TOP;
+        int columns = compact ? 2 : 1, height = compact ? SLOT * PlayerArcana.SLOTS / 2 - 2 : HEIGHT;
+        int y = Math.max(compact ? 2 : 14, Math.min((g.guiHeight() - height) / 2, g.guiHeight() - CHAT_TOP - height));
+        g.drawString(mc.font, Integer.toString((int) amount), compact ? X + BAR + 4 + 2 * SLOT : X, compact ? y : y - 11, COLOR_LIGHT);
+        g.fill(X - 1, y - 1, X + BAR + 1, y + height + 1, 0xC0000000);
+        int filled = Math.round(height * amount / max);
+        g.fillGradient(X, y + height - filled, X + BAR, y + height, COLOR_LIGHT, COLOR);
 
         long now = player.level().getGameTime();
         for (int i = 0; i < slots.size(); i++) {
             SkillNode node = slots.get(i).isEmpty() ? null : ActiveSkills.node(SkillTrees.CLIENT, slots.get(i));
-            if (node != null) renderSlot(g, mc.font, node, i, X + BAR + 4, y + i * SLOT, amount, ClientArcana.cooldownLeft(slots.get(i), now));
+            if (node != null) renderSlot(g, mc.font, node, i, X + BAR + 4 + i % columns * SLOT, y + i / columns * SLOT, amount,
+                    ClientArcana.cooldownLeft(slots.get(i), now), compact);
         }
     }
 
-    private static void renderSlot(GuiGraphics g, Font font, SkillNode node, int slot, int x, int y, float amount, int cooldown) {
+    private static void renderSlot(GuiGraphics g, Font font, SkillNode node, int slot, int x, int y, float amount, int cooldown, boolean compact) {
         boolean affordable = amount >= node.active().arcana();
         int size = SLOT - 2;
         g.fill(x, y, x + size, y + size, 0x90000000);
@@ -64,9 +68,17 @@ public final class ArcanaHud {
         }
         g.pose().popPose();
         Component key = ClientSetup.USE_SKILL[slot].getTranslatedKeyMessage();
+        // Half size text needs at least two screen pixels per GUI pixel to be readable.
+        float scale = Minecraft.getInstance().getWindow().getGuiScale() < 2 ? 1 : 0.5f;
         g.pose().pushPose();
-        g.pose().translate(x + size + 3, y + 7, 0);
-        g.pose().scale(0.5f, 0.5f, 1);
+        if (compact) {
+            // No room beside the slots: along the bottom of the slot, in front of the item.
+            scale = Math.min(scale, (size - 1f) / Math.max(1, font.width(key)));
+            g.pose().translate(x + (size - font.width(key) * scale) / 2, y + size - 8 * scale - 0.5f, 250);
+        } else {
+            g.pose().translate(x + size + 3, y + size / 2f - 4 * scale, 0);
+        }
+        g.pose().scale(scale, scale, 1);
         g.drawString(font, key, 0, 0, 0xFFDDDDDD);
         g.pose().popPose();
     }

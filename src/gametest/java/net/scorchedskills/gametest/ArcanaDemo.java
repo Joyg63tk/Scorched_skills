@@ -125,23 +125,31 @@ public final class ArcanaDemo {
             picture("hud_used");
         });
         then(1, () -> { ClientSetup.USE_SKILL[3].setToDefault(); KeyMapping.resetMapping(); });
-        // Same layouts as GUI scales 1 to 4 on a 1080p screen, and the narrowest one Minecraft allows, with a full chat.
-        double[] scales = {480 / 1080.0, 960 / 1080.0, 1440 / 1080.0, 1920 / 1080.0, 854 / 320.0};
-        for (int i = 0; i < scales.length; i++) {
-            double scale = scales[i];
-            String name = "scale_" + (i + 1);
+        // GUI scales 1 to 4 on a 1080p screen, then the shortest layout Minecraft allows (720p with Force Unicode
+        // Font rounds scale 3 up to 4), all with a full chat.
+        for (int i = 1; i <= 5; i++) {
+            int scale = Math.min(i, 4), width = i == 5 ? 1280 : 1920, height = i == 5 ? 720 : 1080;
+            String name = "scale_" + i;
             then(1, () -> {
-                Minecraft.getInstance().getWindow().setGuiScale(scale);
+                resize(width, height, scale);
                 for (int line = 0; line < 12; line++) Minecraft.getInstance().gui.getChat().addMessage(Component.literal("Chat line " + line + " that is long enough to reach across the screen"));
             });
-            then(5, () -> picture(name));
+            // Scorched Guns only looks at the screen size again every 60 frames, and places its ammo counter by it.
+            then(60, () -> picture(name));
         }
         then(1, () -> {
-            Minecraft.getInstance().resizeDisplay();
+            resize(854, 480, 2);
             Minecraft.getInstance().gui.getChat().clearMessages(true);
             Minecraft.getInstance().setScreen(new SkillTreeScreen());
         });
         then(20, () -> picture("skill_screen"));
+        then(1, () -> {
+            var screen = Minecraft.getInstance().screen;
+            screen.mouseScrolled(screen.width / 2.0, screen.height / 2.0, -100, 0);
+        });
+        then(5, () -> picture("skill_screen_scrolled"));
+        then(1, () -> resize(1920, 1080, 2));
+        then(20, () -> picture("skill_screen_large"));
         then(20, () -> {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
             Minecraft.getInstance().stop();
@@ -151,6 +159,19 @@ public final class ArcanaDemo {
     private static void press() {
         Minecraft mc = Minecraft.getInstance();
         for (int action : new int[]{1, 0}) mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), GLFW.GLFW_KEY_J, 0, action, 0);
+    }
+
+    private static void resize(int width, int height, int guiScale) {
+        Minecraft mc = Minecraft.getInstance();
+        var window = mc.getWindow();
+        GLFW.glfwSetWindowSize(window.getWindow(), width, height);
+        mc.options.guiScale().set(guiScale);
+        mc.options.forceUnicodeFont().set(false);
+        mc.resizeDisplay();
+        // The one Minecraft would only pick with Force Unicode Font on.
+        if (window.getGuiScale() != guiScale) window.setGuiScale(guiScale);
+        expect("window " + width + "x" + height + " at scale " + guiScale + " (" + window.getWidth() + "x" + window.getHeight() + ")",
+                window.getWidth() == width && window.getHeight() == height);
     }
 
     private static void then(int wait, Runnable run) {

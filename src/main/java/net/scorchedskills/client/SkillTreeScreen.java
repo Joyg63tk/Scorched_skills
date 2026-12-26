@@ -40,7 +40,7 @@ public class SkillTreeScreen extends Screen {
     private static final int MIN_GRID_W = 4, MIN_GRID_H = 5;
     private static final int MIN_CELL = 15, MAX_CELL = 44;
     private static final int MIN_ROW = 27;
-    private static final int ACTIVE = 0xC7A8FF;
+    private static final int ACTIVE = 0xC7A8FF, SLOTTED = 0x5B2FBF;
 
     private List<SkillTree> trees = List.of();
     private int left, top, panelW, panelH;
@@ -342,9 +342,18 @@ public class SkillTreeScreen extends Screen {
         if (rank == 0 && can != PlayerSkills.AllocateResult.OK) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x99000000);
         if (node.active() != null) {
             // A marked corner says "active"; once it is in a skill slot, the corner shows which.
-            g.fill(x + 1, y + 1, x + 5, y + 5, 0xFF000000 | ACTIVE);
             int slot = ClientArcana.slots().indexOf(PlayerSkills.key(tree.id(), node.id()));
-            if (slot >= 0) g.drawString(font, Integer.toString(slot + 1), x + 1, y + 1, 0xFFFFFFFF);
+            if (slot < 0) {
+                g.fill(x + 1, y + 1, x + 5, y + 5, 0xFF000000 | ACTIVE);
+            } else {
+                float scale = size >= 16 ? 1 : 0.5f;
+                g.pose().pushPose();
+                g.pose().translate(x + 1, y + 1, 0);
+                g.pose().scale(scale, scale, 1);
+                g.fill(0, 0, 8, 10, 0xFF000000 | SLOTTED);
+                g.drawString(font, Integer.toString(slot + 1), 1, 1, 0xFFFFFFFF, false);
+                g.pose().popPose();
+            }
         }
         String label = rank + "/" + node.maxRank();
         if (size >= 16) {
