@@ -2,6 +2,7 @@ package net.scorchedskills.client;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -40,13 +41,17 @@ final class KeywordTooltip {
 
     /** Placed beside another tooltip without covering it: right, then left, then below, then above. */
     static KeywordTooltip beside(Font font, List<FormattedCharSequence> lines, KeywordTooltip other, int mouseY, int screenW, int screenH) {
+        return beside(font, lines, new ScreenRectangle(other.x, other.y, other.width, other.height), mouseY, screenW, screenH);
+    }
+
+    static KeywordTooltip beside(Font font, List<FormattedCharSequence> lines, ScreenRectangle other, int mouseY, int screenW, int screenH) {
         int w = widthOf(font, lines), h = heightOf(lines);
-        int right = other.x + other.width + 10, leftX = other.x - 10 - w;
+        int right = other.right() + 10, leftX = other.left() - 10 - w;
         if (right + w + MARGIN <= screenW) return new KeywordTooltip(font, lines, right, clamp(mouseY - 5, screenH - h), w, h);
         if (leftX >= MARGIN) return new KeywordTooltip(font, lines, leftX, clamp(mouseY - 5, screenH - h), w, h);
-        int below = other.y + other.height + 10;
-        int y = below + h + MARGIN <= screenH ? below : other.y - 10 - h;
-        return new KeywordTooltip(font, lines, clamp(other.x, screenW - w), clamp(y, screenH - h), w, h);
+        int below = other.bottom() + 10;
+        int y = below + h + MARGIN <= screenH ? below : other.top() - 10 - h;
+        return new KeywordTooltip(font, lines, clamp(other.left(), screenW - w), clamp(y, screenH - h), w, h);
     }
 
     private static int clamp(int at, int max) {

@@ -1,6 +1,5 @@
 package net.scorchedskills.gametest;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -30,7 +29,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.client.ClientArcana;
@@ -117,18 +115,28 @@ public final class ArcanaDemo {
             expect("four slots", ClientArcana.slots().stream().noneMatch(String::isEmpty));
             picture("hud_full");
         });
-        // Alt is read from the real keyboard, so the demo moves the key to J without Alt.
+        // Alt is read from the real keyboard, so the demo moves the key to J without Alt, as a player would.
         then(1, () -> {
-            ClientSetup.USE_SKILL[3].setKeyModifierAndCode(KeyModifier.NONE, InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_J));
-            KeyMapping.resetMapping();
-            press();
+            KeyBindsScreen keys = new KeyBindsScreen(null, Minecraft.getInstance().options);
+            Minecraft.getInstance().setScreen(keys);
+            keys.selectedKey = ClientSetup.USE_SKILL[3];
+            keys.keyPressed(GLFW.GLFW_KEY_J, 0, 0);
+            keys.keyReleased(GLFW.GLFW_KEY_J, 0, 0);
+            expect("slot 4 rebound to " + ClientSetup.USE_SKILL[3].getTranslatedKeyMessage().getString(),
+                    ClientSetup.USE_SKILL[3].getTranslatedKeyMessage().getString().equals("J"));
+            Minecraft.getInstance().setScreen(new SkillTreeScreen());
         });
+        then(10, () -> {
+            picture("rebound_key");
+            Minecraft.getInstance().setScreen(null);
+        });
+        then(2, ArcanaDemo::press);
         then(10, () -> {
             expect("Field Fabricator spent 50 Arcana (" + ClientArcana.amount() + ")", ClientArcana.amount() >= 50 && ClientArcana.amount() < 53);
             expect("on cooldown", ClientArcana.cooldownLeft(ClientArcana.slots().get(3), Minecraft.getInstance().level.getGameTime()) > 800);
             picture("hud_used");
         });
-        then(1, () -> { ClientSetup.USE_SKILL[3].setToDefault(); KeyMapping.resetMapping(); });
+        then(1, () -> { ClientSetup.USE_SKILL[3].setToDefault(); KeyMapping.resetMapping(); Minecraft.getInstance().options.save(); });
         // GUI scales 1 to 4 on a 1080p screen, then the shortest layout Minecraft allows (720p with Force Unicode
         // Font rounds scale 3 up to 4), all with a full chat.
         for (int i = 1; i <= 5; i++) {
