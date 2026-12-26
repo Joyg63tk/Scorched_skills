@@ -10,6 +10,7 @@ import net.scorchedskills.enchant.HeldBonus;
 import net.scorchedskills.player.PlayerSkills;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class Payloads {
@@ -101,6 +102,40 @@ public final class Payloads {
     public record Reset() implements CustomPacketPayload {
         public static final Type<Reset> TYPE = new Type<>(ScorchedSkills.id("reset"));
         public static final StreamCodec<ByteBuf, Reset> STREAM_CODEC = StreamCodec.unit(new Reset());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: the player's Arcana, the talents in their skill slots, and the game time each cooldown ends. */
+    public record SyncArcana(float amount, List<String> slots, Map<String, Long> readyAt) implements CustomPacketPayload {
+        public static final Type<SyncArcana> TYPE = new Type<>(ScorchedSkills.id("sync_arcana"));
+        public static final StreamCodec<ByteBuf, SyncArcana> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.FLOAT, SyncArcana::amount,
+                ByteBufCodecs.stringUtf8(512).apply(ByteBufCodecs.list()), SyncArcana::slots,
+                ByteBufCodecs.<ByteBuf, String, Long, Map<String, Long>>map(HashMap::new, ByteBufCodecs.stringUtf8(512), ByteBufCodecs.VAR_LONG), SyncArcana::readyAt,
+                SyncArcana::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client to server: a skill slot key was pressed. */
+    public record UseSkill(int slot) implements CustomPacketPayload {
+        public static final Type<UseSkill> TYPE = new Type<>(ScorchedSkills.id("use_skill"));
+        public static final StreamCodec<ByteBuf, UseSkill> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(UseSkill::new, UseSkill::slot);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client to server: put a talent ("tree_id#node_id") in a skill slot, or empty the slot with "". */
+    public record AssignSkill(int slot, String skill) implements CustomPacketPayload {
+        public static final Type<AssignSkill> TYPE = new Type<>(ScorchedSkills.id("assign_skill"));
+        public static final StreamCodec<ByteBuf, AssignSkill> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, AssignSkill::slot,
+                ByteBufCodecs.stringUtf8(512), AssignSkill::skill,
+                AssignSkill::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() { return TYPE; }

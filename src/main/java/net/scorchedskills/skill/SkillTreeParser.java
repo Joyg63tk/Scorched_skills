@@ -56,6 +56,11 @@ public final class SkillTreeParser {
         String id = GsonHelper.getAsString(obj, "id");
         String lang = treeLang + "." + id;
         try {
+            List<SkillEffect> effects = effects(GsonHelper.getAsJsonArray(obj, "effects", new JsonArray()));
+            ActiveSkill active = obj.has("active") ? ActiveSkill.parse(GsonHelper.getAsJsonObject(obj, "active")) : null;
+            if ((active != null) != effects.stream().anyMatch(e -> e.trigger() == Trigger.ON_USE)) {
+                throw new IllegalArgumentException("a talent needs both \"active\" and an on_use effect, or neither");
+            }
             return new SkillNode(
                     id,
                     GsonHelper.getAsString(obj, "name", lang + ".name"),
@@ -67,7 +72,8 @@ public final class SkillTreeParser {
                     Math.max(0, GsonHelper.getAsInt(obj, "cost", 1)),
                     treePoints(obj),
                     Condition.strings(obj.get("requires")),
-                    effects(GsonHelper.getAsJsonArray(obj, "effects", new JsonArray()))
+                    effects,
+                    active
             );
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("Node " + id + ": " + e.getMessage(), e);

@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -13,8 +12,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.arcana.ActiveSkills;
+import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.keyword.KeywordText;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -22,10 +22,10 @@ import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTree;
 import net.scorchedskills.skill.SkillTrees;
 
+import org.lwjgl.glfw.GLFW;
+
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Every specialization side by side, one column each, so the whole build is visible at once. Click a
@@ -40,13 +40,14 @@ public class SkillTreeScreen extends Screen {
     private static final int MIN_GRID_W = 4, MIN_GRID_H = 5;
     private static final int MIN_CELL = 15, MAX_CELL = 44;
     private static final int MIN_ROW = 27;
+    private static final int ACTIVE = 0xC7A8FF;
 
-    private final Map<String, ItemStack> icons = new HashMap<>();
     private List<SkillTree> trees = List.of();
     private int left, top, panelW, panelH;
     private int colW, cellX, cellY, nodeSize, contentW, contentH;
     private double panX, panY;
     private int seenRevision = -1;
+    private double mouseAtX, mouseAtY;
     private Button reset;
 
     /** What a tooltip describes: a node, or the whole tree when node is null. */
@@ -119,6 +120,8 @@ public class SkillTreeScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        mouseAtX = mouseX;
+        mouseAtY = mouseY;
         PlayerSkills skills = ClientSkillData.skills();
         if (trees.isEmpty()) {
             g.drawCenteredString(font, Component.translatable("gui.scorched_skills.no_trees"), width / 2, top + panelH / 2, 0xFFFFFFFF);
@@ -244,6 +247,17 @@ public class SkillTreeScreen extends Screen {
         String description = KeywordText.description(node.description());
         if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), 200));
         lines.add(Component.translatable("gui.scorched_skills.cost", node.cost()).withStyle(ChatFormatting.DARK_AQUA).getVisualOrderText());
+        if (node.active() != null) {
+            lines.add(Component.translatable("gui.scorched_skills.active", node.active().arcana(), node.active().cooldown() / 20)
+                    .withStyle(s -> s.withColor(ACTIVE)).getVisualOrderText());
+            if (rank > 0) {
+                int slot = ClientArcana.slots().indexOf(PlayerSkills.key(tree.id(), node.id()));
+                lines.add((slot < 0 ? Component.translatable("gui.scorched_skills.slot_none")
+                        : Component.translatable("gui.scorched_skills.slot", slot + 1, ClientSetup.USE_SKILL[slot].getTranslatedKeyMessage()))
+                        .withStyle(ChatFormatting.GRAY).getVisualOrderText());
+                lines.addAll(font.split(Component.translatable("gui.scorched_skills.slot_hint", PlayerArcana.SLOTS).withStyle(ChatFormatting.DARK_GRAY), 200));
+            }
+        }
         if (!skills.requirementMet(tree, node)) {
             MutableComponent names = Component.empty();
             boolean first = true;
@@ -326,6 +340,12 @@ public class SkillTreeScreen extends Screen {
         g.pose().translate(0, 0, 200);
         // Above the item, which is drawn in front of plain fills.
         if (rank == 0 && can != PlayerSkills.AllocateResult.OK) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x99000000);
+        if (node.active() != null) {
+            // A marked corner says "active"; once it is in a skill slot, the corner shows which.
+            g.fill(x + 1, y + 1, x + 5, y + 5, 0xFF000000 | ACTIVE);
+            int slot = ClientArcana.slots().indexOf(PlayerSkills.key(tree.id(), node.id()));
+            if (slot >= 0) g.drawString(font, Integer.toString(slot + 1), x + 1, y + 1, 0xFFFFFFFF);
+        }
         String label = rank + "/" + node.maxRank();
         if (size >= 16) {
             g.drawString(font, label, x + size - font.width(label), y + size - 6, rank > 0 ? 0xFFFFFFFF : 0xFF999999);
@@ -360,6 +380,21 @@ public class SkillTreeScreen extends Screen {
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** 1 to 4 over a learned active talent puts it in that skill slot, or takes it out if it is already there. */
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        int slot = keyCode - GLFW.GLFW_KEY_1;
+        Target target = pinned != null ? pinned : targetAt(mouseAtX, mouseAtY);
+        if (slot >= 0 && slot < PlayerArcana.SLOTS && target != null && target.node() != null) {
+            String key = PlayerSkills.key(target.tree(), target.node());
+            if (ActiveSkills.node(SkillTrees.CLIENT, key) != null && ClientSkillData.skills().rank(target.tree(), target.node()) > 0) {
+                ModNetwork.sendAssignSkill(slot, key.equals(ClientArcana.slots().get(slot)) ? "" : key);
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -432,11 +467,7 @@ public class SkillTreeScreen extends Screen {
     }
 
     private ItemStack icon(String id) {
-        return icons.computeIfAbsent(id, k -> {
-            ResourceLocation rl = ResourceLocation.tryParse(k);
-            var item = rl == null ? Items.PAPER : BuiltInRegistries.ITEM.get(rl);
-            return new ItemStack(item == Items.AIR ? Items.PAPER : item);
-        });
+        return SkillIcons.get(id);
     }
 
     private static int darker(int rgb) {

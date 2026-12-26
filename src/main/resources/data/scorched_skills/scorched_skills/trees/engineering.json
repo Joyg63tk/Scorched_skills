@@ -101,6 +101,31 @@
         { "type": "damage_percent", "value": 0.15, "when": ["energy"] },
         { "type": "damage_flat", "value": 1.0, "when": ["energy"] }
       ]
+    },
+    {
+      "id": "arcana_reserve", "icon": "minecraft:amethyst_cluster", "x": 5, "y": 0, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:max_arcana", "value": 10, "operation": "add_value" }
+      ]
+    },
+    {
+      "id": "steady_current", "icon": "minecraft:clock", "x": 6, "y": 0, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:arcana_regen", "value": 0.2, "operation": "add_value" }
+      ]
+    },
+    {
+      "id": "soul_siphon", "icon": "minecraft:soul_lantern", "x": 5, "y": 1, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "arcana_drain", "value": 0.1, "radius": 12 }
+      ]
+    },
+    {
+      "id": "field_fabricator", "icon": "minecraft:crafter", "x": 5, "y": 2, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 50, "cooldown": 45 },
+      "effects": [
+        { "type": "load_ammo", "trigger": "on_use", "value": 1000, "when": ["gun"] }
+      ]
     }
   ]
 }

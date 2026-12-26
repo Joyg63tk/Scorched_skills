@@ -18,6 +18,11 @@ public final class SkillsConfig {
     public static final ModConfigSpec.IntValue MAX_ENCHANT_OVER_LIMIT;
     public static final ModConfigSpec.DoubleValue MAX_FIRE_RATE_BONUS;
 
+    public static final ModConfigSpec.IntValue ARCANA_PER_GEM;
+    public static final ModConfigSpec.DoubleValue ARCANA_AFTER_DEATH;
+    public static final ModConfigSpec.DoubleValue ARCANA_DRAIN_HEALTH_CAP;
+    public static final ModConfigSpec.DoubleValue ARCANA_DRAIN_SPAWNER;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("progression");
@@ -36,8 +41,15 @@ public final class SkillsConfig {
         b.push("balance");
         MAX_DAMAGE_REDUCTION = b.comment("Cap on total damage reduction from skills (0.6 = 60%).").defineInRange("maxDamageReduction", 0.6, 0.0, 1.0);
         MAX_LIFESTEAL = b.comment("Cap on total lifesteal from skills (0.25 = 25% of damage dealt).").defineInRange("maxLifesteal", 0.25, 0.0, 1.0);
-        MAX_ENCHANT_OVER_LIMIT = b.comment("How many levels past an enchantment's normal maximum talents can raise it.").defineInRange("maxEnchantOverLimit", 2, 0, 100);
+        MAX_ENCHANT_OVER_LIMIT = b.comment("How many levels past an enchantment's normal maximum talents can raise it.").defineInRange("maxEnchantOverLimit", 2, 0, 100);
         MAX_FIRE_RATE_BONUS = b.comment("Cap on the fire rate bonus from skills (1.0 = twice as fast). Guns never fire faster than once per tick.").defineInRange("maxFireRateBonus", 1.0, 0.0, 10.0);
+        b.pop();
+
+        b.push("arcana");
+        ARCANA_PER_GEM = b.comment("Arcana restored by one Arcana Gem.").defineInRange("arcanaPerGem", 100, 1, 100_000);
+        ARCANA_AFTER_DEATH = b.comment("Share of your maximum Arcana you respawn with (0.5 = half).").defineInRange("arcanaAfterDeath", 0.5, 0.0, 1.0);
+        ARCANA_DRAIN_HEALTH_CAP = b.comment("Drain talents count at most this much of a dead mob's max health, so bosses do not fill you at once.").defineInRange("drainHealthCap", 100.0, 0.0, 100_000.0);
+        ARCANA_DRAIN_SPAWNER = b.comment("Arcana drained from mobs that came from a spawner, compared to others (0.25 = a quarter).").defineInRange("drainFromSpawnerMobs", 0.25, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

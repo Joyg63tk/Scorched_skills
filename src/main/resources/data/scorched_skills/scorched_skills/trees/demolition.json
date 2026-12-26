@@ -88,6 +88,13 @@
         { "type": "damage_percent", "value": 0.15, "when": ["explosive"] },
         { "type": "knockback", "value": 0.4, "when": ["explosive"] }
       ]
+    },
+    {
+      "id": "backblast", "icon": "minecraft:wind_charge", "x": 4, "y": 2, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 40, "cooldown": 20 },
+      "effects": [
+        { "type": "blast", "value": 10, "radius": 6 }
+      ]
     }
   ]
 }

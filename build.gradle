@@ -54,6 +54,12 @@ neoForge {
             gameDirectory = project.file('run/demo')
             systemProperty 'scorched_skills.demo', 'dual_wield'
         }
+        // Uses active talents, saves pictures of the Arcana bar and skill screen, and closes: gradlew runArcanaDemo
+        arcanaDemo {
+            client()
+            gameDirectory = project.file('run/demo')
+            systemProperty 'scorched_skills.demo', 'arcana'
+        }
         server {
             server()
             gameDirectory = project.file('run')

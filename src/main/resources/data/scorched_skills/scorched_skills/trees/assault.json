@@ -163,6 +163,15 @@
       "effects": [
         { "type": "fragment", "value": 0.25, "radius": 6, "count": 4, "when": ["high_heat", "bullet"] }
       ]
+    },
+    {
+      "id": "overdrive", "icon": "minecraft:sugar", "x": 1, "y": 2, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 50, "cooldown": 30 },
+      "effects": [
+        { "type": "grant_status", "trigger": "on_use", "status": "overdrive", "duration": 160, "when": ["gun"] },
+        { "type": "fire_rate", "value": 0.3, "when": ["gun", "overdrive"] },
+        { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.3, "operation": "add_multiplied_base", "when": ["gun", "overdrive"] }
+      ]
     }
   ]
 }

@@ -24,6 +24,21 @@ Press **K** in game to open the skill screen.
 - **Skill points.** Killing mobs with a gun gives skill XP (by default 1 XP per point of the mob's max health).
   Every skill level gives a point. Resetting refunds all points for a few vanilla XP levels (configurable).
 
+## Arcana and active talents
+
+- **Arcana** is the energy active talents spend. Players start with 100 and regain 1 per second. The bar is on the
+  left edge of the screen; it hides while Arcana is full and no active talent is in a slot.
+- **Active talents** have a marked corner on the skill screen. A newly learned one goes in the first free skill
+  slot. Point at it and press **1** to **4** to pick another slot, or the same number again to take it out.
+  **Alt+1** to **Alt+4** use the slots (rebindable under Controls). A talent that would do nothing, such as filling a
+  gun that is already full, costs nothing.
+- **Arcana Gems** restore 100 Arcana when used. Talents such as *Soul Siphon* drain Arcana from deaths nearby.
+- Players respawn with half of their maximum Arcana.
+
+The server config section `arcana` sets the gem's amount, the share kept after dying, how much max health a drain
+counts at most, and how much less spawner mobs give. The player attributes `scorched_skills:max_arcana` and
+`scorched_skills:arcana_regen` (per second) can be changed by talents, gear and other mods.
+
 ## Keywords
 
 Every gun hit gets a set of keywords, and every skill effect says which keywords it needs. A skill applies
@@ -77,6 +92,9 @@ replace any specialization. Example node:
 - Each effect can have `when` (all of these keywords), `when_any` (at least one) and `unless` (none of these).
   `when_any` can also be a list of lists, such as `[["pistol", "magnum"], ["from:rifle", "from:sniper"]]`: one
   keyword from each list.
+- `"active": { "arcana": 40, "cooldown": 20 }` on a node makes it an active talent: used from a skill slot, for that
+  much Arcana, with that many seconds of cooldown. It needs at least one effect with the `on_use` trigger, and may
+  have passive effects too. For a timed boost, give a status `on_use` and make the boost need that status.
 - `per_stack` (a status name) multiplies a numeric effect by that status's stacks; with no stacks it does nothing.
 - Numbers scale with rank: a 3-rank node with `"value": 0.04` gives 12% at rank 3.
 
@@ -104,11 +122,13 @@ replace any specialization. Example node:
 | `vulnerability` | `value`, `effects` (default blindness, slowness, glowing) | enemies take `value` more damage per rank from every source for each of `effects` that you put on them. |
 | `extra_reload_rounds` | `value` | guns that reload a few rounds at a time load `value` more per rank each time, from your inventory. |
 | `flip_hip_spread` | none | while aiming, `attribute` effects that raise `scguns:spread_multiplier` only when you `hip_fire` lower it instead. |
+| `blast` | `value`, `radius` (default 6) | damages every enemy within `radius` of you by `value` per rank and throws them back (a trigger effect, default `on_use`). |
+| `arcana_drain` | `value`, `radius` (default 12) | when a mob or player dies within `radius` of you, gain Arcana equal to `value` per rank times its max health. |
 
 ### Triggers
 
-`apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet` and `fragment` happen when their
-trigger does, each with `chance` per rank. Damage from `explode`, `ricochet` and `fragment` sets off no further
+`apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet`, `fragment` and `blast` happen when their
+trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
 talents.
 
 | `trigger` | When | Keywords tested |
@@ -117,6 +137,7 @@ talents.
 | `on_kill` (default for `load_ammo`) | a gun hit kills | the killing hit's |
 | `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
 | `on_swap` | you switch from one gun straight to another | the new gun's, plus `from:<type>` for the old one |
+| `on_use` (default for `blast`) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
 
 `"target"` says who `apply_effect` and `ignite` land on: `"target"` (default on hit), `"self"` (default otherwise)
 or `"nearby"` (every enemy within `radius` of you). `load_ammo` with `"target": "hotbar"` loads another gun in
@@ -158,11 +179,13 @@ highlighted keyword to see its definition, or click it to keep the definition op
 - `/scskills info [player]`
 - `/scskills points add <players> <amount>` (op)
 - `/scskills xp add <players> <amount>` (op)
+- `/scskills arcana set <players> <amount>` (op)
 - `/scskills reset <players>` (op, free)
 
 ## Testing
 
-`./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. Scorched Guns also needs Curios and
+`./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. `./gradlew runArcanaDemo` plays a short check
+of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. Scorched Guns also needs Curios and
 GeckoLib at runtime, so put their 1.21.1 NeoForge jars into `run/mods/` first (the same goes for `runClient`).
 
 ## Building

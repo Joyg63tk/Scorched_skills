@@ -18,7 +18,7 @@ import java.util.Locale;
  * @param status    the status a grant_status effect gives
  * @param until     when that status ends early: "" (only its duration), "reload" or "shot"
  * @param maxStacks how many times that status can stack
- * @param radius    reach of nearby, explode, ricochet and fragment
+ * @param radius    reach of nearby, explode, ricochet, fragment, blast and arcana_drain
  * @param count     how many enemies fragment can hit
  * @param perStack  numeric effects are multiplied by the stacks of this status (empty: not)
  * @param effects   mob effects a vulnerability effect counts
@@ -68,6 +68,7 @@ public record SkillEffect(
         Trigger trigger = switch (type) {
             case APPLY_EFFECT, IGNITE, GRANT_STATUS, EXPLODE, RICOCHET, FRAGMENT -> Trigger.ON_HIT;
             case LOAD_AMMO -> Trigger.ON_KILL;
+            case BLAST -> Trigger.ON_USE;
             default -> null;
         };
         if (obj.has("trigger")) {
@@ -80,7 +81,7 @@ public record SkillEffect(
         // Nothing is left to hit after a kill, a reload or a swap, so those default to the player.
         String target = GsonHelper.getAsString(obj, "target", trigger == Trigger.ON_HIT ? "target" : "self").toLowerCase(Locale.ROOT);
         if (!TARGETS.contains(target)) throw new IllegalArgumentException("\"target\" must be one of " + TARGETS);
-        if (target.equals("target") && (trigger == Trigger.ON_RELOAD || trigger == Trigger.ON_SWAP)) {
+        if (target.equals("target") && (trigger == Trigger.ON_RELOAD || trigger == Trigger.ON_SWAP || trigger == Trigger.ON_USE)) {
             throw new IllegalArgumentException(trigger.id() + " has no target; use \"target\": \"self\" or \"nearby\"");
         }
         if (target.equals("hotbar") && type != EffectType.LOAD_AMMO) throw new IllegalArgumentException("only load_ammo can target the hotbar");
@@ -94,7 +95,8 @@ public record SkillEffect(
         };
         double defaultRadius = switch (type) {
             case RICOCHET -> 16.0;
-            case FRAGMENT -> 6.0;
+            case FRAGMENT, BLAST -> 6.0;
+            case ARCANA_DRAIN -> 12.0;
             default -> 3.0;
         };
         String mode = GsonHelper.getAsString(obj, "mode", "automatic").toLowerCase(Locale.ROOT);

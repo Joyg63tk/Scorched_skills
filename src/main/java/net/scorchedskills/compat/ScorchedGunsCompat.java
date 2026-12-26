@@ -200,6 +200,18 @@ public final class ScorchedGunsCompat {
         return added;
     }
 
+    /** Whether {@link #loadRounds} could put anything in this gun. */
+    public static boolean hasRoom(ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item)) return false;
+        Gun gun = item.getModifiedGun(stack);
+        if (gun.getGeneral().getInfiniteAmmo()) return false;
+        if (stack.getItem() instanceof IEnergyGun && gun.getGeneral().getEnergyUse() > 0) {
+            IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+            return energy != null && energy.getEnergyStored() < energy.getMaxEnergyStored();
+        }
+        return loadedAmmo(stack) < GunModifierHelper.getModifiedAmmoCapacity(stack, gun);
+    }
+
     /** Whether the gun is held in one hand (Scorched Guns' one-handed grips). */
     public static boolean isOneHanded(ItemStack stack) {
         if (!(stack.getItem() instanceof GunItem item)) return false;
