@@ -6,7 +6,11 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -158,8 +162,46 @@ public final class ArcanaDemo {
                 picture("tooltip_" + at[0] + "_" + (at[1].isEmpty() ? "tree" : at[1]));
             });
         }
-        then(1, () -> resize(1920, 1080, 2));
+        then(1, () -> {
+            Minecraft.getInstance().setScreen(new SkillTreeScreen());
+            resize(1920, 1080, 2);
+        });
         then(20, () -> picture("skill_screen_large"));
+        // Slot 1's menu: pick what is in slot 3, then empty the slot, each with real clicks.
+        for (int[] size : new int[][]{{1920, 1080, 2}, {1920, 1080, 4}, {854, 480, 2}}) {
+            String name = "menu_" + size[0] + "_scale_" + size[2];
+            then(1, () -> resize(size[0], size[1], size[2]));
+            then(20, () -> clickOn(skillScreen().slotArea(0)));
+            then(5, () -> picture(name));
+            then(1, () -> clickOn(skillScreen().slotArea(3)));
+            then(5, () -> picture(name + "_right"));
+            then(1, () -> skillScreen().keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0));
+            then(1, () -> expect("Escape only closes the menu", Minecraft.getInstance().screen instanceof SkillTreeScreen));
+        }
+        String blast = PlayerSkills.key(ScorchedSkills.id("demolition"), "backblast");
+        then(1, () -> clickOn(skillScreen().slotArea(0)));
+        then(2, () -> clickOn(skillScreen().optionArea(skillScreen().menuOptions().indexOf(blast))));
+        then(10, () -> {
+            expect("Backblast moved to slot 1 " + ClientArcana.slots(), ClientArcana.slots().get(0).equals(blast) && ClientArcana.slots().get(2).isEmpty());
+            picture("menu_picked");
+            clickOn(skillScreen().slotArea(0));
+        });
+        then(2, () -> clickOn(skillScreen().optionArea(0)));
+        then(10, () -> expect("slot 1 emptied " + ClientArcana.slots(), ClientArcana.slots().get(0).isEmpty()));
+        // The slot keys in Minecraft's own Key Binds screen.
+        then(1, () -> Minecraft.getInstance().setScreen(new KeyBindsScreen(null, Minecraft.getInstance().options)));
+        then(5, () -> {
+            for (var child : Minecraft.getInstance().screen.children()) {
+                if (!(child instanceof KeyBindsList list)) continue;
+                for (int i = 0; i < list.children().size(); i++) {
+                    if (list.children().get(i).children().stream().anyMatch(c -> c instanceof AbstractWidget w
+                            && w.getMessage().getString().contains(ClientSetup.USE_SKILL[0].getTranslatedKeyMessage().getString()))) {
+                        list.setScrollAmount(Math.max(0, i * 20 - 60));
+                    }
+                }
+            }
+        });
+        then(5, () -> picture("key_binds"));
         then(20, () -> {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
             Minecraft.getInstance().stop();
@@ -201,6 +243,14 @@ public final class ArcanaDemo {
                 throw new IllegalStateException(e);
             }
         }
+    }
+
+    private static SkillTreeScreen skillScreen() {
+        return (SkillTreeScreen) Minecraft.getInstance().screen;
+    }
+
+    private static void clickOn(ScreenRectangle area) {
+        skillScreen().mouseClicked(area.left() + area.width() / 2.0, area.top() + area.height() / 2.0, 0);
     }
 
     private static void press() {
