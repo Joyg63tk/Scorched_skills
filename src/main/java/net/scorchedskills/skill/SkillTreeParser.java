@@ -16,8 +16,8 @@ public final class SkillTreeParser {
     private SkillTreeParser() {}
 
     /**
-     * Names and descriptions are translation keys or plain text. Left out of the file, they default to
-     * skill.(namespace).(tree).name / .desc, and skill.(namespace).(tree).(node).name / .desc.
+     * Names, descriptions and lore are translation keys or plain text. Left out of the file, they default to
+     * skill.(namespace).(tree).name / .desc / .lore, and the same with (tree).(node). Lore may have no text.
      */
     public static SkillTree parse(ResourceLocation id, JsonObject json) {
         String lang = id.toLanguageKey("skill");
@@ -39,6 +39,7 @@ public final class SkillTreeParser {
                 id,
                 GsonHelper.getAsString(json, "name", lang + ".name"),
                 GsonHelper.getAsString(json, "description", lang + ".desc"),
+                GsonHelper.getAsString(json, "lore", lang + ".lore"),
                 GsonHelper.getAsString(json, "icon", "minecraft:iron_sword"),
                 parseColor(GsonHelper.getAsString(json, "color", "#AAAAAA")),
                 GsonHelper.getAsInt(json, "order", 100),
@@ -65,6 +66,7 @@ public final class SkillTreeParser {
                     id,
                     GsonHelper.getAsString(obj, "name", lang + ".name"),
                     GsonHelper.getAsString(obj, "description", lang + ".desc"),
+                    GsonHelper.getAsString(obj, "lore", lang + ".lore"),
                     GsonHelper.getAsString(obj, "icon", "minecraft:paper"),
                     GsonHelper.getAsInt(obj, "x", 0),
                     GsonHelper.getAsInt(obj, "y", 0),

@@ -201,7 +201,7 @@ public final class GunTalentGameTests {
         t.succeed();
     }
 
-    /** Counter Measure: reloading slows enemies within 8 blocks, and only enemies. */
+    /** Rattlesnake: reloading slows enemies within 8 blocks, and only enemies. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void counterMeasureSlowsNearbyEnemiesOnReload(GameTestHelper t) {
         ItemStack smg = gun("greaser_smg");

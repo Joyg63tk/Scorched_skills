@@ -9,6 +9,7 @@ public record SkillTree(
         ResourceLocation id,
         String name,
         String description,
+        String lore,
         String icon,
         int color,
         int order,
