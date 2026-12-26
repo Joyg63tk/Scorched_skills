@@ -42,6 +42,8 @@ public class SkillTreeScreen extends Screen {
     /** Height of the row of skill slots, and of one line in a slot's menu. */
     private static final int SLOT_ROW = 24, OPTION = 18;
     private static final int MIN_MENU_W = 140;
+    /** Tooltip text wraps at this width. */
+    private static final int TOOLTIP_W = 200;
     private static final int MIN_GRID_W = 4, MIN_GRID_H = 5;
     private static final int MIN_CELL = 15, MAX_CELL = 44;
     private static final int MIN_ROW = 27;
@@ -339,7 +341,11 @@ public class SkillTreeScreen extends Screen {
         if (lines == null && hovered != null) lines = linesFor(skills, hovered);
         if (lines == null && slotAt(mouseX, mouseY) >= 0 && openSlot < 0) lines = emptySlotLines(slotAt(mouseX, mouseY));
         if (lines == null) return;
-        KeywordTooltip tip = KeywordTooltip.atMouse(font, lines, held ? pinX : mouseX, held ? pinY : mouseY, width, height);
+        // Beside an open menu where there is room for one, so it does not cover the other lines.
+        boolean besideMenu = openSlot >= 0 && Math.max(menuArea().left(), width - menuArea().right()) >= TOOLTIP_W + 20;
+        KeywordTooltip tip = besideMenu
+                ? KeywordTooltip.beside(font, lines, menuArea(), held ? pinY : mouseY, width, height)
+                : KeywordTooltip.atMouse(font, lines, held ? pinX : mouseX, held ? pinY : mouseY, width, height);
         tip.render(g, 400);
         if (!held) return;
 
@@ -365,9 +371,9 @@ public class SkillTreeScreen extends Screen {
         List<FormattedCharSequence> lines = new ArrayList<>();
         lines.add(Component.translatable("gui.scorched_skills.slot_title", slot + 1)
                 .withStyle(s -> s.withColor(ACTIVE).withBold(true)).getVisualOrderText());
-        lines.addAll(font.split(Component.translatable("gui.scorched_skills.slot_choose").withStyle(ChatFormatting.GRAY), 200));
+        lines.addAll(font.split(Component.translatable("gui.scorched_skills.slot_choose").withStyle(ChatFormatting.GRAY), TOOLTIP_W));
         lines.addAll(font.split(Component.translatable("gui.scorched_skills.slot_key", ClientSetup.USE_SKILL[slot].getTranslatedKeyMessage())
-                .withStyle(ChatFormatting.DARK_GRAY), 200));
+                .withStyle(ChatFormatting.DARK_GRAY), TOOLTIP_W));
         return lines;
     }
 
@@ -383,7 +389,7 @@ public class SkillTreeScreen extends Screen {
         List<FormattedCharSequence> lines = new ArrayList<>();
         lines.add(title(tree.name(), tree));
         String description = KeywordText.description(tree.description());
-        if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), 200));
+        if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), TOOLTIP_W));
         addLore(lines, tree.lore());
         lines.add(Component.translatable("gui.scorched_skills.points_here", skills.pointsInTree(tree)).withStyle(ChatFormatting.GRAY).getVisualOrderText());
         addPinHint(lines, description);
@@ -396,7 +402,7 @@ public class SkillTreeScreen extends Screen {
         lines.add(title(node.name(), tree));
         lines.add(Component.translatable("gui.scorched_skills.rank", rank, node.maxRank()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
         String description = KeywordText.description(node.description());
-        if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), 200));
+        if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), TOOLTIP_W));
         addLore(lines, node.lore());
         lines.add(Component.translatable("gui.scorched_skills.cost", node.cost()).withStyle(ChatFormatting.DARK_AQUA).getVisualOrderText());
         if (node.active() != null) {
@@ -407,7 +413,7 @@ public class SkillTreeScreen extends Screen {
                 lines.add((slot < 0 ? Component.translatable("gui.scorched_skills.slot_none")
                         : Component.translatable("gui.scorched_skills.slot", slot + 1, ClientSetup.USE_SKILL[slot].getTranslatedKeyMessage()))
                         .withStyle(ChatFormatting.GRAY).getVisualOrderText());
-                lines.addAll(font.split(Component.translatable("gui.scorched_skills.slot_hint", PlayerArcana.SLOTS).withStyle(ChatFormatting.DARK_GRAY), 200));
+                lines.addAll(font.split(Component.translatable("gui.scorched_skills.slot_hint", PlayerArcana.SLOTS).withStyle(ChatFormatting.DARK_GRAY), TOOLTIP_W));
             }
         }
         if (!skills.requirementMet(tree, node)) {
@@ -437,7 +443,7 @@ public class SkillTreeScreen extends Screen {
 
     private void addLore(List<FormattedCharSequence> lines, String loreKey) {
         String lore = KeywordText.description(loreKey);
-        if (!lore.isEmpty()) lines.addAll(font.split(Component.literal(lore).withStyle(s -> s.withColor(LORE).withItalic(true)), 200));
+        if (!lore.isEmpty()) lines.addAll(font.split(Component.literal(lore).withStyle(s -> s.withColor(LORE).withItalic(true)), TOOLTIP_W));
     }
 
     private static void addPinHint(List<FormattedCharSequence> lines, String description) {
