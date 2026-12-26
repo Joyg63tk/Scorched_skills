@@ -29,8 +29,9 @@ Press **K** in game to open the skill screen.
 - **Arcana** is the energy active talents spend. Players start with 100 and regain 1 per second. The bar is on the
   left edge of the screen; it hides while Arcana is full and no active talent is in a slot.
 - **Active talents** have a marked corner on the skill screen. A newly learned one goes in the first free skill
-  slot. Point at it and press **1** to **4** to pick another slot, or the same number again to take it out.
-  **Alt+1** to **Alt+4** use the slots (rebindable under Controls). A talent that would do nothing, such as filling a
+  slot. The slots are below the trees: click one to pick any learned active talent from a menu, or to empty it. Pointing
+  at a talent and pressing **1** to **4** works too. There are only four slots, however many you learn.
+  **Alt+1** to **Alt+4** use the slots (rebindable under Options, Controls, Key Binds). A talent that would do nothing, such as filling a
   gun that is already full, costs nothing.
 - **Arcana Gems** restore 100 Arcana when used. Talents such as *Soul Siphon* drain Arcana from deaths nearby.
 - Players respawn with half of their maximum Arcana.
