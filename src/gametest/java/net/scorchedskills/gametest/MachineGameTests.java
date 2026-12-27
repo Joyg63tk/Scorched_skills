@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -241,7 +242,12 @@ public final class MachineGameTests {
     /** Each kind has its own height, too far from the others for their extractors to draw it. */
     private static void flierAttacks(GameTestHelper t, EntityType<? extends Mob> type, int y) {
         BlockPos at = new BlockPos(3, y, 3);
-        leyline(t, at.below(), 1);
+        // Fliers roam far. In a chunk that does not tick they would hang still.
+        ChunkPos chunk = new ChunkPos(t.absolutePos(at));
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) t.getLevel().getChunk(chunk.x + x, chunk.z + z);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) t.getLevel().setChunkForced(chunk.x + x, chunk.z + z, true);
+        // One block would run dry before the time is up.
+        leyline(t, at.below(), 3);
         t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
         core(t, at.east(), 20);
         Extractor extractor = ((Extractor.Holder) t.getBlockEntity(at)).extractor();
