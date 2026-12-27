@@ -40,6 +40,34 @@ The server config section `arcana` sets the gem's amount, the share kept after d
 counts at most, and how much less spawner mobs give. The player attributes `scorched_skills:max_arcana` and
 `scorched_skills:arcana_regen` (per second) can be changed by talents, gear and other mods.
 
+## Soul Core
+
+The Soul Core turns fuel into **live Arcana**, power for machines that cannot be stored. On a
+[Create: Aeronautics](https://github.com/Creators-of-Aeronautics/Simulated-Project) vehicle it also shields the hull. The machines that
+use the power (pipes, the Arcana Dyno and the Arcana Combuster) are not in yet.
+
+- **Fuel.** Arcana Gems (by hand, hopper, chute or funnel) or liquid Arcana (by bucket or pipe). Liquid burns first. A gem or a
+  bucket gives 100 Arcana. Crafting turns one into the other.
+- **Slots.** One for the Efficiency Upgrade and three for any mix of these. Only the Link Upgrade is limited to one:
+
+  | Upgrade | Effect |
+  |---|---|
+  | Efficiency | +25% Arcana from fuel |
+  | Link | lets one player bind a **Soul Link**, worn as a charm or carried, which feeds that player's Arcana to the core within 64 blocks |
+  | Capacity | +4 buckets of tank space |
+  | Repair | 1 health per second for 1 Arcana each, only while the core works |
+  | Armor | +50 health, and 1 less damage from every hit |
+
+- **Shield.** While a core on a vehicle has fuel, hits on the hull cost the core health and explosions break no hull blocks.
+  Hard blocks let less through: a hit loses 0.7 damage and then 5% per point of the block's hardness (up to 10), and explosions
+  do twice their damage on the softest blocks and half on obsidian. The shield costs 0.5 Arcana per second.
+- **Target.** Monsters attack a vehicle while its core works. A core in a base is left alone and costs nothing while idle.
+- **Repair.** At 0 health the core stops until it is repaired. Using an Arcana Gem on it restores 25 health, and it starts again
+  at half.
+
+The server config section `soul_core` has all these numbers and a friendly fire switch. The block data map
+`scorched_skills:hull_hardness` gives a block another hardness as a hull.
+
 ## Keywords
 
 Every gun hit gets a set of keywords, and every skill effect says which keywords it needs. A skill applies

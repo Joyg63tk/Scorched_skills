@@ -1,0 +1,279 @@
+package net.scorchedskills.gametest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.core.CoreShield;
+import net.scorchedskills.core.HullDamage;
+import net.scorchedskills.core.SoulCoreBlock;
+import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.core.SoulCoreBlockEntity.LinkStatus;
+import net.scorchedskills.core.SoulCoreBlockEntity.Status;
+import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.core.SoulLinkItem;
+import net.scorchedskills.item.ModItems;
+
+import java.util.List;
+
+/** The Soul Core by itself. VehicleGameTests has the parts that need a vehicle. */
+@GameTestHolder(ScorchedSkills.MODID)
+@PrefixGameTestTemplate(false)
+public final class SoulCoreGameTests {
+    private static final String TEMPLATE = "igloo/top";
+    private static final String NS = "minecraft";
+    private static final BlockPos AT = new BlockPos(2, 2, 2);
+    private static final int FUEL = SoulCoreBlockEntity.FUEL, EFFICIENCY = SoulCoreBlockEntity.EFFICIENCY, UPGRADE = SoulCoreBlockEntity.FIRST_UPGRADE;
+
+    static void near(GameTestHelper t, double actual, double expected, String what) {
+        t.assertTrue(Math.abs(actual - expected) < 0.01, what + ": expected " + expected + ", got " + actual);
+    }
+
+    static void same(GameTestHelper t, Object actual, Object expected, String what) {
+        t.assertTrue(actual.equals(expected), what + ": expected " + expected + ", got " + actual);
+    }
+
+    static ItemStack gems(int n) {
+        return new ItemStack(ModItems.ARCANA_GEM.get(), n);
+    }
+
+    private static SoulCoreBlockEntity core(GameTestHelper t) {
+        t.setBlock(AT, SoulCoreContent.SOUL_CORE.get());
+        return t.getBlockEntity(AT);
+    }
+
+    private static void put(SoulCoreBlockEntity core, int slot, net.neoforged.neoforge.registries.DeferredItem<? extends Item> item) {
+        core.items().setStackInSlot(slot, new ItemStack(item.get()));
+    }
+
+    private static void fill(SoulCoreBlockEntity core, int mb) {
+        core.liquidInput().fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), mb), FluidAction.EXECUTE);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void coreBurnsLiquidThenGems(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        same(t, core.status(), Status.NO_FUEL, "an empty core");
+        near(t, core.draw(10, false), 0, "power from an empty core");
+        fill(core, 1000);
+        core.items().setStackInSlot(FUEL, gems(2));
+        near(t, core.draw(1000, true), 300, "a bucket and two gems hold");
+        near(t, core.draw(40, false), 40, "power drawn");
+        same(t, core.tank().getFluidAmount(), 600, "liquid left");
+        near(t, core.draw(80, false), 80, "power drawn");
+        same(t, core.tank().getFluidAmount(), 0, "liquid left");
+        same(t, core.items().getStackInSlot(FUEL).getCount(), 1, "gems left");
+        near(t, core.draw(1000, false), 180, "all that was left");
+        same(t, core.status(), Status.NO_FUEL, "after burning everything");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void coreSlotsTakeTheRightUpgrades(GameTestHelper t) {
+        var items = core(t).items();
+        same(t, items.isItemValid(FUEL, gems(1)), true, "gem in the fuel slot");
+        same(t, items.isItemValid(FUEL, new ItemStack(Items.COAL)), false, "coal in the fuel slot");
+        ItemStack efficiency = new ItemStack(SoulCoreContent.EFFICIENCY_UPGRADE.get()), link = new ItemStack(SoulCoreContent.LINK_UPGRADE.get()),
+                armor = new ItemStack(SoulCoreContent.ARMOR_UPGRADE.get(), 5);
+        same(t, items.isItemValid(EFFICIENCY, efficiency), true, "efficiency in its own slot");
+        same(t, items.isItemValid(UPGRADE, efficiency), false, "efficiency in a general slot");
+        same(t, items.isItemValid(EFFICIENCY, armor), false, "armor in the efficiency slot");
+        same(t, items.insertItem(UPGRADE, armor, false).getCount(), 4, "armor upgrades that did not fit in one slot");
+        same(t, items.isItemValid(UPGRADE + 1, armor), true, "a second armor upgrade");
+        same(t, items.insertItem(UPGRADE + 1, link, false).isEmpty(), true, "a link upgrade goes in");
+        same(t, items.isItemValid(UPGRADE + 2, link), false, "a second link upgrade");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void pipesAndFunnelsOnlyAddFuel(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        BlockPos pos = t.absolutePos(AT);
+        var items = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.UP);
+        var liquid = t.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, pos, Direction.NORTH);
+        t.assertTrue(items != null && liquid != null, "the core offers no item or fluid input");
+        same(t, items.insertItem(0, gems(3), false).isEmpty(), true, "gems go in");
+        same(t, items.insertItem(0, new ItemStack(SoulCoreContent.ARMOR_UPGRADE.get()), false).isEmpty(), false, "upgrades stay out");
+        same(t, items.extractItem(0, 1, false).isEmpty(), true, "nothing comes out");
+        same(t, liquid.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), FluidAction.EXECUTE), 0, "water");
+        same(t, liquid.fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), 9000), FluidAction.EXECUTE), 4000, "liquid Arcana");
+        same(t, liquid.drain(1000, FluidAction.EXECUTE).isEmpty(), true, "no liquid comes out");
+        same(t, core.tank().getFluidAmount(), 4000, "in the tank");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void upgradesChangeTheCore(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        put(core, EFFICIENCY, SoulCoreContent.EFFICIENCY_UPGRADE);
+        core.items().setStackInSlot(FUEL, gems(1));
+        near(t, core.draw(1000, true), 125, "a gem with an Efficiency Upgrade");
+        put(core, UPGRADE, SoulCoreContent.ARMOR_UPGRADE);
+        put(core, UPGRADE + 1, SoulCoreContent.ARMOR_UPGRADE);
+        put(core, UPGRADE + 2, SoulCoreContent.CAPACITY_UPGRADE);
+        near(t, core.maxHealth(), 200, "health with two Armor Upgrades");
+        near(t, core.armor(), 2, "armor with two Armor Upgrades");
+        same(t, core.tank().getCapacity(), 8000, "tank with a Capacity Upgrade");
+        fill(core, 8000);
+        core.items().setStackInSlot(UPGRADE + 2, ItemStack.EMPTY);
+        fill(core, 1000);
+        same(t, core.tank().getFluidAmount(), 8000, "liquid kept without the upgrade");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void hardHullsTakeLess(GameTestHelper t) {
+        near(t, HullDamage.ofHit(10, 0, 0), 10, "on a block of no hardness");
+        near(t, HullDamage.ofHit(10, 5, 0), 4.875, "on iron");
+        near(t, HullDamage.ofHit(3, 5, 0), 0, "a zombie on iron");
+        near(t, HullDamage.ofHit(10, 5, 2), 3.375, "on iron with two Armor Upgrades");
+        near(t, HullDamage.ofBlast(40, 2, 0), 68, "a blast on planks");
+        near(t, HullDamage.ofBlast(40, 5, 0), 50, "a blast on iron");
+        near(t, HullDamage.ofBlast(40, 10, 0), 20, "a blast on obsidian");
+        t.setBlock(AT, Blocks.OBSIDIAN);
+        near(t, HullDamage.hardness(t.getLevel(), t.absolutePos(AT)), 10, "hardness of obsidian");
+        t.setBlock(AT, Blocks.BEDROCK);
+        near(t, HullDamage.hardness(t.getLevel(), t.absolutePos(AT)), 10, "hardness of bedrock");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void deadCoreStaysOffUntilRepaired(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        core.items().setStackInSlot(FUEL, gems(5));
+        core.damage(30);
+        near(t, core.health(), 70, "after a hit");
+        same(t, core.isWorking(), true, "a damaged core still works");
+        core.damage(500);
+        same(t, core.status(), Status.DISABLED, "at no health");
+        near(t, core.draw(10, false), 0, "power from a disabled core");
+        ServerPlayer p = t.makeMockServerPlayerInLevel();
+        p.setItemInHand(InteractionHand.MAIN_HAND, gems(3));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(t.absolutePos(AT)), Direction.UP, t.absolutePos(AT), false);
+        t.getBlockState(AT).useItemOn(p.getMainHandItem(), t.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        near(t, core.health(), 25, "after one gem");
+        same(t, core.status(), Status.DISABLED, "below half health");
+        t.getBlockState(AT).useItemOn(p.getMainHandItem(), t.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        same(t, core.status(), Status.WORKING, "at half health");
+        same(t, p.isCreative() || p.getMainHandItem().getCount() == 1, true, "each repair uses a gem");
+        p.discard();
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 100)
+    public static void repairUpgradeOnlyHealsAWorkingCore(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        put(core, UPGRADE, SoulCoreContent.REPAIR_UPGRADE);
+        core.items().setStackInSlot(FUEL, gems(1));
+        core.damage(50);
+        t.runAfterDelay(45, () -> {
+            t.assertTrue(core.health() >= 52 && core.health() <= 53, "after two seconds: " + core.health());
+            t.assertTrue(t.getBlockState(AT).getValue(SoulCoreBlock.LIT), "a working core glows");
+            core.damage(500);
+        });
+        t.runAfterDelay(90, () -> {
+            near(t, core.health(), 0, "a dead core does not heal itself");
+            t.assertTrue(!t.getBlockState(AT).getValue(SoulCoreBlock.LIT), "a dead core is dark");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void coreSurvivesSavingAndDropping(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        core.items().setStackInSlot(FUEL, gems(7));
+        put(core, UPGRADE, SoulCoreContent.CAPACITY_UPGRADE);
+        fill(core, 6000);
+        core.damage(40);
+        var registries = t.getLevel().registryAccess();
+        CompoundTag saved = core.saveWithFullMetadata(registries);
+        List<ItemStack> drops = Block.getDrops(t.getBlockState(AT), t.getLevel(), t.absolutePos(AT), core, null, new ItemStack(Items.DIAMOND_PICKAXE));
+        same(t, drops.size(), 1, "stacks dropped by the block");
+
+        // What Sable does to the old block when it assembles a vehicle.
+        core.clearContent();
+        t.assertTrue(core.items().getStackInSlot(FUEL).isEmpty() && core.items().getStackInSlot(UPGRADE).isEmpty() && core.tank().isEmpty(), "cleared");
+
+        SoulCoreBlockEntity loaded = new SoulCoreBlockEntity(t.absolutePos(AT), t.getBlockState(AT));
+        loaded.loadWithComponents(saved, registries);
+        same(t, loaded.coreId(), core.coreId(), "id");
+        same(t, loaded.items().getStackInSlot(FUEL).getCount(), 7, "gems");
+        same(t, loaded.tank().getFluidAmount(), 6000, "liquid");
+        same(t, loaded.tank().getCapacity(), 8000, "tank");
+        near(t, loaded.health(), 60, "health");
+
+        SoulCoreBlockEntity placed = new SoulCoreBlockEntity(t.absolutePos(AT), t.getBlockState(AT));
+        placed.applyComponentsFromItemStack(drops.get(0));
+        near(t, placed.health(), 60, "health after picking it up");
+        same(t, placed.tank().getFluidAmount(), 6000, "liquid after picking it up");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void soulLinkFeedsTheCore(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        ServerPlayer p = t.makeMockServerPlayerInLevel();
+        p.setPos(t.absoluteVec(new Vec3(3, 2, 3)));
+        ItemStack link = new ItemStack(SoulCoreContent.SOUL_LINK.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, link);
+        same(t, core.bind(p, link), false, "binding without a Link Upgrade");
+        put(core, UPGRADE, SoulCoreContent.LINK_UPGRADE);
+        same(t, core.linkStatus(), LinkStatus.UNBOUND, "with a Link Upgrade");
+        same(t, core.bind(p, link), true, "binding");
+        same(t, core.linkStatus(), LinkStatus.LINKED, "bound");
+        same(t, SoulLinkItem.coreOf(p), core.coreId(), "the player's core");
+        PlayerArcana.get(p).set(50);
+        near(t, core.draw(20, false), 20, "power from the player");
+        near(t, PlayerArcana.get(p).amount(p), 30, "the player's Arcana");
+        same(t, CoreShield.canHurt(core, p), false, "the linked player hurting the core");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        core.checkLink();
+        same(t, core.linkStatus(), LinkStatus.AWAY, "without the link item");
+        near(t, core.draw(20, false), 0, "power without the link item");
+        core.items().setStackInSlot(UPGRADE, ItemStack.EMPTY);
+        same(t, core.linkStatus(), LinkStatus.NO_UPGRADE, "without the upgrade");
+        t.assertTrue(core.linkedPlayer() == null, "taking the upgrade out unbinds the player");
+        p.discard();
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 60)
+    public static void coreInABaseIsNoTarget(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        core.items().setStackInSlot(FUEL, gems(1));
+        t.runAfterDelay(30, () -> {
+            same(t, core.isWorking(), true, "working");
+            t.assertTrue(core.target() == null, "mobs have nothing to aim at");
+            near(t, core.draw(1000, true), 100, "no upkeep in a base");
+            CoreShield.hullHit(t.getLevel(), t.absolutePos(AT), t.spawn(net.minecraft.world.entity.EntityType.ARROW, AT.above()), null, 50);
+            near(t, core.health(), 100, "health after a hit in a base");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void soulCoreRecipesLoad(GameTestHelper t) {
+        for (String name : List.of("soul_core", "soul_link", "efficiency_upgrade", "link_upgrade", "capacity_upgrade", "repair_upgrade",
+                "armor_upgrade", "liquid_arcana_bucket", "arcana_gem_from_bucket")) {
+            t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
+        }
+        t.succeed();
+    }
+}

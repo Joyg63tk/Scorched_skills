@@ -10,6 +10,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -30,11 +31,16 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.client.ClientArcana;
 import net.scorchedskills.client.ClientSetup;
 import net.scorchedskills.client.SkillTreeScreen;
+import net.scorchedskills.client.SoulCoreScreen;
+import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.network.ModNetwork;
@@ -60,6 +66,7 @@ public final class ArcanaDemo {
     private static final List<String> FAILURES = new ArrayList<>();
     private static boolean started, prepared;
     private static int step, waited, settle;
+    private static SoulCoreBlockEntity soulCore;
 
     private ArcanaDemo() {}
 
@@ -202,6 +209,47 @@ public final class ArcanaDemo {
             }
         });
         then(5, () -> picture("key_binds"));
+        // A Soul Core in front of the player, working and then disabled, with its screen.
+        then(1, () -> {
+            Minecraft.getInstance().setScreen(null);
+            resize(1280, 720, 3);
+            server(p -> {
+                BlockPos at = p.blockPosition().relative(p.getDirection(), 2);
+                p.setXRot(25);
+                p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getDirection().toYRot(), 25);
+                p.level().setBlockAndUpdate(at, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                p.level().setBlockAndUpdate(at.relative(p.getDirection().getClockWise(), 2), SoulCoreContent.LIQUID_ARCANA_BLOCK.get().defaultBlockState());
+                soulCore = (SoulCoreBlockEntity) p.level().getBlockEntity(at);
+                soulCore.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                soulCore.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.EFFICIENCY_UPGRADE.get()));
+                soulCore.items().setStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE, new ItemStack(SoulCoreContent.LINK_UPGRADE.get()));
+                soulCore.items().setStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE + 1, new ItemStack(SoulCoreContent.ARMOR_UPGRADE.get()));
+                soulCore.liquidInput().fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), 2500), IFluidHandler.FluidAction.EXECUTE);
+                soulCore.damage(40);
+                p.getInventory().add(new ItemStack(SoulCoreContent.SOUL_LINK.get()));
+                p.getInventory().add(new ItemStack(SoulCoreContent.REPAIR_UPGRADE.get()));
+                p.getInventory().add(new ItemStack(SoulCoreContent.CAPACITY_UPGRADE.get()));
+                p.getInventory().add(new ItemStack(SoulCoreContent.LIQUID_ARCANA_BUCKET.get()));
+            });
+        });
+        then(40, () -> {
+            picture("soul_core_block");
+            server(p -> p.openMenu(soulCore));
+        });
+        then(20, () -> {
+            expect("the Soul Core screen opened", Minecraft.getInstance().screen instanceof SoulCoreScreen);
+            if (Minecraft.getInstance().screen instanceof SoulCoreScreen s) {
+                expect("it shows 110 of 150 health", s.getMenu().data(0) == 110 && s.getMenu().data(1) == 150);
+                expect("it shows 2500 mB", s.getMenu().data(2) == 2500);
+            }
+            picture("soul_core_screen");
+            server(p -> soulCore.damage(1000));
+        });
+        then(20, () -> {
+            picture("soul_core_disabled");
+            Minecraft.getInstance().setScreen(null);
+        });
+        then(10, () -> picture("soul_core_block_disabled"));
         then(20, () -> {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
             Minecraft.getInstance().stop();

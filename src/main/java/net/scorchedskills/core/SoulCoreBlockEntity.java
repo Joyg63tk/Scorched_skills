@@ -1,0 +1,549 @@
+package net.scorchedskills.core;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.item.ModItems;
+import net.scorchedskills.network.ModNetwork;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+/**
+ * Turns Arcana Gems and liquid Arcana into live Arcana. Live Arcana cannot be stored: machines take it with
+ * {@link #draw}, which burns fuel at that moment. On a vehicle the core also shields the hull (see CoreShield).
+ */
+public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Clearable {
+    public static final int FUEL = 0, EFFICIENCY = 1, FIRST_UPGRADE = 2, UPGRADE_SLOTS = 3, SLOTS = FIRST_UPGRADE + UPGRADE_SLOTS;
+    /** Tank size without upgrades, and what each Capacity Upgrade adds. */
+    public static final int TANK_BUCKETS = 4;
+    private static final int LINK_CHECK_TICKS = 20;
+
+    /** What the screen shows, sent as numbers. */
+    public enum Status { NO_FUEL, WORKING, DISABLED }
+    public enum LinkStatus { NO_UPGRADE, UNBOUND, AWAY, LINKED }
+
+    private final ItemStackHandler items = new ItemStackHandler(SLOTS) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return accepts(this, slot, stack);
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return slot == FUEL ? super.getSlotLimit(slot) : 1;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            upgradesChanged();
+            setChanged();
+        }
+    };
+
+    private final FluidTank tank = new FluidTank(TANK_BUCKETS * FluidType.BUCKET_VOLUME, f -> f.is(SoulCoreContent.LIQUID_ARCANA.get())) {
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            // Taking out a Capacity Upgrade can leave more in the tank than it holds. Keep it, but take no more.
+            return getFluidAmount() >= getCapacity() ? 0 : super.fill(resource, action);
+        }
+
+        @Override
+        protected void onContentsChanged() {
+            setChanged();
+        }
+    };
+
+    private final IItemHandler fuelInput = new FuelInput();
+    private final IFluidHandler liquidInput = new LiquidInput();
+
+    private UUID coreId = UUID.randomUUID();
+    @Nullable
+    private UUID owner;
+    @Nullable
+    private UUID linkedPlayer;
+    /** -1 until it is first used, which counts as full. */
+    private float health = -1f;
+    private boolean disabled;
+    /** What is left of the gem or liquid burned last. */
+    private float live;
+
+    /** The linked player, while they are close enough and carry the link. Looked up once a second. */
+    @Nullable
+    private Player link;
+    private int ticks;
+    @Nullable
+    private SoulCoreTarget target;
+    /** The projectile that hit the hull last and what it cost, so its own explosion does not count twice. */
+    private int lastProjectile = -1;
+    private float lastProjectileDamage;
+
+    private final ContainerData screenData = new ContainerData() {
+        @Override
+        public int get(int i) {
+            return switch (i) {
+                case 0 -> (int) Math.ceil(health());
+                case 1 -> (int) Math.ceil(maxHealth());
+                case 2 -> tank.getFluidAmount();
+                case 3 -> tank.getCapacity();
+                case 4 -> status().ordinal();
+                case 5 -> linkStatus().ordinal();
+                default -> (int) Math.ceil(live);
+            };
+        }
+
+        @Override
+        public void set(int i, int value) {}
+
+        @Override
+        public int getCount() {
+            return SoulCoreMenu.DATA;
+        }
+    };
+
+    public SoulCoreBlockEntity(BlockPos pos, BlockState state) {
+        super(SoulCoreContent.SOUL_CORE_ENTITY.get(), pos, state);
+    }
+
+    // Slots and tank
+
+    /** Whether this stack may go in this slot, next to what the other slots hold. */
+    public static boolean accepts(IItemHandler items, int slot, ItemStack stack) {
+        if (slot == FUEL) return stack.is(ModItems.ARCANA_GEM.get());
+        if (!(stack.getItem() instanceof CoreUpgradeItem item) || !item.upgrade().fits(slot)) return false;
+        int others = 0;
+        for (int i = EFFICIENCY; i < SLOTS; i++) {
+            if (i != slot && items.getStackInSlot(i).getItem() instanceof CoreUpgradeItem o && o.upgrade() == item.upgrade()) others++;
+        }
+        return others < item.upgrade().limit();
+    }
+
+    public int count(CoreUpgrade upgrade) {
+        int n = 0;
+        for (int i = EFFICIENCY; i < SLOTS; i++) {
+            if (items.getStackInSlot(i).getItem() instanceof CoreUpgradeItem item && item.upgrade() == upgrade) n++;
+        }
+        return n;
+    }
+
+    private void upgradesChanged() {
+        tank.setCapacity(TANK_BUCKETS * (1 + count(CoreUpgrade.CAPACITY)) * FluidType.BUCKET_VOLUME);
+        if (level != null && !level.isClientSide) {
+            health = Math.min(health(), maxHealth());
+            if (count(CoreUpgrade.LINK) == 0) {
+                linkedPlayer = null;
+                link = null;
+            }
+        }
+    }
+
+    public ItemStackHandler items() {
+        return items;
+    }
+
+    public FluidTank tank() {
+        return tank;
+    }
+
+    /** For funnels, chutes and hoppers: gems go in, nothing comes out. */
+    public IItemHandler fuelInput() {
+        return fuelInput;
+    }
+
+    /** For pipes and buckets: liquid Arcana goes in, nothing comes out. */
+    public IFluidHandler liquidInput() {
+        return liquidInput;
+    }
+
+    public ContainerData screenData() {
+        return screenData;
+    }
+
+    // Arcana
+
+    private float fuelFactor() {
+        return 1f + SkillsConfig.CORE_EFFICIENCY.get().floatValue() * count(CoreUpgrade.EFFICIENCY);
+    }
+
+    /**
+     * Takes live Arcana for a machine, burning liquid Arcana, then gems, then the linked player's own Arcana.
+     * Returns how much there was, up to the amount asked for. A disabled core gives nothing.
+     */
+    public float draw(float amount, boolean simulate) {
+        if (disabled || amount <= 0) return 0f;
+        float perMb = SkillsConfig.ARCANA_PER_BUCKET.get() * fuelFactor() / FluidType.BUCKET_VOLUME;
+        float perGem = SkillsConfig.ARCANA_PER_GEM.get() * fuelFactor();
+        Player from = link;
+        if (simulate) {
+            float all = live + tank.getFluidAmount() * perMb + items.getStackInSlot(FUEL).getCount() * perGem;
+            if (from != null) all += PlayerArcana.get(from).amount(from);
+            return Math.min(amount, all);
+        }
+        if (live < amount && !tank.isEmpty()) {
+            int mb = Math.min(tank.getFluidAmount(), (int) Math.ceil((amount - live) / perMb));
+            live += tank.drain(mb, IFluidHandler.FluidAction.EXECUTE).getAmount() * perMb;
+        }
+        while (live < amount && !items.getStackInSlot(FUEL).isEmpty()) {
+            items.extractItem(FUEL, 1, false);
+            live += perGem;
+        }
+        float given = Math.min(amount, live);
+        live -= given;
+        if (given < amount && from != null) {
+            PlayerArcana arcana = PlayerArcana.get(from);
+            float part = Math.min(amount - given, arcana.amount(from));
+            if (part > 0 && arcana.spend(from, part)) {
+                given += part;
+                if (from instanceof net.minecraft.server.level.ServerPlayer p) ModNetwork.syncArcana(p);
+            }
+        }
+        setChanged();
+        return given;
+    }
+
+    private boolean hasFuel() {
+        return draw(0.001f, true) > 0;
+    }
+
+    /** Whether it gives power and, on a vehicle, shields the hull. */
+    public boolean isWorking() {
+        return !isRemoved() && !disabled && hasFuel();
+    }
+
+    public Status status() {
+        return disabled ? Status.DISABLED : hasFuel() ? Status.WORKING : Status.NO_FUEL;
+    }
+
+    // Health
+
+    public float maxHealth() {
+        return (float) (SkillsConfig.CORE_HEALTH.get() + SkillsConfig.CORE_ARMOR_HEALTH.get() * count(CoreUpgrade.ARMOR));
+    }
+
+    public float health() {
+        return health < 0 ? maxHealth() : health;
+    }
+
+    /** Taken off every hit. */
+    public float armor() {
+        return (float) (SkillsConfig.CORE_ARMOR.get() * count(CoreUpgrade.ARMOR));
+    }
+
+    public boolean isDisabled() {
+        return disabled;
+    }
+
+    /** Lowers its health, after hull and armor. At 0 it stops working until it is repaired. */
+    public void damage(float amount) {
+        if (amount <= 0 || disabled) return;
+        health = Math.max(0f, health() - amount);
+        Vec3 at = Vehicles.toWorld(level, Vec3.atCenterOf(worldPosition));
+        if (health <= 0) disabled = true;
+        level.playSound(null, at.x, at.y, at.z, disabled ? SoundEvents.BEACON_DEACTIVATE : SoundEvents.AMETHYST_BLOCK_HIT,
+                SoundSource.BLOCKS, disabled ? 2f : 1f, disabled ? 0.6f : 0.8f);
+        if (level instanceof ServerLevel s) {
+            s.sendParticles(disabled ? ParticleTypes.LARGE_SMOKE : ParticleTypes.ENCHANTED_HIT, at.x, at.y, at.z, disabled ? 40 : 8, 0.5, 0.5, 0.5, 0.05);
+        }
+        if (disabled) {
+            live = 0f;
+            refresh();
+        }
+        setChanged();
+    }
+
+    /** Raises its health and returns how much was repaired. A disabled core starts again at half health. */
+    public float repair(float amount) {
+        float before = health();
+        health = Math.min(maxHealth(), before + amount);
+        if (disabled && health >= maxHealth() / 2) {
+            disabled = false;
+            if (level != null) level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 1f);
+        }
+        setChanged();
+        return health - before;
+    }
+
+    /** Remembers what a projectile's direct hit cost. */
+    void rememberHit(int projectileId, float damage) {
+        lastProjectile = projectileId;
+        lastProjectileDamage = damage;
+    }
+
+    /** What the direct hit of this projectile already cost. */
+    float alreadyDealtBy(int projectileId) {
+        return projectileId == lastProjectile ? lastProjectileDamage : 0f;
+    }
+
+    // Owner and Soul Link
+
+    public UUID coreId() {
+        return coreId;
+    }
+
+    @Nullable
+    public UUID owner() {
+        return owner;
+    }
+
+    public void setOwner(UUID owner) {
+        this.owner = owner;
+        setChanged();
+    }
+
+    @Nullable
+    public UUID linkedPlayer() {
+        return linkedPlayer;
+    }
+
+    /** The linked player, while in range with the link on them. */
+    @Nullable
+    public Player link() {
+        return link;
+    }
+
+    public LinkStatus linkStatus() {
+        if (count(CoreUpgrade.LINK) == 0) return LinkStatus.NO_UPGRADE;
+        return linkedPlayer == null ? LinkStatus.UNBOUND : link == null ? LinkStatus.AWAY : LinkStatus.LINKED;
+    }
+
+    /** Ties this core to the player holding the link. Replaces any other player it was tied to. */
+    public boolean bind(Player player, ItemStack soulLink) {
+        if (count(CoreUpgrade.LINK) == 0) return false;
+        soulLink.set(SoulCoreContent.BOUND_CORE.get(), coreId);
+        linkedPlayer = player.getUUID();
+        checkLink();
+        setChanged();
+        return true;
+    }
+
+    /** Looks the linked player up again. */
+    public void checkLink() {
+        link = null;
+        if (linkedPlayer == null || level == null || count(CoreUpgrade.LINK) == 0) return;
+        Player player = level.getPlayerByUUID(linkedPlayer);
+        double range = SkillsConfig.LINK_RANGE.get();
+        if (player == null || !player.isAlive() || !coreId.equals(SoulLinkItem.coreOf(player))) return;
+        if (Vehicles.distanceToSqr(level, player.position(), Vec3.atCenterOf(worldPosition)) <= range * range) link = player;
+    }
+
+    // Ticking
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, SoulCoreBlockEntity core) {
+        CoreShield.track(core);
+        if (core.ticks++ % LINK_CHECK_TICKS == 0) core.everySecond();
+        core.refresh();
+    }
+
+    private void everySecond() {
+        checkLink();
+        if (!isWorking()) return;
+        if (Vehicles.at(level, worldPosition) != null) draw(SkillsConfig.SHIELD_UPKEEP.get().floatValue(), false);
+        int repairers = count(CoreUpgrade.REPAIR);
+        float missing = maxHealth() - health();
+        if (repairers > 0 && missing > 0) {
+            float cost = SkillsConfig.CORE_REPAIR_COST.get().floatValue();
+            float heal = Math.min(missing, repairers * SkillsConfig.CORE_REPAIR.get().floatValue());
+            repair(cost <= 0 ? heal : draw(heal * cost, false) / cost);
+        }
+    }
+
+    /** Brings the glow and what mobs aim at in line with whether it works. */
+    private void refresh() {
+        if (!(level instanceof ServerLevel s) || isRemoved()) return;
+        boolean working = isWorking();
+        BlockState state = getBlockState();
+        if (state.hasProperty(SoulCoreBlock.LIT) && state.getValue(SoulCoreBlock.LIT) != working) {
+            level.setBlockAndUpdate(worldPosition, state.setValue(SoulCoreBlock.LIT, working));
+        }
+        boolean wanted = working && SkillsConfig.MOBS_TARGET_VEHICLES.get() && Vehicles.at(level, worldPosition) != null;
+        if (!wanted) {
+            dropTarget();
+        } else if (target == null || target.isRemoved()) {
+            // Not every tick, in case the spot it appears at is not loaded.
+            if (ticks % LINK_CHECK_TICKS == 1) target = SoulCoreTarget.spawn(s, this);
+        } else {
+            target.follow();
+        }
+    }
+
+    private void dropTarget() {
+        if (target != null) target.discard();
+        target = null;
+    }
+
+    @Nullable
+    public SoulCoreTarget target() {
+        return target;
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        dropTarget();
+        CoreShield.untrack(this);
+    }
+
+    // Saving
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("items", items.serializeNBT(registries));
+        tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
+        tag.putUUID("core_id", coreId);
+        if (owner != null) tag.putUUID("owner", owner);
+        if (linkedPlayer != null) tag.putUUID("linked_player", linkedPlayer);
+        tag.putFloat("health", health);
+        tag.putBoolean("disabled", disabled);
+        tag.putFloat("live", live);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        if (tag.contains("health")) health = tag.getFloat("health");
+        disabled = tag.getBoolean("disabled");
+        live = tag.getFloat("live");
+        if (tag.hasUUID("core_id")) coreId = tag.getUUID("core_id");
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
+        linkedPlayer = tag.hasUUID("linked_player") ? tag.getUUID("linked_player") : null;
+        if (tag.contains("tank")) tank.readFromNBT(registries, tag.getCompound("tank"));
+        if (tag.contains("items")) items.deserializeNBT(registries, tag.getCompound("items"));
+        // Loading the slots does not count as changing them.
+        tank.setCapacity(TANK_BUCKETS * (1 + count(CoreUpgrade.CAPACITY)) * FluidType.BUCKET_VOLUME);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(SoulCoreContent.CORE_STATE.get(), new CoreState(health, disabled, tank.getFluidAmount(), live));
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        CoreState state = input.get(SoulCoreContent.CORE_STATE.get());
+        if (state == null) return;
+        health = state.health();
+        disabled = state.disabled();
+        live = state.live();
+        tank.setFluid(state.liquid() <= 0 ? FluidStack.EMPTY : new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), state.liquid()));
+    }
+
+    /**
+     * Empties it. Sable calls this on the old block after copying a core onto a vehicle, so that breaking the old
+     * one does not drop everything a second time.
+     */
+    @Override
+    public void clearContent() {
+        for (int i = 0; i < SLOTS; i++) items.setStackInSlot(i, ItemStack.EMPTY);
+        tank.setFluid(FluidStack.EMPTY);
+        live = 0f;
+    }
+
+    // Screen
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.scorched_skills.soul_core");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        return new SoulCoreMenu(id, inventory, this);
+    }
+
+    private final class FuelInput implements IItemHandler {
+        @Override
+        public int getSlots() {
+            return 1;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return items.getStackInSlot(FUEL);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return items.insertItem(FUEL, stack, simulate);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return items.getSlotLimit(FUEL);
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return items.isItemValid(FUEL, stack);
+        }
+    }
+
+    private final class LiquidInput implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int i) {
+            return tank.getFluid();
+        }
+
+        @Override
+        public int getTankCapacity(int i) {
+            return tank.getCapacity();
+        }
+
+        @Override
+        public boolean isFluidValid(int i, FluidStack stack) {
+            return tank.isFluidValid(stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return tank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+    }
+}
