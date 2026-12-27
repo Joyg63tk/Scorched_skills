@@ -283,7 +283,8 @@ final class ApotheosisChecks {
         var orbs = t.getEntities(EntityType.EXPERIENCE_ORB);
         int value = 0;
         for (var orb : orbs) {
-            value += orb.value;
+            // Orbs of the same value can merge into one that counts several times.
+            value += orb.value * orb.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getShort("Count");
             orb.discard();
         }
         return value;
