@@ -269,6 +269,26 @@ final class ApotheosisChecks {
         });
     }
 
+    static void storiedGunsGiveMoreExperience(GameTestHelper t) {
+        int plain = experienceFrom(t, gun("defender_pistol")), storied = experienceFrom(t, withAffix("defender_pistol", "attribute/storied", "mythic"));
+        t.assertTrue(plain > 0 && storied == (int) (plain * 1.45), "experience from a kill: " + plain + ", and with the affix " + storied);
+        t.succeed();
+    }
+
+    private static int experienceFrom(GameTestHelper t, ItemStack gun) {
+        FakePlayer p = holding(t, gun);
+        var target = husk(t, 3);
+        target.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        target.hurt(shot(p), 1000f);
+        var orbs = t.getEntities(EntityType.EXPERIENCE_ORB);
+        int value = 0;
+        for (var orb : orbs) {
+            value += orb.value;
+            orb.discard();
+        }
+        return value;
+    }
+
     /** Each way through armor and protection makes the same shot hurt an armored target more. */
     static void bulletsPierceArmorAndProtection(GameTestHelper t) {
         float armor = armoredHit(t, gun("iron_spear")), shotgun = armoredHit(t, gun("boomstick"));

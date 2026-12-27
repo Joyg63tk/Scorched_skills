@@ -65,6 +65,11 @@ public final class ApotheosisGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void storiedGunsGiveMoreExperience(GameTestHelper t) {
+        withApotheosis(t, () -> ApotheosisChecks.storiedGunsGiveMoreExperience(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void bulletsPierceArmorAndProtection(GameTestHelper t) {
         withApotheosis(t, () -> ApotheosisChecks.bulletsPierceArmorAndProtection(t));
     }
