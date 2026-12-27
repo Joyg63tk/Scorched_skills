@@ -8,14 +8,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.event.Marks;
 import net.scorchedskills.event.Movement;
+import net.scorchedskills.event.SoulTether;
 import net.scorchedskills.event.Strikes;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.gadget.BoilerPlate;
+import net.scorchedskills.gadget.ClockworkSentry;
+import net.scorchedskills.gadget.SatchelCharge;
+import net.scorchedskills.gadget.TinDouble;
 import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
+import net.scorchedskills.skill.EffectType;
 import net.scorchedskills.skill.SkillEffect;
 import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTree;
@@ -82,6 +89,8 @@ public final class ActiveSkills {
         int rank = node == null ? 0 : rank(player, key);
         if (rank <= 0) return Result.EMPTY_SLOT;
         if (!player.isAlive() || player.isSpectator()) return Result.NO_EFFECT;
+        // The second press sets off a charge that is already in place, for free.
+        if (node.effects().stream().anyMatch(e -> e.type() == EffectType.SATCHEL) && SatchelCharge.detonate(player)) return Result.OK;
         long now = player.level().getGameTime();
         if (arcana.onCooldown(key, now)) return Result.COOLDOWN;
 
@@ -108,6 +117,13 @@ public final class ActiveSkills {
             case BLINK -> Movement.isFree(player) && Movement.blinkSpot(player, e.range()) != null;
             case FAN -> HammerFan.canStart(player, e.range());
             case STRIKE -> Strikes.aimedAt(player, e.range()) != null;
+            case SENTRY -> ClockworkSentry.spot(player) != null;
+            case WALL -> BoilerPlate.spot(player) != null;
+            case SATCHEL -> SatchelCharge.spot(player, e.range()) != null;
+            case SALVO -> !Triggers.enemiesInView(player, e.range()).isEmpty();
+            case TETHER -> !SoulTether.targets(player, e).isEmpty();
+            case CORE_SURGE -> SoulCoreBlockEntity.linkedTo(player) != null;
+            case DECOY -> TinDouble.spot(player) != null;
             default -> true;
         };
     }

@@ -15,6 +15,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
@@ -42,6 +46,10 @@ import net.scorchedskills.event.Movement;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.event.Triggers;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.gadget.BoilerPlate;
+import net.scorchedskills.gadget.ClockworkSentry;
+import net.scorchedskills.gadget.SatchelCharge;
+import net.scorchedskills.gadget.TinDouble;
 import net.scorchedskills.gun.FreeRounds;
 import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
@@ -389,6 +397,135 @@ public final class ArcanaGameTests {
         t.runAfterDelay(25, () -> {
             float lost = 100 - z.getHealth();
             t.assertTrue(lost > 15 && lost <= 20, "lost " + lost);
+            t.succeed();
+        });
+    }
+
+    private static Zombie sturdyZombie(GameTestHelper t, int x, int z) {
+        Zombie zombie = t.spawn(EntityType.ZOMBIE, x, 2, z);
+        zombie.setNoAi(true);
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        zombie.setHealth(100);
+        return zombie;
+    }
+
+    private static <T extends Entity> T only(GameTestHelper t, Class<T> type, FakePlayer near) {
+        List<T> found = t.getLevel().getEntitiesOfClass(type, near.getBoundingBox().inflate(8));
+        same(t, found.size(), 1, type.getSimpleName() + "s near the player");
+        return found.get(0);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void sentryShootsWhatItSees(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Zombie seen = sturdyZombie(t, 5, 2), hidden = sturdyZombie(t, 2, 6);
+        for (int x = 0; x <= 5; x++) for (int y = 2; y <= 4; y++) t.setBlock(x, y, 5, Blocks.STONE);
+        use(t, p, key("engineering", "clockwork_sentry"));
+        only(t, ClockworkSentry.class, p);
+        t.runAfterDelay(25, () -> {
+            t.assertTrue(seen.getHealth() < 100, "it did not shoot the zombie in front of it");
+            near(t, hidden.getHealth(), 100, "health of the zombie behind a wall");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void boilerPlateStopsShotsOneWay(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Zombie z = sturdyZombie(t, 6, 2);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(0, 1, 0));
+        use(t, p, key("assault", "boiler_plate"));
+        BoilerPlate plate = only(t, BoilerPlate.class, p);
+        t.assertTrue(plate.getBoundingBox().getZsize() > 2.9 && plate.getBoundingBox().getXsize() < 0.3, "it stands the wrong way: " + plate.getBoundingBox());
+        var types = t.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
+        // Bullets ignore no armor, and a zombie has 2.
+        z.hurt(new DamageSource(types.getHolderOrThrow(ScorchedGunsCompat.BULLET), p), 10);
+        float mine = 100 - z.getHealth();
+        t.assertTrue(mine > 10 && mine <= 11.5, "the owner's shot dealt " + mine);
+        Zombie behind = sturdyZombie(t, 2, 2);
+        behind.hurt(new DamageSource(types.getHolderOrThrow(ScorchedGunsCompat.BULLET), z), 10);
+        near(t, behind.getHealth(), 100, "health after a monster's shot through the wall");
+        behind.hurt(t.getLevel().damageSources().mobAttack(z), 10);
+        t.assertTrue(behind.getHealth() < 100, "it stopped a blow too");
+        Arrow arrow = new Arrow(t.getLevel(), z, new ItemStack(Items.ARROW), null);
+        arrow.setPos(t.absoluteVec(new Vec3(5.5, 3, 2)));
+        arrow.shoot(-1, 0, 0, 1, 0);
+        t.getLevel().addFreshEntity(arrow);
+        t.runAfterDelay(10, () -> {
+            t.assertTrue(arrow.isRemoved(), "a monster's arrow got through");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void satchelWaitsForTheSecondPress(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Zombie z = sturdyZombie(t, 5, 4);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, t.absoluteVec(new Vec3(5, 2, 3)));
+        use(t, p, key("demolition", "satchel_charge"));
+        SatchelCharge charge = only(t, SatchelCharge.class, p);
+        t.runAfterDelay(10, () -> {
+            near(t, z.getHealth(), 100, "health before the second press");
+            PlayerArcana.get(p).set(0);
+            same(t, ActiveSkills.tryUse(p, 0), Result.OK, "the second press, on cooldown and without Arcana");
+            t.assertTrue(charge.isRemoved() && z.getHealth() < 85, "health after the second press: " + z.getHealth());
+            same(t, ActiveSkills.tryUse(p, 0), Result.COOLDOWN, "the third press");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void microjetsFindTheirTarget(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Zombie z = sturdyZombie(t, 5, 5);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(0, 1, 0));
+        use(t, p, key("demolition", "microjet_salvo"));
+        t.runAfterDelay(60, () -> {
+            float lost = 100 - z.getHealth();
+            // 6 x 7 on 2 armor
+            t.assertTrue(lost > 30 && lost <= 42, "lost " + lost);
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void soulTetherPullsTogether(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, t.absoluteVec(new Vec3(4, 2, 4)));
+        Zombie a = sturdyZombie(t, 5, 1), b = sturdyZombie(t, 1, 6);
+        double before = a.distanceTo(b);
+        // Creatures without a mind do not move at all.
+        a.setNoAi(false);
+        b.setNoAi(false);
+        use(t, p, key("engineering", "soul_tether"));
+        t.assertTrue(a.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && b.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "they are not slowed");
+        t.runAfterDelay(12, () -> {
+            t.assertTrue(a.distanceTo(b) < before - 2, "apart by " + before + " before and " + a.distanceTo(b) + " after");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 220)
+    public static void tinDoubleDrawsMonstersAndExplodes(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Zombie z = sturdyZombie(t, 5, 5);
+        z.setNoAi(false);
+        z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        use(t, p, key("engineering", "tin_double"));
+        TinDouble copy = only(t, TinDouble.class, p);
+        t.runAfterDelay(20, () -> t.assertTrue(z.getTarget() == copy, "the zombie goes for " + z.getTarget()));
+        t.runAfterDelay(150, () -> {
+            t.assertTrue(!copy.isRemoved(), "it did not last");
+            near(t, z.getHealth(), 100, "health before it explodes");
+        });
+        t.runAfterDelay(170, () -> {
+            t.assertTrue(copy.isRemoved() && z.getHealth() < 95, "health after it explodes: " + z.getHealth());
             t.succeed();
         });
     }

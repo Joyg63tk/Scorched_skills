@@ -118,6 +118,20 @@
       "effects": [
         { "type": "strike", "value": 20, "duration": 20, "range": 40, "radius": 4 }
       ]
+    },
+    {
+      "id": "satchel_charge", "icon": "minecraft:tnt_minecart", "x": 5, "y": 2, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 45, "cooldown": 25 },
+      "effects": [
+        { "type": "satchel", "value": 25, "duration": 600, "range": 20, "radius": 5 }
+      ]
+    },
+    {
+      "id": "microjet_salvo", "icon": "scguns:microjet", "x": 5, "y": 4, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 65, "cooldown": 45 },
+      "effects": [
+        { "type": "salvo", "value": 7, "count": 6, "range": 32, "radius": 2 }
+      ]
     }
   ]
 }

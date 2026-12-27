@@ -197,6 +197,13 @@
         { "type": "grant_status", "trigger": "on_use", "status": "lead_rain", "duration": 120, "when": ["gun"] },
         { "type": "free_ammo", "when": ["gun", "lead_rain"], "unless": ["explosive"] }
       ]
+    },
+    {
+      "id": "boiler_plate", "icon": "minecraft:iron_trapdoor", "x": 5, "y": 3, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 50, "cooldown": 40 },
+      "effects": [
+        { "type": "wall", "value": 0.15, "duration": 200 }
+      ]
     }
   ]
 }

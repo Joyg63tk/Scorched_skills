@@ -31,10 +31,13 @@ import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.core.AttackTarget;
 import net.scorchedskills.core.Vehicles;
+import net.scorchedskills.gadget.ClockworkSentry;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.Leylines;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.skill.SkillNode;
+import net.scorchedskills.skill.SkillTrees;
 import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.common.ProjectileManager;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
@@ -186,6 +189,32 @@ public final class VehicleGameTests {
                 .create(t.getLevel(), p, rifle, item, gun);
         bullet.setWeapon(rifle);
         t.getLevel().addFreshEntity(bullet);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void sentryRidesOnTheVehicle(GameTestHelper t) {
+        onVehicle(t, Blocks.IRON_BLOCK, 5, v -> {
+            FakePlayer p = new FakePlayer(t.getLevel(), new GameProfile(UUID.randomUUID(), "engineer"));
+            p.moveTo(v.center().x + 1, v.center().y + 1.6, v.center().z, 0, 90);
+            p.setOldPosAndRot();
+            SkillNode talent = SkillTrees.SERVER.get(ScorchedSkills.id("engineering")).node("clockwork_sentry");
+            ClockworkSentry.setUp(p, talent.effects().get(0), 1);
+            var found = t.getLevel().getEntitiesOfClass(ClockworkSentry.class, new AABB(v.center(), v.center()).inflate(4));
+            same(t, found.size(), 1, "sentries on the vehicle");
+            ClockworkSentry sentry = found.get(0);
+            Vec3 before = sentry.position().subtract(v.center());
+            near(t, Math.round(before.y * 10) / 10.0, 1.5, "height on the hull");
+            // The vehicle falls, and the sentry has to go along.
+            for (BlockPos pos : BlockPos.betweenClosed(v.floor(), v.floor().offset(7, 0, 7))) t.setBlock(pos, Blocks.AIR);
+            t.runAfterDelay(15, () -> {
+                Vec3 center = Vehicles.toWorld(t.getLevel(), Vec3.atCenterOf(v.core().getBlockPos()));
+                t.assertTrue(center.y < v.center().y - 1, "the vehicle did not fall");
+                t.assertTrue(!sentry.isRemoved(), "the sentry is gone");
+                double apart = sentry.position().subtract(center).distanceTo(before);
+                t.assertTrue(apart < 1.5, "the sentry is " + apart + " blocks from its place");
+                t.succeed();
+            });
+        });
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)

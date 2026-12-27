@@ -237,11 +237,20 @@ replace any specialization. Example node:
 | `free_ammo` | none | shots use up no round. Tests only the gun, its ammo and your statuses, not `grant_keywords`. Never covers arrows. |
 | `fan` | `duration` (ticks), `range` (default 20) | fires every round in the held gun within `duration`, each at an enemy in view (`on_use` only, no beam guns). |
 | `strike` | `value`, `duration` (ticks), `range` (default 40), `radius` (default 4) | after `duration`, an explosion where you aim deals `value` damage per rank to enemies within `radius`; breaks no blocks (`on_use` only). |
+| `sentry` | `value`, `duration` (ticks), `range` (default 16) | sets down a turret that hits enemies within `range` for `value` per rank twice a second. |
+| `wall` | `value`, `duration` (ticks) | drops a wall 3 blocks wide that stops enemy shots; yours pass through and deal `value` more damage per rank. |
+| `satchel` | `value`, `duration` (ticks), `range` (default 20), `radius` (default 5) | sticks a charge where you look; using the talent again sets it off for `value` damage per rank. After `duration` it goes out. |
+| `salvo` | `value`, `count`, `range` (default 32), `radius` (default 2) | `count` homing rockets at enemies in view, each for `value` damage per rank. |
+| `tether` | `duration` (ticks), `amplifier`, `range` (default 24), `radius` (default 6) | pulls enemies around where you aim together and slows them. |
+| `core_surge` | `value`, `duration` (ticks) | repairs your linked Soul Core by `value` (0.25 is a quarter) per rank and halves the damage it takes. |
+| `decoy` | `value`, `duration` (ticks), `range` (default 16), `radius` (default 4) | leaves a copy that monsters within `range` attack, which then explodes for `value` damage per rank. |
+
+The effects from `mark` to `decoy` are for active talents: except for `arcana_shield` and `free_ammo`, they only work `on_use`.
 
 ### Triggers
 
 `apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet`, `fragment`, `blast`,
-`extend_status`, `mark`, `launch`, `charge`, `blink`, `fan` and `strike` happen when their trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
+`extend_status`, `mark`, `launch`, `charge`, `blink`, `fan`, `strike` and the other active effects happen when their trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
 talents.
 
 | `trigger` | When | Keywords tested |
@@ -250,7 +259,7 @@ talents.
 | `on_kill` (default for `load_ammo`, `extend_status`) | a gun hit kills | the killing hit's |
 | `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
 | `on_swap` | you switch from one gun straight to another | the new gun's, plus `from:<type>` for the old one |
-| `on_use` (default for `blast`, `mark`, `launch`, `charge`, `blink`, `fan`, `strike`) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
+| `on_use` (default for `blast`, `mark`, `launch`, and the other active effects) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
 
 `"target"` says who `apply_effect` and `ignite` land on: `"target"` (default on hit), `"self"` (default otherwise)
 or `"nearby"` (every enemy within `radius` of you). `load_ammo` with `"target": "hotbar"` loads another gun in

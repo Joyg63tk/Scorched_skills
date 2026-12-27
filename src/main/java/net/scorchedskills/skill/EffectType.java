@@ -72,7 +72,21 @@ public enum EffectType {
     /** On use: fires every round in the held gun within "duration" ticks, each at an enemy in view within "range". */
     FAN,
     /** On use: after "duration" ticks, an explosion where the player aims, up to "range" blocks away, deals "value" damage to enemies within "radius". Breaks no blocks. */
-    STRIKE;
+    STRIKE,
+    /** On use: sets down a turret for "duration" ticks that shoots enemies within "range" for "value" damage, twice a second. */
+    SENTRY,
+    /** On use: drops a wall for "duration" ticks that stops enemy shots. The player's own pass through and deal "value" more damage. */
+    WALL,
+    /** On use: sticks a charge where the player looks, for "duration" ticks at most. Using the talent again sets it off for "value" damage within "radius". */
+    SATCHEL,
+    /** On use: "count" small rockets that home in on enemies in view within "range" and deal "value" damage within "radius" each. */
+    SALVO,
+    /** On use: pulls enemies within "radius" of where the player aims, up to "range" away, together and slows them for "duration" ticks. */
+    TETHER,
+    /** On use: repairs the Soul Core linked to the player by "value" of its health and halves the damage it takes for "duration" ticks. */
+    CORE_SURGE,
+    /** On use: leaves a decoy that monsters within "range" attack. After "duration" ticks it explodes for "value" damage within "radius". */
+    DECOY;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));

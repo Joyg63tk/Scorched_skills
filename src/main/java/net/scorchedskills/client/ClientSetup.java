@@ -95,6 +95,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(SoulCoreContent.ATTACK_TARGET.get(), NoopRenderer::new);
+            GadgetRenderers.register(event);
             event.registerBlockEntityRenderer(MachineContent.LEYLINE_COMPASS_ENTITY.get(), LeylineCompassRenderer::new);
             if (MachineContent.CREATE) CreateClient.registerRenderers(event);
         }
@@ -103,6 +104,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onModels(ModelEvent.RegisterAdditional event) {
             event.register(LeylineCompassRenderer.NEEDLE);
+            GadgetRenderers.registerModels(event);
         }
 
         @SubscribeEvent

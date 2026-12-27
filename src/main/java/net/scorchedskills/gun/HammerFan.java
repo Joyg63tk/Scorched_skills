@@ -24,9 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Empties the held gun in a moment, each round at an enemy the player can see. */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class HammerFan {
-    /** Enemies up to 60 degrees off the crosshair count as in view. */
-    private static final double IN_VIEW = 0.5;
-
     private static final class Fan {
         final Item gun;
         final int slot, rounds, ticks;
@@ -56,22 +53,11 @@ public final class HammerFan {
     public static boolean canStart(Player player, double range) {
         ItemStack held = player.getMainHandItem();
         return ScorchedGunsCompat.isGun(held) && !ScorchedGunsCompat.shootsBeam(held)
-                && ScorchedGunsCompat.loadedAmmo(held) > 0 && !targets(player, range).isEmpty();
+                && ScorchedGunsCompat.loadedAmmo(held) > 0 && !Triggers.enemiesInView(player, range).isEmpty();
     }
 
     public static void start(Player player, SkillEffect e) {
         if (player instanceof ServerPlayer server && canStart(player, e.range())) ACTIVE.put(player.getUUID(), new Fan(server, e));
-    }
-
-    /** Enemies the player can see, nearest first. */
-    static List<LivingEntity> targets(Player player, double range) {
-        Vec3 eyes = player.getEyePosition(), look = player.getLookAngle();
-        return Triggers.enemiesNear(player, player.position(), range, null).stream()
-                .filter(le -> middle(le).subtract(eyes).normalize().dot(look) >= IN_VIEW && player.hasLineOfSight(le)).toList();
-    }
-
-    private static Vec3 middle(LivingEntity e) {
-        return e.getBoundingBox().getCenter();
     }
 
     @SubscribeEvent
@@ -87,13 +73,13 @@ public final class HammerFan {
         int due = Mth.ceil(fan.rounds * Math.min(1.0, fan.tick / (double) fan.ticks));
         while (fan.fired < due) {
             ItemStack held = player.getMainHandItem();
-            List<LivingEntity> targets = targets(player, fan.range);
+            List<LivingEntity> targets = Triggers.enemiesInView(player, fan.range);
             if (!player.isAlive() || targets.isEmpty() || held.getItem() != fan.gun || player.getInventory().selected != fan.slot
                     || ScorchedGunsCompat.loadedAmmo(held) <= 0) {
                 ACTIVE.remove(player.getUUID());
                 return;
             }
-            shootAt(player, middle(targets.get(fan.fired++ % targets.size())));
+            shootAt(player, targets.get(fan.fired++ % targets.size()).getBoundingBox().getCenter());
         }
         if (fan.fired >= fan.rounds) ACTIVE.remove(player.getUUID());
     }

@@ -229,6 +229,13 @@ public final class ScorchedGunsCompat {
         }
     }
 
+    /** Who fired this bullet, arrow or other projectile. Null for anything else. */
+    @Nullable
+    public static Entity shooterOf(@Nullable Entity entity) {
+        if (entity instanceof ProjectileEntity bullet) return bullet.getShooter();
+        return entity instanceof net.minecraft.world.entity.projectile.Projectile projectile ? projectile.getOwner() : null;
+    }
+
     /** Whether the loaded ammo flies as arrows that can be picked up again. */
     public static boolean shootsArrows(ItemStack stack) {
         return stack.getItem() instanceof GunItem item && Gun.getLoadedProjectile(stack, item.getModifiedGun(stack)).firesArrows();

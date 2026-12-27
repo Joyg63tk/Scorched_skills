@@ -20,13 +20,13 @@ import java.util.Set;
  * @param status    the status a grant_status effect gives, an extend_status effect extends or an arcana_shield effect needs
  * @param until     when that status ends early: "" (only its duration), "reload" or "shot"
  * @param maxStacks how many times that status can stack
- * @param radius    reach of nearby, explode, ricochet, fragment, blast, charge, strike and arcana_drain
- * @param count     how many enemies fragment can hit
+ * @param radius    reach of nearby, explode, ricochet, fragment, blast, charge, strike, satchel, salvo, tether, decoy and arcana_drain
+ * @param count     how many enemies fragment can hit, or how many rockets a salvo has
  * @param perStack  numeric effects are multiplied by the stacks of this status (empty: not)
  * @param effects   mob effects a vulnerability effect counts, or an extend_status effect extends
  * @param lift      upward speed of a launch
  * @param arcana    what a marked enemy's death pays
- * @param range     how far from the player a mark, charge, blink, fan or strike reaches
+ * @param range     how far from the player an on_use effect reaches
  */
 public record SkillEffect(
         EffectType type,
@@ -55,7 +55,8 @@ public record SkillEffect(
         double range
 ) {
     private static final Set<EffectType> ONLY_ON_USE = EnumSet.of(EffectType.MARK, EffectType.LAUNCH, EffectType.CHARGE,
-            EffectType.BLINK, EffectType.FAN, EffectType.STRIKE);
+            EffectType.BLINK, EffectType.FAN, EffectType.STRIKE, EffectType.SENTRY, EffectType.WALL, EffectType.SATCHEL,
+            EffectType.SALVO, EffectType.TETHER, EffectType.CORE_SURGE, EffectType.DECOY);
     private static final List<String> TARGETS = List.of("target", "self", "nearby", "hotbar");
 
     /** Whether apply_effect and ignite land on the player. */
@@ -78,7 +79,7 @@ public record SkillEffect(
         Trigger trigger = switch (type) {
             case APPLY_EFFECT, IGNITE, GRANT_STATUS, EXPLODE, RICOCHET, FRAGMENT -> Trigger.ON_HIT;
             case LOAD_AMMO, EXTEND_STATUS -> Trigger.ON_KILL;
-            case BLAST, MARK, LAUNCH, CHARGE, BLINK, FAN, STRIKE -> Trigger.ON_USE;
+            case BLAST, MARK, LAUNCH, CHARGE, BLINK, FAN, STRIKE, SENTRY, WALL, SATCHEL, SALVO, TETHER, CORE_SURGE, DECOY -> Trigger.ON_USE;
             default -> null;
         };
         if (obj.has("trigger")) {
@@ -110,14 +111,19 @@ public record SkillEffect(
             case RICOCHET -> 16.0;
             case FRAGMENT, BLAST -> 6.0;
             case ARCANA_DRAIN -> 12.0;
-            case CHARGE -> 2.0;
-            case STRIKE -> 4.0;
+            case CHARGE, SALVO -> 2.0;
+            case STRIKE, DECOY -> 4.0;
+            case SATCHEL -> 5.0;
+            case TETHER -> 6.0;
             default -> 3.0;
         };
         double defaultRange = switch (type) {
             case MARK -> 64.0;
             case STRIKE -> 40.0;
-            case FAN -> 20.0;
+            case SALVO -> 32.0;
+            case TETHER -> 24.0;
+            case FAN, SATCHEL -> 20.0;
+            case SENTRY, DECOY -> 16.0;
             case CHARGE -> 8.0;
             default -> 10.0;
         };

@@ -11,6 +11,7 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.compat.apotheosis.ApotheosisCompat;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.gadget.Gadgets;
 import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.item.ModItems;
@@ -30,6 +31,7 @@ public class ScorchedSkills {
         ArcanaAttributes.ATTRIBUTES.register(modBus);
         GunAttributes.ATTRIBUTES.register(modBus);
         SoulCoreContent.register(modBus);
+        Gadgets.register(modBus);
         MachineContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);

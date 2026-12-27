@@ -24,6 +24,11 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.gadget.BoilerPlate;
+import net.scorchedskills.gadget.ClockworkSentry;
+import net.scorchedskills.gadget.SatchelCharge;
+import net.scorchedskills.gadget.TinDouble;
 import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
@@ -116,6 +121,16 @@ public final class Triggers {
                 case BLINK -> Movement.blink(player, e);
                 case FAN -> HammerFan.start(player, e);
                 case STRIKE -> Strikes.call(player, e, a.rank());
+                case SENTRY -> ClockworkSentry.setUp(player, e, a.rank());
+                case WALL -> BoilerPlate.setUp(player, e, a.rank());
+                case SATCHEL -> SatchelCharge.setUp(player, e, a.rank());
+                case SALVO -> JetSalvo.launch(player, e, a.rank());
+                case TETHER -> SoulTether.pull(player, e);
+                case CORE_SURGE -> {
+                    SoulCoreBlockEntity core = SoulCoreBlockEntity.linkedTo(player);
+                    if (core != null) core.surge((float) e.value() * a.rank(), e.duration());
+                }
+                case DECOY -> TinDouble.setUp(player, e, a.rank());
                 case FRAGMENT -> { if (target != null) fragment(player, target, e, damage); }
                 default -> {}
             }
@@ -179,8 +194,15 @@ public final class Triggers {
                 .stream().sorted(Comparator.comparingDouble(le -> le.position().distanceToSqr(at))).toList();
     }
 
+    /** Enemies the player can see, up to 60 degrees off the crosshair, nearest first. */
+    public static List<LivingEntity> enemiesInView(Player player, double range) {
+        Vec3 eyes = player.getEyePosition(), look = player.getLookAngle();
+        return enemiesNear(player, player.position(), range, null).stream()
+                .filter(le -> le.getBoundingBox().getCenter().subtract(eyes).normalize().dot(look) >= 0.5 && player.hasLineOfSight(le)).toList();
+    }
+
     /** Talent damage that counts as the player's gun damage but sets off no further talents. */
-    private static void secondaryHit(Player player, LivingEntity victim, float amount, boolean explosion) {
+    public static void secondaryHit(Player player, LivingEntity victim, float amount, boolean explosion) {
         if (amount <= 0f) return;
         DamageSource source = explosion
                 ? player.damageSources().explosion(player, player)
@@ -227,7 +249,7 @@ public final class Triggers {
     }
 
     /** Explosion damage to every enemy around a point, which also throws them away from it. */
-    static void hitAround(Player player, Vec3 at, double radius, float damage, double knockback) {
+    public static void hitAround(Player player, Vec3 at, double radius, float damage, double knockback) {
         for (LivingEntity victim : enemiesNear(player, at, radius, null)) {
             secondaryHit(player, victim, damage, true);
             victim.knockback(knockback, at.x - victim.getX(), at.z - victim.getZ());
