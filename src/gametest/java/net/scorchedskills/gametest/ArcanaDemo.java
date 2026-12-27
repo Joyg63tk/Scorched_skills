@@ -268,6 +268,8 @@ public final class ArcanaDemo {
         then(10, () -> picture("soul_core_block_disabled"));
         // The machines: leyline, extractor, core, pipes, collector and, with Create, a Dyno.
         then(1, () -> server(p -> {
+            // Level enough to have the Combusters on top in the picture.
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getDirection().toYRot(), 5);
             BlockPos at = p.blockPosition().relative(p.getDirection(), 4).above();
             Direction right = p.getDirection().getClockWise();
             for (int i = -3; i <= 3; i++) {
