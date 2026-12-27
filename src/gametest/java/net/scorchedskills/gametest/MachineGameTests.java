@@ -35,6 +35,7 @@ import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.LeylineBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
+import net.scorchedskills.machine.LeylineIndex;
 import net.scorchedskills.machine.Leylines;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
@@ -379,6 +380,19 @@ public final class MachineGameTests {
                     t.succeed();
                 });
             });
+        });
+    }
+
+    /** Two leylines in one chunk: it points to the closer one, whichever was noticed first. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void compassKnowsEveryLeylineOfAChunk(GameTestHelper t) {
+        BlockPos corner = t.absolutePos(new BlockPos(3, HIGH + 312, 3));
+        BlockPos a = new ChunkPos(corner).getBlockAt(1, corner.getY(), 8), b = a.offset(12, 0, 0);
+        for (BlockPos p : List.of(a, b)) t.getLevel().setBlockAndUpdate(p, MachineContent.LEYLINE.get().defaultBlockState());
+        t.runAfterDelay(5, () -> {
+            for (BlockPos p : List.of(a, b)) same(t, LeylineIndex.nearestFull(t.getLevel(), Vec3.atCenterOf(p.above())), p, "the closer leyline");
+            for (BlockPos p : List.of(a, b)) t.getLevel().setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+            t.succeed();
         });
     }
 

@@ -26,7 +26,7 @@ public class LeylineCompassBlockEntity extends BlockEntity {
     private static final double DEAD_ZONE = 0.5;
     private static final int MAX_SIGNAL = 15;
     /** How much of the way to its goal the needle turns per tick, and how it drifts without one, in radians. */
-    private static final float TURN = 0.2f, DRIFT = 0.03f;
+    private static final float TURN = 0.5f, DRIFT = 0.03f;
 
     /** Part of the nearest full leyline, in the world. */
     @Nullable

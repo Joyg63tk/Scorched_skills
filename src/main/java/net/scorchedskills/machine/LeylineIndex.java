@@ -1,7 +1,7 @@
 package net.scorchedskills.machine;
 
-import it.unimi.dsi.fastutil.longs.Long2LongMap;
-import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -16,19 +16,22 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.scorchedskills.ScorchedSkills;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Where the full leylines of a dimension are, as one of their blocks for each chunk they run through. It knows every
- * chunk that was loaded at least once; what was never generated has no leylines yet.
+ * Where the full leylines of a dimension are, block by block. It knows every chunk that was loaded at least once; what
+ * was never generated has no leylines yet.
  */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class LeylineIndex extends SavedData {
     private static final String NAME = ScorchedSkills.MODID + "_leylines";
+    private static final long[] NONE = {};
     private static final Factory<LeylineIndex> FACTORY = new Factory<>(LeylineIndex::new, LeylineIndex::load);
 
-    /** Chunk to block, both packed. */
-    private final Long2LongMap blocks = new Long2LongOpenHashMap();
+    /** Chunk to its leyline blocks in order, all packed. Two leylines can share a chunk. */
+    private final Long2ObjectMap<long[]> blocks = new Long2ObjectOpenHashMap<>();
 
     private static LeylineIndex of(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, NAME);
@@ -36,13 +39,14 @@ public final class LeylineIndex extends SavedData {
 
     private static LeylineIndex load(CompoundTag tag, HolderLookup.Provider registries) {
         LeylineIndex index = new LeylineIndex();
-        for (long block : tag.getLongArray("blocks")) index.blocks.put(ChunkPos.asLong(BlockPos.of(block)), block);
+        Arrays.stream(tag.getLongArray("blocks")).boxed().collect(Collectors.groupingBy(block -> ChunkPos.asLong(BlockPos.of(block))))
+                .forEach((chunk, found) -> index.blocks.put(chunk.longValue(), found.stream().mapToLong(Long::longValue).sorted().toArray()));
         return index;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putLongArray("blocks", blocks.values().toLongArray());
+        tag.putLongArray("blocks", blocks.values().stream().flatMapToLong(Arrays::stream).toArray());
         return tag;
     }
 
@@ -59,19 +63,11 @@ public final class LeylineIndex extends SavedData {
     private void look(LevelChunk chunk) {
         long key = chunk.getPos().toLong();
         // A copy, because looking at a block entity can create it.
-        for (BlockPos pos : Set.copyOf(chunk.getBlockEntitiesPos())) {
-            if (!isFull(chunk, pos)) continue;
-            long block = pos.asLong();
-            if (!blocks.containsKey(key) || blocks.get(key) != block) {
-                blocks.put(key, block);
-                setDirty();
-            }
-            return;
-        }
-        if (blocks.containsKey(key)) {
-            blocks.remove(key);
-            setDirty();
-        }
+        long[] found = Set.copyOf(chunk.getBlockEntitiesPos()).stream().filter(pos -> isFull(chunk, pos)).mapToLong(BlockPos::asLong).sorted().toArray();
+        if (Arrays.equals(found, blocks.getOrDefault(key, NONE))) return;
+        if (found.length == 0) blocks.remove(key);
+        else blocks.put(key, found);
+        setDirty();
     }
 
     private static boolean isFull(LevelChunk chunk, BlockPos pos) {
@@ -83,12 +79,14 @@ public final class LeylineIndex extends SavedData {
     public static BlockPos nearestFull(ServerLevel level, Vec3 from) {
         BlockPos nearest = null;
         double best = Double.MAX_VALUE;
-        for (long block : of(level).blocks.values()) {
-            BlockPos pos = BlockPos.of(block);
-            double distance = pos.distToCenterSqr(from);
-            if (distance < best) {
-                best = distance;
-                nearest = pos;
+        for (long[] chunk : of(level).blocks.values()) {
+            for (long block : chunk) {
+                BlockPos pos = BlockPos.of(block);
+                double distance = pos.distToCenterSqr(from);
+                if (distance < best) {
+                    best = distance;
+                    nearest = pos;
+                }
             }
         }
         return nearest;
