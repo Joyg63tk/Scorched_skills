@@ -47,7 +47,11 @@ public enum EffectType {
     /** While reloading a gun that loads one round at a time, each round loaded brings "value" more from your inventory. */
     EXTRA_RELOAD_ROUNDS,
     /** While aiming, attribute effects that raise spread only when hip firing lower it by the same amount instead. */
-    FLIP_HIP_SPREAD;
+    FLIP_HIP_SPREAD,
+    /** On its trigger (default on_use), deals "value" damage per rank to every enemy within "radius" of the player and throws them back. */
+    BLAST,
+    /** Deaths within "radius" of the player give them Arcana: "value" per rank for each point of the victim's max health. */
+    ARCANA_DRAIN;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));

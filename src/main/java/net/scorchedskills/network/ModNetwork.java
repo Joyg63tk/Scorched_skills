@@ -7,6 +7,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.arcana.ActiveSkills;
+import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.client.ClientArcana;
 import net.scorchedskills.client.ClientSkillData;
 import net.scorchedskills.client.DualWieldClient;
 import net.scorchedskills.dualwield.DualWield;
@@ -18,11 +21,13 @@ import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTree;
 import net.scorchedskills.skill.SkillTrees;
 
+import java.util.Map;
+
 public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("6");
+        PayloadRegistrar r = event.registrar("7");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
@@ -31,6 +36,14 @@ public final class ModNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> EnchantBonuses.setClient(ctx.player(), p.bonus())));
         r.playToClient(Payloads.OffHandReloading.TYPE, Payloads.OffHandReloading.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> DualWieldClient.setOffHandReloading(p.reloading())));
+        r.playToClient(Payloads.SyncArcana.TYPE, Payloads.SyncArcana.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> ClientArcana.set(p.amount(), p.slots(), p.readyAt())));
+        r.playToServer(Payloads.UseSkill.TYPE, Payloads.UseSkill.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player) ActiveSkills.use(player, p.slot());
+        }));
+        r.playToServer(Payloads.AssignSkill.TYPE, Payloads.AssignSkill.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player && ActiveSkills.assign(player, p.slot(), p.skill())) syncArcana(player);
+        }));
         r.playToServer(Payloads.Allocate.TYPE, Payloads.Allocate.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> handleAllocate(p, ctx)));
         r.playToServer(Payloads.ToggleFireMode.TYPE, Payloads.ToggleFireMode.STREAM_CODEC,
@@ -53,6 +66,13 @@ public final class ModNetwork {
 
     public static void syncSkills(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new Payloads.SyncSkills(PlayerSkills.get(player)));
+        ActiveSkills.dropLostSkills(player);
+        syncArcana(player);
+    }
+
+    public static void syncArcana(ServerPlayer player) {
+        PlayerArcana arcana = PlayerArcana.get(player);
+        PacketDistributor.sendToPlayer(player, new Payloads.SyncArcana(arcana.amount(player), arcana.slots(), Map.copyOf(arcana.readyAt())));
     }
 
     public static void syncEnchantBonus(ServerPlayer player) {
@@ -68,6 +88,8 @@ public final class ModNetwork {
         if (result != PlayerSkills.AllocateResult.OK) {
             player.displayClientMessage(Component.translatable("message.scorched_skills.cannot_allocate."
                     + result.name().toLowerCase(java.util.Locale.ROOT)), true);
+        } else if (node.active() != null) {
+            PlayerArcana.get(player).fillSlot(PlayerSkills.key(tree.id(), node.id()));
         }
         PlayerEvents.refreshAttributes(player);
         syncSkills(player);
@@ -93,6 +115,14 @@ public final class ModNetwork {
 
     public static void sendReset() {
         PacketDistributor.sendToServer(new Payloads.Reset());
+    }
+
+    public static void sendUseSkill(int slot) {
+        PacketDistributor.sendToServer(new Payloads.UseSkill(slot));
+    }
+
+    public static void sendAssignSkill(int slot, String skill) {
+        PacketDistributor.sendToServer(new Payloads.AssignSkill(slot, skill));
     }
 
     public static void sendToggleFireMode() {

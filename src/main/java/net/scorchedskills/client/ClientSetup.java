@@ -14,10 +14,14 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.enchant.EnchantBonuses;
 import org.lwjgl.glfw.GLFW;
 
@@ -35,6 +39,16 @@ public final class ClientSetup {
     public static final KeyMapping FIRE_MODE = new KeyMapping(
             "key.scorched_skills.fire_mode", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.scorched_skills");
+
+    /** One per skill slot: Alt with 1 to 4, since Scorched Guns already uses most of the letters nearby. */
+    public static final KeyMapping[] USE_SKILL = new KeyMapping[PlayerArcana.SLOTS];
+
+    static {
+        for (int i = 0; i < USE_SKILL.length; i++) {
+            USE_SKILL[i] = new KeyMapping("key.scorched_skills.use_skill_" + (i + 1), KeyConflictContext.IN_GAME, KeyModifier.ALT,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_1 + i, "key.categories.scorched_skills");
+        }
+    }
 
     private ClientSetup() {}
 
@@ -54,6 +68,12 @@ public final class ClientSetup {
             event.register(OPEN_SKILLS);
             event.register(PIN_TOOLTIP);
             event.register(FIRE_MODE);
+            for (KeyMapping key : USE_SKILL) event.register(key);
+        }
+
+        @SubscribeEvent
+        public static void onGuiLayers(RegisterGuiLayersEvent event) {
+            event.registerAbove(VanillaGuiLayers.HOTBAR, ScorchedSkills.id("arcana"), ArcanaHud::render);
         }
     }
 
@@ -68,6 +88,13 @@ public final class ClientSetup {
             while (FIRE_MODE.consumeClick()) {
                 if (mc.player != null && mc.screen == null) net.scorchedskills.network.ModNetwork.sendToggleFireMode();
             }
+            for (int i = 0; i < USE_SKILL.length; i++) {
+                while (USE_SKILL[i].consumeClick()) {
+                    if (mc.player != null && mc.screen == null && !ClientArcana.slots().get(i).isEmpty()) {
+                        net.scorchedskills.network.ModNetwork.sendUseSkill(i);
+                    }
+                }
+            }
         }
 
         /** Respawning and changing dimension replace the player, so point the bonus at the new one. */
@@ -79,6 +106,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
             EnchantBonuses.clearClient();
+            ClientArcana.clear();
         }
 
         /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */

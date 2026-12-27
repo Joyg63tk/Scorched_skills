@@ -14,7 +14,9 @@ public enum Trigger {
     /** A reload of the held gun finishes. Keywords are the held gun's. */
     ON_RELOAD,
     /** The player switches from one gun to another. Keywords are the new gun's, plus "from:<weapon type>" of the old one. */
-    ON_SWAP;
+    ON_SWAP,
+    /** The player uses this active talent from a skill slot. Only its own effects fire. Keywords are the held gun's, or none without a gun. */
+    ON_USE;
 
     public static Trigger parse(String s) {
         return Trigger.valueOf(s.trim().toUpperCase(Locale.ROOT));

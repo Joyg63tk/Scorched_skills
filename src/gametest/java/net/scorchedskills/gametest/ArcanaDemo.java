@@ -1,0 +1,277 @@
+package net.scorchedskills.gametest;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.client.ClientArcana;
+import net.scorchedskills.client.ClientSetup;
+import net.scorchedskills.client.SkillTreeScreen;
+import net.scorchedskills.event.PlayerEvents;
+import net.scorchedskills.item.ModItems;
+import net.scorchedskills.network.ModNetwork;
+import net.scorchedskills.player.PlayerSkills;
+import org.lwjgl.glfw.GLFW;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Drives a real client: fills the skill slots, uses skills with key presses, checks the Arcana that comes back
+ * from the server, and saves pictures of the bar and the skill screen. Only runs under: gradlew runArcanaDemo
+ */
+@EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT)
+public final class ArcanaDemo {
+    private static final boolean ON = "arcana".equals(System.getProperty("scorched_skills.demo"));
+
+    private record Step(int delay, Runnable run) {}
+
+    private static final List<Step> STEPS = new ArrayList<>();
+    private static final List<String> FAILURES = new ArrayList<>();
+    private static boolean started, prepared;
+    private static int step, waited, settle;
+
+    private ArcanaDemo() {}
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Pre event) {
+        if (!ON) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (!started) {
+            if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
+                started = true;
+                GameRules rules = new GameRules();
+                rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+                rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+                mc.createWorldOpenFlows().createFreshLevel("arcana_" + System.currentTimeMillis(),
+                        new LevelSettings("Arcana demo", GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT),
+                        new WorldOptions(1L, false, false),
+                        r -> r.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                        mc.screen);
+            }
+            return;
+        }
+        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+        mc.setWindowActive(true);
+        if (!prepared) {
+            if (mc.screen != null || mc.getOverlay() != null) {
+                if (settle++ > 100 && mc.screen != null) mc.setScreen(null);
+                return;
+            }
+            prepared = true;
+            plan();
+        }
+        if (step >= STEPS.size() || waited++ < STEPS.get(step).delay()) return;
+        waited = 0;
+        STEPS.get(step++).run().run();
+    }
+
+    private static void plan() {
+        String[][] skills = {{"precision", "ace_in_the_hole"}, {"assault", "overdrive"}, {"demolition", "backblast"}, {"engineering", "field_fabricator"}};
+        then(30, () -> server(p -> {
+            for (int i = 0; i < skills.length; i++) {
+                String key = PlayerSkills.key(ScorchedSkills.id(skills[i][0]), skills[i][1]);
+                PlayerSkills.get(p).ranks().put(key, 1);
+                PlayerArcana.get(p).setSlot(i, key);
+            }
+            PlayerEvents.refreshAttributes(p);
+            ModNetwork.syncSkills(p);
+            ItemStack gun = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "defender_pistol")));
+            CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putInt("AmmoCount", 1));
+            p.setItemInHand(InteractionHand.MAIN_HAND, gun);
+            p.getInventory().add(new ItemStack(ModItems.ARCANA_GEM.get(), 3));
+        }));
+        then(40, () -> {
+            expect("full Arcana", ClientArcana.amount() >= 100);
+            expect("four slots", ClientArcana.slots().stream().noneMatch(String::isEmpty));
+            picture("hud_full");
+        });
+        // Alt is read from the real keyboard, so the demo moves the key to J without Alt, as a player would.
+        then(1, () -> {
+            KeyBindsScreen keys = new KeyBindsScreen(null, Minecraft.getInstance().options);
+            Minecraft.getInstance().setScreen(keys);
+            keys.selectedKey = ClientSetup.USE_SKILL[3];
+            keys.keyPressed(GLFW.GLFW_KEY_J, 0, 0);
+            keys.keyReleased(GLFW.GLFW_KEY_J, 0, 0);
+            expect("slot 4 rebound to " + ClientSetup.USE_SKILL[3].getTranslatedKeyMessage().getString(),
+                    ClientSetup.USE_SKILL[3].getTranslatedKeyMessage().getString().equals("J"));
+            Minecraft.getInstance().setScreen(new DemoSkillScreen());
+        });
+        then(10, () -> {
+            picture("rebound_key");
+            Minecraft.getInstance().setScreen(null);
+        });
+        then(2, ArcanaDemo::press);
+        then(10, () -> {
+            expect("Field Fabricator spent 50 Arcana (" + ClientArcana.amount() + ")", ClientArcana.amount() >= 50 && ClientArcana.amount() < 53);
+            expect("on cooldown", ClientArcana.cooldownLeft(ClientArcana.slots().get(3), Minecraft.getInstance().level.getGameTime()) > 800);
+            picture("hud_used");
+        });
+        then(1, () -> { ClientSetup.USE_SKILL[3].setToDefault(); KeyMapping.resetMapping(); Minecraft.getInstance().options.save(); });
+        // GUI scales 1 to 4 on a 1080p screen, then the shortest layout Minecraft allows (720p with Force Unicode
+        // Font rounds scale 3 up to 4), all with a full chat.
+        for (int i = 1; i <= 5; i++) {
+            int scale = Math.min(i, 4), width = i == 5 ? 1280 : 1920, height = i == 5 ? 720 : 1080;
+            String name = "scale_" + i;
+            then(1, () -> {
+                resize(width, height, scale);
+                for (int line = 0; line < 12; line++) Minecraft.getInstance().gui.getChat().addMessage(Component.literal("Chat line " + line + " that is long enough to reach across the screen"));
+            });
+            // Scorched Guns only looks at the screen size again every 60 frames, and places its ammo counter by it.
+            then(60, () -> picture(name));
+        }
+        then(1, () -> {
+            resize(854, 480, 2);
+            Minecraft.getInstance().gui.getChat().clearMessages(true);
+            Minecraft.getInstance().setScreen(new DemoSkillScreen());
+        });
+        then(20, () -> picture("skill_screen"));
+        then(1, () -> {
+            var screen = Minecraft.getInstance().screen;
+            screen.mouseScrolled(screen.width / 2.0, screen.height / 2.0, -100, 0);
+        });
+        then(5, () -> picture("skill_screen_scrolled"));
+        then(1, () -> resize(1920, 1080, 2));
+        then(20, () -> picture("skill_screen_large"));
+        // Slot 1's menu: pick what is in slot 3, then empty the slot, each with real clicks.
+        for (int[] size : new int[][]{{1920, 1080, 2}, {1920, 1080, 4}, {854, 480, 2}}) {
+            String name = "menu_" + size[0] + "_scale_" + size[2];
+            then(1, () -> resize(size[0], size[1], size[2]));
+            then(20, () -> clickOn(skillScreen().slotArea(0)));
+            then(5, () -> picture(name));
+            then(1, () -> hover(skillScreen().optionArea(1)));
+            then(5, () -> picture(name + "_details"));
+            then(1, () -> { hover(null); clickOn(skillScreen().slotArea(3)); });
+            then(5, () -> picture(name + "_right"));
+            then(1, () -> hover(skillScreen().optionArea(4)));
+            then(5, () -> { picture(name + "_right_details"); hover(null); });
+            then(1, () -> skillScreen().keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0));
+            then(1, () -> expect("Escape only closes the menu", Minecraft.getInstance().screen instanceof SkillTreeScreen));
+        }
+        String blast = PlayerSkills.key(ScorchedSkills.id("demolition"), "backblast");
+        then(1, () -> clickOn(skillScreen().slotArea(0)));
+        then(2, () -> clickOn(skillScreen().optionArea(skillScreen().menuOptions().indexOf(blast))));
+        then(10, () -> {
+            expect("Backblast moved to slot 1 " + ClientArcana.slots(), ClientArcana.slots().get(0).equals(blast) && ClientArcana.slots().get(2).isEmpty());
+            picture("menu_picked");
+            clickOn(skillScreen().slotArea(0));
+        });
+        then(2, () -> clickOn(skillScreen().optionArea(0)));
+        then(10, () -> expect("slot 1 emptied " + ClientArcana.slots(), ClientArcana.slots().get(0).isEmpty()));
+        // The slot keys in Minecraft's own Key Binds screen.
+        then(1, () -> Minecraft.getInstance().setScreen(new KeyBindsScreen(null, Minecraft.getInstance().options)));
+        then(5, () -> {
+            for (var child : Minecraft.getInstance().screen.children()) {
+                if (!(child instanceof KeyBindsList list)) continue;
+                for (int i = 0; i < list.children().size(); i++) {
+                    if (list.children().get(i).children().stream().anyMatch(c -> c instanceof AbstractWidget w
+                            && w.getMessage().getString().contains(ClientSetup.USE_SKILL[0].getTranslatedKeyMessage().getString()))) {
+                        list.setScrollAmount(Math.max(0, i * 20 - 60));
+                    }
+                }
+            }
+        });
+        then(5, () -> picture("key_binds"));
+        then(20, () -> {
+            ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
+            Minecraft.getInstance().stop();
+        });
+    }
+
+    /** Where the skill screen thinks the mouse is, so the real one can neither spoil a picture nor has to move. */
+    private static int hoverX = -1, hoverY = -1;
+
+    private static final class DemoSkillScreen extends SkillTreeScreen {
+        @Override
+        public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            super.render(g, hoverX, hoverY, partialTick);
+        }
+    }
+
+    /** Points at the middle of an area, or away from everything with null. */
+    private static void hover(ScreenRectangle area) {
+        hoverX = area == null ? -1 : area.left() + area.width() / 2;
+        hoverY = area == null ? -1 : area.top() + area.height() / 2;
+    }
+
+    private static SkillTreeScreen skillScreen() {
+        return (SkillTreeScreen) Minecraft.getInstance().screen;
+    }
+
+    private static void clickOn(ScreenRectangle area) {
+        skillScreen().mouseClicked(area.left() + area.width() / 2.0, area.top() + area.height() / 2.0, 0);
+    }
+
+    private static void press() {
+        Minecraft mc = Minecraft.getInstance();
+        for (int action : new int[]{1, 0}) mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), GLFW.GLFW_KEY_J, 0, action, 0);
+    }
+
+    private static void resize(int width, int height, int guiScale) {
+        Minecraft mc = Minecraft.getInstance();
+        var window = mc.getWindow();
+        GLFW.glfwSetWindowSize(window.getWindow(), width, height);
+        mc.options.guiScale().set(guiScale);
+        mc.options.forceUnicodeFont().set(false);
+        mc.resizeDisplay();
+        // The one Minecraft would only pick with Force Unicode Font on.
+        if (window.getGuiScale() != guiScale) window.setGuiScale(guiScale);
+        expect("window " + width + "x" + height + " at scale " + guiScale + " (" + window.getWidth() + "x" + window.getHeight() + ")",
+                window.getWidth() == width && window.getHeight() == height);
+    }
+
+    private static void then(int wait, Runnable run) {
+        STEPS.add(new Step(wait, run));
+    }
+
+    private static void server(Consumer<ServerPlayer> action) {
+        var id = Minecraft.getInstance().player.getUUID();
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> action.accept(server.getPlayerList().getPlayer(id)));
+    }
+
+    private static void expect(String what, boolean ok) {
+        ScorchedSkills.LOGGER.info("DEMO {} {}", ok ? "ok  " : "FAIL", what);
+        if (!ok) FAILURES.add(what);
+    }
+
+    private static void picture(String name) {
+        File file = new File(Minecraft.getInstance().gameDirectory, "frames/arcana/" + name + ".png");
+        file.getParentFile().mkdirs();
+        try (NativeImage image = Screenshot.takeScreenshot(Minecraft.getInstance().getMainRenderTarget())) {
+            image.writeToFile(file);
+        } catch (Exception e) {
+            expect("save " + file, false);
+        }
+    }
+}

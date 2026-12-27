@@ -183,6 +183,14 @@
       "effects": [
         { "type": "damage_percent", "value": 0.25, "when": ["sniper", "headshot", "long_range"] }
       ]
+    },
+    {
+      "id": "ace_in_the_hole", "icon": "minecraft:spectral_arrow", "x": 1, "y": 2, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 40, "cooldown": 20 },
+      "effects": [
+        { "type": "grant_status", "trigger": "on_use", "status": "ace_in_the_hole", "until": "shot", "duration": 200, "when": ["gun"] },
+        { "type": "damage_percent", "value": 1.0, "when": ["gun", "ace_in_the_hole"] }
+      ]
     }
   ]
 }

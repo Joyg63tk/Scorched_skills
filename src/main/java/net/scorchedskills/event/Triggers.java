@@ -106,6 +106,7 @@ public final class Triggers {
                 case GRANT_STATUS -> Statuses.grant(player, e, target);
                 case EXPLODE -> { if (target != null) explode(player, target, e, damage); }
                 case RICOCHET -> { if (target != null) ricochet(player, target, e, damage); }
+                case BLAST -> blast(player, e, a.rank());
                 case FRAGMENT -> { if (target != null) fragment(player, target, e, damage); }
                 default -> {}
             }
@@ -182,6 +183,19 @@ public final class Triggers {
         }
         float amount = (float) (damage * e.value());
         for (LivingEntity victim : enemiesNear(player, at, e.radius(), null)) secondaryHit(player, victim, amount, true);
+    }
+
+    /** A shockwave around the player that hurts enemies and throws them back. */
+    private static void blast(Player player, SkillEffect e, int rank) {
+        Vec3 at = player.position().add(0, player.getBbHeight() / 2, 0);
+        if (player.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 10, e.radius() / 3, 0.5, e.radius() / 3, 0);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 0.8f);
+        }
+        for (LivingEntity victim : enemiesNear(player, at, e.radius(), null)) {
+            secondaryHit(player, victim, (float) (e.value() * rank), true);
+            victim.knockback(1.5, player.getX() - victim.getX(), player.getZ() - victim.getZ());
+        }
     }
 
     private static void ricochet(Player player, LivingEntity target, SkillEffect e, float damage) {

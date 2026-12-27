@@ -1,0 +1,240 @@
+package net.scorchedskills.gametest;
+
+import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.arcana.ActiveSkills;
+import net.scorchedskills.arcana.ActiveSkills.Result;
+import net.scorchedskills.arcana.ArcanaEvents;
+import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.event.PlayerEvents;
+import net.scorchedskills.item.ModItems;
+import net.scorchedskills.keyword.Keywords;
+import net.scorchedskills.player.PlayerSkills;
+import net.scorchedskills.skill.SkillEffect;
+import net.scorchedskills.skill.SkillTrees;
+import net.scorchedskills.skill.Trigger;
+import top.ribs.scguns.common.Gun;
+import top.ribs.scguns.item.GunItem;
+import top.ribs.scguns.util.GunModifierHelper;
+
+import java.util.List;
+import java.util.UUID;
+
+/** Arcana, active talents and the Arcana Gem. Run with: gradlew runGameTestServer */
+@GameTestHolder(ScorchedSkills.MODID)
+@PrefixGameTestTemplate(false)
+public final class ArcanaGameTests {
+    private static final String TEMPLATE = "igloo/top";
+    private static final String NS = "minecraft";
+    private static final String BACKBLAST = key("demolition", "backblast");
+    private static final String FABRICATOR = key("engineering", "field_fabricator");
+
+    private static String key(String tree, String node) {
+        return PlayerSkills.key(ScorchedSkills.id(tree), node);
+    }
+
+    private static FakePlayer player(GameTestHelper t, ItemStack held) {
+        FakePlayer p = new FakePlayer(t.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
+        p.setPos(t.absoluteVec(new Vec3(2, 2, 2)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, held);
+        return p;
+    }
+
+    private static ItemStack pistol(int ammo) {
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "defender_pistol")));
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(ScorchedGunsCompat.AMMO_TAG, ammo));
+        return stack;
+    }
+
+    private static void learn(FakePlayer p, String key, int rank) {
+        PlayerSkills.get(p).ranks().put(key, rank);
+        PlayerEvents.refreshAttributes(p);
+    }
+
+    private static void near(GameTestHelper t, double actual, double expected, String what) {
+        t.assertTrue(Math.abs(actual - expected) < 0.01, what + ": expected " + expected + ", got " + actual);
+    }
+
+    private static void same(GameTestHelper t, Object actual, Object expected, String what) {
+        t.assertTrue(actual.equals(expected), what + ": expected " + expected + ", got " + actual);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaRefillsUpToTheMaximum(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        PlayerArcana arcana = PlayerArcana.get(p);
+        near(t, arcana.amount(p), 100, "a new player starts full");
+        arcana.set(98.5f);
+        ArcanaEvents.regenerate(p);
+        near(t, arcana.amount(p), 99.5, "after a second");
+        ArcanaEvents.regenerate(p);
+        near(t, arcana.amount(p), 100, "stops at the maximum");
+
+        learn(p, key("engineering", "arcana_reserve"), 5);
+        learn(p, key("engineering", "steady_current"), 5);
+        near(t, PlayerArcana.max(p), 150, "maximum with Arcana Reserve");
+        ArcanaEvents.regenerate(p);
+        near(t, arcana.amount(p), 102, "a second with Steady Current");
+        arcana.set(150);
+        PlayerSkills.get(p).reset();
+        PlayerEvents.refreshAttributes(p);
+        ArcanaEvents.regenerate(p);
+        near(t, arcana.amount(p), 100, "trimmed after losing the bonus");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void blastCostsArcanaAndGoesOnCooldown(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        same(t, ActiveSkills.tryUse(p, 0), Result.EMPTY_SLOT, "empty slot");
+        t.assertFalse(ActiveSkills.assign(p, 0, BACKBLAST), "assigned a talent that is not learned");
+        learn(p, BACKBLAST, 1);
+        learn(p, key("engineering", "arcana_reserve"), 1);
+        t.assertFalse(ActiveSkills.assign(p, 1, key("engineering", "arcana_reserve")), "assigned a passive talent");
+        t.assertTrue(ActiveSkills.assign(p, 0, BACKBLAST), "could not assign a learned talent");
+
+        PlayerArcana arcana = PlayerArcana.get(p);
+        Zombie z = t.spawn(EntityType.ZOMBIE, 4, 2, 2);
+        z.setNoAi(true);
+        float health = z.getHealth();
+        arcana.set(39);
+        same(t, ActiveSkills.tryUse(p, 0), Result.NOT_ENOUGH_ARCANA, "39 Arcana");
+        near(t, z.getHealth(), health, "zombie untouched when there is too little Arcana");
+        arcana.set(100);
+        same(t, ActiveSkills.tryUse(p, 0), Result.OK, "100 Arcana");
+        near(t, arcana.amount(p), 60, "Arcana after using it");
+        t.assertTrue(z.getHealth() < health, "the blast did not hurt the zombie");
+        t.assertTrue(z.getDeltaMovement().x > 0, "the blast did not throw the zombie away");
+        same(t, ActiveSkills.tryUse(p, 0), Result.COOLDOWN, "right after");
+        near(t, arcana.amount(p), 60, "Arcana after a refused use");
+        z.discard();
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void fabricatorFillsTheGunOnlyWhenItCan(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        learn(p, FABRICATOR, 1);
+        ActiveSkills.assign(p, 3, FABRICATOR);
+        same(t, ActiveSkills.tryUse(p, 3), Result.NO_EFFECT, "without a gun");
+        ItemStack gun = pistol(0);
+        int capacity = GunModifierHelper.getModifiedAmmoCapacity(gun, ((GunItem) gun.getItem()).getModifiedGun(gun));
+        p.setItemInHand(InteractionHand.MAIN_HAND, pistol(capacity));
+        same(t, ActiveSkills.tryUse(p, 3), Result.NO_EFFECT, "with a full gun");
+        near(t, PlayerArcana.get(p).amount(p), 100, "nothing was spent");
+        p.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        same(t, ActiveSkills.tryUse(p, 3), Result.OK, "with an empty gun");
+        same(t, Gun.getAmmoCount(p.getMainHandItem()), capacity, "rounds");
+        near(t, PlayerArcana.get(p).amount(p), 50, "Arcana after using it");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void timedSkillsGiveTheirStatus(GameTestHelper t) {
+        FakePlayer p = player(t, pistol(6));
+        for (String key : List.of(key("precision", "ace_in_the_hole"), key("assault", "overdrive"))) {
+            learn(p, key, 1);
+            ActiveSkills.assign(p, 0, key);
+            same(t, ActiveSkills.tryUse(p, 0), Result.OK, key);
+            String status = key.substring(key.indexOf('#') + 1);
+            t.assertTrue(Keywords.forHeld(p, p.getMainHandItem(),
+                    PlayerSkills.get(p).activeEffects(SkillTrees.SERVER)).contains(status), "no status " + status);
+        }
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void slotsHoldEachTalentOnceAndSurviveSaving(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        learn(p, BACKBLAST, 1);
+        learn(p, FABRICATOR, 1);
+        PlayerArcana arcana = PlayerArcana.get(p);
+        arcana.fillSlot(BACKBLAST);
+        arcana.fillSlot(FABRICATOR);
+        arcana.fillSlot(BACKBLAST);
+        same(t, arcana.slots(), List.of(BACKBLAST, FABRICATOR, "", ""), "filled slots");
+        ActiveSkills.assign(p, 2, BACKBLAST);
+        same(t, arcana.slots(), List.of("", FABRICATOR, BACKBLAST, ""), "moved to another slot");
+        ActiveSkills.assign(p, 9, BACKBLAST);
+        same(t, ActiveSkills.tryUse(p, -1), Result.EMPTY_SLOT, "slot -1");
+        arcana.set(33);
+        arcana.startCooldown(BACKBLAST, 1000, 400);
+
+        var saved = PlayerArcana.CODEC.encodeStart(NbtOps.INSTANCE, arcana).getOrThrow();
+        PlayerArcana loaded = PlayerArcana.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        near(t, loaded.amount(p), 33, "saved Arcana");
+        same(t, loaded.slots(), arcana.slots(), "saved slots");
+        t.assertTrue(loaded.onCooldown(BACKBLAST, 1399) && !loaded.onCooldown(BACKBLAST, 1400), "saved cooldown");
+        near(t, PlayerArcana.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow().amount(p), 100, "empty save");
+
+        PlayerSkills.get(p).reset();
+        ActiveSkills.dropLostSkills(p);
+        same(t, arcana.slots(), List.of("", "", "", ""), "slots after a reset");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void gemRestoresArcanaUnlessFull(GameTestHelper t) {
+        FakePlayer p = player(t, new ItemStack(ModItems.ARCANA_GEM.get(), 2));
+        ItemStack gems = p.getMainHandItem();
+        gems.use(t.getLevel(), p, InteractionHand.MAIN_HAND);
+        same(t, gems.getCount(), 2, "gems when full");
+        PlayerArcana.get(p).set(10);
+        gems.use(t.getLevel(), p, InteractionHand.MAIN_HAND);
+        same(t, gems.getCount(), 1, "gems after using one");
+        near(t, PlayerArcana.get(p).amount(p), Math.min(100, 10 + SkillsConfig.ARCANA_PER_GEM.get()), "Arcana after a gem");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void siphonDrainsNearbyDeaths(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        PlayerArcana.get(p).set(0);
+        Zombie z = t.spawn(EntityType.ZOMBIE, 4, 2, 2);
+        near(t, ArcanaEvents.drain(p, z), 0, "without the talent");
+        learn(p, key("engineering", "soul_siphon"), 2);
+        near(t, ArcanaEvents.drain(p, z), 4, "a 20 health zombie at rank 2");
+
+        Zombie caged = t.spawn(EntityType.ZOMBIE, 4, 2, 3);
+        EventHooks.finalizeMobSpawn(caged, t.getLevel(), t.getLevel().getCurrentDifficultyAt(caged.blockPosition()), MobSpawnType.SPAWNER, null);
+        near(t, ArcanaEvents.drain(p, caged), caged.getMaxHealth() * 0.2 * SkillsConfig.ARCANA_DRAIN_SPAWNER.get(), "a spawner zombie");
+
+        z.setPos(z.position().add(40, 0, 0));
+        near(t, ArcanaEvents.drain(p, z), 0, "a zombie out of range");
+        z.discard();
+        caged.discard();
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void newEffectsParseWithTheRightDefaults(GameTestHelper t) {
+        SkillEffect blast = SkillEffect.parse(JsonParser.parseString("{\"type\": \"blast\", \"value\": 5}").getAsJsonObject());
+        same(t, blast.trigger(), Trigger.ON_USE, "blast trigger");
+        near(t, blast.radius(), 6, "blast radius");
+        SkillEffect drain = SkillEffect.parse(JsonParser.parseString("{\"type\": \"arcana_drain\", \"value\": 0.1}").getAsJsonObject());
+        t.assertTrue(drain.trigger() == null, "arcana_drain is passive");
+        near(t, drain.radius(), 12, "drain radius");
+        t.succeed();
+    }
+}
