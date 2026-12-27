@@ -3,12 +3,15 @@ package net.scorchedskills;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.scorchedskills.arcana.ArcanaAttributes;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.compat.apotheosis.ApotheosisCompat;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.network.ModNetwork;
@@ -24,12 +27,15 @@ public class ScorchedSkills {
     public ScorchedSkills(IEventBus modBus, ModContainer container) {
         ModAttachments.ATTACHMENT_TYPES.register(modBus);
         ArcanaAttributes.ATTRIBUTES.register(modBus);
+        GunAttributes.ATTRIBUTES.register(modBus);
         SoulCoreContent.register(modBus);
         MachineContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(ArcanaAttributes::addToPlayers);
+        modBus.addListener(GunAttributes::addToPlayers);
         modBus.addListener(ModItems::addToCreativeTabs);
+        if (ModList.get().isLoaded("apotheosis")) ApotheosisCompat.init(modBus);
         ScorchedGunsCompat.onBlockHit(CoreShield::hullHit);
         container.registerConfig(ModConfig.Type.SERVER, SkillsConfig.SPEC);
     }

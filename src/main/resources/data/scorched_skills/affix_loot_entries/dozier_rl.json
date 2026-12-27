@@ -1,0 +1,26 @@
+{
+  "type": "apotheosis:affix_loot_entry",
+  "stack": {
+    "id": "scguns:dozier_rl",
+    "count": 1
+  },
+  "weights": {
+    "haven": {
+      "weight": 0
+    },
+    "frontier": {
+      "weight": 0
+    },
+    "ascent": {
+      "weight": 0
+    },
+    "summit": {
+      "weight": 4,
+      "quality": 0.5
+    },
+    "pinnacle": {
+      "weight": 4,
+      "quality": 0.5
+    }
+  }
+}

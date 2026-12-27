@@ -1,0 +1,26 @@
+{
+  "type": "apotheosis:affix_loot_entry",
+  "stack": {
+    "id": "scguns:flintlock_pistol",
+    "count": 1
+  },
+  "weights": {
+    "haven": {
+      "weight": 6,
+      "quality": 0.5
+    },
+    "frontier": {
+      "weight": 6,
+      "quality": 0.5
+    },
+    "ascent": {
+      "weight": 0
+    },
+    "summit": {
+      "weight": 0
+    },
+    "pinnacle": {
+      "weight": 0
+    }
+  }
+}

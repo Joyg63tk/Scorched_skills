@@ -1,0 +1,37 @@
+{
+  "type": "scorched_skills:gun_ability",
+  "definition": {
+    "affix_type": "ability",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "effect": "kill_reload",
+  "values": {
+    "apotheosis:epic": {
+      "min": 0.1,
+      "max": 0.2
+    },
+    "apotheosis:mythic": {
+      "min": 0.18,
+      "max": 0.35
+    }
+  },
+  "categories": [
+    "scorched_skills:pistol",
+    "scorched_skills:magnum",
+    "scorched_skills:smg",
+    "scorched_skills:rifle",
+    "scorched_skills:lmg",
+    "scorched_skills:shotgun",
+    "scorched_skills:sniper",
+    "scorched_skills:heavy",
+    "scorched_skills:flamethrower",
+    "scorched_skills:shock",
+    "scorched_skills:plasma",
+    "scorched_skills:laser",
+    "scorched_skills:special"
+  ]
+}

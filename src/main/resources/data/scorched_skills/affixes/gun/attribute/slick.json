@@ -1,0 +1,47 @@
+{
+  "type": "apotheosis:attribute",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "attribute": "scguns:reload_speed",
+  "operation": "add_multiplied_base",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.08,
+      "max": 0.12
+    },
+    "apotheosis:uncommon": {
+      "min": 0.1,
+      "max": 0.18
+    },
+    "apotheosis:rare": {
+      "min": 0.15,
+      "max": 0.25
+    },
+    "apotheosis:epic": {
+      "min": 0.2,
+      "max": 0.32
+    },
+    "apotheosis:mythic": {
+      "min": 0.28,
+      "max": 0.42
+    }
+  },
+  "categories": [
+    "scorched_skills:pistol",
+    "scorched_skills:magnum",
+    "scorched_skills:smg",
+    "scorched_skills:rifle",
+    "scorched_skills:lmg",
+    "scorched_skills:shotgun",
+    "scorched_skills:sniper",
+    "scorched_skills:heavy",
+    "scorched_skills:flamethrower",
+    "scorched_skills:special"
+  ]
+}

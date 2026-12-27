@@ -1,0 +1,43 @@
+{
+  "type": "apotheosis:attribute",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "attribute": "scguns:projectile_speed",
+  "operation": "add_multiplied_base",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.1,
+      "max": 0.15
+    },
+    "apotheosis:uncommon": {
+      "min": 0.12,
+      "max": 0.2
+    },
+    "apotheosis:rare": {
+      "min": 0.16,
+      "max": 0.26
+    },
+    "apotheosis:epic": {
+      "min": 0.22,
+      "max": 0.34
+    },
+    "apotheosis:mythic": {
+      "min": 0.28,
+      "max": 0.42
+    }
+  },
+  "categories": [
+    "scorched_skills:magnum",
+    "scorched_skills:rifle",
+    "scorched_skills:sniper",
+    "scorched_skills:heavy",
+    "scorched_skills:plasma",
+    "scorched_skills:special"
+  ]
+}

@@ -17,7 +17,9 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -52,12 +54,19 @@ public final class CombatEvents {
         DamageSource source = event.getSource();
 
         if (source.getEntity() instanceof Player attacker && attacker != target && !Triggers.isSecondary()) {
+            applyGunAttributes(event, attacker, source);
             applyOffense(event, attacker, target, source);
         }
         applyVulnerability(event, target);
         if (target instanceof Player victim) {
             applyDefense(event, victim, source);
         }
+    }
+
+    private static void applyGunAttributes(LivingIncomingDamageEvent event, Player attacker, DamageSource source) {
+        double multiplier = ScorchedGunsCompat.beamDamageMultiplier(source, attacker);
+        if (Headshots.isHeadshot(source.getDirectEntity())) multiplier *= attacker.getAttributeValue(GunAttributes.HEADSHOT_DAMAGE);
+        if (multiplier != 1) event.setAmount((float) (event.getAmount() * multiplier));
     }
 
     private static void applyOffense(LivingIncomingDamageEvent event, Player attacker, LivingEntity target, DamageSource source) {

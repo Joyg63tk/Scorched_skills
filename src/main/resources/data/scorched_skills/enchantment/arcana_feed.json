@@ -1,0 +1,12 @@
+{
+  "description": { "translate": "enchantment.scorched_skills.arcana_feed" },
+  "supported_items": "#scguns:enchantable/gun",
+  "primary_items": "#scguns:enchantable/gun",
+  "weight": 2,
+  "max_level": 3,
+  "min_cost": { "base": 15, "per_level_above_first": 10 },
+  "max_cost": { "base": 45, "per_level_above_first": 10 },
+  "anvil_cost": 4,
+  "slots": ["mainhand"],
+  "exclusive_set": "scguns:reclaimed"
+}

@@ -51,3 +51,10 @@ type="optional"
 versionRange="[6.0.0,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="apotheosis"
+type="optional"
+versionRange="[8.9.1,)"
+ordering="AFTER"
+side="BOTH"

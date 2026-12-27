@@ -10,6 +10,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +27,7 @@ import top.ribs.scguns.util.GunModifierHelper;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.minecraft.world.entity.Entity;
+import top.ribs.scguns.attributes.SCAttributes;
 import top.ribs.scguns.common.FireMode;
 import top.ribs.scguns.common.GripType;
 import top.ribs.scguns.common.Gun;
@@ -62,6 +64,40 @@ public final class ScorchedGunsCompat {
 
     public static boolean isGun(ItemStack stack) {
         return stack.getItem() instanceof GunItem;
+    }
+
+    /** The gun's weapon type, such as "rifle"; "special" if it has none, and null for anything but a gun. */
+    @Nullable
+    public static String weaponType(ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item)) return null;
+        Gun.WeaponType type = item.getGun().getGeneral().getWeaponType();
+        return type == null ? Gun.WeaponType.special.id() : type.id();
+    }
+
+    public static int magazineSize(ItemStack stack) {
+        return stack.getItem() instanceof GunItem item ? GunModifierHelper.getModifiedAmmoCapacity(stack, item.getModifiedGun(stack)) : 0;
+    }
+
+    /** Magazine size without attachments, or 0 for a gun that never runs out and anything that is no gun. */
+    public static int baseMagazineSize(ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item)) return 0;
+        Gun gun = item.getModifiedGun(stack);
+        return gun.getGeneral().getInfiniteAmmo() ? 0 : gun.getReloads().getMaxAmmo();
+    }
+
+    /**
+     * Scorched Guns applies its bullet damage attribute to projectiles only. This is what a hit from a
+     * beam still has to be multiplied by, and 1 for everything else.
+     */
+    public static double beamDamageMultiplier(DamageSource source, Player shooter) {
+        if (!source.is(BULLET) || source.getDirectEntity() != null || !(shooter.getMainHandItem().getItem() instanceof GunItem item)) return 1;
+        FireMode mode = item.getModifiedGun(shooter.getMainHandItem()).getGeneral().getFireMode();
+        return mode == FireMode.BEAM || mode == FireMode.SEMI_BEAM ? shooter.getAttributeValue(SCAttributes.BULLET_DAMAGE_MULTIPLIER) : 1;
+    }
+
+    /** Tooltips show less spread in the color of a bonus and more spread in the color of a drawback. */
+    public static void showLessSpreadAsGood() {
+        SCAttributes.SPREAD_MULTIPLIER.value().setSentiment(Attribute.Sentiment.NEGATIVE);
     }
 
     /**

@@ -1,0 +1,37 @@
+{
+  "type": "apotheosis:extra_gem_bonus",
+  "gem": "apotheosis:core/breach",
+  "bonuses": [
+    {
+      "type": "apotheosis:attribute",
+      "attribute": "apothic_attributes:armor_pierce",
+      "gem_class": {
+        "key": "scorched_skills.guns",
+        "types": [
+          "scorched_skills:pistol",
+          "scorched_skills:magnum",
+          "scorched_skills:smg",
+          "scorched_skills:rifle",
+          "scorched_skills:lmg",
+          "scorched_skills:shotgun",
+          "scorched_skills:sniper",
+          "scorched_skills:heavy",
+          "scorched_skills:flamethrower",
+          "scorched_skills:shock",
+          "scorched_skills:plasma",
+          "scorched_skills:laser",
+          "scorched_skills:special"
+        ]
+      },
+      "operation": "add_value",
+      "values": {
+        "cracked": 1.0,
+        "chipped": 2.0,
+        "flawed": 3.0,
+        "normal": 4.0,
+        "flawless": 6.0,
+        "perfect": 8.0
+      }
+    }
+  ]
+}

@@ -22,6 +22,8 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue ARCANA_AFTER_DEATH;
     public static final ModConfigSpec.DoubleValue ARCANA_DRAIN_HEALTH_CAP;
     public static final ModConfigSpec.DoubleValue ARCANA_DRAIN_SPAWNER;
+    public static final ModConfigSpec.DoubleValue ARCANA_FEED_PER_MAGAZINE;
+    public static final ModConfigSpec.DoubleValue ARCANA_FEED_LESS_PER_LEVEL;
 
     public static final ModConfigSpec.DoubleValue CORE_HEALTH;
     public static final ModConfigSpec.DoubleValue CORE_ARMOR_HEALTH;
@@ -82,6 +84,8 @@ public final class SkillsConfig {
         ARCANA_AFTER_DEATH = b.comment("Share of your maximum Arcana you respawn with (0.5 = half).").defineInRange("arcanaAfterDeath", 0.5, 0.0, 1.0);
         ARCANA_DRAIN_HEALTH_CAP = b.comment("Drain talents count at most this much of a dead mob's max health, so bosses do not fill you at once.").defineInRange("drainHealthCap", 100.0, 0.0, 100_000.0);
         ARCANA_DRAIN_SPAWNER = b.comment("Arcana drained from mobs that came from a spawner, compared to others (0.25 = a quarter).").defineInRange("drainFromSpawnerMobs", 0.25, 0.0, 1.0);
+        ARCANA_FEED_PER_MAGAZINE = b.comment("Arcana it takes to fire a gun's whole magazine (without attachments) with Arcana Feed I. Each shot costs its share.").defineInRange("arcanaFeedPerMagazine", 60.0, 0.01, 100_000.0);
+        ARCANA_FEED_LESS_PER_LEVEL = b.comment("How much less each further level of Arcana Feed costs (0.25 = 25% of the first level's cost). The cost never drops below a tenth.").defineInRange("arcanaFeedLessPerLevel", 0.25, 0.0, 1.0);
         b.pop();
 
         b.push("soul_core");

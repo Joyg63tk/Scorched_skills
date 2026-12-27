@@ -40,6 +40,40 @@ The server config section `arcana` sets the gem's amount, the share kept after d
 counts at most, and how much less spawner mobs give. The player attributes `scorched_skills:max_arcana` and
 `scorched_skills:arcana_regen` (per second) can be changed by talents, gear and other mods.
 
+## Arcana Feed
+
+An enchantment for any gun (levels I to III, not together with Phantom Rounds). Shots spend the player's Arcana and leave the
+magazine alone; without enough Arcana the gun uses its ammo. Firing a gun's whole magazine costs 60 Arcana at level I, 45 at II and
+30 at III, so each shot costs its share of that. These shots leave no casings. The server config section `arcana` sets the cost.
+
+## Apotheosis (optional)
+
+With [Apotheosis](https://github.com/Shadows-of-Fire/Apotheosis) 8.9.1 or newer (it needs NeoForge 21.1.235), guns drop with
+affixes, can be reforged and salvaged, and take gems.
+
+- **Categories.** One loot category per weapon type, such as `scorched_skills:rifle`, for use in affixes, gems and data packs.
+- **Affixes.** Each type draws from its own list. Every type can roll damage, max Arcana, Arcana regeneration, ammo or Arcana from
+  kills. What sets them apart:
+
+  | Type | Attributes |
+  |---|---|
+  | Pistol, SMG | movement speed, dodge chance, critical chance, reload speed, fire rate |
+  | Magnum | critical chance and damage, headshot damage, bullet speed |
+  | Rifle | less spread, bullet speed, headshot damage, armor pierce |
+  | Sniper | much less spread with bullet speed, headshot damage, critical chance and damage, armor pierce |
+  | Shotgun | more spread with more damage, armor shred, knockback resistance |
+  | LMG | more spread with a higher fire rate, armor and armor shred, knockback resistance |
+  | Heavy | armor, knockback resistance, armor pierce, projectile speed |
+  | Flamethrower | armor, armor shred, shorter burning |
+  | Shock, plasma, laser, special | critical hits, fire rate or armor pierce |
+
+- **Hits.** Apotheosis affixes and gems that act on hits also work with bullets and beams, once per target and shot.
+- **Data.** Affixes are in `data/scorched_skills/affixes`, gem bonuses in `extra_gem_bonuses` and guns that drop in
+  `affix_loot_entries`. A data pack can replace any of them.
+
+The player attributes `scorched_skills:fire_rate` and `scorched_skills:headshot_damage` work without Apotheosis too. Fire rate counts
+toward the same limit as talents (`maxFireRateBonus`).
+
 ## Soul Core
 
 The Soul Core turns fuel into **live Arcana**, power for machines that cannot be stored. On a

@@ -30,15 +30,20 @@ import net.scorchedskills.skill.SkillTrees;
 import net.scorchedskills.status.Statuses;
 import net.minecraft.world.effect.MobEffectInstance;
 import top.ribs.scguns.cache.HotBarrelCache;
+import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.FireModes;
 import net.scorchedskills.gun.FireRates;
+import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillEffect;
 import net.scorchedskills.skill.Trigger;
 import top.ribs.scguns.common.FireMode;
 import top.ribs.scguns.common.Gun;
+import top.ribs.scguns.common.network.ServerPlayHandler;
 import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
+import top.ribs.scguns.network.message.C2SMessageShoot;
 import top.ribs.scguns.util.GunModifierHelper;
 
 import java.util.List;
@@ -409,6 +414,53 @@ public final class GunTalentGameTests {
         t.assertTrue(Headshots.isHeadshot(z), "headshot during the hit");
         Headshots.end();
         t.assertFalse(Headshots.isHeadshot(z), "no headshot after it");
+        t.succeed();
+    }
+
+    /** Arcana Feed: shots cost Arcana, less at higher levels, and the gun falls back to its ammo without it. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaFeedFiresOnArcana(GameTestHelper t) {
+        ItemStack pistol = gun("defender_pistol");
+        FakePlayer p = player(t, pistol);
+        PlayerEvents.refreshAttributes(p);
+        var feed = t.getLevel().registryAccess().holderOrThrow(ArcanaRounds.ENCHANTMENT);
+        t.assertTrue(feed.value().canEnchant(pistol), "the enchantment fits guns");
+        t.assertFalse(Gun.hasAmmo(pistol), "an empty gun without the enchantment can't fire");
+        pistol.enchant(feed, 1);
+        float first = ArcanaRounds.cost(pistol);
+        t.assertTrue(first > 0 && Gun.hasAmmo(pistol), "an empty gun fires on Arcana for " + first);
+
+        PlayerArcana arcana = PlayerArcana.get(p);
+        arcana.set(50);
+        ServerPlayHandler.handleShoot(new C2SMessageShoot(0f, 0f), p);
+        same(t, arcana.amount(p), 50 - first, "Arcana after a shot from an empty gun");
+
+        // Too little Arcana: empty means empty, and loaded rounds are used.
+        arcana.set(first / 2);
+        t.assertFalse(Gun.hasAmmo(pistol), "no ammo and too little Arcana");
+        FakePlayer q = player(t, pistol.copy()); // no wait left over from the first shot
+        PlayerEvents.refreshAttributes(q);
+        PlayerArcana.get(q).set(first / 2);
+        setAmmo(q.getMainHandItem(), 5);
+        ServerPlayHandler.handleShoot(new C2SMessageShoot(0f, 0f), q);
+        same(t, ScorchedGunsCompat.loadedAmmo(q.getMainHandItem()), 4, "rounds left after a shot without Arcana");
+        same(t, PlayerArcana.get(q).amount(q), first / 2, "Arcana after a shot with ammo");
+
+        ItemStack better = gun("defender_pistol");
+        better.enchant(feed, 3);
+        t.assertTrue(Math.abs(ArcanaRounds.cost(better) - first / 2) < 0.001f, "level III costs half: " + ArcanaRounds.cost(better));
+        t.succeed();
+    }
+
+    /** The fire rate attribute counts like a talent. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void fireRateAttributeFiresFaster(GameTestHelper t) {
+        ItemStack pistol = gun("defender_pistol");
+        FakePlayer p = player(t, pistol);
+        p.getAttribute(GunAttributes.FIRE_RATE).setBaseValue(1.5);
+        PlayerEvents.refreshAttributes(p);
+        same(t, GunModifierHelper.getModifiedRate(pistol, 6), 4, "6 ticks at 50% more fire rate");
+        same(t, GunModifierHelper.getModifiedRate(gun("krauser"), 6), 6, "a gun nobody holds");
         t.succeed();
     }
 

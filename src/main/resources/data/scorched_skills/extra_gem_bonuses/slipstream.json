@@ -1,0 +1,37 @@
+{
+  "type": "apotheosis:extra_gem_bonus",
+  "gem": "apotheosis:core/slipstream",
+  "bonuses": [
+    {
+      "type": "apotheosis:attribute",
+      "attribute": "scguns:reload_speed",
+      "gem_class": {
+        "key": "scorched_skills.guns",
+        "types": [
+          "scorched_skills:pistol",
+          "scorched_skills:magnum",
+          "scorched_skills:smg",
+          "scorched_skills:rifle",
+          "scorched_skills:lmg",
+          "scorched_skills:shotgun",
+          "scorched_skills:sniper",
+          "scorched_skills:heavy",
+          "scorched_skills:flamethrower",
+          "scorched_skills:shock",
+          "scorched_skills:plasma",
+          "scorched_skills:laser",
+          "scorched_skills:special"
+        ]
+      },
+      "operation": "add_multiplied_base",
+      "values": {
+        "cracked": 0.08,
+        "chipped": 0.12,
+        "flawed": 0.18,
+        "normal": 0.25,
+        "flawless": 0.32,
+        "perfect": 0.4
+      }
+    }
+  ]
+}

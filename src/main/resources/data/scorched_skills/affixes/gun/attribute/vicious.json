@@ -1,0 +1,42 @@
+{
+  "type": "apotheosis:attribute",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "attribute": "apothic_attributes:crit_damage",
+  "operation": "add_multiplied_base",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.06,
+      "max": 0.1
+    },
+    "apotheosis:uncommon": {
+      "min": 0.08,
+      "max": 0.14
+    },
+    "apotheosis:rare": {
+      "min": 0.12,
+      "max": 0.2
+    },
+    "apotheosis:epic": {
+      "min": 0.16,
+      "max": 0.26
+    },
+    "apotheosis:mythic": {
+      "min": 0.22,
+      "max": 0.36
+    }
+  },
+  "categories": [
+    "scorched_skills:magnum",
+    "scorched_skills:rifle",
+    "scorched_skills:sniper",
+    "scorched_skills:plasma",
+    "scorched_skills:laser"
+  ]
+}
