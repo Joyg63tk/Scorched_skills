@@ -14,6 +14,7 @@ public record SkillNode(
         String id,
         String name,
         String description,
+        String lore,
         String icon,
         int x,
         int y,

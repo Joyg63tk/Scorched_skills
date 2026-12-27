@@ -161,7 +161,19 @@ public final class ArcanaDemo {
             screen.mouseScrolled(screen.width / 2.0, screen.height / 2.0, -100, 0);
         });
         then(5, () -> picture("skill_screen_scrolled"));
-        then(1, () -> resize(1920, 1080, 2));
+        // A tooltip from each tree, and a tree's own, in this small window.
+        String[][] tooltips = {{"precision", "tactician"}, {"assault", "advanced_thermals"}, {"demolition", "body_armor"}, {"engineering", "singularity"}, {"engineering", ""}};
+        for (String[] at : tooltips) {
+            then(1, () -> Minecraft.getInstance().setScreen(new HoverScreen(at[0], at[1])));
+            then(10, () -> {
+                expect("tooltip of " + at[0] + " " + at[1], ((HoverScreen) Minecraft.getInstance().screen).found);
+                picture("tooltip_" + at[0] + "_" + (at[1].isEmpty() ? "tree" : at[1]));
+            });
+        }
+        then(1, () -> {
+            Minecraft.getInstance().setScreen(new DemoSkillScreen());
+            resize(1920, 1080, 2);
+        });
         then(20, () -> picture("skill_screen_large"));
         // Slot 1's menu: pick what is in slot 3, then empty the slot, each with real clicks.
         for (int[] size : new int[][]{{1920, 1080, 2}, {1920, 1080, 4}, {854, 480, 2}}) {
@@ -206,6 +218,43 @@ public final class ArcanaDemo {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
             Minecraft.getInstance().stop();
         });
+    }
+
+    /** The skill screen with the mouse held over one talent, or over a tree's name when the talent is empty. */
+    private static final class HoverScreen extends SkillTreeScreen {
+        private final String want;
+        private boolean found;
+        private int atX, atY;
+
+        HoverScreen(String tree, String node) {
+            want = "Target[tree=" + ScorchedSkills.id(tree) + ", node=" + (node.isEmpty() ? "null" : node) + "]";
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            if (!found) find();
+            super.render(g, atX, atY, partialTick);
+        }
+
+        private void find() {
+            try {
+                var targetAt = SkillTreeScreen.class.getDeclaredMethod("targetAt", double.class, double.class);
+                targetAt.setAccessible(true);
+                for (int y = 0; y < height; y += 4) {
+                    for (int x = 0; x < width; x += 4) {
+                        if (!want.equals(String.valueOf(targetAt.invoke(this, (double) x, (double) y)))) continue;
+                        atX = x;
+                        atY = y;
+                        found = true;
+                        return;
+                    }
+                }
+                // Not in view yet: scroll on and look again next frame.
+                mouseScrolled(width / 2.0, height / 2.0, -2, 0);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
     }
 
     /** Where the skill screen thinks the mouse is, so the real one can neither spoil a picture nor has to move. */

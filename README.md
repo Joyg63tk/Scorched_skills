@@ -14,7 +14,7 @@ Press **K** in game to open the skill screen.
   | Precision | pistol, magnum, rifle, sniper | crits, aiming, range, big single hits |
   | Assault | shotgun, smg, lmg | close range, hip fire, suppression, sustain |
   | Demolition | heavy, flamethrower | everything with the `fire` or `explosive` keyword, and armor |
-  | Engineering | laser, plasma, shock, and any gun | gun tuning (spread, reload, projectile speed, enchantments) and `energy` weapons |
+  | Arcanotech | laser, plasma, shock, and any gun | gun tuning (spread, reload, projectile speed, enchantments) and `energy` weapons |
 
 - **Hybrid builds.** There are no classes to pick. Points can go into any tree: go deep in one for its
   capstones, or spread out.
@@ -61,8 +61,8 @@ Keywords come from:
 | Skills | `grant_keywords` effects |
 
 **Grants are how trees cross over.** Assault's *Dragon's Breath* gives shotguns the `fire` keyword, so
-Demolition's *Accelerant* (+fire damage), *Napalm* (fire ignites) and *Inferno* now affect your shotgun too.
-Engineering's *Plasma Burn* does the same for plasma guns, and Demolition's *Incendiary Payload* makes every
+Demolition's *Concentrated Blaze* (+fire damage), *Blazepitch* (fire ignites) and *Nether's Fury* now affect
+your shotgun too. Arcanotech's *Soulfire Plasma* does the same for plasma guns, and Demolition's *Blaze Warhead* makes every
 explosive count as fire.
 
 ## Writing trees (datapacks)
@@ -84,8 +84,8 @@ replace any specialization. Example node:
 }
 ```
 
-- `name` and `description` can be plain text or a translation key. Leave them out to use the default keys, see
-  *Text and translations* below.
+- `name`, `description` and `lore` (a line of flavor text) can be plain text or a translation key. Leave them
+  out to use the default keys, see *Text and translations* below.
 - `x` and `y` are grid cells within the tree's column, from the top left. The shipped trees use 7 columns and 5
   rows; the screen shrinks the grid to fit. `requires` lists the nodes with arrows into this one; any one of them at
   max rank unlocks it. A node without `requires` needs 5 points spent in this tree per row below the top
@@ -142,14 +142,14 @@ talents.
 
 `"target"` says who `apply_effect` and `ignite` land on: `"target"` (default on hit), `"self"` (default otherwise)
 or `"nearby"` (every enemy within `radius` of you). `load_ammo` with `"target": "hotbar"` loads another gun in
-your hotbar whose keywords match instead of the held one. Example: *Counter Measure* slows enemies near you
+your hotbar whose keywords match instead of the held one. Example: *Rattlesnake* slows enemies near you
 after a reload:
 
 ```json
 { "type": "apply_effect", "trigger": "on_reload", "target": "nearby", "radius": 8, "effect": "minecraft:slowness", "duration": 60, "when": ["gun"] }
 ```
 
-Each tree file also has `name`, `description`, `icon`, `color` and `order` (its place on screen, lowest on the
+Each tree file also has `name`, `description`, `lore`, `icon`, `color` and `order` (its place on screen, lowest on the
 left). Extra keyword sources go in
 `data/<namespace>/scorched_skills/keyword_mappings/*.json` with `items`, `weapon_types` and `advantages`.
 
@@ -161,9 +161,12 @@ text, change both files; `runGameTestServer` fails if one is missing a line.
 
 | Text | Key |
 |---|---|
-| Tree name, description | `skill.<namespace>.<tree>.name`, `.desc` |
-| Skill name, description | `skill.<namespace>.<tree>.<node>.name`, `.desc` |
+| Tree name, description, lore | `skill.<namespace>.<tree>.name`, `.desc`, `.lore` |
+| Skill name, description, lore | `skill.<namespace>.<tree>.<node>.name`, `.desc`, `.lore` |
 | Keyword name, definition | `keyword.scorched_skills.<keyword>.name`, `.desc` |
+
+Some ids differ from the names players see: the Arcanotech tree is `engineering`, for example. Ids stay the same when
+a name changes, because saved points use them.
 
 Mark keywords in descriptions so players can look them up:
 
