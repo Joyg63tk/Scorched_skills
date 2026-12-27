@@ -228,20 +228,38 @@ replace any specialization. Example node:
 | `flip_hip_spread` | none | while aiming, `attribute` effects that raise `scguns:spread_multiplier` only when you `hip_fire` lower it instead. |
 | `blast` | `value`, `radius` (default 6) | damages every enemy within `radius` of you by `value` per rank and throws them back (a trigger effect, default `on_use`). |
 | `arcana_drain` | `value`, `radius` (default 12) | when a mob or player dies within `radius` of you, gain Arcana equal to `value` per rank times its max health. |
+| `extend_status` | `status`, `duration` (ticks), `effects` | a status you have lasts that much longer, and so do these mob effects on you, up to the full duration of a fresh one (a trigger effect, default `on_kill`). |
+| `mark` | `value`, `duration` (ticks), `arcana`, `range` (default 64) | the enemy you look at glows, takes `value` more damage per rank from every source, and pays you `arcana` when it dies (`on_use` only). |
+| `launch` | `value`, `lift` (blocks per tick), `mode` | throws you up and forward (`"look"`, the default) or the way you walk (`"move"`), without fall damage (`on_use` only). |
+| `charge` | `value`, `range` (default 8), `radius` (default 2) | you charge `range` blocks ahead; enemies within `radius` on the way take `value` damage per rank and are thrown aside (`on_use` only). |
+| `blink` | `range` (default 10) | moves you up to `range` blocks to where you look, never into or through blocks (`on_use` only). |
+| `arcana_shield` | `value`, `status` | while you have the status, damage costs `value` Arcana per point instead of health. |
+| `free_ammo` | none | shots use up no round. Tests only the gun, its ammo and your statuses, not `grant_keywords`. Never covers arrows. |
+| `fan` | `duration` (ticks), `range` (default 20) | fires every round in the held gun within `duration`, each at an enemy in view (`on_use` only, no beam guns). |
+| `strike` | `value`, `duration` (ticks), `range` (default 40), `radius` (default 4) | after `duration`, an explosion where you aim deals `value` damage per rank to enemies within `radius`; breaks no blocks (`on_use` only). |
+| `sentry` | `value`, `duration` (ticks), `range` (default 16) | sets down a turret that hits enemies within `range` for `value` per rank twice a second. |
+| `wall` | `value`, `duration` (ticks) | drops a wall 3 blocks wide that stops enemy shots; yours pass through and deal `value` more damage per rank. |
+| `satchel` | `value`, `duration` (ticks), `range` (default 20), `radius` (default 5) | sticks a charge where you look; using the talent again sets it off for `value` damage per rank. After `duration` it goes out. |
+| `salvo` | `value`, `count`, `range` (default 32), `radius` (default 2) | `count` homing rockets at enemies in view, each for `value` damage per rank. |
+| `tether` | `duration` (ticks), `amplifier`, `range` (default 24), `radius` (default 6) | pulls enemies around where you aim together and slows them. |
+| `core_surge` | `value`, `duration` (ticks) | repairs your linked Soul Core by `value` (0.25 is a quarter) per rank and halves the damage it takes. |
+| `decoy` | `value`, `duration` (ticks), `range` (default 16), `radius` (default 4) | leaves a copy that monsters within `range` attack, which then explodes for `value` damage per rank. |
+
+The effects from `mark` to `decoy` are for active talents: except for `arcana_shield` and `free_ammo`, they only work `on_use`.
 
 ### Triggers
 
-`apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet`, `fragment` and `blast` happen when their
-trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
+`apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet`, `fragment`, `blast`,
+`extend_status`, `mark`, `launch`, `charge`, `blink`, `fan`, `strike` and the other active effects happen when their trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
 talents.
 
 | `trigger` | When | Keywords tested |
 |---|---|---|
 | `on_hit` (default for `apply_effect`, `ignite`) | a gun hit lands | the hit's |
-| `on_kill` (default for `load_ammo`) | a gun hit kills | the killing hit's |
+| `on_kill` (default for `load_ammo`, `extend_status`) | a gun hit kills | the killing hit's |
 | `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
 | `on_swap` | you switch from one gun straight to another | the new gun's, plus `from:<type>` for the old one |
-| `on_use` (default for `blast`) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
+| `on_use` (default for `blast`, `mark`, `launch`, and the other active effects) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
 
 `"target"` says who `apply_effect` and `ignite` land on: `"target"` (default on hit), `"self"` (default otherwise)
 or `"nearby"` (every enemy within `radius` of you). `load_ammo` with `"target": "hotbar"` loads another gun in

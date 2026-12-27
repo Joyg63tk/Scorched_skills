@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * stacks (per_stack). Server side only; statuses end on logout.
  */
 public final class Statuses {
-    private record Status(int stacks, long expires, String until) {}
+    private record Status(int stacks, long expires, int duration, String until) {}
 
     private static final Map<UUID, Map<String, Status>> ACTIVE = new ConcurrentHashMap<>();
     /** Statuses a shot used up, kept for the rest of that tick so the shot's own bullets still carry them. */
@@ -42,8 +42,19 @@ public final class Statuses {
         Map<String, Status> map = ACTIVE.computeIfAbsent(player.getUUID(), u -> new ConcurrentHashMap<>());
         Status old = live(map.get(effect.status()), now);
         int stacks = Math.min(effect.maxStacks(), old == null ? 1 : old.stacks() + 1);
-        map.put(effect.status(), new Status(stacks, now + effect.duration(), effect.until()));
+        map.put(effect.status(), new Status(stacks, now + effect.duration(), effect.duration(), effect.until()));
         if (old == null) PlayerEvents.refreshAttributes(player);
+    }
+
+    /** Makes a status the player has last longer, up to its full duration from now. Returns the ticks it gained. */
+    public static int extend(Player player, String status, int ticks) {
+        Map<String, Status> map = ACTIVE.get(player.getUUID());
+        long now = player.level().getGameTime();
+        Status old = map == null ? null : live(map.get(status), now);
+        if (old == null) return 0;
+        long expires = Math.min(now + old.duration(), old.expires() + ticks);
+        map.put(status, new Status(old.stacks(), expires, old.duration(), old.until()));
+        return (int) (expires - old.expires());
     }
 
     /** Active statuses and their stacks. */

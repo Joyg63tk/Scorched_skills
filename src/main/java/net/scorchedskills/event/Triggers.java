@@ -4,6 +4,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,6 +24,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.gadget.BoilerPlate;
+import net.scorchedskills.gadget.ClockworkSentry;
+import net.scorchedskills.gadget.SatchelCharge;
+import net.scorchedskills.gadget.TinDouble;
+import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.EffectType;
@@ -107,6 +114,23 @@ public final class Triggers {
                 case EXPLODE -> { if (target != null) explode(player, target, e, damage); }
                 case RICOCHET -> { if (target != null) ricochet(player, target, e, damage); }
                 case BLAST -> blast(player, e, a.rank());
+                case EXTEND_STATUS -> extend(player, e);
+                case MARK -> Marks.mark(player, e, a.rank());
+                case LAUNCH -> Movement.launch(player, e, a.rank());
+                case CHARGE -> Movement.charge(player, e, a.rank());
+                case BLINK -> Movement.blink(player, e);
+                case FAN -> HammerFan.start(player, e);
+                case STRIKE -> Strikes.call(player, e, a.rank());
+                case SENTRY -> ClockworkSentry.setUp(player, e, a.rank());
+                case WALL -> BoilerPlate.setUp(player, e, a.rank());
+                case SATCHEL -> SatchelCharge.setUp(player, e, a.rank());
+                case SALVO -> JetSalvo.launch(player, e, a.rank());
+                case TETHER -> SoulTether.pull(player, e);
+                case CORE_SURGE -> {
+                    SoulCoreBlockEntity core = SoulCoreBlockEntity.linkedTo(player);
+                    if (core != null) core.surge((float) e.value() * a.rank(), e.duration());
+                }
+                case DECOY -> TinDouble.setUp(player, e, a.rank());
                 case FRAGMENT -> { if (target != null) fragment(player, target, e, damage); }
                 default -> {}
             }
@@ -119,6 +143,17 @@ public final class Triggers {
             case "nearby" -> enemiesNear(player, player.position(), e.radius(), null);
             default -> target != null && target.isAlive() ? List.of(target) : List.of();
         };
+    }
+
+    private static void extend(Player player, SkillEffect e) {
+        int gained = Statuses.extend(player, e.status(), e.duration());
+        if (gained <= 0) return;
+        for (String id : e.effects()) {
+            BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(id)).ifPresent(h -> {
+                MobEffectInstance now = player.getEffect(h);
+                if (now != null && !now.isInfiniteDuration()) player.addEffect(new MobEffectInstance(h, now.getDuration() + gained, now.getAmplifier()), player);
+            });
+        }
     }
 
     /** Remembers who put a mob effect on an entity, for vulnerability talents. */
@@ -159,8 +194,15 @@ public final class Triggers {
                 .stream().sorted(Comparator.comparingDouble(le -> le.position().distanceToSqr(at))).toList();
     }
 
+    /** Enemies the player can see, up to 60 degrees off the crosshair, nearest first. */
+    public static List<LivingEntity> enemiesInView(Player player, double range) {
+        Vec3 eyes = player.getEyePosition(), look = player.getLookAngle();
+        return enemiesNear(player, player.position(), range, null).stream()
+                .filter(le -> le.getBoundingBox().getCenter().subtract(eyes).normalize().dot(look) >= 0.5 && player.hasLineOfSight(le)).toList();
+    }
+
     /** Talent damage that counts as the player's gun damage but sets off no further talents. */
-    private static void secondaryHit(Player player, LivingEntity victim, float amount, boolean explosion) {
+    public static void secondaryHit(Player player, LivingEntity victim, float amount, boolean explosion) {
         if (amount <= 0f) return;
         DamageSource source = explosion
                 ? player.damageSources().explosion(player, player)
@@ -203,9 +245,14 @@ public final class Triggers {
             level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 10, e.radius() / 3, 0.5, e.radius() / 3, 0);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 0.8f);
         }
-        for (LivingEntity victim : enemiesNear(player, at, e.radius(), null)) {
-            secondaryHit(player, victim, (float) (e.value() * rank), true);
-            victim.knockback(1.5, player.getX() - victim.getX(), player.getZ() - victim.getZ());
+        hitAround(player, at, e.radius(), (float) (e.value() * rank), 1.5);
+    }
+
+    /** Explosion damage to every enemy around a point, which also throws them away from it. */
+    public static void hitAround(Player player, Vec3 at, double radius, float damage, double knockback) {
+        for (LivingEntity victim : enemiesNear(player, at, radius, null)) {
+            secondaryHit(player, victim, damage, true);
+            victim.knockback(knockback, at.x - victim.getX(), at.z - victim.getZ());
         }
     }
 

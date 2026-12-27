@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.event.Marks;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import net.scorchedskills.network.ModNetwork;
@@ -65,6 +66,7 @@ public final class ArcanaEvents {
             if (player == dead || !player.isAlive() || player.isSpectator()) continue;
             if (drain(player, dead) > 0) ModNetwork.syncArcana(player);
         }
+        Marks.payBounty(dead);
         SoulCollectorBlockEntity.collect(level, dead);
     }
 

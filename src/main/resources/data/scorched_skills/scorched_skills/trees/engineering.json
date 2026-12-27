@@ -126,6 +126,49 @@
       "effects": [
         { "type": "load_ammo", "trigger": "on_use", "value": 1000, "when": ["gun"] }
       ]
+    },
+    {
+      "id": "blink_drive", "icon": "minecraft:ender_pearl", "x": 6, "y": 1, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 40, "cooldown": 12 },
+      "effects": [
+        { "type": "blink", "range": 10 }
+      ]
+    },
+    {
+      "id": "arcana_shield", "icon": "minecraft:shield", "x": 6, "y": 2, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 30, "cooldown": 30 },
+      "effects": [
+        { "type": "grant_status", "trigger": "on_use", "status": "arcana_shield", "duration": 160 },
+        { "type": "arcana_shield", "status": "arcana_shield", "value": 2 }
+      ]
+    },
+    {
+      "id": "core_surge", "icon": "minecraft:heart_of_the_sea", "x": 5, "y": 3, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 60, "cooldown": 60 },
+      "effects": [
+        { "type": "core_surge", "value": 0.25, "duration": 160 }
+      ]
+    },
+    {
+      "id": "soul_tether", "icon": "minecraft:chain", "x": 6, "y": 3, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 45, "cooldown": 25 },
+      "effects": [
+        { "type": "tether", "duration": 60, "amplifier": 2, "range": 24, "radius": 6 }
+      ]
+    },
+    {
+      "id": "clockwork_sentry", "icon": "minecraft:clock", "x": 5, "y": 4, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 60, "cooldown": 60 },
+      "effects": [
+        { "type": "sentry", "value": 4, "duration": 400, "range": 16 }
+      ]
+    },
+    {
+      "id": "tin_double", "icon": "minecraft:armor_stand", "x": 6, "y": 4, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 45, "cooldown": 35 },
+      "effects": [
+        { "type": "decoy", "value": 15, "duration": 160, "range": 16, "radius": 4 }
+      ]
     }
   ]
 }

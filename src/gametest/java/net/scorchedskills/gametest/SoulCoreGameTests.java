@@ -263,6 +263,27 @@ public final class SoulCoreGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void coreSurgeRepairsAndProtects(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        ServerPlayer p = player(t);
+        p.setPos(t.absoluteVec(new Vec3(3, 2, 3)));
+        ItemStack link = new ItemStack(SoulCoreContent.SOUL_LINK.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, link);
+        same(t, SoulCoreBlockEntity.linkedTo(p) == null, true, "no core before linking");
+        put(core, UPGRADE, SoulCoreContent.LINK_UPGRADE);
+        core.bind(p, link);
+        same(t, SoulCoreBlockEntity.linkedTo(p) == core, true, "the linked core");
+        float max = core.maxHealth();
+        core.damage(max / 2);
+        core.surge(0.25f, 160);
+        near(t, core.health(), max * 0.75, "health after a surge");
+        core.damage(10);
+        near(t, core.health(), max * 0.75 - 5, "health after 10 damage during it");
+        p.discard();
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void soulLinkFeedsTheCore(GameTestHelper t) {
         SoulCoreBlockEntity core = core(t);
         ServerPlayer p = player(t);

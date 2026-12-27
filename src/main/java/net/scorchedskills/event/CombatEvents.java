@@ -1,8 +1,12 @@
 package net.scorchedskills.event;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -13,10 +17,12 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.gun.GunAttributes;
@@ -58,6 +64,10 @@ public final class CombatEvents {
             applyOffense(event, attacker, target, source);
         }
         applyVulnerability(event, target);
+        double marked = Marks.bonus(target);
+        if (marked > 0) event.setAmount(event.getAmount() * (float) (1.0 + marked));
+        // /kill deals the most damage there is. More than that is infinite and would leave the target with broken health.
+        if (Float.isInfinite(event.getAmount())) event.setAmount(Float.MAX_VALUE);
         if (target instanceof Player victim) {
             applyDefense(event, victim, source);
         }
@@ -154,6 +164,29 @@ public final class CombatEvents {
         if (reduction > 0) {
             reduction = Math.min(reduction, SkillsConfig.MAX_DAMAGE_REDUCTION.get());
             event.setAmount(event.getAmount() * (float) (1.0 - reduction));
+        }
+    }
+
+    /** Arcana Shield: after armor and everything else, what is left of the damage costs Arcana before it costs health. */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onDamage(LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0
+                || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        Set<String> statuses = Statuses.of(player).keySet();
+        if (statuses.isEmpty()) return;
+        for (PlayerSkills.ActiveEffect a : PlayerSkills.get(player).activeEffects(SkillTrees.SERVER)) {
+            SkillEffect e = a.effect();
+            if (e.type() != EffectType.ARCANA_SHIELD || !statuses.contains(e.status())) continue;
+            PlayerArcana arcana = PlayerArcana.get(player);
+            float price = (float) Math.max(0.01, e.value());
+            float blocked = Math.min(event.getNewDamage(), arcana.amount(player) / price);
+            if (blocked <= 0) return;
+            arcana.set(arcana.amount(player) - blocked * price);
+            event.setNewDamage(event.getNewDamage() - blocked);
+            ModNetwork.syncArcana(player);
+            player.serverLevel().sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY(0.6), player.getZ(), 12, 0.4, 0.6, 0.4, 0.1);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.2f, 0.7f);
+            return;
         }
     }
 

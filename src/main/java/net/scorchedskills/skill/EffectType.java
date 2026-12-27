@@ -51,7 +51,42 @@ public enum EffectType {
     /** On its trigger (default on_use), deals "value" damage per rank to every enemy within "radius" of the player and throws them back. */
     BLAST,
     /** Deaths within "radius" of the player give them Arcana: "value" per rank for each point of the victim's max health. */
-    ARCANA_DRAIN;
+    ARCANA_DRAIN,
+    /** On its trigger (default on_kill), the status "status" lasts "duration" ticks longer, and so do the mob effects in "effects" on the player. Never longer than a fresh one. */
+    EXTEND_STATUS,
+    /** On use: the enemy the player looks at, within "range", glows for "duration" ticks, takes "value" more damage from all sources and pays "arcana" when it dies. */
+    MARK,
+    /**
+     * On use: throws the player with speed "value" and up with speed "lift", in blocks per tick. The landing does not hurt.
+     * "mode" is "look" (forward) or "move" (the way they are walking, or back if they stand still).
+     */
+    LAUNCH,
+    /** On use: the player charges "range" blocks ahead. Enemies within "radius" of them on the way take "value" damage and are thrown aside. */
+    CHARGE,
+    /** On use: moves the player up to "range" blocks to where they look, never into or through blocks. */
+    BLINK,
+    /** While the status "status" lasts, damage costs the player "value" Arcana per point instead of health, as long as they have any. */
+    ARCANA_SHIELD,
+    /** Shots use up no round. Tests the gun, its ammo and the player's statuses, not keywords from other talents. */
+    FREE_AMMO,
+    /** On use: fires every round in the held gun within "duration" ticks, each at an enemy in view within "range". */
+    FAN,
+    /** On use: after "duration" ticks, an explosion where the player aims, up to "range" blocks away, deals "value" damage to enemies within "radius". Breaks no blocks. */
+    STRIKE,
+    /** On use: sets down a turret for "duration" ticks that shoots enemies within "range" for "value" damage, twice a second. */
+    SENTRY,
+    /** On use: drops a wall for "duration" ticks that stops enemy shots. The player's own pass through and deal "value" more damage. */
+    WALL,
+    /** On use: sticks a charge where the player looks, for "duration" ticks at most. Using the talent again sets it off for "value" damage within "radius". */
+    SATCHEL,
+    /** On use: "count" small rockets that home in on enemies in view within "range" and deal "value" damage within "radius" each. */
+    SALVO,
+    /** On use: pulls enemies within "radius" of where the player aims, up to "range" away, together and slows them for "duration" ticks. */
+    TETHER,
+    /** On use: repairs the Soul Core linked to the player by "value" of its health and halves the damage it takes for "duration" ticks. */
+    CORE_SURGE,
+    /** On use: leaves a decoy that monsters within "range" attack. After "duration" ticks it explodes for "value" damage within "radius". */
+    DECOY;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));

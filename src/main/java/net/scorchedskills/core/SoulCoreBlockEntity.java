@@ -37,11 +37,14 @@ import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.network.ModNetwork;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Turns Arcana Gems and liquid Arcana into live Arcana. Live Arcana cannot be stored: machines take it with
@@ -108,6 +111,10 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     /** The linked player, while they are close enough and carry the link. Looked up once a second. */
     @Nullable
     private Player link;
+    /** Each linked player's core. */
+    private static final Map<UUID, WeakReference<SoulCoreBlockEntity>> LINKED = new ConcurrentHashMap<>();
+    /** Game time until which it takes half damage. */
+    private long surgeUntil;
     private int ticks;
     @Nullable
     private AttackTarget target;
@@ -274,6 +281,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     /** Lowers its health, after hull and armor. At 0 it stops working until it is repaired. */
     public void damage(float amount) {
         if (amount <= 0 || disabled) return;
+        if (isSurging()) amount /= 2;
         health = Math.max(0f, health() - amount);
         Vec3 at = Vehicles.toWorld(level, Vec3.atCenterOf(worldPosition));
         if (health <= 0) disabled = true;
@@ -366,7 +374,32 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         Player player = level.getPlayerByUUID(linkedPlayer);
         double range = SkillsConfig.LINK_RANGE.get();
         if (player == null || !player.isAlive() || !coreId.equals(SoulLinkItem.coreOf(player))) return;
-        if (Vehicles.distanceToSqr(level, player.position(), Vec3.atCenterOf(worldPosition)) <= range * range) link = player;
+        if (Vehicles.distanceToSqr(level, player.position(), Vec3.atCenterOf(worldPosition)) <= range * range) {
+            link = player;
+            LINKED.put(player.getUUID(), new WeakReference<>(this));
+        }
+    }
+
+    /** The core that this player is linked to and close enough to, or null. */
+    @Nullable
+    public static SoulCoreBlockEntity linkedTo(Player player) {
+        WeakReference<SoulCoreBlockEntity> ref = LINKED.get(player.getUUID());
+        SoulCoreBlockEntity core = ref == null ? null : ref.get();
+        return core == null || core.isRemoved() || core.link != player ? null : core;
+    }
+
+    /** Repairs this share of its health at once and halves the damage it takes for a while. */
+    public void surge(float share, int ticks) {
+        if (level == null) return;
+        repair(maxHealth() * share);
+        surgeUntil = level.getGameTime() + ticks;
+        Vec3 at = Vehicles.toWorld(level, Vec3.atCenterOf(worldPosition));
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.5f, 1.2f);
+        if (level instanceof ServerLevel s) s.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 40, 0.6, 0.6, 0.6, 0.05);
+    }
+
+    private boolean isSurging() {
+        return level != null && level.getGameTime() < surgeUntil;
     }
 
     // Ticking

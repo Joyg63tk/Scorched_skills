@@ -172,6 +172,38 @@
         { "type": "fire_rate", "value": 0.3, "when": ["gun", "overdrive"] },
         { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.3, "operation": "add_multiplied_base", "when": ["gun", "overdrive"] }
       ]
+    },
+    {
+      "id": "second_wind", "icon": "scguns:basic_poultice", "x": 5, "y": 1, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 40, "cooldown": 30 },
+      "effects": [
+        { "type": "grant_status", "trigger": "on_use", "status": "second_wind", "duration": 100 },
+        { "type": "apply_effect", "trigger": "on_use", "effect": "minecraft:regeneration", "duration": 100, "amplifier": 2 },
+        { "type": "apply_effect", "trigger": "on_use", "effect": "minecraft:speed", "duration": 100 },
+        { "type": "extend_status", "status": "second_wind", "duration": 20, "effects": ["minecraft:regeneration", "minecraft:speed"] }
+      ]
+    },
+    {
+      "id": "gate_crasher", "icon": "minecraft:iron_door", "x": 3, "y": 3, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 40, "cooldown": 20 },
+      "effects": [
+        { "type": "charge", "value": 8, "range": 8, "radius": 2 }
+      ]
+    },
+    {
+      "id": "lead_rain", "icon": "minecraft:iron_nugget", "x": 3, "y": 4, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 70, "cooldown": 60 },
+      "effects": [
+        { "type": "grant_status", "trigger": "on_use", "status": "lead_rain", "duration": 120, "when": ["gun"] },
+        { "type": "free_ammo", "when": ["gun", "lead_rain"], "unless": ["explosive"] }
+      ]
+    },
+    {
+      "id": "boiler_plate", "icon": "minecraft:iron_trapdoor", "x": 5, "y": 3, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 50, "cooldown": 40 },
+      "effects": [
+        { "type": "wall", "value": 0.15, "duration": 200 }
+      ]
     }
   ]
 }
