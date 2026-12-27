@@ -169,6 +169,39 @@
       "effects": [
         { "type": "decoy", "value": 15, "duration": 160, "range": 16, "radius": 4 }
       ]
+    },
+    {
+      "id": "silver_bullets", "icon": "minecraft:iron_nugget", "x": 4, "y": 0, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:holy_damage", "value": 1.0, "operation": "add_value", "when": ["gun"] }
+      ]
+    },
+    {
+      "id": "primer", "icon": "minecraft:glowstone_dust", "x": 4, "y": 1, "max_rank": 5, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:status_threshold", "value": -0.05, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "cold_chamber", "icon": "minecraft:packed_ice", "x": 4, "y": 2, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "grant_keywords", "grant": ["cold"], "when": ["laser"] },
+        { "type": "attribute", "attribute": "scorched_skills:cold_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:cold_potency", "value": 0.1, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "echo_chamber", "icon": "minecraft:sculk_shrieker", "x": 4, "y": 3, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:magic_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:magic_potency", "value": 0.15, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "critical_mass", "icon": "minecraft:nether_star", "x": 4, "y": 4, "max_rank": 1, "cost": 2,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:status_potency", "value": 0.5, "operation": "add_multiplied_base" }
+      ]
     }
   ]
 }

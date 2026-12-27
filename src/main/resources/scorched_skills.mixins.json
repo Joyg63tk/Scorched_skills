@@ -12,10 +12,12 @@
     "GunItemMixin",
     "GunModifierHelperMixin",
     "GunReloadMixin",
+    "LivingEntityAccessor",
     "LivingEntityMixin",
     "ProjectileEntityMixin",
     "ReloadTrackerMixin",
     "ServerPlayHandlerMixin",
+    "ServerPlayerMixin",
     "SwapAmmoMixin"
   ],
   "client": [

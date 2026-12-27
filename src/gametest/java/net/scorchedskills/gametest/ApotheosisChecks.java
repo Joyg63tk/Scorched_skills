@@ -119,7 +119,7 @@ final class ApotheosisChecks {
             if (!lang.has("affix." + id) || !lang.has("affix." + id + ".suffix")) problems.add(id + " has no name");
         }
         for (ResourceLocation id : AffixLootRegistry.INSTANCE.getKeys()) if (id.getNamespace().equals(ScorchedSkills.MODID)) loot++;
-        if (affixes != 37) problems.add(affixes + " affixes loaded, not 37");
+        if (affixes != 39) problems.add(affixes + " affixes loaded, not 39");
         if (loot != 40) problems.add(loot + " guns in the loot, not 40");
         for (String type : ApotheosisCompat.TYPES) {
             if (!lang.has("loot_category.scorched_skills." + type) || !lang.has("loot_category.scorched_skills." + type + ".plural")) problems.add(type + " has no name");
@@ -247,6 +247,18 @@ final class ApotheosisChecks {
             near(t, frozenHealth - frozen.getHealth(), 7, "cold damage");
             t.assertTrue(frozen.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the target is slowed");
             t.assertTrue(bigHealth - big.getHealth() > 0.5f, "damage by current health");
+            t.succeed();
+        });
+    }
+
+    static void hallowedGunsDealHolyDamage(GameTestHelper t) {
+        FakePlayer p = holding(t, withAffix("defender_pistol", "attribute/hallowed", "mythic"));
+        var target = husk(t, 3);
+        target.hurt(shot(p), 1f);
+        float before = target.getHealth();
+        t.runAfterDelay(2, () -> {
+            near(t, before - target.getHealth(), 10.5, "holy damage to the undead, with its critical hit");
+            t.assertTrue(target.hasEffect(MobEffects.GLOWING), "the target glows");
             t.succeed();
         });
     }

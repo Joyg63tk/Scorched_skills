@@ -132,6 +132,25 @@
       "effects": [
         { "type": "salvo", "value": 7, "count": 6, "range": 32, "radius": 2 }
       ]
+    },
+    {
+      "id": "slow_match", "icon": "minecraft:flint_and_steel", "x": 1, "y": 3, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:fire_threshold", "value": -0.1, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "white_heat", "icon": "minecraft:blaze_rod", "x": 1, "y": 4, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:fire_potency", "value": 0.2, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "bad_air", "icon": "scguns:gas_grenade_round", "x": 2, "y": 3, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:toxic_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:toxic_potency", "value": 0.15, "operation": "add_multiplied_base" }
+      ]
     }
   ]
 }

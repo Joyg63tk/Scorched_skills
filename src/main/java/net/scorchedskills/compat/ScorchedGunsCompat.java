@@ -18,7 +18,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -30,6 +32,7 @@ import top.ribs.scguns.util.GunModifierHelper;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import top.ribs.scguns.attributes.SCAttributes;
 import top.ribs.scguns.common.AmmoContext;
 import top.ribs.scguns.common.FireMode;
@@ -39,6 +42,7 @@ import top.ribs.scguns.common.ReloadType;
 import top.ribs.scguns.common.network.ServerPlayHandler;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
 import top.ribs.scguns.event.GunProjectileHitEvent;
+import top.ribs.scguns.init.ModEffects;
 import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
 import top.ribs.scguns.item.ammo_boxes.CreativeAmmoBoxItem;
@@ -47,6 +51,7 @@ import top.ribs.scguns.util.GunModifierHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
+import java.util.function.BiPredicate;
 
 /** Every reference to Scorched Guns classes lives here. */
 public final class ScorchedGunsCompat {
@@ -69,6 +74,35 @@ public final class ScorchedGunsCompat {
             ProjectileEntity projectile = event.getProjectile();
             listener.accept(projectile.level(), hit.getBlockPos(), projectile, projectile.getShooter(), projectile.getDamage());
         });
+    }
+
+    /** Told about every shot from a gun that hits an entity. Returning true makes the shot fly on as if it had not. */
+    public static void onEntityHit(BiPredicate<Entity, Entity> listener) {
+        NeoForge.EVENT_BUS.addListener(GunProjectileHitEvent.class, event -> {
+            if (event.getRayTrace() instanceof EntityHitResult hit && listener.test(event.getProjectile(), hit.getEntity())) event.setCanceled(true);
+        });
+    }
+
+    /** The gun a projectile was fired from, or empty if it is not one of Scorched Guns'. */
+    public static ItemStack weaponOf(Entity projectile) {
+        return projectile instanceof ProjectileEntity bullet ? bullet.getWeapon() : ItemStack.EMPTY;
+    }
+
+    @Nullable
+    public static Entity shooterOf(Entity projectile) {
+        return projectile instanceof ProjectileEntity bullet ? bullet.getShooter() : null;
+    }
+
+    /** Sulfur gas and Vicious Acid deal plain magic damage. This tells them apart by what the target is suffering from or standing in. */
+    public static boolean isToxicMagic(LivingEntity target) {
+        if (target.hasEffect(ModEffects.SULFUR_POISONING)) return true;
+        BlockPos feet = target.blockPosition();
+        return isAcid(target.level().getBlockState(feet)) || isAcid(target.level().getBlockState(feet.below()));
+    }
+
+    private static boolean isAcid(BlockState state) {
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return id.getNamespace().equals("scguns") && id.getPath().startsWith("vicious_acid");
     }
 
     public static boolean isGun(ItemStack stack) {
