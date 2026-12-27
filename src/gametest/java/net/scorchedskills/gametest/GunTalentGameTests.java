@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
@@ -462,6 +463,35 @@ public final class GunTalentGameTests {
         same(t, GunModifierHelper.getModifiedRate(pistol, 6), 4, "6 ticks at 50% more fire rate");
         same(t, GunModifierHelper.getModifiedRate(gun("krauser"), 6), 6, "a gun nobody holds");
         t.succeed();
+    }
+
+    /** The headshot damage attribute counts for hits on the head only. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void headshotDamageAttributeNeedsAHeadshot(GameTestHelper t) {
+        FakePlayer p = player(t, gun("defender_pistol"));
+        float normal = damageBy(t, p, false), plainHeadshot = damageBy(t, p, true);
+        p.getAttribute(GunAttributes.HEADSHOT_DAMAGE).setBaseValue(1.5);
+        t.assertTrue(normal > 0, "the hit deals damage");
+        t.assertTrue(Math.abs(damageBy(t, p, false) - normal) < 0.001f, "a hit elsewhere stays the same");
+        float headshot = damageBy(t, p, true);
+        t.assertTrue(Math.abs(headshot - plainHeadshot * 1.5f) < 0.001f, "a headshot deals 50% more: " + headshot + " instead of " + plainHeadshot);
+        t.succeed();
+    }
+
+    /** What a bullet that deals 2 takes from a cow, which wears no armor. */
+    private static float damageBy(GameTestHelper t, FakePlayer p, boolean head) {
+        var cow = t.spawn(EntityType.COW, 3, 2, 3);
+        var bullet = EntityType.ARROW.create(t.getLevel());
+        float before = cow.getHealth();
+        Headshots.begin(bullet, head);
+        try {
+            cow.hurt(new DamageSource(p.registryAccess().holderOrThrow(ScorchedGunsCompat.BULLET), bullet, p), 2f);
+        } finally {
+            Headshots.end();
+        }
+        float dealt = before - cow.getHealth();
+        cow.discard();
+        return dealt;
     }
 
     /** The fire_rate effect (no talent uses it right now). */
