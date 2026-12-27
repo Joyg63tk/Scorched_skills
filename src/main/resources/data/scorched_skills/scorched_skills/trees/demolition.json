@@ -95,6 +95,22 @@
       "effects": [
         { "type": "blast", "value": 10, "radius": 6 }
       ]
+    },
+    {
+      "id": "blaze_load", "icon": "scguns:blaze_fuel", "x": 4, "y": 1, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 40, "cooldown": 25 },
+      "effects": [
+        { "type": "grant_status", "trigger": "on_use", "status": "blaze_load", "until": "reload", "duration": 300, "when": ["gun"] },
+        { "type": "grant_keywords", "grant": ["fire"], "when": ["gun", "blaze_load"] },
+        { "type": "ignite", "seconds": 4, "when": ["gun", "blaze_load"] }
+      ]
+    },
+    {
+      "id": "reactive_plating", "icon": "minecraft:netherite_chestplate", "x": 4, "y": 3, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 45, "cooldown": 40 },
+      "effects": [
+        { "type": "apply_effect", "trigger": "on_use", "effect": "minecraft:absorption", "duration": 200, "amplifier": 3 }
+      ]
     }
   ]
 }

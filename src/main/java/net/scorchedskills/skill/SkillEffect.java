@@ -21,7 +21,9 @@ import java.util.Locale;
  * @param radius    reach of nearby, explode, ricochet, fragment, blast and arcana_drain
  * @param count     how many enemies fragment can hit
  * @param perStack  numeric effects are multiplied by the stacks of this status (empty: not)
- * @param effects   mob effects a vulnerability effect counts
+ * @param effects   mob effects a vulnerability effect counts, or an extend_status effect extends
+ * @param lift      upward speed of a launch
+ * @param arcana    what a marked enemy's death pays
  */
 public record SkillEffect(
         EffectType type,
@@ -44,7 +46,9 @@ public record SkillEffect(
         double radius,
         int count,
         String perStack,
-        List<String> effects
+        List<String> effects,
+        double lift,
+        double arcana
 ) {
     private static final List<String> TARGETS = List.of("target", "self", "nearby", "hotbar");
 
@@ -67,8 +71,8 @@ public record SkillEffect(
 
         Trigger trigger = switch (type) {
             case APPLY_EFFECT, IGNITE, GRANT_STATUS, EXPLODE, RICOCHET, FRAGMENT -> Trigger.ON_HIT;
-            case LOAD_AMMO -> Trigger.ON_KILL;
-            case BLAST -> Trigger.ON_USE;
+            case LOAD_AMMO, EXTEND_STATUS -> Trigger.ON_KILL;
+            case BLAST, MARK, LAUNCH -> Trigger.ON_USE;
             default -> null;
         };
         if (obj.has("trigger")) {
@@ -77,6 +81,9 @@ public record SkillEffect(
         }
         if ((type == EffectType.EXPLODE || type == EffectType.RICOCHET || type == EffectType.FRAGMENT) && trigger != Trigger.ON_HIT) {
             throw new IllegalArgumentException(type + " only works on_hit");
+        }
+        if ((type == EffectType.MARK || type == EffectType.LAUNCH) && trigger != Trigger.ON_USE) {
+            throw new IllegalArgumentException(type + " only works on_use");
         }
         // Nothing is left to hit after a kill, a reload or a swap, so those default to the player.
         String target = GsonHelper.getAsString(obj, "target", trigger == Trigger.ON_HIT ? "target" : "self").toLowerCase(Locale.ROOT);
@@ -97,13 +104,14 @@ public record SkillEffect(
             case RICOCHET -> 16.0;
             case FRAGMENT, BLAST -> 6.0;
             case ARCANA_DRAIN -> 12.0;
+            case MARK -> 64.0;
             default -> 3.0;
         };
         String mode = GsonHelper.getAsString(obj, "mode", "automatic").toLowerCase(Locale.ROOT);
         String until = GsonHelper.getAsString(obj, "until", "").toLowerCase(Locale.ROOT);
         if (!List.of("", "reload", "shot").contains(until)) throw new IllegalArgumentException("\"until\" must be reload or shot");
         List<String> effects = Condition.strings(obj.get("effects"));
-        if (effects.isEmpty()) effects = List.of("minecraft:blindness", "minecraft:slowness", "minecraft:glowing");
+        if (effects.isEmpty() && type != EffectType.EXTEND_STATUS) effects = List.of("minecraft:blindness", "minecraft:slowness", "minecraft:glowing");
 
         SkillEffect effect = new SkillEffect(
                 type,
@@ -126,7 +134,9 @@ public record SkillEffect(
                 GsonHelper.getAsDouble(obj, "radius", defaultRadius),
                 Math.max(1, GsonHelper.getAsInt(obj, "count", 4)),
                 GsonHelper.getAsString(obj, "per_stack", "").toLowerCase(Locale.ROOT),
-                effects
+                effects,
+                GsonHelper.getAsDouble(obj, "lift", 0.0),
+                GsonHelper.getAsDouble(obj, "arcana", 0.0)
         );
         if ((type == EffectType.APPLY_EFFECT || type == EffectType.ATTRIBUTE) && id == null) {
             throw new IllegalArgumentException(type + " needs an \"" + (type == EffectType.ATTRIBUTE ? "attribute" : "effect") + "\"");
@@ -143,8 +153,8 @@ public record SkillEffect(
         if (type == EffectType.FIRE_MODE && !mode.equals("automatic")) {
             throw new IllegalArgumentException("fire_mode only supports \"mode\": \"automatic\"");
         }
-        if (type == EffectType.GRANT_STATUS && effect.status.isEmpty()) {
-            throw new IllegalArgumentException("grant_status needs a \"status\"");
+        if ((type == EffectType.GRANT_STATUS || type == EffectType.EXTEND_STATUS) && effect.status.isEmpty()) {
+            throw new IllegalArgumentException(type + " needs a \"status\"");
         }
         return effect;
     }

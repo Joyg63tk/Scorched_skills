@@ -191,6 +191,20 @@
         { "type": "grant_status", "trigger": "on_use", "status": "ace_in_the_hole", "until": "shot", "duration": 200, "when": ["gun"] },
         { "type": "damage_percent", "value": 1.0, "when": ["gun", "ace_in_the_hole"] }
       ]
+    },
+    {
+      "id": "wanted_poster", "icon": "minecraft:paper", "x": 3, "y": 1, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 35, "cooldown": 25 },
+      "effects": [
+        { "type": "mark", "value": 0.2, "duration": 300, "arcana": 20, "radius": 64 }
+      ]
+    },
+    {
+      "id": "rocket_jump", "icon": "minecraft:firework_rocket", "x": 3, "y": 0, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 25, "cooldown": 12 },
+      "effects": [
+        { "type": "launch", "value": 0.9, "lift": 1.1 }
+      ]
     }
   ]
 }

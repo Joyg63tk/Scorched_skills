@@ -228,20 +228,23 @@ replace any specialization. Example node:
 | `flip_hip_spread` | none | while aiming, `attribute` effects that raise `scguns:spread_multiplier` only when you `hip_fire` lower it instead. |
 | `blast` | `value`, `radius` (default 6) | damages every enemy within `radius` of you by `value` per rank and throws them back (a trigger effect, default `on_use`). |
 | `arcana_drain` | `value`, `radius` (default 12) | when a mob or player dies within `radius` of you, gain Arcana equal to `value` per rank times its max health. |
+| `extend_status` | `status`, `duration` (ticks), `effects` | a status you have lasts that much longer, and so do these mob effects on you, up to the full duration of a fresh one (a trigger effect, default `on_kill`). |
+| `mark` | `value`, `duration` (ticks), `arcana`, `radius` (default 64) | the enemy you look at glows, takes `value` more damage per rank from every source, and pays you `arcana` when it dies (`on_use` only). |
+| `launch` | `value`, `lift` (blocks per tick) | throws you forward and up without fall damage (`on_use` only). |
 
 ### Triggers
 
-`apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet`, `fragment` and `blast` happen when their
-trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
+`apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet`, `fragment`, `blast`,
+`extend_status`, `mark` and `launch` happen when their trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
 talents.
 
 | `trigger` | When | Keywords tested |
 |---|---|---|
 | `on_hit` (default for `apply_effect`, `ignite`) | a gun hit lands | the hit's |
-| `on_kill` (default for `load_ammo`) | a gun hit kills | the killing hit's |
+| `on_kill` (default for `load_ammo`, `extend_status`) | a gun hit kills | the killing hit's |
 | `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
 | `on_swap` | you switch from one gun straight to another | the new gun's, plus `from:<type>` for the old one |
-| `on_use` (default for `blast`) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
+| `on_use` (default for `blast`, `mark`, `launch`) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
 
 `"target"` says who `apply_effect` and `ignite` land on: `"target"` (default on hit), `"self"` (default otherwise)
 or `"nearby"` (every enemy within `radius` of you). `load_ammo` with `"target": "hotbar"` loads another gun in

@@ -4,6 +4,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -107,6 +108,9 @@ public final class Triggers {
                 case EXPLODE -> { if (target != null) explode(player, target, e, damage); }
                 case RICOCHET -> { if (target != null) ricochet(player, target, e, damage); }
                 case BLAST -> blast(player, e, a.rank());
+                case EXTEND_STATUS -> extend(player, e);
+                case MARK -> Marks.mark(player, e, a.rank());
+                case LAUNCH -> Movement.launch(player, e, a.rank());
                 case FRAGMENT -> { if (target != null) fragment(player, target, e, damage); }
                 default -> {}
             }
@@ -119,6 +123,17 @@ public final class Triggers {
             case "nearby" -> enemiesNear(player, player.position(), e.radius(), null);
             default -> target != null && target.isAlive() ? List.of(target) : List.of();
         };
+    }
+
+    private static void extend(Player player, SkillEffect e) {
+        int gained = Statuses.extend(player, e.status(), e.duration());
+        if (gained <= 0) return;
+        for (String id : e.effects()) {
+            BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(id)).ifPresent(h -> {
+                MobEffectInstance now = player.getEffect(h);
+                if (now != null && !now.isInfiniteDuration()) player.addEffect(new MobEffectInstance(h, now.getDuration() + gained, now.getAmplifier()), player);
+            });
+        }
     }
 
     /** Remembers who put a mob effect on an entity, for vulnerability talents. */

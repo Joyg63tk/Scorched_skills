@@ -58,6 +58,8 @@ public final class CombatEvents {
             applyOffense(event, attacker, target, source);
         }
         applyVulnerability(event, target);
+        double marked = Marks.bonus(target);
+        if (marked > 0) event.setAmount(event.getAmount() * (float) (1.0 + marked));
         if (target instanceof Player victim) {
             applyDefense(event, victim, source);
         }

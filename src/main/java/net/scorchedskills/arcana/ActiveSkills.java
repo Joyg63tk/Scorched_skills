@@ -8,11 +8,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.event.Marks;
+import net.scorchedskills.event.Movement;
 import net.scorchedskills.event.Triggers;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
-import net.scorchedskills.skill.EffectType;
 import net.scorchedskills.skill.SkillEffect;
 import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTree;
@@ -86,7 +87,7 @@ public final class ActiveSkills {
         List<PlayerSkills.ActiveEffect> all = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
         Set<String> keywords = ScorchedGunsCompat.isGun(held) ? Keywords.forHeld(player, held, all) : Set.of();
         // Nothing is spent when it would do nothing, such as a gun talent without a gun in hand.
-        if (node.effects().stream().noneMatch(e -> wouldWork(e, held, keywords))) return Result.NO_EFFECT;
+        if (node.effects().stream().noneMatch(e -> wouldWork(player, e, held, keywords))) return Result.NO_EFFECT;
         if (!player.isCreative() && !arcana.spend(player, node.active().arcana())) return Result.NOT_ENOUGH_ARCANA;
 
         arcana.startCooldown(key, now, node.active().cooldown());
@@ -95,9 +96,14 @@ public final class ActiveSkills {
         return Result.OK;
     }
 
-    private static boolean wouldWork(SkillEffect e, ItemStack held, Set<String> keywords) {
+    private static boolean wouldWork(ServerPlayer player, SkillEffect e, ItemStack held, Set<String> keywords) {
         if (e.trigger() != Trigger.ON_USE) return false;
         if (e.target().equals("hotbar")) return true;
-        return e.condition().test(keywords) && (e.type() != EffectType.LOAD_AMMO || ScorchedGunsCompat.hasRoom(held));
+        return e.condition().test(keywords) && switch (e.type()) {
+            case LOAD_AMMO -> ScorchedGunsCompat.hasRoom(held);
+            case MARK -> Marks.lookedAt(player, e.radius()) != null;
+            case LAUNCH -> Movement.isFree(player);
+            default -> true;
+        };
     }
 }

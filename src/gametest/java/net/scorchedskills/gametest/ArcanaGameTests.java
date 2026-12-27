@@ -2,22 +2,28 @@ package net.scorchedskills.gametest;
 
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
@@ -28,12 +34,14 @@ import net.scorchedskills.arcana.ArcanaEvents;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.PlayerEvents;
+import net.scorchedskills.event.Triggers;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillEffect;
 import net.scorchedskills.skill.SkillTrees;
 import net.scorchedskills.skill.Trigger;
+import net.scorchedskills.status.Statuses;
 import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.item.GunItem;
 import top.ribs.scguns.util.GunModifierHelper;
@@ -161,6 +169,85 @@ public final class ArcanaGameTests {
             t.assertTrue(Keywords.forHeld(p, p.getMainHandItem(),
                     PlayerSkills.get(p).activeEffects(SkillTrees.SERVER)).contains(status), "no status " + status);
         }
+        t.succeed();
+    }
+
+    /** Learns a talent and uses it from the first slot, with full Arcana. */
+    private static void use(GameTestHelper t, FakePlayer p, String key) {
+        learn(p, key, 1);
+        PlayerArcana.get(p).set(100);
+        t.assertTrue(ActiveSkills.assign(p, 0, key), "could not assign " + key);
+        same(t, ActiveSkills.tryUse(p, 0), Result.OK, key);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void blazeLoadBurnsUntilTheNextReload(GameTestHelper t) {
+        FakePlayer p = player(t, pistol(6));
+        use(t, p, key("demolition", "blaze_load"));
+        List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(p).activeEffects(SkillTrees.SERVER);
+        t.assertTrue(Keywords.forHeld(p, p.getMainHandItem(), effects).contains("fire"), "shots do not count as fire");
+        Zombie z = t.spawn(EntityType.ZOMBIE, 4, 2, 2);
+        z.setNoAi(true);
+        z.hurt(new DamageSource(t.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(ScorchedGunsCompat.BULLET), p), 1);
+        t.assertTrue(z.isOnFire(), "the target does not burn");
+        Triggers.reloadFinished(p);
+        t.assertFalse(Keywords.forHeld(p, p.getMainHandItem(), effects).contains("fire"), "still fire after a reload");
+        z.discard();
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void platingGivesEightHearts(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        use(t, p, key("demolition", "reactive_plating"));
+        near(t, p.getAbsorptionAmount(), 16, "absorption");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void killsExtendSecondWindUpToItsFullTime(GameTestHelper t) {
+        FakePlayer p = player(t, pistol(6));
+        use(t, p, key("assault", "second_wind"));
+        same(t, p.getEffect(MobEffects.REGENERATION).getDuration(), 100, "ticks of healing");
+        same(t, Statuses.extend(p, "second_wind", 20), 0, "ticks gained right away");
+        t.runAfterDelay(30, () -> {
+            same(t, Statuses.extend(p, "second_wind", 20), 20, "ticks gained after 30");
+            same(t, Statuses.extend(p, "second_wind", 20), 10, "ticks gained from the next kill");
+            same(t, Statuses.extend(p, "ace_in_the_hole", 20), 0, "a status the player does not have");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void wantedPosterMarksWhatYouLookAt(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        String key = key("precision", "wanted_poster");
+        learn(p, key, 1);
+        ActiveSkills.assign(p, 0, key);
+        Zombie z = t.spawn(EntityType.ZOMBIE, 5, 2, 2);
+        z.setNoAi(true);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(-10, 1, 0));
+        same(t, ActiveSkills.tryUse(p, 0), Result.NO_EFFECT, "looking away");
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(0, 1, 0));
+        same(t, ActiveSkills.tryUse(p, 0), Result.OK, "looking at a zombie");
+        t.assertTrue(z.hasEffect(MobEffects.GLOWING), "it does not glow");
+        float before = z.getHealth();
+        z.hurt(t.getLevel().damageSources().magic(), 5);
+        near(t, before - z.getHealth(), 6, "damage from any source");
+        PlayerArcana.get(p).set(10);
+        z.kill();
+        near(t, PlayerArcana.get(p).amount(p), 30, "Arcana after its death");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void rocketJumpLandsSafelyOnce(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        use(t, p, key("precision", "rocket_jump"));
+        near(t, p.getDeltaMovement().y, 1.1, "upward speed");
+        near(t, p.getDeltaMovement().horizontalDistance(), 0.9, "forward speed");
+        t.assertTrue(NeoForge.EVENT_BUS.post(new LivingFallEvent(p, 9, 1)).isCanceled(), "the landing hurts");
+        t.assertFalse(NeoForge.EVENT_BUS.post(new LivingFallEvent(p, 9, 1)).isCanceled(), "a later fall is safe too");
         t.succeed();
     }
 
