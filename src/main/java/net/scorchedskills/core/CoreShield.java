@@ -10,6 +10,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Explosion;
@@ -114,7 +115,7 @@ public final class CoreShield {
         return owner == null || !player.isAlliedTo(owner);
     }
 
-    /** Arrows, tridents and small fireballs. Scorched Guns' own shots come in through ScorchedGunsCompat. */
+    /** Arrows, tridents and the fireballs of blazes and ghasts. Scorched Guns' own shots come in through ScorchedGunsCompat. */
     @SubscribeEvent
     public static void onProjectileImpact(ProjectileImpactEvent event) {
         if (!(event.getRayTraceResult() instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
@@ -122,6 +123,7 @@ public final class CoreShield {
         float damage;
         if (projectile instanceof AbstractArrow arrow) damage = Mth.ceil(arrow.getDeltaMovement().length() * arrow.getBaseDamage());
         else if (projectile instanceof SmallFireball) damage = 5f;
+        else if (projectile instanceof LargeFireball) damage = 6f;
         else return;
         hullHit(projectile.level(), hit.getBlockPos(), projectile, projectile.getOwner(), damage);
     }

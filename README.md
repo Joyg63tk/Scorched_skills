@@ -77,18 +77,19 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   it, like a Blaze Burner. It uses 1 Arcana per second. A core with a Superheat Upgrade makes it superheat for 3 per second, and it
   falls back to plain heat when there is too little. A redstone signal stops it.
 - **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
-- **Arcane Leylines** glow in the ground of the Overworld. Each block holds 2 buckets and never refills. Only a powered Arcana
-  Extractor gets them out, and breaking one gives nothing. They lie in an
-  open geode of **Crystallized Arcana** and amethyst. The crystal blocks drop themselves, for building.
+- **Arcane Leylines** run through geodes of **Crystallized Arcana** and amethyst in the Overworld. Most are underground and closed on all
+  sides, and a very few lie open on the surface. Each block holds 2 buckets and never refills. Only a powered Arcana Extractor gets them
+  out, and breaking one gives nothing. The crystal blocks drop themselves, for building.
 - **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
   from the whole leyline for 1 live Arcana per second. With Create, rotation on its back can drive it instead, and faster rotation
   extracts faster. It fills cores and tanks that touch it.
-- **Leyline frenzy.** While an extractor works, monsters within 24 blocks move faster and attack it. It breaks after 100 damage, and
+- **Leyline frenzy.** While an extractor works, monsters within 24 blocks, flying ones too, move faster and attack it. It breaks after 100 damage, and
   the liquid in it is lost. On a vehicle with a working core, the core takes the damage.
 - **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.
 
 The numbers are in the server config: `soul_core` (with `fuelEfficiency`, the base efficiency of every core), `machines` and `leylines`.
-How rare leylines are is set by the placed feature `scorched_skills:arcane_leyline` in a data pack (one in 160 chunks by default).
+How rare leylines are is set by the placed features `scorched_skills:buried_leyline` (one in 50 chunks by default) and `scorched_skills:arcane_leyline` (the
+surface, one in 800) in a data pack.
 
 ## Keywords
 

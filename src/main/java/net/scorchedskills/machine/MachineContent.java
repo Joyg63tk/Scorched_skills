@@ -72,6 +72,8 @@ public final class MachineContent {
 
     public static final Supplier<Feature<NoneFeatureConfiguration>> LEYLINE_FEATURE = FEATURES.register("arcane_leyline",
             () -> new LeylineFeature(NoneFeatureConfiguration.CODEC));
+    public static final Supplier<Feature<NoneFeatureConfiguration>> BURIED_LEYLINE_FEATURE = FEATURES.register("buried_leyline",
+            () -> new BuriedLeylineFeature(NoneFeatureConfiguration.CODEC));
 
     private MachineContent() {}
 

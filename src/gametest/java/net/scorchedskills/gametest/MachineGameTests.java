@@ -7,11 +7,15 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,7 +37,11 @@ import net.scorchedskills.machine.Leylines;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static net.scorchedskills.gametest.SoulCoreGameTests.gems;
 import static net.scorchedskills.gametest.SoulCoreGameTests.near;
@@ -208,6 +216,89 @@ public final class MachineGameTests {
         zombie.setPersistenceRequired();
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
         t.succeedWhen(() -> t.assertTrue(extractor.health() < 100, "the zombie, " + Math.sqrt(zombie.distanceToSqr(t.absoluteVec(at.getBottomCenter()))) + " blocks away, does not hurt the extractor"));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 1200)
+    public static void frenziedPhantomsAttack(GameTestHelper t) {
+        flierAttacks(t, EntityType.PHANTOM, HIGH + 140);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 1200)
+    public static void frenziedVexesAttack(GameTestHelper t) {
+        flierAttacks(t, EntityType.VEX, HIGH + 180);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 1200)
+    public static void frenziedBlazesAttack(GameTestHelper t) {
+        flierAttacks(t, EntityType.BLAZE, HIGH + 220);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 1200)
+    public static void frenziedGhastsAttack(GameTestHelper t) {
+        flierAttacks(t, EntityType.GHAST, HIGH + 260);
+    }
+
+    /** Each kind has its own height, too far from the others for their extractors to draw it. */
+    private static void flierAttacks(GameTestHelper t, EntityType<? extends Mob> type, int y) {
+        BlockPos at = new BlockPos(3, y, 3);
+        leyline(t, at.below(), 1);
+        t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        core(t, at.east(), 20);
+        Extractor extractor = ((Extractor.Holder) t.getBlockEntity(at)).extractor();
+        Mob mob = t.spawn(type, at.offset(-8, 6, 0));
+        mob.setPersistenceRequired();
+        // Phantoms burn by day.
+        mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 2000));
+        t.startSequence()
+                .thenWaitUntil(() -> {
+                    t.assertTrue(mob.hasEffect(MachineContent.FRENZY), "it is not in a frenzy");
+                    t.assertTrue(extractor.health() < 100, "it does not hurt the extractor from " + mob.position().distanceTo(t.absoluteVec(at.getCenter())) + " blocks away, target " + mob.getTarget());
+                })
+                .thenExecute(mob::discard)
+                .thenSucceed();
+    }
+
+    /** Deep in stone with caves and ore in it: closed, hollow, and with room for an extractor under a core. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void buriedLeylinesLieInClosedGeodes(GameTestHelper t) {
+        t.assertTrue(t.getLevel().registryAccess().registryOrThrow(Registries.PLACED_FEATURE).containsKey(ScorchedSkills.id("buried_leyline")), "no placed feature");
+        int y = HIGH + 75;
+        BlockPos from = new BlockPos(-17, y - 7, -17), to = new BlockPos(23, y + 18, 23);
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) t.setBlock(p, p.getX() % 7 == 0 ? Blocks.CAVE_AIR : p.getZ() % 5 == 0 ? Blocks.DIAMOND_ORE : Blocks.STONE);
+        for (BlockPos p : BlockPos.betweenClosed(from.atY(y + 18), to)) t.setBlock(p, Blocks.STONE);
+        BlockPos middle = new BlockPos(3, y, 3);
+        t.assertTrue(MachineContent.BURIED_LEYLINE_FEATURE.get().place(NoneFeatureConfiguration.INSTANCE, t.getLevel(),
+                t.getLevel().getChunkSource().getGenerator(), t.getLevel().getRandom(), t.absolutePos(middle)), "nothing was placed");
+        same(t, t.getBlockState(middle).is(MachineContent.LEYLINE.get()), true, "a leyline in the middle");
+        // Everything that can be reached from inside without digging.
+        Set<BlockPos> inside = new HashSet<>();
+        Deque<BlockPos> open = new ArrayDeque<>(List.of(middle.above(2)));
+        int leylines = 0, clusters = 0;
+        while (!open.isEmpty()) {
+            BlockPos p = open.poll();
+            if (!inside.add(p)) continue;
+            t.assertTrue(inside.size() < 3000, "the geode is open");
+            BlockState state = t.getBlockState(p);
+            if (state.getBlock() instanceof AmethystClusterBlock) {
+                clusters++;
+                t.assertTrue(state.canSurvive(t.getLevel(), t.absolutePos(p)), "amethyst grows on nothing");
+            }
+            for (Direction d : Direction.values()) {
+                BlockState next = t.getBlockState(p.relative(d));
+                if (!next.blocksMotion() || next.getBlock() instanceof AmethystClusterBlock) open.add(p.relative(d));
+                else t.assertTrue(next.is(MachineContent.LEYLINE.get()) || next.is(MachineContent.CRYSTALLIZED_ARCANA.get()) || next.is(Blocks.AMETHYST_BLOCK), "in the wall: " + next);
+            }
+        }
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) {
+            if (!t.getBlockState(p).is(MachineContent.LEYLINE.get())) continue;
+            leylines++;
+            for (int up = 1; up <= 3; up++) t.assertTrue(!t.getBlockState(p.above(up)).isSolidRender(t.getLevel(), t.absolutePos(p.above(up))), "no room above the leyline");
+        }
+        t.assertTrue(leylines >= 13 && leylines <= 23, "blocks in the leyline: " + leylines);
+        t.assertTrue(clusters > 10, "amethyst: " + clusters);
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(middle)), leylines * 2000, "mB in the leyline, all of it connected");
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) t.getLevel().setBlock(t.absolutePos(p), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)

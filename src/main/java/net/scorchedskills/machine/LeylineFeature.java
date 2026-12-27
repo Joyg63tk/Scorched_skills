@@ -20,7 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Lays a winding leyline in the ground, both ways from its middle. A geode of crystallized Arcana opens around it. */
+/** Lays a winding leyline in the surface, both ways from its middle. A geode of crystallized Arcana opens around it. */
 public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     /** Steps each way. Features may only reach one chunk past their own. */
     private static final int MIN_REACH = 7, MAX_REACH = 13;
@@ -103,8 +103,7 @@ public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             if (!there.isAir() && !there.is(BlockTags.LOGS) && !there.is(BlockTags.LEAVES)) plan.put(column.atY(y), Blocks.AIR.defaultBlockState());
         }
         if (away > 0 && random.nextInt(5) == 0 && plan.containsKey(column.atY(top))) {
-            Block bud = random.nextInt(3) == 0 ? Blocks.MEDIUM_AMETHYST_BUD : random.nextBoolean() ? Blocks.LARGE_AMETHYST_BUD : Blocks.AMETHYST_CLUSTER;
-            if (level.getBlockState(column.atY(top + 1)).isAir() || plan.containsKey(column.atY(top + 1))) plan.put(column.atY(top + 1), bud.defaultBlockState());
+            if (level.getBlockState(column.atY(top + 1)).isAir() || plan.containsKey(column.atY(top + 1))) plan.put(column.atY(top + 1), bud(random));
         }
     }
 
@@ -114,7 +113,13 @@ public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
         if (!there.blocksMotion() || there.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES) || there.is(BlockTags.ICE)) plan.put(pos, state);
     }
 
-    private static BlockState crystal(RandomSource random) {
+    /** Amethyst at any stage of growth but the smallest, growing up. */
+    static BlockState bud(RandomSource random) {
+        Block bud = random.nextInt(3) == 0 ? Blocks.MEDIUM_AMETHYST_BUD : random.nextBoolean() ? Blocks.LARGE_AMETHYST_BUD : Blocks.AMETHYST_CLUSTER;
+        return bud.defaultBlockState();
+    }
+
+    static BlockState crystal(RandomSource random) {
         return random.nextInt(4) == 0 ? Blocks.AMETHYST_BLOCK.defaultBlockState() : MachineContent.CRYSTALLIZED_ARCANA.get().defaultBlockState();
     }
 
