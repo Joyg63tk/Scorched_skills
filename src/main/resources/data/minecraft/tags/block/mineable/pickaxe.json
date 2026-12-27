@@ -8,6 +8,10 @@
     {
       "id": "scorched_skills:arcana_dyno",
       "required": false
+    },
+    {
+      "id": "scorched_skills:arcana_combuster",
+      "required": false
     }
   ]
 }

@@ -38,4 +38,19 @@ public final class CreateGameTests {
     public static void pressMakesGems(GameTestHelper t) {
         withCreate(t, () -> CreateChecks.pressMakesGems(t));
     }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 400)
+    public static void combusterHeats(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.combusterHeats(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 600)
+    public static void combusterRunsASteamEngine(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.combusterRunsASteamEngine(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 900)
+    public static void mixerMeltsGems(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.mixerMeltsGems(t));
+    }
 }

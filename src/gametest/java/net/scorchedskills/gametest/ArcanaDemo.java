@@ -283,6 +283,15 @@ public final class ArcanaDemo {
                 Block block = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_dyno"));
                 p.level().setBlockAndUpdate(dyno, MachineGameTests.facing(block, Direction.UP));
                 p.level().setBlockAndUpdate(dyno.above(), BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "shaft")).defaultBlockState());
+                // One Combuster on each core: plain heat on the pipes, superheat on a core of its own.
+                Block combuster = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_combuster"));
+                p.level().setBlockAndUpdate(at.relative(right, 1).above(), combuster.defaultBlockState());
+                BlockPos hot = at.relative(right, -3);
+                p.level().setBlockAndUpdate(hot, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                SoulCoreBlockEntity hotCore = (SoulCoreBlockEntity) p.level().getBlockEntity(hot);
+                hotCore.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                hotCore.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.SUPERHEAT_UPGRADE.get()));
+                p.level().setBlockAndUpdate(hot.above(), combuster.defaultBlockState());
             }
             for (int i = 1; i <= 2; i++) p.level().setBlockAndUpdate(at.relative(right, i), Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at.relative(right, i)));
         }));

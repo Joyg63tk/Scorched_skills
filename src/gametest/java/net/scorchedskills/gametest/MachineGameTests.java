@@ -220,7 +220,7 @@ public final class MachineGameTests {
         for (String name : List.of("arcana_pipe", "soul_collector", "arcana_extractor")) {
             t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
         }
-        for (String name : List.of("arcana_dyno", "compacting/arcana_gem", "mixing/liquid_arcana")) {
+        for (String name : List.of("arcana_dyno", "arcana_combuster", "superheat_upgrade", "compacting/arcana_gem", "mixing/liquid_arcana")) {
             same(t, t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), MachineContent.CREATE, "recipe with Create only: " + name);
         }
         t.succeed();

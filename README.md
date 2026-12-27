@@ -43,16 +43,16 @@ counts at most, and how much less spawner mobs give. The player attributes `scor
 ## Soul Core
 
 The Soul Core turns fuel into **live Arcana**, power for machines that cannot be stored. On a
-[Create: Aeronautics](https://github.com/Creators-of-Aeronautics/Simulated-Project) vehicle it also shields the hull. The Arcana Combuster,
-which will turn the power into heat, is not in yet.
+[Create: Aeronautics](https://github.com/Creators-of-Aeronautics/Simulated-Project) vehicle it also shields the hull.
 
 - **Fuel.** Arcana Gems (by hand, hopper, chute or funnel) or liquid Arcana (by bucket or pipe). Liquid burns first. A gem or a
   bucket gives 100 Arcana. Crafting turns one into the other.
-- **Slots.** One for the Efficiency Upgrade and three for any mix of these. Only the Link Upgrade is limited to one:
+- **Slots.** One for an Efficiency or Superheat Upgrade and three for any mix of the others. Only the Link Upgrade is limited to one:
 
   | Upgrade | Effect |
   |---|---|
   | Efficiency | +25% Arcana from fuel |
+  | Superheat | Arcana Combusters on the core superheat, for 3 Arcana per second each (needs Create) |
   | Link | lets one player bind a **Soul Link**, worn as a charm or carried, which feeds that player's Arcana to the core within 64 blocks |
   | Capacity | +4 buckets of tank space |
   | Repair | 1 health per second for 1 Arcana each, only while the core works |
@@ -73,6 +73,9 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 - **Arcana Pipe.** Carries live Arcana from Soul Cores to machines. A machine that touches a core needs no pipe.
 - **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns live Arcana into rotation: 64 RPM and 2,048 SU for
   0.5 Arcana per second. A redstone signal stops it.
+- **Arcana Combuster** (needs Create). Turns live Arcana into heat for a boiler or basin on top of it, or for a fan that blasts through
+  it, like a Blaze Burner. It uses 1 Arcana per second. A core with a Superheat Upgrade makes it superheat for 3 per second, and it
+  falls back to plain heat when there is too little. A redstone signal stops it.
 - **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
 - **Arcane Leylines** glow in the ground of the Overworld. Each block holds 2 buckets and never refills. Only a powered Arcana
   Extractor gets them out, and breaking one gives nothing.

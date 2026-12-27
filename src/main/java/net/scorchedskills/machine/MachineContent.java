@@ -31,7 +31,7 @@ import net.scorchedskills.item.ModItems;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** Arcana Pipes, the Soul Collector, leylines and the Arcana Extractor. The Arcana Dyno is in CreateContent. */
+/** Arcana Pipes, the Soul Collector, leylines and the Arcana Extractor. The Arcana Dyno and Combuster are in CreateContent. */
 public final class MachineContent {
     /** Whether Create is installed. Classes in compat.create may only be touched if it is. */
     public static final boolean CREATE = ModList.get().isLoaded("create");

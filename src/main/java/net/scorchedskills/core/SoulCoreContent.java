@@ -80,6 +80,8 @@ public final class SoulCoreContent {
     public static final DeferredItem<SoulLinkItem> SOUL_LINK = ModItems.ITEMS.register("soul_link",
             () -> new SoulLinkItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final DeferredItem<CoreUpgradeItem> EFFICIENCY_UPGRADE = upgrade(CoreUpgrade.EFFICIENCY);
+    /** Only craftable and in the creative menu with Create, which it is for. */
+    public static final DeferredItem<CoreUpgradeItem> SUPERHEAT_UPGRADE = upgrade(CoreUpgrade.SUPERHEAT);
     public static final DeferredItem<CoreUpgradeItem> LINK_UPGRADE = upgrade(CoreUpgrade.LINK);
     public static final DeferredItem<CoreUpgradeItem> CAPACITY_UPGRADE = upgrade(CoreUpgrade.CAPACITY);
     public static final DeferredItem<CoreUpgradeItem> REPAIR_UPGRADE = upgrade(CoreUpgrade.REPAIR);

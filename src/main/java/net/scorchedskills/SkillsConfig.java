@@ -44,6 +44,8 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue DYNO_SPEED;
     public static final ModConfigSpec.DoubleValue DYNO_STRESS;
     public static final ModConfigSpec.DoubleValue DYNO_ARCANA;
+    public static final ModConfigSpec.DoubleValue COMBUSTER_ARCANA;
+    public static final ModConfigSpec.DoubleValue SUPERHEAT_ARCANA;
     public static final ModConfigSpec.DoubleValue EXTRACTOR_RATE;
     public static final ModConfigSpec.DoubleValue EXTRACTOR_STRESS;
     public static final ModConfigSpec.DoubleValue EXTRACTOR_ARCANA;
@@ -106,6 +108,8 @@ public final class SkillsConfig {
         DYNO_SPEED = b.comment("Speed of an Arcana Dyno, in RPM. Create's own limit is 256.").defineInRange("dynoSpeed", 64.0, 1.0, 256.0);
         DYNO_STRESS = b.comment("Stress capacity (SU) an Arcana Dyno provides at that speed.").defineInRange("dynoStress", 2048.0, 1.0, 1000000.0);
         DYNO_ARCANA = b.comment("Arcana per second a running Dyno uses.").defineInRange("dynoArcanaPerSecond", 0.5, 0.0, 1000.0);
+        COMBUSTER_ARCANA = b.comment("Arcana per second a burning Arcana Combuster uses.").defineInRange("combusterArcanaPerSecond", 1.0, 0.0, 1000.0);
+        SUPERHEAT_ARCANA = b.comment("Arcana per second it uses to superheat, when its Soul Core has a Superheat Upgrade.").defineInRange("superheatArcanaPerSecond", 3.0, 0.0, 1000.0);
         EXTRACTOR_RATE = b.comment("Liquid Arcana (mB) an Arcana Extractor takes from a leyline per second, at 64 RPM or on live Arcana.").defineInRange("extractorRate", 50.0, 1.0, 100000.0);
         EXTRACTOR_STRESS = b.comment("Stress impact of an Extractor per RPM (8 = 512 SU at 64 RPM).").defineInRange("extractorStress", 8.0, 0.0, 10000.0);
         EXTRACTOR_ARCANA = b.comment("Arcana per second an Extractor uses when no rotation drives it.").defineInRange("extractorArcanaPerSecond", 1.0, 0.0, 1000.0);

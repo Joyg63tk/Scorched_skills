@@ -9,8 +9,10 @@ import net.scorchedskills.SkillsConfig;
  * whatever reads SoulCoreBlockEntity.count(upgrade).
  */
 public enum CoreUpgrade implements StringRepresentable {
-    /** More Arcana from each gem and bucket. The only one that fits the efficiency slot. */
+    /** More Arcana from each gem and bucket. Fits the efficiency slot. */
     EFFICIENCY("efficiency", 1),
+    /** Arcana Combusters this core powers superheat, for more Arcana. Takes the efficiency slot. */
+    SUPERHEAT("superheat", 1),
     /** Lets a player's Soul Link bind to the core. */
     LINK("link", 1),
     CAPACITY("capacity", SoulCoreBlockEntity.UPGRADE_SLOTS),
@@ -31,7 +33,7 @@ public enum CoreUpgrade implements StringRepresentable {
     }
 
     public boolean fits(int slot) {
-        return this == EFFICIENCY ? slot == SoulCoreBlockEntity.EFFICIENCY : slot >= SoulCoreBlockEntity.FIRST_UPGRADE;
+        return this == EFFICIENCY || this == SUPERHEAT ? slot == SoulCoreBlockEntity.EFFICIENCY : slot >= SoulCoreBlockEntity.FIRST_UPGRADE;
     }
 
     /** The tooltip line. Its numbers are server settings, unknown until a world is open. */
@@ -39,6 +41,7 @@ public enum CoreUpgrade implements StringRepresentable {
         String key = "item.scorched_skills." + id + "_upgrade.desc";
         return switch (this) {
             case EFFICIENCY -> Component.translatable(key, Math.round(SkillsConfig.CORE_EFFICIENCY.get() * 100));
+            case SUPERHEAT -> Component.translatable(key, number(SkillsConfig.SUPERHEAT_ARCANA.get()), number(SkillsConfig.COMBUSTER_ARCANA.get()));
             case LINK -> Component.translatable(key);
             case CAPACITY -> Component.translatable(key, SoulCoreBlockEntity.TANK_BUCKETS);
             case REPAIR -> Component.translatable(key, number(SkillsConfig.CORE_REPAIR.get()), number(SkillsConfig.CORE_REPAIR_COST.get()));
