@@ -66,6 +66,8 @@ public final class CombatEvents {
         applyVulnerability(event, target);
         double marked = Marks.bonus(target);
         if (marked > 0) event.setAmount(event.getAmount() * (float) (1.0 + marked));
+        // /kill deals the most damage there is. More than that is infinite and would leave the target with broken health.
+        if (Float.isInfinite(event.getAmount())) event.setAmount(Float.MAX_VALUE);
         if (target instanceof Player victim) {
             applyDefense(event, victim, source);
         }
