@@ -3,7 +3,8 @@
   "definition": {
     "affix_type": "stat",
     "exclusive_set": [
-      "scorched_skills:gun/attribute/incendiary"
+      "scorched_skills:gun/attribute/incendiary",
+      "scorched_skills:gun/attribute/hallowed"
     ],
     "weights": {
       "weight": 25,

@@ -78,4 +78,9 @@ public final class ApotheosisGameTests {
     public static void gemsFitGuns(GameTestHelper t) {
         withApotheosis(t, () -> ApotheosisChecks.gemsFitGuns(t));
     }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void hallowedGunsDealHolyDamage(GameTestHelper t) {
+        withApotheosis(t, () -> ApotheosisChecks.hallowedGunsDealHolyDamage(t));
+    }
 }

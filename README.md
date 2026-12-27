@@ -75,7 +75,7 @@ affixes, can be reforged and salvaged, and take gems.
   | Flamethrower | armor, armor shred, shorter burning |
   | Shock, plasma, laser, special | critical hits, fire rate or armor pierce |
 
-- **Elements and more.** Fire or cold damage (never both), protection pierce and shred, damage by the target's current health
+- **Elements and more.** Fire, cold or holy damage (only one of them), protection pierce and shred, damage by the target's current health
   (magnum, sniper, heavy), life steal (SMG, shotgun) and more experience (pistol,
   magnum, rifle). Apothic Attributes only uses elemental damage, current health damage and life steal for melee; this mod
   applies them to gun hits. Each kind of extra damage hurts a target at most twice a second, so fast guns gain no more from it.
@@ -85,6 +85,34 @@ affixes, can be reforged and salvaged, and take gems.
 
 The player attributes `scorched_skills:fire_rate` and `scorched_skills:headshot_damage` work without Apotheosis too. Fire rate counts
 toward the same limit as talents (`maxFireRateBonus`).
+
+## Holy damage and statuses
+
+Damage of an element leaves a status once it is a large enough share of the target's max health. This follows Path of Exile 2:
+
+| Element | Status | Vanilla sources | Scorched Guns sources |
+|---|---|---|---|
+| Cold | Slowness II, 4 s | freezing | lasers with *Cold Chamber* |
+| Fire | burning, 4 s | fire, lava, fireballs | flamethrowers, blaze fuel, blaze rods, fire grenades, anything with the `fire` keyword |
+| Holy | Glowing, 8 s | healing potions thrown at the undead | syringes (Crusader) |
+| Toxic | Poison, 6 s | bee stings | gas grenades, needles, frog darts, sulfur gas, Vicious Acid |
+| Magic | Wither, 6 s | potions, evoker fangs, guardians, dragon breath, wither skulls, sonic booms | sculk cells |
+
+- **Buildup** (all but fire, like PoE 2's Freeze Buildup). Hits fill a bar, which is full at 25% of the target's max health. Then the
+  status starts and the bar empties. For the next 14 seconds the same status needs more damage: twice as much at first, fading back to
+  normal. A bar holds for 8 seconds after the last hit and then loses 5% per second (players: 2 seconds, then 50%).
+- **Flammability** (fire). Each fire hit adds a chance to ignite, which is 100% at 25% of the target's max health. Chances add up, count for the
+  hit that brings them, and each lasts 8 seconds (players: 4). The burn deals 20% of the hit's damage per second, at least 1; only the strongest counts.
+- **Holy damage** always crits against the undead (x1.5, or your critical damage with Apothic Attributes) and heals allies. With the attribute
+  `scorched_skills:holy_damage`, gun and melee hits deal that much extra, at most twice a second per target. Hits on allies then do no
+  harm and heal them by it, and bullets fly on. Allies are your team, your pets, villagers and golems, and all players while neither is on a
+  team (`holyHealsPlayers`).
+- **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_` and `magic_` ones for a single
+  one. A threshold of 0.8 needs 20% less damage. Potency makes a status last longer, with one more level for each extra 100%; for fire it raises the burn's damage.
+- **Data.** Damage types belong to an element through the tags `scorched_skills:element/<element>`. Types in `scorched_skills:no_buildup` never
+  count, such as the damage of burning, poison and wither themselves. The entity tag `scorched_skills:holy_heals` holds the villagers and golems.
+
+The server config section `status` has all these numbers.
 
 ## Soul Core
 
@@ -211,7 +239,7 @@ replace any specialization. Example node:
 | `apply_effect` | `effect`, `chance`, `duration` (ticks), `amplifier` | chance to apply a mob effect (a trigger effect, see below) |
 | `knockback` | `value` | knocks the target back |
 | `lifesteal` | `value` | heals you for a fraction of damage dealt |
-| `damage_reduction` | `value` | reduces **incoming** damage whose keywords match (`any`, `bullet`, `projectile`, `explosive`, `fire`, `melee`, `fall`) |
+| `damage_reduction` | `value` | reduces **incoming** damage whose keywords match (`any`, `bullet`, `projectile`, `explosive`, `fire`, `cold`, `holy`, `toxic`, `magic`, `melee`, `fall`) |
 | `attribute` | `attribute`, `value`, `operation` | attribute bonus while holding a gun that matches (always, if no condition). Works with `scguns:reload_speed`, `scguns:spread_multiplier`, `minecraft:generic.movement_speed`, etc. |
 | `enchantment` | `enchantment`, `level` | adds enchantment levels to the held gun while its keywords match. Adds to the level the gun already has, up to the normal maximum + 2 (server config `maxEnchantOverLimit`). The gun itself is never changed. Only works on guns the enchantment supports; target keywords can't be used here |
 | `dual_wield` | none | lets the player hold a matching gun in each hand. Left click fires the left gun and right click the right one, so a pair can't aim down sights. The reload key reloads the main-hand gun, or the off-hand one if the main gun is full or out of ammo; firing the main gun stops an off-hand reload. A second ammo counter shows the off-hand gun. Right click still opens doors, chests and trades unless sneaking. Guns that fire in bursts, beams or after a charge-up can't be paired |

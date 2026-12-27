@@ -1,0 +1,82 @@
+package net.scorchedskills.element;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.event.Triggers;
+import org.jetbrains.annotations.Nullable;
+
+/** Elemental damage leaves a status once it is a large enough share of the target's max health (see Buildup). */
+@EventBusSubscriber(modid = ScorchedSkills.MODID)
+public final class StatusBuildup {
+    private StatusBuildup() {}
+
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent.Post event) {
+        LivingEntity target = event.getEntity();
+        DamageSource source = event.getSource();
+        float damage = event.getNewDamage();
+        if (target.level().isClientSide || damage <= 0 || target.isDeadOrDying() || source.is(Element.NO_BUILDUP)) return;
+        if (target instanceof Player && !SkillsConfig.STATUS_ON_PLAYERS.get()) return;
+        LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
+        for (Element element : Element.of(source, target)) add(target, attacker, element, damage);
+    }
+
+    private static void add(LivingEntity target, @Nullable LivingEntity attacker, Element element, float damage) {
+        double needed = target.getMaxHealth() * SkillsConfig.STATUS_HEALTH_SHARE.get() * ElementAttributes.threshold(attacker, element);
+        double share = damage / Math.max(0.01, needed);
+        Buildup buildup = Buildup.get(target);
+        if (element == Element.FIRE) {
+            if (target.fireImmune()) return;
+            if (target.getRandom().nextDouble() < buildup.addFlammability(target, share)) ignite(target, attacker, buildup, damage);
+            return;
+        }
+        double potency = ElementAttributes.potency(attacker, element);
+        int ticks = (int) (20 * SkillsConfig.STATUS_SECONDS.get(element).get() * potency);
+        // Every 100% more potency is one more level.
+        int amplifier = element.amplifier() + Math.max(0, (int) Math.floor(potency + 1e-6) - 1);
+        MobEffectInstance status = new MobEffectInstance(element.effect(), ticks, amplifier);
+        if (ticks <= 0 || !target.canBeAffected(status)) return;
+        if (!buildup.fill(target, element, share, SkillsConfig.STATUS_RESISTANCE.get(), 20 * SkillsConfig.STATUS_RESISTANCE_SECONDS.get())) return;
+        if (target.addEffect(status, attacker) && attacker instanceof Player player && player != target) {
+            Triggers.markAppliedBy(target, element.effect().getRegisteredName(), player);
+        }
+        show(target, element);
+    }
+
+    private static void ignite(LivingEntity target, @Nullable LivingEntity attacker, Buildup buildup, float damage) {
+        double seconds = SkillsConfig.STATUS_SECONDS.get(Element.FIRE).get();
+        // Never weaker than ordinary fire, which deals 1 damage per second.
+        float burn = (float) (Math.max(1, damage * SkillsConfig.BURN_SHARE.get()) * ElementAttributes.potency(attacker, Element.FIRE));
+        // Fire hurts whenever its remaining ticks are a multiple of 20: this puts the first time a second from now.
+        int ticks = (int) (20 * seconds) + 19;
+        if (seconds <= 0 || !buildup.burn(target, burn, ticks)) return;
+        target.igniteForTicks(ticks);
+        show(target, Element.FIRE);
+    }
+
+    private static void show(LivingEntity target, Element element) {
+        if (target.level() instanceof ServerLevel level) {
+            level.sendParticles(element.particle(), target.getX(), target.getY(0.6), target.getZ(), 16, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.05);
+        }
+    }
+
+    /** Burning hurts as much as the hit that caused it says. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onBurn(LivingIncomingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        if (target.level().isClientSide || !event.getSource().is(DamageTypes.ON_FIRE)) return;
+        float burn = Buildup.get(target).burnDamage(target);
+        if (burn > 0) event.setAmount(burn);
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "values": [
+    "minecraft:on_fire",
+    "minecraft:wither",
+    "minecraft:thorns",
+    "#neoforge:is_poison"
+  ]
+}

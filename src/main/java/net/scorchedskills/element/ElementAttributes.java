@@ -1,0 +1,69 @@
+package net.scorchedskills.element;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.scorchedskills.ScorchedSkills;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * Player attributes for holy damage and for the statuses their damage leaves. Each element has its own
+ * threshold and potency, which multiply the ones that count for all elements.
+ */
+public final class ElementAttributes {
+    public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, ScorchedSkills.MODID);
+
+    /** Extra holy damage of each hit. */
+    public static final DeferredHolder<Attribute, Attribute> HOLY_DAMAGE = ATTRIBUTES.register("holy_damage",
+            () -> new RangedAttribute("attribute.scorched_skills.holy_damage", 0.0, 0.0, 1000.0).setSyncable(true));
+
+    /** 0.8 = statuses need 20% less damage. */
+    public static final DeferredHolder<Attribute, Attribute> STATUS_THRESHOLD = threshold("status");
+    /** 1.5 = statuses are 50% stronger. */
+    public static final DeferredHolder<Attribute, Attribute> STATUS_POTENCY = potency("status");
+
+    private static final Map<Element, Holder<Attribute>> THRESHOLDS = new EnumMap<>(Element.class);
+    private static final Map<Element, Holder<Attribute>> POTENCIES = new EnumMap<>(Element.class);
+
+    static {
+        for (Element e : Element.values()) {
+            THRESHOLDS.put(e, threshold(e.id()));
+            POTENCIES.put(e, potency(e.id()));
+        }
+    }
+
+    private ElementAttributes() {}
+
+    private static DeferredHolder<Attribute, Attribute> threshold(String name) {
+        return ATTRIBUTES.register(name + "_threshold", () -> new RangedAttribute("attribute.scorched_skills." + name + "_threshold", 1.0, 0.1, 10.0)
+                .setSyncable(true).setSentiment(Attribute.Sentiment.NEGATIVE));
+    }
+
+    private static DeferredHolder<Attribute, Attribute> potency(String name) {
+        return ATTRIBUTES.register(name + "_potency", () -> new RangedAttribute("attribute.scorched_skills." + name + "_potency", 1.0, 0.0, 10.0)
+                .setSyncable(true));
+    }
+
+    public static void addToPlayers(EntityAttributeModificationEvent event) {
+        ATTRIBUTES.getEntries().forEach(attribute -> event.add(EntityType.PLAYER, attribute));
+    }
+
+    /** What the damage this attacker needs for a status is multiplied by. */
+    public static double threshold(@Nullable Entity attacker, Element element) {
+        return attacker instanceof Player p ? p.getAttributeValue(STATUS_THRESHOLD) * p.getAttributeValue(THRESHOLDS.get(element)) : 1;
+    }
+
+    public static double potency(@Nullable Entity attacker, Element element) {
+        return attacker instanceof Player p ? p.getAttributeValue(STATUS_POTENCY) * p.getAttributeValue(POTENCIES.get(element)) : 1;
+    }
+}

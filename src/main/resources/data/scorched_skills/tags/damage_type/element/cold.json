@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:is_freezing",
+    {
+      "id": "apothic_attributes:cold_damage",
+      "required": false
+    }
+  ]
+}

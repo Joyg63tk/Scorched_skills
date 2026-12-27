@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:is_fire",
+    {
+      "id": "apothic_attributes:fire_damage",
+      "required": false
+    }
+  ]
+}

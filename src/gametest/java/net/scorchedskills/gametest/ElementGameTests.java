@@ -1,0 +1,231 @@
+package net.scorchedskills.gametest;
+
+import com.mojang.authlib.GameProfile;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.element.Buildup;
+import net.scorchedskills.element.Element;
+import net.scorchedskills.element.ElementAttributes;
+import net.scorchedskills.element.HolyDamage;
+import net.scorchedskills.event.PlayerEvents;
+import net.scorchedskills.player.PlayerSkills;
+import org.jetbrains.annotations.Nullable;
+import top.ribs.scguns.entity.projectile.ProjectileEntity;
+import top.ribs.scguns.event.GunProjectileHitEvent;
+
+import java.util.Set;
+import java.util.UUID;
+
+/** Holy damage, and the statuses that elemental damage builds up to. */
+@GameTestHolder(ScorchedSkills.MODID)
+@PrefixGameTestTemplate(false)
+public final class ElementGameTests {
+    private static final String TEMPLATE = "igloo/top";
+    private static final String NS = "minecraft";
+
+    private static FakePlayer player(GameTestHelper t, String gun) {
+        FakePlayer p = new FakePlayer(t.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
+        p.setPos(t.absoluteVec(new Vec3(2, 2, 2)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", gun))));
+        return p;
+    }
+
+    private static void learn(FakePlayer p, String tree, String node, int rank) {
+        PlayerSkills.get(p).ranks().put(PlayerSkills.key(ScorchedSkills.id(tree), node), rank);
+        PlayerEvents.refreshAttributes(p);
+    }
+
+    /** Stays put and does not burn in the sun. */
+    private static <M extends Mob> M still(GameTestHelper t, EntityType<M> type, int x) {
+        M mob = t.spawn(type, x, 2, 3);
+        mob.setNoAi(true);
+        return mob;
+    }
+
+    private static DamageSource source(GameTestHelper t, ResourceKey<DamageType> type, @Nullable Entity attacker) {
+        return new DamageSource(t.getLevel().registryAccess().holderOrThrow(type), null, attacker);
+    }
+
+    private static void hit(LivingEntity target, DamageSource source, float damage) {
+        target.invulnerableTime = 0;
+        target.hurt(source, damage);
+    }
+
+    private static void near(GameTestHelper t, double got, double want, String what) {
+        t.assertTrue(Math.abs(got - want) < 0.01, what + ": expected " + want + ", got " + got);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void coldBuildsUpToSlowness(GameTestHelper t) {
+        var husk = still(t, EntityType.HUSK, 3);
+        DamageSource cold = source(t, DamageTypes.FREEZE, null);
+        hit(husk, cold, 4);
+        t.assertFalse(husk.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "a fifth of its health is not enough");
+        near(t, Buildup.get(husk).fill(husk, Element.COLD), 0.8, "the bar");
+        hit(husk, cold, 2);
+        t.assertTrue(husk.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "30% of its health is");
+        near(t, Buildup.get(husk).fill(husk, Element.COLD), 0, "the bar afterwards");
+        hit(husk, cold, 4);
+        near(t, Buildup.get(husk).fill(husk, Element.COLD), 0.4, "the bar right after a status fills half as fast");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 300)
+    public static void buildupDrainsAfterEightSeconds(GameTestHelper t) {
+        var husk = still(t, EntityType.HUSK, 3);
+        hit(husk, source(t, DamageTypes.FREEZE, null), 2.5f);
+        t.runAfterDelay(155, () -> near(t, Buildup.get(husk).fill(husk, Element.COLD), 0.5, "the bar before it drains"));
+        t.runAfterDelay(200, () -> {
+            near(t, Buildup.get(husk).fill(husk, Element.COLD), 0.4, "the bar 2 seconds later");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void toxicPoisonsAndMagicWithers(GameTestHelper t) {
+        var cow = still(t, EntityType.COW, 1);
+        var husk = still(t, EntityType.HUSK, 4);
+        hit(cow, source(t, DamageTypes.STING, null), 3);
+        hit(husk, source(t, DamageTypes.MAGIC, null), 6);
+        t.assertTrue(cow.hasEffect(MobEffects.POISON), "toxic damage poisons");
+        t.assertTrue(husk.hasEffect(MobEffects.WITHER), "magic damage withers");
+        float cowHealth = cow.getHealth(), huskHealth = husk.getHealth();
+        t.runAfterDelay(60, () -> {
+            t.assertTrue(cow.getHealth() < cowHealth && husk.getHealth() < huskHealth, "both statuses hurt");
+            near(t, Buildup.get(cow).fill(cow, Element.TOXIC) + Buildup.get(cow).fill(cow, Element.MAGIC), 0, "poison adding to a status");
+            near(t, Buildup.get(husk).fill(husk, Element.MAGIC), 0, "wither adding to itself");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void fireAddsFlammabilityAndBurnsByTheHit(GameTestHelper t) {
+        var husk = still(t, EntityType.HUSK, 3);
+        FakePlayer p = player(t, "defender_pistol");
+        learn(p, "demolition", "white_heat", 3);
+        DamageSource fire = source(t, DamageTypes.IN_FIRE, p);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);
+        hit(husk, fire, 0.5f);
+        near(t, Buildup.get(husk).flammability(husk), 0.1, "flammability of a small hit");
+        hit(husk, fire, 10);
+        near(t, Buildup.get(husk).flammability(husk), 1, "flammability of a big hit");
+        t.assertTrue(husk.isOnFire(), "it burns");
+        near(t, Buildup.get(husk).burnDamage(husk), 10 * 0.2 * 1.6, "burn damage with White Heat");
+        float before = husk.getHealth();
+        t.runAfterDelay(25, () -> {
+            near(t, before - husk.getHealth(), 3.2, "the first second of burning");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void talentsLowerThresholdsAndRaisePotency(GameTestHelper t) {
+        FakePlayer p = player(t, "defender_pistol");
+        var plain = still(t, EntityType.HUSK, 1);
+        var target = still(t, EntityType.HUSK, 4);
+        DamageSource cold = source(t, DamageTypes.FREEZE, p);
+        hit(plain, cold, 4);
+        t.assertFalse(plain.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "without talents");
+        learn(p, "engineering", "primer", 5);
+        learn(p, "engineering", "critical_mass", 1);
+        hit(target, cold, 4);
+        var slow = target.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        t.assertTrue(slow != null, "with Hair Primer the same hit is enough");
+        t.assertTrue(slow.getDuration() == 120, "Critical Mass makes it last 6 seconds, not " + slow.getDuration() / 20.0);
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void gunsAndPotionsHaveTheRightElement(GameTestHelper t) {
+        var husk = still(t, EntityType.HUSK, 3);
+        for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "nailer", Element.TOXIC, "crusader", Element.HOLY).entrySet()) {
+            FakePlayer p = player(t, c.getKey());
+            Set<Element> got = Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk);
+            t.assertTrue(got.equals(Set.of(c.getValue())), c.getKey() + " is " + got);
+        }
+        FakePlayer p = player(t, "laser_musket");
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk).isEmpty(), "lasers have no element");
+        learn(p, "engineering", "cold_chamber", 1);
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk).equals(Set.of(Element.COLD)), "Cold Chamber makes them cold");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void holyCritsTheUndeadAndMakesThemGlow(GameTestHelper t) {
+        var husk = still(t, EntityType.HUSK, 1);
+        var cow = still(t, EntityType.COW, 4);
+        DamageSource holy = source(t, HolyDamage.HOLY, null);
+        hit(husk, holy, 4);
+        hit(cow, holy, 2);
+        near(t, husk.getMaxHealth() - husk.getHealth(), 6, "holy damage to a husk");
+        near(t, cow.getMaxHealth() - cow.getHealth(), 2, "holy damage to a cow");
+        t.assertTrue(husk.hasEffect(MobEffects.GLOWING), "the husk glows");
+        t.assertFalse(cow.hasEffect(MobEffects.GLOWING), "the cow does not yet");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void silverBulletsHurtTheUndeadAndHealAllies(GameTestHelper t) {
+        FakePlayer p = player(t, "defender_pistol");
+        learn(p, "engineering", "silver_bullets", 3);
+        near(t, p.getAttributeValue(ElementAttributes.HOLY_DAMAGE), 3, "holy damage");
+        DamageSource shot = source(t, ScorchedGunsCompat.BULLET, p);
+        Wolf pet = still(t, EntityType.WOLF, 1);
+        pet.tame(p);
+        pet.setHealth(5);
+        hit(pet, shot, 4);
+        near(t, pet.getHealth(), 8, "an ally after a hit");
+        hit(pet, shot, 4);
+        near(t, pet.getHealth(), 8, "an ally after a second hit in the same tick");
+        t.assertTrue(HolyDamage.isAlly(p, player(t, "defender_pistol")), "players without teams are allies");
+
+        var husk = still(t, EntityType.HUSK, 4);
+        hit(husk, shot, 1);
+        float before = husk.getHealth();
+        t.runAfterDelay(2, () -> {
+            near(t, before - husk.getHealth(), 4.5, "extra holy damage to the undead");
+            t.succeed();
+        });
+    }
+
+    /** Bullets are asked before they hit, because players who can't hurt each other would never be reached. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void holyBulletsPassThroughAllies(GameTestHelper t) {
+        FakePlayer p = player(t, "defender_pistol");
+        ItemStack gun = p.getMainHandItem();
+        var item = (top.ribs.scguns.item.GunItem) gun.getItem();
+        var stats = item.getModifiedGun(gun);
+        ProjectileEntity bullet = top.ribs.scguns.common.ProjectileManager.getInstance().getFactory(BuiltInRegistries.ITEM.getKey(stats.getProjectile().getItem()))
+                .create(t.getLevel(), p, gun, item, stats);
+        Wolf pet = still(t, EntityType.WOLF, 1);
+        pet.tame(p);
+        pet.setHealth(5);
+        t.assertFalse(NeoForge.EVENT_BUS.post(new GunProjectileHitEvent(new EntityHitResult(pet), bullet)).isCanceled(), "ordinary bullets hit");
+        learn(p, "engineering", "silver_bullets", 3);
+        t.assertTrue(NeoForge.EVENT_BUS.post(new GunProjectileHitEvent(new EntityHitResult(pet), bullet)).isCanceled(), "holy bullets do not");
+        near(t, pet.getHealth(), 8, "the ally's health");
+        t.succeed();
+    }
+}

@@ -1,6 +1,10 @@
 package net.scorchedskills;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.scorchedskills.element.Element;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /** Per-world server settings: progression, respec and balance caps. */
 public final class SkillsConfig {
@@ -17,6 +21,15 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue MAX_LIFESTEAL;
     public static final ModConfigSpec.IntValue MAX_ENCHANT_OVER_LIMIT;
     public static final ModConfigSpec.DoubleValue MAX_FIRE_RATE_BONUS;
+
+    public static final ModConfigSpec.DoubleValue STATUS_HEALTH_SHARE;
+    public static final ModConfigSpec.DoubleValue STATUS_RESISTANCE;
+    public static final ModConfigSpec.DoubleValue STATUS_RESISTANCE_SECONDS;
+    public static final Map<Element, ModConfigSpec.DoubleValue> STATUS_SECONDS = new EnumMap<>(Element.class);
+    public static final ModConfigSpec.DoubleValue BURN_SHARE;
+    public static final ModConfigSpec.BooleanValue STATUS_ON_PLAYERS;
+    public static final ModConfigSpec.DoubleValue HOLY_CRIT;
+    public static final ModConfigSpec.BooleanValue HOLY_HEALS_PLAYERS;
 
     public static final ModConfigSpec.IntValue ARCANA_PER_GEM;
     public static final ModConfigSpec.DoubleValue ARCANA_AFTER_DEATH;
@@ -79,6 +92,21 @@ public final class SkillsConfig {
         MAX_FIRE_RATE_BONUS = b.comment("Cap on the fire rate bonus from skills (1.0 = twice as fast). Guns never fire faster than once per tick.").defineInRange("maxFireRateBonus", 1.0, 0.0, 10.0);
         b.pop();
 
+        b.push("status");
+        STATUS_HEALTH_SHARE = b.comment("Damage of one element that leaves its status, as a share of the target's max health (0.25 = 25%). For fire, the damage that makes ignition certain; less gives a chance.").defineInRange("healthShare", 0.25, 0.01, 100.0);
+        STATUS_RESISTANCE = b.comment("How much more damage the same status needs right after it was applied (1 = twice as much). Not for fire.").defineInRange("resistanceAfterStatus", 1.0, 0.0, 100.0);
+        STATUS_RESISTANCE_SECONDS = b.comment("Seconds until that extra resistance has faded.").defineInRange("resistanceSeconds", 14.0, 0.0, 600.0);
+        seconds(b, Element.COLD, "slowSeconds", "Seconds of Slowness from cold damage.", 4);
+        seconds(b, Element.FIRE, "igniteSeconds", "Seconds a target burns from fire damage.", 4);
+        seconds(b, Element.HOLY, "glowSeconds", "Seconds of Glowing from holy damage.", 8);
+        seconds(b, Element.TOXIC, "poisonSeconds", "Seconds of Poison from toxic damage.", 6);
+        seconds(b, Element.MAGIC, "witherSeconds", "Seconds of Wither from magic damage.", 6);
+        BURN_SHARE = b.comment("Damage per second of burning, as a share of the fire hit that ignited (0.2 = 20%). Never below 1, the damage of ordinary fire.").defineInRange("burnShare", 0.2, 0.0, 10.0);
+        STATUS_ON_PLAYERS = b.comment("Whether damage to players leaves statuses too.").define("affectsPlayers", true);
+        HOLY_CRIT = b.comment("What holy damage to the undead is multiplied by. With Apothic Attributes, the attacker's critical damage counts if it is higher.").defineInRange("holyCritMultiplier", 1.5, 1.0, 100.0);
+        HOLY_HEALS_PLAYERS = b.comment("Whether holy hits heal other players when neither is on a team. Turn it off for PvP. Players on teams heal only their own team.").define("holyHealsPlayers", true);
+        b.pop();
+
         b.push("arcana");
         ARCANA_PER_GEM = b.comment("Arcana restored by one Arcana Gem.").defineInRange("arcanaPerGem", 100, 1, 100_000);
         ARCANA_AFTER_DEATH = b.comment("Share of your maximum Arcana you respawn with (0.5 = half).").defineInRange("arcanaAfterDeath", 0.5, 0.0, 1.0);
@@ -128,6 +156,10 @@ public final class SkillsConfig {
         b.pop();
 
         SPEC = b.build();
+    }
+
+    private static void seconds(ModConfigSpec.Builder b, Element element, String name, String comment, double seconds) {
+        STATUS_SECONDS.put(element, b.comment(comment).defineInRange(name, seconds, 0.0, 600.0));
     }
 
     private SkillsConfig() {}

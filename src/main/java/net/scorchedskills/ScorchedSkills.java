@@ -11,6 +11,8 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.compat.apotheosis.ApotheosisCompat;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.element.ElementAttributes;
+import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.gadget.Gadgets;
 import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.GunAttributes;
@@ -30,6 +32,7 @@ public class ScorchedSkills {
         ModAttachments.ATTACHMENT_TYPES.register(modBus);
         ArcanaAttributes.ATTRIBUTES.register(modBus);
         GunAttributes.ATTRIBUTES.register(modBus);
+        ElementAttributes.ATTRIBUTES.register(modBus);
         SoulCoreContent.register(modBus);
         Gadgets.register(modBus);
         MachineContent.register(modBus);
@@ -37,10 +40,12 @@ public class ScorchedSkills {
         modBus.addListener(ModNetwork::register);
         modBus.addListener(ArcanaAttributes::addToPlayers);
         modBus.addListener(GunAttributes::addToPlayers);
+        modBus.addListener(ElementAttributes::addToPlayers);
         modBus.addListener(ModItems::addToCreativeTabs);
         modBus.addListener(ArcanaRounds::registerDataMap);
         if (ModList.get().isLoaded("apotheosis")) ApotheosisCompat.init(modBus);
         ScorchedGunsCompat.onBlockHit(CoreShield::hullHit);
+        ScorchedGunsCompat.onEntityHit(HolyDamage::bulletHealed);
         container.registerConfig(ModConfig.Type.SERVER, SkillsConfig.SPEC);
     }
 
