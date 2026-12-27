@@ -61,6 +61,7 @@ public final class OffHandReload {
             return;
         }
         RELOADS.put(player, new OffHandReload(gun, duration(player, gun, isManual(gun) ? FIRST_ROUND : MAGAZINE)));
+        ArcanaRounds.feeds(player, gun); // Settles now whether Arcana or ammo pays, and tells the player.
         if (gun.getItem() instanceof AnimatedGunItemAccessor sounds) play(player, sounds.scorched_skills$magOut());
         PacketDistributor.sendToPlayer(player, new Payloads.OffHandReloading(true));
     }

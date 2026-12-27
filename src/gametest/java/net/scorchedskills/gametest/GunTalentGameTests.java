@@ -32,6 +32,7 @@ import net.scorchedskills.status.Statuses;
 import net.minecraft.world.effect.MobEffectInstance;
 import top.ribs.scguns.cache.HotBarrelCache;
 import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.dualwield.OffHandReload;
 import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.FireModes;
 import net.scorchedskills.gun.FireRates;
@@ -531,6 +532,27 @@ public final class GunTalentGameTests {
         new ReloadTracker(p).reloadItem(p);
         same(t, ScorchedGunsCompat.loadedAmmo(gun), ScorchedGunsCompat.magazineSize(gun), "fuel after the reload");
         close(t, PlayerArcana.get(p).amount(p), 100 - full, "Arcana after the reload");
+        t.succeed();
+    }
+
+    /** What an off-hand reload runs on is settled when it starts, even if the Arcana comes back before it ends. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaFeedSettlesOffHandReloadAtStart(GameTestHelper t) {
+        FakePlayer p = fed(t, "defender_pistol", 1, 1);
+        ItemStack off = p.getMainHandItem(), main = gun("defender_pistol");
+        setAmmo(main, 12);
+        p.setItemInHand(InteractionHand.MAIN_HAND, main);
+        p.setItemInHand(InteractionHand.OFF_HAND, off);
+        learn(p, "precision", "akimbo", 1);
+        var round = ScorchedGunsCompat.reloadAmmo(off);
+        p.getInventory().add(new ItemStack(round, 40));
+        OffHandReload.start(p);
+        t.assertTrue(OffHandReload.isReloading(p), "the off hand reloads");
+        PlayerArcana.get(p).set(100);
+        for (int i = 0; i < 100; i++) OffHandReload.tick(p);
+        same(t, ScorchedGunsCompat.loadedAmmo(off), 12, "off hand after the reload");
+        same(t, p.getInventory().countItem(round), 28, "rounds left");
+        close(t, PlayerArcana.get(p).amount(p), 100, "Arcana after the reload");
         t.succeed();
     }
 

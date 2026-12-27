@@ -191,6 +191,14 @@ public final class ArcanaRounds {
         ModNetwork.syncArcana(player);
     }
 
+    /**
+     * The client empties the gun and starts the reload before the server has turned its Arcana rounds back into
+     * Arcana. Counts them already, or the reload would fail for lack of Arcana that is on its way.
+     */
+    public static void expectReturned(Player player, ItemStack stack) {
+        ClientArcana.expect(returned(stack, arcanaRounds(stack)), PlayerArcana.max(player));
+    }
+
     public static void beforeShot(ItemStack stack) {
         int rounds = arcanaRounds(stack);
         arcanaShot = rounds > 0 && rounds == ScorchedGunsCompat.loadedAmmo(stack);

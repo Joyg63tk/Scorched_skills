@@ -30,6 +30,11 @@ public final class ClientArcana {
         return amount;
     }
 
+    /** Counts Arcana the server is about to give back, until it sends the real amount. */
+    public static void expect(float returned, float max) {
+        amount = Math.max(amount, Math.min(max, amount + returned));
+    }
+
     /** Talent keys by slot, "" where a slot is empty. */
     public static List<String> slots() {
         return slots;

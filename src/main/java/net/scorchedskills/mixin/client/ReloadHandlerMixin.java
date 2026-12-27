@@ -2,6 +2,7 @@ package net.scorchedskills.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.client.DualWieldClient;
@@ -29,5 +30,11 @@ public abstract class ReloadHandlerMixin {
         AmmoContext found = original.call(player, stack, gun);
         if (found.stack().isEmpty() && ArcanaRounds.lacksArcana(player, stack)) ArcanaRounds.tellLacking(player, stack, false);
         return found;
+    }
+
+    /** Changing the ammo type turns Arcana rounds back into Arcana, which can pay for the new ones. */
+    @Inject(method = "prepareAmmoSwapReload", at = @At("HEAD"))
+    private static void scorched_skills$expectArcana(ItemStack stack, CallbackInfo ci) {
+        ArcanaRounds.expectReturned(Minecraft.getInstance().player, stack);
     }
 }
