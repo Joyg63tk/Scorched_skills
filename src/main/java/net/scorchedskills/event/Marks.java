@@ -48,7 +48,7 @@ public final class Marks {
     }
 
     static void mark(Player player, SkillEffect e, int rank) {
-        LivingEntity target = lookedAt(player, e.radius());
+        LivingEntity target = lookedAt(player, e.range());
         if (target == null) return;
         CompoundTag tag = new CompoundTag();
         tag.putUUID("by", player.getUUID());

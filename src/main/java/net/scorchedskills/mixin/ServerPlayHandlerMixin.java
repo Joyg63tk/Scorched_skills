@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.gun.ArcanaRounds;
+import net.scorchedskills.gun.FreeRounds;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -36,10 +37,17 @@ public abstract class ServerPlayHandlerMixin {
         return DualWield.trackerFor(player, tracker);
     }
 
-    /** The roll for a casing to collect, which never succeeds for a round from Arcana. */
+    /** Free shots count as ones from a gun that ignores its ammo. */
+    @ModifyExpressionValue(method = {"handleShoot", "consumeAmmo"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/nbt/CompoundTag;getBoolean(Ljava/lang/String;)Z"))
+    private static boolean scorched_skills$freeRound(boolean ignoresAmmo, @Local(argsOnly = true) ServerPlayer player) {
+        return ignoresAmmo || FreeRounds.covers(player, player.getMainHandItem());
+    }
+
+    /** The roll for a casing to collect, which never succeeds for a free round or one from Arcana. */
     @ModifyExpressionValue(method = "handleShoot", at = @At(value = "INVOKE", target = "Ljava/lang/Math;random()D"))
-    private static double scorched_skills$noCasing(double roll) {
-        return ArcanaRounds.isArcanaShot() ? 1.0 : roll;
+    private static double scorched_skills$noCasing(double roll, @Local(argsOnly = true) ServerPlayer player) {
+        return ArcanaRounds.isArcanaShot() || FreeRounds.covers(player, player.getMainHandItem()) ? 1.0 : roll;
     }
 
     /** Arcana Feed: rounds from Arcana turn back into Arcana, not into ammo items. */

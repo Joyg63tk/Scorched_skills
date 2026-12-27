@@ -3,6 +3,7 @@ package net.scorchedskills.gametest;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +16,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -33,9 +38,12 @@ import net.scorchedskills.arcana.ActiveSkills.Result;
 import net.scorchedskills.arcana.ArcanaEvents;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.event.Movement;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.event.Triggers;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.gun.FreeRounds;
+import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillEffect;
@@ -73,6 +81,12 @@ public final class ArcanaGameTests {
         ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "defender_pistol")));
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(ScorchedGunsCompat.AMMO_TAG, ammo));
         return stack;
+    }
+
+    /** Clears the igloo away, for a free view and way. */
+    private static void open(GameTestHelper t) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 2, 0, 6, 5, 7)) t.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 1, 7)) t.setBlock(pos, Blocks.STONE);
     }
 
     private static void learn(FakePlayer p, String key, int rank) {
@@ -182,6 +196,7 @@ public final class ArcanaGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void blazeLoadBurnsUntilTheNextReload(GameTestHelper t) {
+        open(t);
         FakePlayer p = player(t, pistol(6));
         use(t, p, key("demolition", "blaze_load"));
         List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(p).activeEffects(SkillTrees.SERVER);
@@ -220,6 +235,7 @@ public final class ArcanaGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void wantedPosterMarksWhatYouLookAt(GameTestHelper t) {
+        open(t);
         FakePlayer p = player(t, ItemStack.EMPTY);
         String key = key("precision", "wanted_poster");
         learn(p, key, 1);
@@ -249,6 +265,132 @@ public final class ArcanaGameTests {
         t.assertTrue(NeoForge.EVENT_BUS.post(new LivingFallEvent(p, 9, 1)).isCanceled(), "the landing hurts");
         t.assertFalse(NeoForge.EVENT_BUS.post(new LivingFallEvent(p, 9, 1)).isCanceled(), "a later fall is safe too");
         t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void sandBlindsThoseLeftBehind(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Zombie z = t.spawn(EntityType.ZOMBIE, 3, 2, 2);
+        z.setNoAi(true);
+        use(t, p, key("precision", "sand_in_the_eyes"));
+        t.assertTrue(z.hasEffect(MobEffects.BLINDNESS) && z.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the zombie sees and walks as before");
+        // Standing still, so the roll goes backwards.
+        t.assertTrue(p.getDeltaMovement().dot(p.getLookAngle()) < -0.5, "rolled toward " + p.getDeltaMovement());
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void gateCrasherHitsEachEnemyOnce(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Zombie z = t.spawn(EntityType.ZOMBIE, 3, 2, 2);
+        z.setNoAi(true);
+        float before = z.getHealth();
+        use(t, p, key("assault", "gate_crasher"));
+        for (int i = 0; i < 8; i++) {
+            p.setDeltaMovement(Vec3.ZERO);
+            Movement.tick(p);
+            near(t, p.getDeltaMovement().horizontalDistance(), 1, "speed in tick " + i);
+        }
+        p.setDeltaMovement(Vec3.ZERO);
+        Movement.tick(p);
+        near(t, p.getDeltaMovement().horizontalDistance(), 0, "speed after the charge");
+        float lost = before - z.getHealth();
+        t.assertTrue(lost > 6 && lost <= 8, "a zombie, with its 2 armor, lost " + lost);
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void blinkStopsAtWalls(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Vec3 from = t.absoluteVec(new Vec3(1.5, 2, 2.5));
+        p.setPos(from);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, p.getEyePosition().add(1, 0, 0));
+        for (int y = 2; y <= 4; y++) for (int z = 1; z <= 3; z++) t.setBlock(6, y, z, Blocks.STONE);
+        Vec3 to = Movement.blinkSpot(p, 10);
+        t.assertTrue(to != null, "nowhere to go");
+        double far = to.distanceTo(from);
+        t.assertTrue(far > 3.5 && far < 4.25, "went " + far + " blocks toward a wall 4.5 blocks away");
+        for (int y = 2; y <= 4; y++) for (int z = 1; z <= 3; z++) t.setBlock(2, y, z, Blocks.STONE);
+        t.assertTrue(Movement.blinkSpot(p, 10) == null, "went through a wall right ahead");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaShieldPaysForDamage(GameTestHelper t) {
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        use(t, p, key("engineering", "arcana_shield"));
+        PlayerArcana.get(p).set(10);
+        // Fake players can't be hurt, so this goes straight to the event.
+        DamageContainer hit = new DamageContainer(p.damageSources().generic(), 3);
+        LivingDamageEvent.Pre event = NeoForge.EVENT_BUS.post(new LivingDamageEvent.Pre(p, hit));
+        near(t, event.getNewDamage(), 0, "damage with enough Arcana");
+        near(t, PlayerArcana.get(p).amount(p), 4, "Arcana left");
+        event = NeoForge.EVENT_BUS.post(new LivingDamageEvent.Pre(p, new DamageContainer(p.damageSources().generic(), 3)));
+        near(t, event.getNewDamage(), 1, "damage with Arcana for 2 points");
+        near(t, PlayerArcana.get(p).amount(p), 0, "Arcana left after both");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void leadRainShotsAreFree(GameTestHelper t) {
+        FakePlayer p = player(t, pistol(6));
+        ScorchedGunsCompat.shoot(p, 0, 0);
+        same(t, ScorchedGunsCompat.loadedAmmo(p.getMainHandItem()), 5, "rounds after a normal shot");
+        use(t, p, key("assault", "lead_rain"));
+        t.assertTrue(FreeRounds.covers(p, p.getMainHandItem()), "a pistol pays for its rounds");
+        t.assertFalse(FreeRounds.covers(p, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("scguns:rocket_rifle")))), "rockets are free");
+        t.runAfterDelay(30, () -> {
+            ScorchedGunsCompat.shoot(p, 0, 0);
+            same(t, ScorchedGunsCompat.loadedAmmo(p.getMainHandItem()), 5, "rounds after a free shot");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void fanTheHammerEmptiesTheGun(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, pistol(6));
+        String key = key("precision", "fan_the_hammer");
+        learn(p, key, 1);
+        ActiveSkills.assign(p, 0, key);
+        same(t, ActiveSkills.tryUse(p, 0), Result.NO_EFFECT, "with nobody in view");
+        Zombie z = t.spawn(EntityType.ZOMBIE, 5, 2, 2);
+        z.setNoAi(true);
+        z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+        z.setHealth(500);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(0, 1, 0));
+        float yaw = p.getYRot();
+        same(t, ActiveSkills.tryUse(p, 0), Result.OK, "with a zombie in view");
+        HammerFan.tick(p);
+        t.assertTrue(ScorchedGunsCompat.loadedAmmo(p.getMainHandItem()) >= 5, "all rounds went at once");
+        for (int i = 0; i < 25; i++) HammerFan.tick(p);
+        same(t, ScorchedGunsCompat.loadedAmmo(p.getMainHandItem()), 0, "rounds left");
+        near(t, p.getYRot(), yaw, "the player's view");
+        t.runAfterDelay(10, () -> {
+            t.assertTrue(z.getHealth() < 500, "no round hit");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void fireMissionLandsAfterASecond(GameTestHelper t) {
+        open(t);
+        FakePlayer p = player(t, ItemStack.EMPTY);
+        Zombie z = t.spawn(EntityType.ZOMBIE, 5, 2, 2);
+        z.setNoAi(true);
+        z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        z.setHealth(100);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(0, 1, 0));
+        use(t, p, key("demolition", "fire_mission"));
+        t.runAfterDelay(15, () -> near(t, z.getHealth(), 100, "health before it lands"));
+        t.runAfterDelay(25, () -> {
+            float lost = 100 - z.getHealth();
+            t.assertTrue(lost > 15 && lost <= 20, "lost " + lost);
+            t.succeed();
+        });
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)

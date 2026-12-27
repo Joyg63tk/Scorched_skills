@@ -10,7 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Marks;
 import net.scorchedskills.event.Movement;
+import net.scorchedskills.event.Strikes;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -101,8 +103,11 @@ public final class ActiveSkills {
         if (e.target().equals("hotbar")) return true;
         return e.condition().test(keywords) && switch (e.type()) {
             case LOAD_AMMO -> ScorchedGunsCompat.hasRoom(held);
-            case MARK -> Marks.lookedAt(player, e.radius()) != null;
-            case LAUNCH -> Movement.isFree(player);
+            case MARK -> Marks.lookedAt(player, e.range()) != null;
+            case LAUNCH, CHARGE -> Movement.isFree(player);
+            case BLINK -> Movement.isFree(player) && Movement.blinkSpot(player, e.range()) != null;
+            case FAN -> HammerFan.canStart(player, e.range());
+            case STRIKE -> Strikes.aimedAt(player, e.range()) != null;
             default -> true;
         };
     }

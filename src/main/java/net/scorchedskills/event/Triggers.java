@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.EffectType;
@@ -111,6 +112,10 @@ public final class Triggers {
                 case EXTEND_STATUS -> extend(player, e);
                 case MARK -> Marks.mark(player, e, a.rank());
                 case LAUNCH -> Movement.launch(player, e, a.rank());
+                case CHARGE -> Movement.charge(player, e, a.rank());
+                case BLINK -> Movement.blink(player, e);
+                case FAN -> HammerFan.start(player, e);
+                case STRIKE -> Strikes.call(player, e, a.rank());
                 case FRAGMENT -> { if (target != null) fragment(player, target, e, damage); }
                 default -> {}
             }
@@ -218,9 +223,14 @@ public final class Triggers {
             level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 10, e.radius() / 3, 0.5, e.radius() / 3, 0);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 0.8f);
         }
-        for (LivingEntity victim : enemiesNear(player, at, e.radius(), null)) {
-            secondaryHit(player, victim, (float) (e.value() * rank), true);
-            victim.knockback(1.5, player.getX() - victim.getX(), player.getZ() - victim.getZ());
+        hitAround(player, at, e.radius(), (float) (e.value() * rank), 1.5);
+    }
+
+    /** Explosion damage to every enemy around a point, which also throws them away from it. */
+    static void hitAround(Player player, Vec3 at, double radius, float damage, double knockback) {
+        for (LivingEntity victim : enemiesNear(player, at, radius, null)) {
+            secondaryHit(player, victim, damage, true);
+            victim.knockback(knockback, at.x - victim.getX(), at.z - victim.getZ());
         }
     }
 

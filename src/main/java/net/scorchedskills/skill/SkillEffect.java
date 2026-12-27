@@ -5,8 +5,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * One effect of a skill node. Parsed from JSON, evaluated on the server.
@@ -14,16 +16,17 @@ import java.util.Locale;
  * @param trigger   when an action effect happens; null for passive effects
  * @param target    who an action effect lands on: "target", "self", "nearby" (enemies within radius of
  *                  the player) or "hotbar" (load_ammo: another gun in the hotbar)
- * @param mode      the fire mode a fire_mode effect gives
- * @param status    the status a grant_status effect gives
+ * @param mode      the fire mode a fire_mode effect gives, or the way a launch goes: "look" or "move"
+ * @param status    the status a grant_status effect gives, an extend_status effect extends or an arcana_shield effect needs
  * @param until     when that status ends early: "" (only its duration), "reload" or "shot"
  * @param maxStacks how many times that status can stack
- * @param radius    reach of nearby, explode, ricochet, fragment, blast and arcana_drain
+ * @param radius    reach of nearby, explode, ricochet, fragment, blast, charge, strike and arcana_drain
  * @param count     how many enemies fragment can hit
  * @param perStack  numeric effects are multiplied by the stacks of this status (empty: not)
  * @param effects   mob effects a vulnerability effect counts, or an extend_status effect extends
  * @param lift      upward speed of a launch
  * @param arcana    what a marked enemy's death pays
+ * @param range     how far from the player a mark, charge, blink, fan or strike reaches
  */
 public record SkillEffect(
         EffectType type,
@@ -48,8 +51,11 @@ public record SkillEffect(
         String perStack,
         List<String> effects,
         double lift,
-        double arcana
+        double arcana,
+        double range
 ) {
+    private static final Set<EffectType> ONLY_ON_USE = EnumSet.of(EffectType.MARK, EffectType.LAUNCH, EffectType.CHARGE,
+            EffectType.BLINK, EffectType.FAN, EffectType.STRIKE);
     private static final List<String> TARGETS = List.of("target", "self", "nearby", "hotbar");
 
     /** Whether apply_effect and ignite land on the player. */
@@ -72,7 +78,7 @@ public record SkillEffect(
         Trigger trigger = switch (type) {
             case APPLY_EFFECT, IGNITE, GRANT_STATUS, EXPLODE, RICOCHET, FRAGMENT -> Trigger.ON_HIT;
             case LOAD_AMMO, EXTEND_STATUS -> Trigger.ON_KILL;
-            case BLAST, MARK, LAUNCH -> Trigger.ON_USE;
+            case BLAST, MARK, LAUNCH, CHARGE, BLINK, FAN, STRIKE -> Trigger.ON_USE;
             default -> null;
         };
         if (obj.has("trigger")) {
@@ -82,7 +88,7 @@ public record SkillEffect(
         if ((type == EffectType.EXPLODE || type == EffectType.RICOCHET || type == EffectType.FRAGMENT) && trigger != Trigger.ON_HIT) {
             throw new IllegalArgumentException(type + " only works on_hit");
         }
-        if ((type == EffectType.MARK || type == EffectType.LAUNCH) && trigger != Trigger.ON_USE) {
+        if (ONLY_ON_USE.contains(type) && trigger != Trigger.ON_USE) {
             throw new IllegalArgumentException(type + " only works on_use");
         }
         // Nothing is left to hit after a kill, a reload or a swap, so those default to the player.
@@ -104,10 +110,18 @@ public record SkillEffect(
             case RICOCHET -> 16.0;
             case FRAGMENT, BLAST -> 6.0;
             case ARCANA_DRAIN -> 12.0;
-            case MARK -> 64.0;
+            case CHARGE -> 2.0;
+            case STRIKE -> 4.0;
             default -> 3.0;
         };
-        String mode = GsonHelper.getAsString(obj, "mode", "automatic").toLowerCase(Locale.ROOT);
+        double defaultRange = switch (type) {
+            case MARK -> 64.0;
+            case STRIKE -> 40.0;
+            case FAN -> 20.0;
+            case CHARGE -> 8.0;
+            default -> 10.0;
+        };
+        String mode = GsonHelper.getAsString(obj, "mode", type == EffectType.LAUNCH ? "look" : "automatic").toLowerCase(Locale.ROOT);
         String until = GsonHelper.getAsString(obj, "until", "").toLowerCase(Locale.ROOT);
         if (!List.of("", "reload", "shot").contains(until)) throw new IllegalArgumentException("\"until\" must be reload or shot");
         List<String> effects = Condition.strings(obj.get("effects"));
@@ -136,7 +150,8 @@ public record SkillEffect(
                 GsonHelper.getAsString(obj, "per_stack", "").toLowerCase(Locale.ROOT),
                 effects,
                 GsonHelper.getAsDouble(obj, "lift", 0.0),
-                GsonHelper.getAsDouble(obj, "arcana", 0.0)
+                GsonHelper.getAsDouble(obj, "arcana", 0.0),
+                GsonHelper.getAsDouble(obj, "range", defaultRange)
         );
         if ((type == EffectType.APPLY_EFFECT || type == EffectType.ATTRIBUTE) && id == null) {
             throw new IllegalArgumentException(type + " needs an \"" + (type == EffectType.ATTRIBUTE ? "attribute" : "effect") + "\"");
@@ -153,7 +168,10 @@ public record SkillEffect(
         if (type == EffectType.FIRE_MODE && !mode.equals("automatic")) {
             throw new IllegalArgumentException("fire_mode only supports \"mode\": \"automatic\"");
         }
-        if ((type == EffectType.GRANT_STATUS || type == EffectType.EXTEND_STATUS) && effect.status.isEmpty()) {
+        if (type == EffectType.LAUNCH && !mode.equals("look") && !mode.equals("move")) {
+            throw new IllegalArgumentException("launch supports \"mode\": \"look\" or \"move\"");
+        }
+        if ((type == EffectType.GRANT_STATUS || type == EffectType.EXTEND_STATUS || type == EffectType.ARCANA_SHIELD) && effect.status.isEmpty()) {
             throw new IllegalArgumentException(type + " needs a \"status\"");
         }
         return effect;

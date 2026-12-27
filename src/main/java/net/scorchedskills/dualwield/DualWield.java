@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.EffectType;
@@ -73,6 +74,7 @@ public final class DualWield {
 
     /** The cooldown tracker for the shot being fired. */
     public static ShootTracker trackerFor(Player player, ShootTracker mainHand) {
+        if (HammerFan.isFiring()) return new ShootTracker();
         return firingOffHand ? OFF_HAND_TRACKERS.computeIfAbsent(player, p -> new ShootTracker()) : mainHand;
     }
 

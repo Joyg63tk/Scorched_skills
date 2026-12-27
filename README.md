@@ -229,13 +229,19 @@ replace any specialization. Example node:
 | `blast` | `value`, `radius` (default 6) | damages every enemy within `radius` of you by `value` per rank and throws them back (a trigger effect, default `on_use`). |
 | `arcana_drain` | `value`, `radius` (default 12) | when a mob or player dies within `radius` of you, gain Arcana equal to `value` per rank times its max health. |
 | `extend_status` | `status`, `duration` (ticks), `effects` | a status you have lasts that much longer, and so do these mob effects on you, up to the full duration of a fresh one (a trigger effect, default `on_kill`). |
-| `mark` | `value`, `duration` (ticks), `arcana`, `radius` (default 64) | the enemy you look at glows, takes `value` more damage per rank from every source, and pays you `arcana` when it dies (`on_use` only). |
-| `launch` | `value`, `lift` (blocks per tick) | throws you forward and up without fall damage (`on_use` only). |
+| `mark` | `value`, `duration` (ticks), `arcana`, `range` (default 64) | the enemy you look at glows, takes `value` more damage per rank from every source, and pays you `arcana` when it dies (`on_use` only). |
+| `launch` | `value`, `lift` (blocks per tick), `mode` | throws you up and forward (`"look"`, the default) or the way you walk (`"move"`), without fall damage (`on_use` only). |
+| `charge` | `value`, `range` (default 8), `radius` (default 2) | you charge `range` blocks ahead; enemies within `radius` on the way take `value` damage per rank and are thrown aside (`on_use` only). |
+| `blink` | `range` (default 10) | moves you up to `range` blocks to where you look, never into or through blocks (`on_use` only). |
+| `arcana_shield` | `value`, `status` | while you have the status, damage costs `value` Arcana per point instead of health. |
+| `free_ammo` | none | shots use up no round. Tests only the gun, its ammo and your statuses, not `grant_keywords`. Never covers arrows. |
+| `fan` | `duration` (ticks), `range` (default 20) | fires every round in the held gun within `duration`, each at an enemy in view (`on_use` only, no beam guns). |
+| `strike` | `value`, `duration` (ticks), `range` (default 40), `radius` (default 4) | after `duration`, an explosion where you aim deals `value` damage per rank to enemies within `radius`; breaks no blocks (`on_use` only). |
 
 ### Triggers
 
 `apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet`, `fragment`, `blast`,
-`extend_status`, `mark` and `launch` happen when their trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
+`extend_status`, `mark`, `launch`, `charge`, `blink`, `fan` and `strike` happen when their trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
 talents.
 
 | `trigger` | When | Keywords tested |
@@ -244,7 +250,7 @@ talents.
 | `on_kill` (default for `load_ammo`, `extend_status`) | a gun hit kills | the killing hit's |
 | `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
 | `on_swap` | you switch from one gun straight to another | the new gun's, plus `from:<type>` for the old one |
-| `on_use` (default for `blast`, `mark`, `launch`) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
+| `on_use` (default for `blast`, `mark`, `launch`, `charge`, `blink`, `fan`, `strike`) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |
 
 `"target"` says who `apply_effect` and `ignite` land on: `"target"` (default on hit), `"self"` (default otherwise)
 or `"nearby"` (every enemy within `radius` of you). `load_ammo` with `"target": "hotbar"` loads another gun in

@@ -196,7 +196,7 @@
       "id": "wanted_poster", "icon": "minecraft:paper", "x": 3, "y": 1, "max_rank": 1, "cost": 1,
       "active": { "arcana": 35, "cooldown": 25 },
       "effects": [
-        { "type": "mark", "value": 0.2, "duration": 300, "arcana": 20, "radius": 64 }
+        { "type": "mark", "value": 0.2, "duration": 300, "arcana": 20, "range": 64 }
       ]
     },
     {
@@ -204,6 +204,22 @@
       "active": { "arcana": 25, "cooldown": 12 },
       "effects": [
         { "type": "launch", "value": 0.9, "lift": 1.1 }
+      ]
+    },
+    {
+      "id": "sand_in_the_eyes", "icon": "minecraft:sand", "x": 1, "y": 0, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 30, "cooldown": 15 },
+      "effects": [
+        { "type": "apply_effect", "trigger": "on_use", "target": "nearby", "effect": "minecraft:blindness", "duration": 60, "radius": 4 },
+        { "type": "apply_effect", "trigger": "on_use", "target": "nearby", "effect": "minecraft:slowness", "duration": 60, "amplifier": 1, "radius": 4 },
+        { "type": "launch", "mode": "move", "value": 0.9, "lift": 0.25 }
+      ]
+    },
+    {
+      "id": "fan_the_hammer", "icon": "minecraft:fire_charge", "x": 5, "y": 3, "max_rank": 1, "cost": 1,
+      "active": { "arcana": 60, "cooldown": 45 },
+      "effects": [
+        { "type": "fan", "duration": 20, "range": 20, "when_any": ["pistol", "magnum"] }
       ]
     }
   ]

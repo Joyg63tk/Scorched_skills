@@ -24,6 +24,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import top.ribs.scguns.network.message.C2SMessageShoot;
 import top.ribs.scguns.interfaces.IEnergyGun;
 import top.ribs.scguns.util.GunModifierHelper;
 import net.scorchedskills.enchant.EnchantBonuses;
@@ -226,6 +227,22 @@ public final class ScorchedGunsCompat {
             out.add("advantage:" + advantage.getPath());
             out.addAll(KeywordMappings.forAdvantage(advantage.getPath()));
         }
+    }
+
+    /** Whether the loaded ammo flies as arrows that can be picked up again. */
+    public static boolean shootsArrows(ItemStack stack) {
+        return stack.getItem() instanceof GunItem item && Gun.getLoadedProjectile(stack, item.getModifiedGun(stack)).firesArrows();
+    }
+
+    public static boolean shootsBeam(ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item)) return false;
+        FireMode mode = item.getModifiedGun(stack).getGeneral().getFireMode();
+        return mode == FireMode.BEAM || mode == FireMode.SEMI_BEAM;
+    }
+
+    /** Fires the gun in the main hand once in this direction, as if the player had pulled the trigger. */
+    public static void shoot(ServerPlayer player, float yaw, float pitch) {
+        ServerPlayHandler.handleShoot(new C2SMessageShoot(yaw, pitch), player);
     }
 
     /** Scorched Guns' count of rounds loaded in a gun. */

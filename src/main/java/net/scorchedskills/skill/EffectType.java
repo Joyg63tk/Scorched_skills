@@ -54,10 +54,25 @@ public enum EffectType {
     ARCANA_DRAIN,
     /** On its trigger (default on_kill), the status "status" lasts "duration" ticks longer, and so do the mob effects in "effects" on the player. Never longer than a fresh one. */
     EXTEND_STATUS,
-    /** On use: the enemy the player looks at, within "radius", glows for "duration" ticks, takes "value" more damage from all sources and pays "arcana" when it dies. */
+    /** On use: the enemy the player looks at, within "range", glows for "duration" ticks, takes "value" more damage from all sources and pays "arcana" when it dies. */
     MARK,
-    /** On use: throws the player forward with speed "value" and up with speed "lift", in blocks per tick. The landing does not hurt. */
-    LAUNCH;
+    /**
+     * On use: throws the player with speed "value" and up with speed "lift", in blocks per tick. The landing does not hurt.
+     * "mode" is "look" (forward) or "move" (the way they are walking, or back if they stand still).
+     */
+    LAUNCH,
+    /** On use: the player charges "range" blocks ahead. Enemies within "radius" of them on the way take "value" damage and are thrown aside. */
+    CHARGE,
+    /** On use: moves the player up to "range" blocks to where they look, never into or through blocks. */
+    BLINK,
+    /** While the status "status" lasts, damage costs the player "value" Arcana per point instead of health, as long as they have any. */
+    ARCANA_SHIELD,
+    /** Shots use up no round. Tests the gun, its ammo and the player's statuses, not keywords from other talents. */
+    FREE_AMMO,
+    /** On use: fires every round in the held gun within "duration" ticks, each at an enemy in view within "range". */
+    FAN,
+    /** On use: after "duration" ticks, an explosion where the player aims, up to "range" blocks away, deals "value" damage to enemies within "radius". Breaks no blocks. */
+    STRIKE;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));
