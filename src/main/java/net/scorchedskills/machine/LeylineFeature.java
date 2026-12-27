@@ -2,7 +2,6 @@ package net.scorchedskills.machine;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -16,19 +15,21 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
-/** Lays a winding leyline in the ground, both ways from its middle. On ice, crystallized Arcana grows around it. */
+/** Lays a winding leyline in the ground, both ways from its middle. A geode of crystallized Arcana opens around it. */
 public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     /** Steps each way. Features may only reach one chunk past their own. */
-    private static final int MIN_REACH = 7, MAX_REACH = 14;
+    private static final int MIN_REACH = 7, MAX_REACH = 13;
     private static final float BEND = 0.45f;
     private static final int MIN_BLOCKS = 6;
-    /** How far the crystals grow around a leyline. Together with MAX_REACH at most 16. */
-    private static final int CRUST = 2;
-    /** How deep under snow ice still counts. */
-    private static final int ICE_DEPTH = 3;
+    /** How far the geode reaches from the line. Together with MAX_REACH at most 16. */
+    private static final int GEODE = 3;
+    /** Its floor, slope and rim end at these distances, squared. */
+    private static final int INNER = 2, MIDDLE = 5, OUTER = 10;
 
     public LeylineFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -46,54 +47,89 @@ public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
         follow(level, random, middle, angle, line);
         follow(level, random, middle, angle + Mth.PI, line);
         if (line.size() < MIN_BLOCKS) return false;
-        Set<BlockPos> crystals = crust(level, random, line);
-        for (BlockPos pos : line) {
-            // Whatever grows on it goes, top half first.
-            for (int up = 2; up >= 1; up--) {
-                if (!level.getBlockState(pos.above(up)).isAir()) level.setBlock(pos.above(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
-            level.setBlock(pos, MachineContent.LEYLINE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-        }
-        for (BlockPos pos : crystals) level.setBlock(pos, MachineContent.CRYSTALLIZED_ARCANA.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        // Planned as a whole first, because the ground is looked at before anything changes.
+        geode(level, random, line).forEach((pos, state) -> level.setBlock(pos, state, Block.UPDATE_CLIENTS));
         return true;
     }
 
-    /** Where crystals go: all around each block of the line that lies on ice, thinning out, with a few standing up. */
-    private static Set<BlockPos> crust(WorldGenLevel level, RandomSource random, Set<BlockPos> line) {
-        Set<BlockPos> crystals = new LinkedHashSet<>();
+    /** An open geode with the line on its floor, one block below the ground. */
+    private static Map<BlockPos, BlockState> geode(WorldGenLevel level, RandomSource random, Set<BlockPos> line) {
+        // Each column goes by the closest block of the line.
+        Map<BlockPos, BlockPos> closest = new LinkedHashMap<>();
         for (BlockPos pos : line) {
-            if (!onIce(level, pos)) continue;
-            // The sides and underside, which show on a slope.
-            for (Direction d : Direction.values()) {
-                if (d != Direction.UP && isIceOrSnow(level.getBlockState(pos.relative(d)))) crystals.add(pos.relative(d));
-            }
-            for (int dx = -CRUST; dx <= CRUST; dx++) {
-                for (int dz = -CRUST; dz <= CRUST; dz++) {
-                    boolean outer = Math.max(Math.abs(dx), Math.abs(dz)) == CRUST;
-                    if (outer && random.nextInt(3) != 0) continue;
-                    BlockPos top = ground(level, pos.getX() + dx, pos.getZ() + dz);
-                    if (top == null || line.contains(top) || Math.abs(top.getY() - pos.getY()) > Leylines.MAX_STEP || !isIceOrSnow(level.getBlockState(top))) continue;
-                    if (!crystals.add(top)) continue;
-                    int height = random.nextInt(6) == 0 ? 1 + random.nextInt(2) : 0;
-                    for (int up = 1; up <= height && level.getBlockState(top.above(up)).canBeReplaced(); up++) crystals.add(top.above(up));
+            for (int dx = -GEODE; dx <= GEODE; dx++) {
+                for (int dz = -GEODE; dz <= GEODE; dz++) {
+                    if (dx * dx + dz * dz > OUTER) continue;
+                    BlockPos column = new BlockPos(pos.getX() + dx, 0, pos.getZ() + dz);
+                    closest.merge(column, pos, (old, now) -> distance(column, now) < distance(column, old) ? now : old);
                 }
             }
         }
-        crystals.removeAll(line);
-        return crystals;
+        Map<BlockPos, BlockState> plan = new LinkedHashMap<>();
+        closest.forEach((column, pos) -> column(level, random, column, pos, plan));
+        return plan;
     }
 
-    private static boolean onIce(WorldGenLevel level, BlockPos pos) {
-        for (int down = 0; down <= ICE_DEPTH; down++) {
-            BlockState state = level.getBlockState(pos.below(down));
-            if (state.is(BlockTags.ICE)) return true;
-            if (!state.is(BlockTags.SNOW)) return false;
+    private static void column(WorldGenLevel level, RandomSource random, BlockPos column, BlockPos pos, Map<BlockPos, BlockState> plan) {
+        int away = distance(column, pos), surface = pos.getY();
+        BlockPos ground = ground(level, column.getX(), column.getZ());
+        if (ground == null) {
+            // Water may be next to it: a wall keeps it out.
+            for (int y = surface - 2; y <= surface; y++) {
+                if (!level.getFluidState(column.atY(y)).isEmpty()) plan.put(column.atY(y), crystal(random));
+            }
+            return;
         }
-        return false;
+        int height = ground.getY();
+        if (height > surface + Leylines.MAX_STEP) return;
+        boolean cliff = height < surface - Leylines.MAX_STEP;
+        boolean outer = away > MIDDLE;
+        if (outer && (cliff || random.nextInt(6) == 0)) return;
+        int top = away <= INNER ? surface - 1 : surface;
+        // The rim rises here and there, and lines the ground where that is higher.
+        if (outer) top = Math.max(height, random.nextInt(3) == 0 ? surface + 1 : surface);
+        int bottom = cliff ? surface - 3 : Math.min(surface - 3, height);
+        for (int y = top; y >= bottom; y--) {
+            BlockState state;
+            if (away == 0 && y == top) state = MachineContent.LEYLINE.get().defaultBlockState();
+            else if (outer && y >= surface) state = rim(random);
+            else if (y >= surface - 1 || away == 0 && y == surface - 2) state = crystal(random);
+            else state = (y == surface - 2 ? Blocks.CALCITE : Blocks.SMOOTH_BASALT).defaultBlockState();
+            put(level, plan, column.atY(y), state);
+        }
+        // Whatever stood on it goes, top half first.
+        for (int y = Math.max(top, height) + 2; y > top; y--) {
+            BlockState there = level.getBlockState(column.atY(y));
+            if (!there.isAir() && !there.is(BlockTags.LOGS) && !there.is(BlockTags.LEAVES)) plan.put(column.atY(y), Blocks.AIR.defaultBlockState());
+        }
+        if (away > 0 && random.nextInt(5) == 0 && plan.containsKey(column.atY(top))) {
+            Block bud = random.nextInt(3) == 0 ? Blocks.MEDIUM_AMETHYST_BUD : random.nextBoolean() ? Blocks.LARGE_AMETHYST_BUD : Blocks.AMETHYST_CLUSTER;
+            if (level.getBlockState(column.atY(top + 1)).isAir() || plan.containsKey(column.atY(top + 1))) plan.put(column.atY(top + 1), bud.defaultBlockState());
+        }
     }
 
-    private static boolean isIceOrSnow(BlockState state) {
-        return state.is(BlockTags.ICE) || state.is(BlockTags.SNOW) && !state.canBeReplaced();
+    /** Leaves alone what is not natural ground, such as buildings. */
+    private static void put(WorldGenLevel level, Map<BlockPos, BlockState> plan, BlockPos pos, BlockState state) {
+        BlockState there = level.getBlockState(pos);
+        if (!there.blocksMotion() || there.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES) || there.is(BlockTags.ICE)) plan.put(pos, state);
+    }
+
+    private static BlockState crystal(RandomSource random) {
+        return random.nextInt(4) == 0 ? Blocks.AMETHYST_BLOCK.defaultBlockState() : MachineContent.CRYSTALLIZED_ARCANA.get().defaultBlockState();
+    }
+
+    private static BlockState rim(RandomSource random) {
+        return switch (random.nextInt(4)) {
+            case 0 -> Blocks.CALCITE.defaultBlockState();
+            case 1 -> Blocks.SMOOTH_BASALT.defaultBlockState();
+            default -> crystal(random);
+        };
+    }
+
+    /** Horizontal distance, squared. */
+    private static int distance(BlockPos a, BlockPos b) {
+        int dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
+        return dx * dx + dz * dz;
     }
 
     private static void follow(WorldGenLevel level, RandomSource random, BlockPos from, float angle, Set<BlockPos> line) {

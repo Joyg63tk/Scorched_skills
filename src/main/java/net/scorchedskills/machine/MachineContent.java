@@ -48,7 +48,7 @@ public final class MachineContent {
     public static final DeferredBlock<LeylineBlock> LEYLINE = BLOCKS.register("arcane_leyline",
             () -> new LeylineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3f, 6f).sound(SoundType.AMETHYST)
                     .noLootTable().lightLevel(s -> s.getValue(LeylineBlock.CHARGED) ? 11 : 0)));
-    /** Grows around leylines on ice. */
+    /** What the geodes around leylines are made of. */
     public static final DeferredBlock<Block> CRYSTALLIZED_ARCANA = BLOCKS.registerSimpleBlock("crystallized_arcana", BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PURPLE).strength(1.5f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 5));
     public static final DeferredBlock<Block> EXTRACTOR = BLOCKS.register("arcana_extractor",

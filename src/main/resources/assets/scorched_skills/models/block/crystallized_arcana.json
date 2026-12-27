@@ -45,8 +45,8 @@
         }
       },
       "neoforge_data": {
-        "block_light": 10,
-        "sky_light": 10
+        "block_light": 7,
+        "sky_light": 0
       }
     },
     {

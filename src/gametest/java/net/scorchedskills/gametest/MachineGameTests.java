@@ -192,51 +192,46 @@ public final class MachineGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void leylinesLieInTheGround(GameTestHelper t) {
+    public static void leylinesLieInGeodes(GameTestHelper t) {
         var registries = t.getLevel().registryAccess();
         t.assertTrue(registries.registryOrThrow(Registries.PLACED_FEATURE).containsKey(ScorchedSkills.id("arcane_leyline")), "no placed feature");
         // The floor reaches over the tests around this one, so it goes above them.
-        int y = HIGH + 30;
-        BlockPos floor = new BlockPos(-16, y, -16);
-        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) t.setBlock(p, Blocks.GRASS_BLOCK);
-        boolean placed = MachineContent.LEYLINE_FEATURE.get().place(NoneFeatureConfiguration.INSTANCE, t.getLevel(),
-                t.getLevel().getChunkSource().getGenerator(), t.getLevel().getRandom(), t.absolutePos(new BlockPos(3, y + 1, 3)));
-        t.assertTrue(placed, "nothing was placed");
-        int blocks = 0;
-        BlockPos any = null;
-        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) {
-            t.assertFalse(t.getBlockState(p).is(MachineContent.CRYSTALLIZED_ARCANA.get()), "crystals without ice");
-            if (!t.getBlockState(p).is(MachineContent.LEYLINE.get())) continue;
-            blocks++;
-            any = p.immutable();
-        }
-        t.assertTrue(blocks >= 12 && blocks <= 29, "blocks in the leyline: " + blocks);
-        same(t, Leylines.left(t.getLevel(), t.absolutePos(any)), blocks * 2000, "mB in the leyline, all of it connected");
-        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) t.setBlock(p, Blocks.AIR);
+        placeLeyline(t, HIGH + 30, Blocks.GRASS_BLOCK);
+        placeLeyline(t, HIGH + 50, Blocks.PACKED_ICE);
         t.succeed();
     }
 
-    @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void crystalsGrowAroundLeylinesOnIce(GameTestHelper t) {
-        int y = HIGH + 40;
-        BlockPos floor = new BlockPos(-16, y, -16);
-        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) t.setBlock(p, Blocks.PACKED_ICE);
+    private static void placeLeyline(GameTestHelper t, int y, Block ground) {
+        BlockPos floor = new BlockPos(-18, y, -18), end = floor.offset(42, 0, 42);
+        for (BlockPos p : BlockPos.betweenClosed(floor, end)) t.setBlock(p, ground);
         boolean placed = MachineContent.LEYLINE_FEATURE.get().place(NoneFeatureConfiguration.INSTANCE, t.getLevel(),
                 t.getLevel().getChunkSource().getGenerator(), t.getLevel().getRandom(), t.absolutePos(new BlockPos(3, y + 1, 3)));
         t.assertTrue(placed, "nothing was placed");
-        int blocks = 0;
-        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) {
-            if (!t.getBlockState(p).is(MachineContent.LEYLINE.get())) continue;
-            blocks++;
-            t.assertTrue(t.getBlockState(p.above()).isAir(), "something lies on the leyline");
-            for (BlockPos next : BlockPos.betweenClosed(p.offset(-1, 0, -1), p.offset(1, 0, 1))) {
-                BlockState state = t.getBlockState(next);
-                t.assertTrue(state.is(MachineContent.LEYLINE.get()) || state.is(MachineContent.CRYSTALLIZED_ARCANA.get()), "next to the leyline: " + state);
+        List<Block> shell = List.of(MachineContent.LEYLINE.get(), MachineContent.CRYSTALLIZED_ARCANA.get(), Blocks.AMETHYST_BLOCK);
+        int blocks = 0, crystals = 0, clusters = 0;
+        BlockPos any = null;
+        for (BlockPos p : BlockPos.betweenClosed(floor.below(4), end.above(4))) {
+            BlockState state = t.getBlockState(p);
+            if (state.is(MachineContent.CRYSTALLIZED_ARCANA.get())) crystals++;
+            if (state.is(Blocks.AMETHYST_CLUSTER) || state.is(Blocks.LARGE_AMETHYST_BUD) || state.is(Blocks.MEDIUM_AMETHYST_BUD)) {
+                clusters++;
+                t.assertTrue(state.canSurvive(t.getLevel(), t.absolutePos(p)), "amethyst grows on nothing");
             }
+            if (!state.is(MachineContent.LEYLINE.get())) continue;
+            blocks++;
+            any = p.immutable();
+            same(t, p.getY(), y - 1, "height of the leyline");
+            t.assertTrue(t.getBlockState(p.above()).isAir() && t.getBlockState(p.above(2)).isAir(), "something lies on the leyline");
+            for (BlockPos next : BlockPos.betweenClosed(p.offset(-1, 0, -1), p.offset(1, 0, 1))) {
+                t.assertTrue(shell.contains(t.getBlockState(next).getBlock()), "next to the leyline: " + t.getBlockState(next));
+            }
+            t.assertTrue(shell.contains(t.getBlockState(p.below()).getBlock()), "under the leyline: " + t.getBlockState(p.below()));
         }
-        t.assertTrue(blocks >= 12, "blocks in the leyline: " + blocks);
-        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 2, 38))) t.setBlock(p, Blocks.AIR);
-        t.succeed();
+        t.assertTrue(blocks >= 12 && blocks <= 27, "blocks in the leyline: " + blocks);
+        t.assertTrue(crystals > blocks * 3, "crystals: " + crystals);
+        t.assertTrue(clusters > 5, "amethyst clusters and buds: " + clusters);
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(any)), blocks * 2000, "mB in the leyline, all of it connected");
+        for (BlockPos p : BlockPos.betweenClosed(floor.below(4), end.above(4))) if (!t.getBlockState(p).isAir()) t.setBlock(p, Blocks.AIR);
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)

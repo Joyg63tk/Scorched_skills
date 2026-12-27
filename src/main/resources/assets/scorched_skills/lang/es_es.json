@@ -515,7 +515,7 @@
   "block.scorched_skills.arcane_leyline": "Línea Ley Arcana",
   "block.scorched_skills.arcane_leyline.desc": "Guarda Arcana que solo un Extractor de Arcana con energía puede sacar. Romperla no da nada.",
   "block.scorched_skills.crystallized_arcana": "Arcana cristalizada",
-  "block.scorched_skills.crystallized_arcana.desc": "Crece donde una línea ley atraviesa el hielo",
+  "block.scorched_skills.crystallized_arcana.desc": "Forma las geodas que rodean las líneas ley",
   "effect.scorched_skills.frenzy": "Frenesí Ley",
   "message.scorched_skills.collector_holds": "Arcana líquida: %s / %s mB",
   "gui.scorched_skills.dyno_stopped": "Sin Arcana viva, o detenida por redstone",
