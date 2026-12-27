@@ -154,7 +154,8 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     private void upgradesChanged() {
         tank.setCapacity(TANK_BUCKETS * (1 + count(CoreUpgrade.CAPACITY)) * FluidType.BUCKET_VOLUME);
         if (level != null && !level.isClientSide) {
-            health = Math.min(health(), maxHealth());
+            // An unused core stays full, whatever its upgrades.
+            if (health >= 0) health = Math.min(health, maxHealth());
             if (count(CoreUpgrade.LINK) == 0) {
                 linkedPlayer = null;
                 link = null;

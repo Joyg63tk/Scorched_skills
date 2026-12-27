@@ -1,5 +1,6 @@
 package net.scorchedskills.gametest;
 
+import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -32,6 +34,7 @@ import net.scorchedskills.core.SoulLinkItem;
 import net.scorchedskills.item.ModItems;
 
 import java.util.List;
+import java.util.UUID;
 
 /** The Soul Core by itself. VehicleGameTests has the parts that need a vehicle. */
 @GameTestHolder(ScorchedSkills.MODID)
@@ -61,6 +64,13 @@ public final class SoulCoreGameTests {
 
     private static void put(SoulCoreBlockEntity core, int slot, net.neoforged.neoforge.registries.DeferredItem<? extends Item> item) {
         core.items().setStackInSlot(slot, new ItemStack(item.get()));
+    }
+
+    /** A player in the level who can be sent anything. */
+    private static ServerPlayer player(GameTestHelper t) {
+        FakePlayer p = new FakePlayer(t.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
+        t.getLevel().addNewPlayer(p);
+        return p;
     }
 
     private static void fill(SoulCoreBlockEntity core, int mb) {
@@ -129,6 +139,7 @@ public final class SoulCoreGameTests {
         put(core, UPGRADE + 1, SoulCoreContent.ARMOR_UPGRADE);
         put(core, UPGRADE + 2, SoulCoreContent.CAPACITY_UPGRADE);
         near(t, core.maxHealth(), 200, "health with two Armor Upgrades");
+        near(t, core.health(), 200, "an unused core is full");
         near(t, core.armor(), 2, "armor with two Armor Upgrades");
         same(t, core.tank().getCapacity(), 8000, "tank with a Capacity Upgrade");
         fill(core, 8000);
@@ -164,7 +175,7 @@ public final class SoulCoreGameTests {
         core.damage(500);
         same(t, core.status(), Status.DISABLED, "at no health");
         near(t, core.draw(10, false), 0, "power from a disabled core");
-        ServerPlayer p = t.makeMockServerPlayerInLevel();
+        ServerPlayer p = player(t);
         p.setItemInHand(InteractionHand.MAIN_HAND, gems(3));
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(t.absolutePos(AT)), Direction.UP, t.absolutePos(AT), false);
         t.getBlockState(AT).useItemOn(p.getMainHandItem(), t.getLevel(), p, InteractionHand.MAIN_HAND, hit);
@@ -229,7 +240,7 @@ public final class SoulCoreGameTests {
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void soulLinkFeedsTheCore(GameTestHelper t) {
         SoulCoreBlockEntity core = core(t);
-        ServerPlayer p = t.makeMockServerPlayerInLevel();
+        ServerPlayer p = player(t);
         p.setPos(t.absoluteVec(new Vec3(3, 2, 3)));
         ItemStack link = new ItemStack(SoulCoreContent.SOUL_LINK.get());
         p.setItemInHand(InteractionHand.MAIN_HAND, link);

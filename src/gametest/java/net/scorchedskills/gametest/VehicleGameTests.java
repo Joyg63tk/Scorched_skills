@@ -14,6 +14,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,6 +35,7 @@ import top.ribs.scguns.common.ProjectileManager;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
 import top.ribs.scguns.item.GunItem;
 
+import java.util.Random;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -50,11 +52,25 @@ import static net.scorchedskills.gametest.SoulCoreGameTests.same;
 public final class VehicleGameTests {
     private static final String TEMPLATE = "igloo/top";
     private static final String NS = "minecraft";
-    /** High above the test's structure: a floor, with the vehicle on it. */
-    private static final int FLOOR = 40;
-    private static final BlockPos CORE = new BlockPos(3, FLOOR + 2, 3);
+    /** Where this run's vehicles go, in chunks. The world is kept, with the vehicles of earlier runs in it. */
+    private static final int SITES_X = new Random().nextInt(-1000, 1000), SITES_Z = new Random().nextInt(-1000, 1000);
+    private static int sites;
 
-    private record Vehicle(SoulCoreBlockEntity core, UUID id, Vec3 center) {}
+    /** {@code floor} is the corner of the floor it stands on, for the test helper. */
+    private record Vehicle(SoulCoreBlockEntity core, UUID id, Vec3 center, BlockPos floor) {}
+
+    /**
+     * A corner for a floor in the air, a new one for each test. Tests run up to 15 million blocks from the center of
+     * the world, where Sable's physics is too imprecise and vehicles fall through the floor, so these are close to it.
+     */
+    private static BlockPos site(GameTestHelper t) {
+        BlockPos corner = new BlockPos(16 * SITES_X + 64 * sites++ + 4, -20, 16 * SITES_Z + 4);
+        ChunkPos chunk = new ChunkPos(corner);
+        // A chunk only ticks once the ones around it are there.
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) t.getLevel().getChunk(chunk.x + x, chunk.z + z);
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) t.getLevel().setChunkForced(chunk.x + x, chunk.z + z, true);
+        return corner.subtract(t.absolutePos(BlockPos.ZERO));
+    }
 
     private static void onVehicle(GameTestHelper t, Block hull, int fuel, Consumer<Vehicle> test) {
         if (!ModList.get().isLoaded("sable")) {
@@ -62,14 +78,23 @@ public final class VehicleGameTests {
             t.succeed();
             return;
         }
-        for (BlockPos p : BlockPos.betweenClosed(0, FLOOR, 0, 7, FLOOR, 7)) t.setBlock(p, Blocks.OBSIDIAN);
-        for (BlockPos p : BlockPos.betweenClosed(CORE.offset(-1, -1, -1), CORE.offset(1, 1, 1))) t.setBlock(p, hull);
-        t.setBlock(CORE, SoulCoreContent.SOUL_CORE.get());
-        SoulCoreBlockEntity core = t.getBlockEntity(CORE);
+        BlockPos floor = site(t);
+        // Sable puts away vehicles in chunks that do not tick yet.
+        t.startSequence()
+                .thenWaitUntil(() -> t.assertTrue(t.getLevel().isPositionEntityTicking(t.absolutePos(floor)), "the vehicle's chunk does not tick"))
+                .thenExecute(() -> build(t, floor, hull, fuel, test));
+    }
+
+    private static void build(GameTestHelper t, BlockPos floor, Block hull, int fuel, Consumer<Vehicle> test) {
+        BlockPos at = floor.offset(3, 2, 3);
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(7, 0, 7))) t.setBlock(p, Blocks.OBSIDIAN);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) t.setBlock(p, hull);
+        t.setBlock(at, SoulCoreContent.SOUL_CORE.get());
+        SoulCoreBlockEntity core = t.getBlockEntity(at);
         core.items().setStackInSlot(SoulCoreBlockEntity.FUEL, gems(fuel));
         core.items().setStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE, new ItemStack(SoulCoreContent.CAPACITY_UPGRADE.get()));
         UUID id = core.coreId();
-        BlockPos a = t.absolutePos(CORE.offset(-1, -1, -1)), b = t.absolutePos(CORE.offset(1, 1, 1));
+        BlockPos a = t.absolutePos(at.offset(-1, -1, -1)), b = t.absolutePos(at.offset(1, 1, 1));
         var server = t.getLevel().getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(t.getLevel()).withPermission(4),
                 "sable assemble area %d %d %d %d %d %d".formatted(a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ()));
@@ -78,7 +103,7 @@ public final class VehicleGameTests {
             t.assertTrue(moved != null, "the core is gone after assembly");
             UUID vehicle = Vehicles.at(t.getLevel(), moved.getBlockPos());
             t.assertTrue(vehicle != null, "the core is not on a vehicle");
-            test.accept(new Vehicle(moved, vehicle, Vehicles.toWorld(t.getLevel(), Vec3.atCenterOf(moved.getBlockPos()))));
+            test.accept(new Vehicle(moved, vehicle, Vehicles.toWorld(t.getLevel(), Vec3.atCenterOf(moved.getBlockPos())), floor));
         });
     }
 
@@ -177,7 +202,7 @@ public final class VehicleGameTests {
     public static void zombiesAttackAPoweredVehicle(GameTestHelper t) {
         // Wool is soft enough for a zombie's 3 damage.
         onVehicle(t, Blocks.WHITE_WOOL, 5, v -> {
-            Zombie zombie = t.spawn(EntityType.ZOMBIE, new BlockPos(6, FLOOR + 1, 3));
+            Zombie zombie = t.spawn(EntityType.ZOMBIE, v.floor().offset(6, 1, 3));
             zombie.setPersistenceRequired();
             zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
             t.succeedWhen(() -> {
