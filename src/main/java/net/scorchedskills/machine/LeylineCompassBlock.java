@@ -81,7 +81,7 @@ public class LeylineCompassBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new LeylineCompassBlockEntity(pos, state);
+        return MachineContent.compassEntity(pos, state);
     }
 
     @Nullable
@@ -93,6 +93,7 @@ public class LeylineCompassBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!MachineContent.readsByHand(player)) return InteractionResult.PASS;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof LeylineCompassBlockEntity compass) player.displayClientMessage(compass.report(), true);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -92,8 +92,7 @@ public class ExtractorBlock extends BaseEntityBlock implements ArcanaPort {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        // Whatever is in the hand should do its own thing, such as place a block.
-        if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) return InteractionResult.PASS;
+        if (!MachineContent.readsByHand(player)) return InteractionResult.PASS;
         Extractor.report(level, pos, player);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -91,8 +91,8 @@ public class LeylineCompassBlockEntity extends BlockEntity {
         return signals[side.ordinal()];
     }
 
-    /** What a player who uses it reads. */
-    Component report() {
+    /** How far away and how deep the leyline is, for a player to read. */
+    public Component report() {
         if (target == null) return Component.translatable("message.scorched_skills.compass.nothing");
         Vec3 from = position();
         int away = (int) Math.round(Math.hypot(target.getX() + 0.5 - from.x, target.getZ() + 0.5 - from.z));

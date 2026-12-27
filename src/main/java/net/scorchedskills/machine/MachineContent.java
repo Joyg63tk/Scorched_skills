@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -64,9 +65,9 @@ public final class MachineContent {
     public static final DeferredItem<BlockItem> LEYLINE_COMPASS_ITEM = item(LEYLINE_COMPASS);
 
     public static final Supplier<BlockEntityType<LeylineCompassBlockEntity>> LEYLINE_COMPASS_ENTITY = BLOCK_ENTITIES.register("leyline_compass",
-            () -> BlockEntityType.Builder.of(LeylineCompassBlockEntity::new, LEYLINE_COMPASS.get()).build(null));
+            () -> BlockEntityType.Builder.of(MachineContent::compassEntity, LEYLINE_COMPASS.get()).build(null));
     public static final Supplier<BlockEntityType<SoulCollectorBlockEntity>> SOUL_COLLECTOR_ENTITY = BLOCK_ENTITIES.register("soul_collector",
-            () -> BlockEntityType.Builder.of(SoulCollectorBlockEntity::new, SOUL_COLLECTOR.get()).build(null));
+            () -> BlockEntityType.Builder.of(MachineContent::collectorEntity, SOUL_COLLECTOR.get()).build(null));
     public static final Supplier<BlockEntityType<LeylineBlockEntity>> LEYLINE_ENTITY = BLOCK_ENTITIES.register("arcane_leyline",
             () -> BlockEntityType.Builder.of(LeylineBlockEntity::new, LEYLINE.get()).build(null));
     /** An ExtractorBlockEntity, or with Create a KineticExtractorBlockEntity. */
@@ -84,6 +85,22 @@ public final class MachineContent {
 
     private static BlockEntity extractorEntity(BlockPos pos, BlockState state) {
         return CREATE ? CreateContent.extractorEntity(pos, state) : new ExtractorBlockEntity(pos, state);
+    }
+
+    static SoulCollectorBlockEntity collectorEntity(BlockPos pos, BlockState state) {
+        return CREATE ? CreateContent.collectorEntity(pos, state) : new SoulCollectorBlockEntity(pos, state);
+    }
+
+    static LeylineCompassBlockEntity compassEntity(BlockPos pos, BlockState state) {
+        return CREATE ? CreateContent.compassEntity(pos, state) : new LeylineCompassBlockEntity(pos, state);
+    }
+
+    /**
+     * Whether using a machine should show what it is doing. With Create its goggles do that. Without it, only empty
+     * hands ask, so that items keep their own use, such as placing a block against the machine.
+     */
+    static boolean readsByHand(Player player) {
+        return !CREATE && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
     }
 
     public static BlockBehaviour.Properties machine() {

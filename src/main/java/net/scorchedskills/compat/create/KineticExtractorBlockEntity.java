@@ -45,16 +45,11 @@ public class KineticExtractorBlockEntity extends KineticBlockEntity implements E
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         if (super.addToGoggleTooltip(tooltip, isPlayerSneaking)) tooltip.add(Component.empty());
         boolean working = readout.status() == Extractor.Status.WORKING;
-        line(tooltip, readout.key(), working ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD);
-        line(tooltip, "tank", ChatFormatting.GRAY, readout.tank(), extractor.output().getTankCapacity(0));
-        line(tooltip, "leyline", ChatFormatting.GRAY, readout.leyline());
-        line(tooltip, "health", ChatFormatting.GRAY, readout.health(), SkillsConfig.EXTRACTOR_HEALTH.get().intValue());
-        return true;
-    }
-
-    /** Create indents its own lines like this. */
-    private static void line(List<Component> tooltip, String key, ChatFormatting color, Object... values) {
-        tooltip.add(Component.literal("    ").append(Component.translatable("gui.scorched_skills.extractor." + key, values).withStyle(color)));
+        return Goggles.show(tooltip, List.of(
+                Component.translatable("gui.scorched_skills.extractor." + readout.key()).withStyle(working ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD),
+                Component.translatable("gui.scorched_skills.extractor.tank", readout.tank(), extractor.output().getTankCapacity(0)).withStyle(ChatFormatting.GRAY),
+                Component.translatable("gui.scorched_skills.extractor.leyline", readout.leyline()).withStyle(ChatFormatting.GRAY),
+                Component.translatable("gui.scorched_skills.machine_health", readout.health(), SkillsConfig.EXTRACTOR_HEALTH.get().intValue()).withStyle(ChatFormatting.GRAY)));
     }
 
     @Override

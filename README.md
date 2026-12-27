@@ -126,15 +126,17 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 - **Arcane Leylines** run through geodes of **Crystallized Arcana** and amethyst in the Overworld. Most are underground and closed on all
   sides, and a very few lie open on the surface. Each block holds 2 buckets and never refills. Only a powered Arcana Extractor gets them
   out, and breaking one gives nothing. The crystal blocks drop themselves, for building.
-- **Leyline Compass.** A block with a needle that points to the nearest full leyline, also on a moving vehicle. Using it tells how far away
-  and how deep that is. The sides toward it give a redstone signal, up to 15 for the one that faces it. It knows the land that was
-  generated so far, and forgets a leyline as soon as anything is drawn from it. Its recipe needs Crystallized Arcana.
+- **Leyline Compass.** A block with a needle that points to the nearest full leyline, also on a moving vehicle. The sides
+  toward it give a redstone signal, up to 15 for the one that faces it. It knows the land that was generated so far,
+  and forgets a leyline as soon as anything is drawn from it. Its recipe needs Crystallized Arcana.
 - **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
   from the whole leyline for 1 live Arcana per second. With Create, rotation on its back can drive it instead, and faster rotation
-  extracts faster. It fills cores and tanks that touch it. Create's goggles show its state, tank, leyline and health. Without Create, use it
-  with an empty hand.
+  extracts faster. It fills cores and tanks that touch it.
 - **Leyline frenzy.** While an extractor works, monsters within 24 blocks, flying ones too, move faster and attack it. It breaks after 100 damage, and
   the liquid in it is lost. On a vehicle with a working core, the core takes the damage.
+- **Reading machines.** With Create, its goggles show what the Soul Core, Extractor, Collector and Compass are doing, and right clicks stay
+  free for wrenches and for placing shafts and blocks. Without Create, use the last three with empty hands. A sneaking player can pick up
+  any machine with Create's wrench.
 - **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.
 
 The numbers are in the server config: `soul_core` (with `fuelEfficiency`, the base efficiency of every core), `machines` and `leylines`.

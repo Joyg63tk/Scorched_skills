@@ -3,9 +3,12 @@ package net.scorchedskills.machine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -19,7 +22,7 @@ import java.util.Set;
 
 public class SoulCollectorBlockEntity extends BlockEntity {
     private static final int TANK_BUCKETS = 4;
-    private static final int PUSH_TICKS = 10;
+    private static final int PUSH_TICKS = 10, SYNC_TICKS = 20;
 
     /** Collectors that tick, on the server. */
     private static final Set<SoulCollectorBlockEntity> COLLECTORS = new HashSet<>();
@@ -27,6 +30,8 @@ public class SoulCollectorBlockEntity extends BlockEntity {
     private final LiquidOutput output = new LiquidOutput(TANK_BUCKETS, this::setChanged);
     /** What is left of deaths worth less than a whole mB. */
     private float rest;
+    /** What clients were told it holds. */
+    private int sent;
 
     public SoulCollectorBlockEntity(BlockPos pos, BlockState state) {
         super(MachineContent.SOUL_COLLECTOR_ENTITY.get(), pos, state);
@@ -39,6 +44,15 @@ public class SoulCollectorBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, SoulCollectorBlockEntity collector) {
         COLLECTORS.add(collector);
         if (level.getGameTime() % PUSH_TICKS == 0) collector.output.push(level, pos);
+        if (level.getGameTime() % SYNC_TICKS == 0 && collector.sent != collector.output.amount()) {
+            collector.sent = collector.output.amount();
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** What it holds, for a player to read. */
+    public Component report() {
+        return Component.translatable("message.scorched_skills.collector_holds", output.amount(), output.getTankCapacity(0));
     }
 
     @Override
@@ -88,5 +102,15 @@ public class SoulCollectorBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         output.load(tag, registries);
         rest = tag.getFloat("rest");
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }
