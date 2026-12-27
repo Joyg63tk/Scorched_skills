@@ -1,0 +1,15 @@
+{
+  "feature": "scorched_skills:arcane_leyline",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 160
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

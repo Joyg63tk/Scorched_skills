@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "charged=true": {
+      "model": "scorched_skills:block/arcane_leyline"
+    },
+    "charged=false": {
+      "model": "scorched_skills:block/arcane_leyline_empty"
+    }
+  }
+}

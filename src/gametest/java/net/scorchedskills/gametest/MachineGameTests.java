@@ -1,0 +1,229 @@
+package net.scorchedskills.gametest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.machine.ArcanaInput;
+import net.scorchedskills.machine.ArcanaPipeBlock;
+import net.scorchedskills.machine.Extractor;
+import net.scorchedskills.machine.LeylineBlock;
+import net.scorchedskills.machine.Leylines;
+import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.SoulCollectorBlockEntity;
+
+import java.util.List;
+
+import static net.scorchedskills.gametest.SoulCoreGameTests.gems;
+import static net.scorchedskills.gametest.SoulCoreGameTests.near;
+import static net.scorchedskills.gametest.SoulCoreGameTests.same;
+
+/** Arcana Pipes, the Soul Collector, leylines and the Arcana Extractor, without Create. CreateGameTests has the rest. */
+@GameTestHolder(ScorchedSkills.MODID)
+@PrefixGameTestTemplate(false)
+public final class MachineGameTests {
+    private static final String TEMPLATE = "igloo/top";
+    private static final String NS = "minecraft";
+    /** Far enough above other tests that a frenzy does not reach their mobs. */
+    static final int HIGH = 60;
+
+    static SoulCoreBlockEntity core(GameTestHelper t, BlockPos at, int fuel) {
+        t.setBlock(at, SoulCoreContent.SOUL_CORE.get());
+        SoulCoreBlockEntity core = t.getBlockEntity(at);
+        core.items().setStackInSlot(SoulCoreBlockEntity.FUEL, gems(fuel));
+        return core;
+    }
+
+    static BlockState facing(Block block, Direction facing) {
+        return block.defaultBlockState().setValue(BlockStateProperties.FACING, facing);
+    }
+
+    private static void leyline(GameTestHelper t, BlockPos from, int blocks) {
+        for (int i = 0; i < blocks; i++) t.setBlock(from.east(i), MachineContent.LEYLINE.get());
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void pipesLeadToEveryCore(GameTestHelper t) {
+        BlockPos machine = new BlockPos(0, HIGH, 0);
+        t.setBlock(machine, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        for (int i = 1; i <= 4; i++) t.setBlock(machine.east(i), MachineContent.ARCANA_PIPE.get());
+        core(t, machine.east(5), 1);
+        core(t, machine.east(2).above(), 1);
+        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)),
+                List.of(t.absolutePos(machine.east(2).above()), t.absolutePos(machine.east(5))), "cores, nearest first");
+        BlockState pipe = t.getBlockState(machine.east(2));
+        t.assertTrue(pipe.getValue(ArcanaPipeBlock.EAST) && pipe.getValue(ArcanaPipeBlock.WEST) && pipe.getValue(ArcanaPipeBlock.UP)
+                && !pipe.getValue(ArcanaPipeBlock.DOWN), "pipe arms: " + pipe);
+        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 150), 150, "power from two cores with a gem each");
+        t.setBlock(machine.east(1), Blocks.AIR);
+        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores with the pipe cut");
+        // The side the drill is on takes no power.
+        core(t, machine.below(), 1);
+        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores in front of the drill");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 60)
+    public static void collectorTurnsDeathsIntoLiquid(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH, 2);
+        t.setBlock(at, MachineContent.SOUL_COLLECTOR.get());
+        SoulCollectorBlockEntity collector = t.getBlockEntity(at);
+        t.runAfterDelay(5, () -> {
+            Zombie near = t.spawn(EntityType.ZOMBIE, at.above());
+            near.hurt(t.getLevel().damageSources().genericKill(), 1000);
+            // 20% of 20 health is 4 Arcana.
+            same(t, collector.output().amount(), 40, "mB from a zombie");
+            Zombie far = t.spawn(EntityType.ZOMBIE, at.above(12));
+            far.hurt(t.getLevel().damageSources().genericKill(), 1000);
+            same(t, collector.output().amount(), 40, "mB after a zombie out of reach");
+            SoulCoreBlockEntity core = core(t, at.east(), 0);
+            t.runAfterDelay(15, () -> {
+                same(t, collector.output().amount(), 0, "left after filling the core next to it");
+                same(t, core.tank().getFluidAmount(), 40, "in the core");
+                t.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void leylineIsUsedUpAsAWhole(GameTestHelper t) {
+        BlockPos at = new BlockPos(0, HIGH, 0);
+        leyline(t, at, 3);
+        // One step up the hill still counts.
+        t.setBlock(at.east(3).above(2), MachineContent.LEYLINE.get());
+        BlockPos pos = t.absolutePos(at);
+        same(t, Leylines.left(t.getLevel(), pos), 8000, "mB in four blocks");
+        same(t, Leylines.drain(t.getLevel(), pos, 2500), 2500, "taken");
+        same(t, t.getBlockState(at.east(3).above(2)).getValue(LeylineBlock.CHARGED), false, "the far end runs dry first");
+        same(t, t.getBlockState(at).getValue(LeylineBlock.CHARGED), true, "this end still glows");
+        same(t, Leylines.drain(t.getLevel(), pos, 99999), 5500, "the rest");
+        same(t, Leylines.drain(t.getLevel(), pos, 100), 0, "from a dry leyline");
+        same(t, Block.getDrops(t.getBlockState(at), t.getLevel(), pos, null).size(), 0, "drops");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void playersDrawFromLeylines(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH, 2);
+        leyline(t, at, 1);
+        ServerPlayer p = t.makeMockServerPlayerInLevel();
+        p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above())));
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(t.absolutePos(at)), Direction.UP, t.absolutePos(at), false);
+        PlayerArcana.get(p).set(10);
+        t.getBlockState(at).useWithoutItem(t.getLevel(), p, hit);
+        near(t, PlayerArcana.get(p).amount(p), 15, "Arcana after one use");
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(at)), 1950, "mB left");
+        PlayerArcana.get(p).set(PlayerArcana.max(p));
+        t.getBlockState(at).useWithoutItem(t.getLevel(), p, hit);
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(at)), 1950, "mB left after a use with full Arcana");
+        p.discard();
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void extractorNeedsPowerAndALeyline(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH + 3, 2);
+        t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        Extractor extractor = ((Extractor.Holder) t.getBlockEntity(at)).extractor();
+        t.runAfterDelay(21, () -> {
+            same(t, extractor.status(), Extractor.Status.NO_LEYLINE, "over nothing");
+            leyline(t, new BlockPos(2, HIGH, 2), 2);
+            t.runAfterDelay(21, () -> {
+                same(t, extractor.status(), Extractor.Status.NO_POWER, "without power");
+                same(t, extractor.output().amount(), 0, "mB without power");
+                // Touching the core, it also hands over what it extracts.
+                SoulCoreBlockEntity core = core(t, at.east(), 1);
+                t.runAfterDelay(80, () -> {
+                    same(t, extractor.status(), Extractor.Status.WORKING, "with power");
+                    int left = Leylines.left(t.getLevel(), t.absolutePos(new BlockPos(2, HIGH, 2)));
+                    t.assertTrue(left >= 3750 && left <= 3850, "mB left after three to four seconds: " + left);
+                    t.assertTrue(core.tank().getFluidAmount() + extractor.output().amount() > 100, "the core got nothing");
+                    t.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 600)
+    public static void frenziedMonstersBreakTheExtractor(GameTestHelper t) {
+        BlockPos floor = new BlockPos(0, HIGH, 0);
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(6, 0, 6))) t.setBlock(p, Blocks.OBSIDIAN);
+        leyline(t, floor.offset(3, 0, 3), 1);
+        BlockPos at = floor.offset(3, 1, 3);
+        t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        core(t, at.above(), 5);
+        Extractor extractor = ((Extractor.Holder) t.getBlockEntity(at)).extractor();
+        Zombie zombie = t.spawn(EntityType.ZOMBIE, floor.offset(0, 1, 0));
+        zombie.setPersistenceRequired();
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        t.startSequence()
+                .thenWaitUntil(() -> {
+                    t.assertTrue(zombie.hasEffect(MachineContent.FRENZY), "the zombie is not in a frenzy");
+                    t.assertTrue(zombie.getTarget() != null && zombie.getTarget() == extractor.target(), "it goes for " + zombie.getTarget());
+                    t.assertTrue(extractor.health() < 100, "it does not hurt the extractor");
+                })
+                .thenExecute(() -> {
+                    extractor.damage(1000);
+                    t.assertBlockPresent(Blocks.AIR, at);
+                    t.assertItemEntityPresent(MachineContent.EXTRACTOR_ITEM.get(), at, 2);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> t.assertTrue(extractor.target() == null, "mobs still have something to aim at"))
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void leylinesLieInTheGround(GameTestHelper t) {
+        var registries = t.getLevel().registryAccess();
+        t.assertTrue(registries.registryOrThrow(Registries.PLACED_FEATURE).containsKey(ScorchedSkills.id("arcane_leyline")), "no placed feature");
+        BlockPos floor = new BlockPos(-16, HIGH, -16);
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) t.setBlock(p, Blocks.GRASS_BLOCK);
+        boolean placed = MachineContent.LEYLINE_FEATURE.get().place(NoneFeatureConfiguration.INSTANCE, t.getLevel(),
+                t.getLevel().getChunkSource().getGenerator(), t.getLevel().getRandom(), t.absolutePos(new BlockPos(3, HIGH + 1, 3)));
+        t.assertTrue(placed, "nothing was placed");
+        int blocks = 0;
+        BlockPos any = null;
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) {
+            if (!t.getBlockState(p).is(MachineContent.LEYLINE.get())) continue;
+            blocks++;
+            any = p.immutable();
+        }
+        t.assertTrue(blocks >= 12 && blocks <= 29, "blocks in the leyline: " + blocks);
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(any)), blocks * 2000, "mB in the leyline, all of it connected");
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) t.setBlock(p, Blocks.AIR);
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void machineRecipesLoad(GameTestHelper t) {
+        for (String name : List.of("arcana_pipe", "soul_collector", "arcana_extractor")) {
+            t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
+        }
+        for (String name : List.of("arcana_dyno", "compacting/arcana_gem", "mixing/liquid_arcana")) {
+            same(t, t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), MachineContent.CREATE, "recipe with Create only: " + name);
+        }
+        t.succeed();
+    }
+}

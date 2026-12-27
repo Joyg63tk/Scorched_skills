@@ -10,6 +10,7 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.ModAttachments;
 import org.slf4j.Logger;
@@ -24,6 +25,7 @@ public class ScorchedSkills {
         ModAttachments.ATTACHMENT_TYPES.register(modBus);
         ArcanaAttributes.ATTRIBUTES.register(modBus);
         SoulCoreContent.register(modBus);
+        MachineContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(ArcanaAttributes::addToPlayers);

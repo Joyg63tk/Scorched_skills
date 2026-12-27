@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -38,7 +39,7 @@ import java.util.UUID;
  * Turns Arcana Gems and liquid Arcana into live Arcana. Live Arcana cannot be stored: machines take it with
  * {@link #draw}, which burns fuel at that moment. On a vehicle the core also shields the hull (see CoreShield).
  */
-public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Clearable {
+public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Clearable, AttackTarget.Owner {
     public static final int FUEL = 0, EFFICIENCY = 1, FIRST_UPGRADE = 2, UPGRADE_SLOTS = 3, SLOTS = FIRST_UPGRADE + UPGRADE_SLOTS;
     /** Tank size without upgrades, and what each Capacity Upgrade adds. */
     public static final int TANK_BUCKETS = 4;
@@ -98,7 +99,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     private Player link;
     private int ticks;
     @Nullable
-    private SoulCoreTarget target;
+    private AttackTarget target;
     /** The projectile that hit the hull last and what it cost, so its own explosion does not count twice. */
     private int lastProjectile = -1;
     private float lastProjectileDamage;
@@ -188,7 +189,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     // Arcana
 
     private float fuelFactor() {
-        return 1f + SkillsConfig.CORE_EFFICIENCY.get().floatValue() * count(CoreUpgrade.EFFICIENCY);
+        return SkillsConfig.FUEL_EFFICIENCY.get().floatValue() * (1f + SkillsConfig.CORE_EFFICIENCY.get().floatValue() * count(CoreUpgrade.EFFICIENCY));
     }
 
     /**
@@ -289,6 +290,11 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         return health - before;
     }
 
+    @Override
+    public float struck(LivingEntity attacker, float damage, BlockPos where) {
+        return CoreShield.hit(this, attacker, damage, where);
+    }
+
     /** Remembers what a projectile's direct hit cost. */
     void rememberHit(int projectileId, float damage) {
         lastProjectile = projectileId;
@@ -386,7 +392,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
             dropTarget();
         } else if (target == null || target.isRemoved()) {
             // Not every tick, in case the spot it appears at is not loaded.
-            if (ticks % LINK_CHECK_TICKS == 1) target = SoulCoreTarget.spawn(s, this);
+            if (ticks % LINK_CHECK_TICKS == 1) target = AttackTarget.spawn(s, this);
         } else {
             target.follow();
         }
@@ -398,7 +404,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     }
 
     @Nullable
-    public SoulCoreTarget target() {
+    public AttackTarget target() {
         return target;
     }
 

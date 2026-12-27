@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "scorched_skills:block/arcana_dyno"
+    },
+    "facing=north,lit=true": {
+      "model": "scorched_skills:block/arcana_dyno_on"
+    },
+    "facing=south,lit=false": {
+      "model": "scorched_skills:block/arcana_dyno",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "scorched_skills:block/arcana_dyno_on",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "scorched_skills:block/arcana_dyno",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "scorched_skills:block/arcana_dyno_on",
+      "y": 270
+    },
+    "facing=east,lit=false": {
+      "model": "scorched_skills:block/arcana_dyno",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "scorched_skills:block/arcana_dyno_on",
+      "y": 90
+    },
+    "facing=up,lit=false": {
+      "model": "scorched_skills:block/arcana_dyno",
+      "x": 270
+    },
+    "facing=up,lit=true": {
+      "model": "scorched_skills:block/arcana_dyno_on",
+      "x": 270
+    },
+    "facing=down,lit=false": {
+      "model": "scorched_skills:block/arcana_dyno",
+      "x": 90
+    },
+    "facing=down,lit=true": {
+      "model": "scorched_skills:block/arcana_dyno_on",
+      "x": 90
+    }
+  }
+}

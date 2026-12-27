@@ -39,6 +39,20 @@ public final class SkillsConfig {
     public static final ModConfigSpec.IntValue ARCANA_PER_BUCKET;
     public static final ModConfigSpec.BooleanValue CORE_FRIENDLY_FIRE;
     public static final ModConfigSpec.BooleanValue MOBS_TARGET_VEHICLES;
+    public static final ModConfigSpec.DoubleValue FUEL_EFFICIENCY;
+
+    public static final ModConfigSpec.DoubleValue DYNO_SPEED;
+    public static final ModConfigSpec.DoubleValue DYNO_STRESS;
+    public static final ModConfigSpec.DoubleValue DYNO_ARCANA;
+    public static final ModConfigSpec.DoubleValue EXTRACTOR_RATE;
+    public static final ModConfigSpec.DoubleValue EXTRACTOR_STRESS;
+    public static final ModConfigSpec.DoubleValue EXTRACTOR_ARCANA;
+    public static final ModConfigSpec.DoubleValue EXTRACTOR_HEALTH;
+    public static final ModConfigSpec.DoubleValue FRENZY_RADIUS;
+    public static final ModConfigSpec.DoubleValue COLLECTOR_SHARE;
+    public static final ModConfigSpec.DoubleValue COLLECTOR_RADIUS;
+    public static final ModConfigSpec.DoubleValue LEYLINE_BY_HAND;
+    public static final ModConfigSpec.IntValue LEYLINE_CAPACITY;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -73,6 +87,7 @@ public final class SkillsConfig {
         CORE_HEALTH = b.comment("Health of a Soul Core without upgrades.").defineInRange("health", 100.0, 1.0, 30000.0);
         CORE_ARMOR_HEALTH = b.comment("Extra health from each Armor Upgrade.").defineInRange("healthPerArmorUpgrade", 50.0, 0.0, 5000.0);
         CORE_ARMOR = b.comment("Damage each Armor Upgrade takes off every hit.").defineInRange("armorPerArmorUpgrade", 1.0, 0.0, 1000.0);
+        FUEL_EFFICIENCY = b.comment("Base efficiency of every Soul Core: multiplies the Arcana it gets from gems and liquid Arcana (2 = twice).").defineInRange("fuelEfficiency", 1.0, 0.01, 1000.0);
         CORE_EFFICIENCY = b.comment("Extra Arcana from fuel with an Efficiency Upgrade (0.25 = 25%).").defineInRange("efficiencyUpgradeBonus", 0.25, 0.0, 100.0);
         CORE_REPAIR = b.comment("Health each Repair Upgrade restores per second while the core works.").defineInRange("repairPerSecond", 1.0, 0.0, 1000.0);
         CORE_REPAIR_COST = b.comment("Arcana a Repair Upgrade spends per point of health.").defineInRange("repairCost", 1.0, 0.0, 1000.0);
@@ -87,6 +102,25 @@ public final class SkillsConfig {
         CORE_FRIENDLY_FIRE = b.comment("Whether a core's owner, their team and the linked player can hurt it.").define("friendlyFire", false);
         MOBS_TARGET_VEHICLES = b.comment("Whether monsters attack vehicles with a working core.").define("mobsAttackVehicles", true);
         b.pop();
+
+        b.push("machines");
+        DYNO_SPEED = b.comment("Speed of an Arcana Dyno, in RPM. Create's own limit is 256.").defineInRange("dynoSpeed", 64.0, 1.0, 256.0);
+        DYNO_STRESS = b.comment("Stress capacity (SU) an Arcana Dyno provides at that speed.").defineInRange("dynoStress", 2048.0, 1.0, 1000000.0);
+        DYNO_ARCANA = b.comment("Arcana per second a running Dyno uses.").defineInRange("dynoArcanaPerSecond", 0.5, 0.0, 1000.0);
+        EXTRACTOR_RATE = b.comment("Liquid Arcana (mB) an Arcana Extractor takes from a leyline per second, at 64 RPM or on live Arcana.").defineInRange("extractorRate", 50.0, 1.0, 100000.0);
+        EXTRACTOR_STRESS = b.comment("Stress impact of an Extractor per RPM (8 = 512 SU at 64 RPM).").defineInRange("extractorStress", 8.0, 0.0, 10000.0);
+        EXTRACTOR_ARCANA = b.comment("Arcana per second an Extractor uses when no rotation drives it.").defineInRange("extractorArcanaPerSecond", 1.0, 0.0, 1000.0);
+        EXTRACTOR_HEALTH = b.comment("How much damage from monsters an Extractor takes before it breaks. On a vehicle with a working Soul Core the core takes it.").defineInRange("extractorHealth", 100.0, 1.0, 30000.0);
+        FRENZY_RADIUS = b.comment("Monsters within this many blocks of a working Extractor go into a frenzy and attack it (0 = never).").defineInRange("frenzyRadius", 24.0, 0.0, 128.0);
+        COLLECTOR_SHARE = b.comment("Arcana a Soul Collector makes from a death, as a share of the dead's max health (0.2 = 20%). The limits in the arcana section count too.").defineInRange("collectorShare", 0.2, 0.0, 100.0);
+        COLLECTOR_RADIUS = b.comment("How many blocks away a Soul Collector reaches.").defineInRange("collectorRadius", 8.0, 1.0, 64.0);
+        b.pop();
+
+        b.push("leylines");
+        LEYLINE_BY_HAND = b.comment("Arcana a player draws from a leyline with each use.").defineInRange("arcanaPerUse", 5.0, 1.0, 1000.0);
+        LEYLINE_CAPACITY = b.comment("Liquid Arcana (mB) in each block of a leyline. How often leylines appear is set by the placed feature scorched_skills:arcane_leyline in a data pack.").defineInRange("capacityPerBlock", 2000, 1, 1_000_000);
+        b.pop();
+
         SPEC = b.build();
     }
 

@@ -23,14 +23,25 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * What mobs aim at when they attack a vehicle: an unseen entity that follows a working Soul Core. It has no health of
- * its own; what hits it goes to the core. Players and shots pass through it, since shots stop at the hull.
+ * What mobs aim at when they attack a machine, since they can only attack entities: an unseen one that follows a working
+ * Soul Core on a vehicle, or an Arcana Extractor. It has no health of its own; what hits it goes to its owner. Players
+ * and shots pass through it, since shots stop at the block.
  */
-public class SoulCoreTarget extends LivingEntity {
-    @Nullable
-    private SoulCoreBlockEntity core;
+public class AttackTarget extends LivingEntity {
+    /** The machine that mobs attack through it. */
+    public interface Owner {
+        BlockPos getBlockPos();
 
-    public SoulCoreTarget(EntityType<? extends SoulCoreTarget> type, Level level) {
+        boolean isRemoved();
+
+        /** Takes a blow that landed on this block and returns what it cost. */
+        float struck(LivingEntity attacker, float damage, BlockPos where);
+    }
+
+    @Nullable
+    private Owner owner;
+
+    public AttackTarget(EntityType<? extends AttackTarget> type, Level level) {
         super(type, level);
         noPhysics = true;
         setNoGravity(true);
@@ -38,28 +49,23 @@ public class SoulCoreTarget extends LivingEntity {
     }
 
     @Nullable
-    static SoulCoreTarget spawn(ServerLevel level, SoulCoreBlockEntity core) {
-        SoulCoreTarget target = new SoulCoreTarget(SoulCoreContent.SOUL_CORE_TARGET.get(), level);
-        target.core = core;
+    public static AttackTarget spawn(ServerLevel level, Owner owner) {
+        AttackTarget target = new AttackTarget(SoulCoreContent.ATTACK_TARGET.get(), level);
+        target.owner = owner;
         target.follow();
         return level.addFreshEntity(target) ? target : null;
     }
 
-    @Nullable
-    public SoulCoreBlockEntity core() {
-        return core;
-    }
-
-    /** Moves to where the core appears in the world. */
-    void follow() {
-        Vec3 at = Vehicles.toWorld(level(), Vec3.atCenterOf(core.getBlockPos()));
+    /** Moves to where its owner appears in the world. */
+    public void follow() {
+        Vec3 at = Vehicles.toWorld(level(), Vec3.atCenterOf(owner.getBlockPos()));
         setPos(at.x, at.y - getBbHeight() / 2, at.z);
     }
 
     @Override
     public void tick() {
-        // The core moves it. One without a core, such as from /summon, has nothing to do.
-        if (!level().isClientSide && (core == null || core.isRemoved())) discard();
+        // The owner moves it. One without an owner, such as from /summon, has nothing to do.
+        if (!level().isClientSide && (owner == null || owner.isRemoved())) discard();
     }
 
     @Override
@@ -70,18 +76,18 @@ public class SoulCoreTarget extends LivingEntity {
     /** The whole vehicle, so that mobs which fight up close can strike any part of the hull. */
     @Override
     public AABB getHitbox() {
-        AABB hull = core == null ? null : Vehicles.bounds(level(), core.getBlockPos());
+        AABB hull = owner == null ? null : Vehicles.bounds(level(), owner.getBlockPos());
         return hull == null ? super.getHitbox() : hull;
     }
 
-    /** Whether nothing but this vehicle's own hull is between the viewer and the core. */
+    /** Whether nothing but the machine itself, or the hull of its vehicle, is in the way. */
     public boolean isVisibleTo(LivingEntity viewer) {
-        if (viewer.level() != level() || core == null || viewer.distanceToSqr(this) > 128 * 128) return false;
+        if (viewer.level() != level() || owner == null || viewer.distanceToSqr(this) > 128 * 128) return false;
         BlockPos block = blockToward(viewer);
-        return block == null || onSameVehicle(block);
+        return block == null || partOfMachine(block);
     }
 
-    /** The first block on the way from the attacker to the core, or null if there is none. */
+    /** The first block on the way from the attacker to the machine, or null if there is none. */
     @Nullable
     private BlockPos blockToward(LivingEntity attacker) {
         BlockHitResult hit = level().clip(new ClipContext(attacker.getEyePosition(), getBoundingBox().getCenter(),
@@ -89,18 +95,19 @@ public class SoulCoreTarget extends LivingEntity {
         return hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos();
     }
 
-    private boolean onSameVehicle(BlockPos pos) {
-        UUID mine = Vehicles.at(level(), core.getBlockPos());
+    private boolean partOfMachine(BlockPos pos) {
+        if (pos.equals(owner.getBlockPos())) return true;
+        UUID mine = Vehicles.at(level(), owner.getBlockPos());
         return mine != null && mine.equals(Vehicles.at(level(), pos));
     }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || core == null || !(source.getEntity() instanceof LivingEntity attacker)) return false;
+        if (level().isClientSide || owner == null || !(source.getEntity() instanceof LivingEntity attacker)) return false;
         BlockPos struck = blockToward(attacker);
-        // A reaching attack can end up behind something else, so fall back on the core's own block.
-        BlockPos hull = struck != null && onSameVehicle(struck) ? struck : core.getBlockPos();
-        return CoreShield.hit(core, attacker, amount, hull) > 0;
+        // A reaching attack can end up behind something else, so fall back on the machine's own block.
+        BlockPos hull = struck != null && partOfMachine(struck) ? struck : owner.getBlockPos();
+        return owner.struck(attacker, amount, hull) > 0;
     }
 
     @Override

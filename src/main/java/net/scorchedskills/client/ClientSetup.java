@@ -29,8 +29,10 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.compat.create.CreateClient;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.enchant.EnchantBonuses;
+import net.scorchedskills.machine.MachineContent;
 import org.lwjgl.glfw.GLFW;
 
 public final class ClientSetup {
@@ -87,7 +89,8 @@ public final class ClientSetup {
         /** Mobs aim at it, but there is nothing to see. */
         @SubscribeEvent
         public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerEntityRenderer(SoulCoreContent.SOUL_CORE_TARGET.get(), NoopRenderer::new);
+            event.registerEntityRenderer(SoulCoreContent.ATTACK_TARGET.get(), NoopRenderer::new);
+            if (MachineContent.CREATE) CreateClient.registerRenderers(event);
         }
 
         @SubscribeEvent

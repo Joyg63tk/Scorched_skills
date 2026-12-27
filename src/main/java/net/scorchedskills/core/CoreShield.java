@@ -27,6 +27,8 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.machine.Extractor;
+import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -61,6 +63,7 @@ public final class CoreShield {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         CORES.clear();
+        SoulCollectorBlockEntity.forgetAll();
     }
 
     /** The core that shields this vehicle: a working one, if there is any. */
@@ -82,11 +85,16 @@ public final class CoreShield {
 
     // Hits
 
-    /** A shot hit this block. If it is part of a shielded vehicle, the core takes the damage. */
+    /** A shot hit this block. If it is part of a shielded vehicle, the core takes the damage. A bare extractor takes it itself. */
     public static void hullHit(Level level, BlockPos pos, Entity projectile, @Nullable Entity shooter, float damage) {
         if (level.isClientSide) return;
         SoulCoreBlockEntity core = coreOn(level, Vehicles.at(level, pos));
-        if (core != null) core.rememberHit(projectile.getId(), hit(core, shooter, damage, pos));
+        if (core != null) {
+            core.rememberHit(projectile.getId(), hit(core, shooter, damage, pos));
+        } else if (!(shooter instanceof Player) && level.getBlockEntity(pos) instanceof Extractor.Holder h) {
+            // Players who want an extractor gone can break it.
+            h.extractor().damage(damage);
+        }
     }
 
     /** Damages the core for a hit on this hull block and returns how much it took. */
@@ -207,9 +215,9 @@ public final class CoreShield {
         }
     }
 
-    private static final class AttackVehicleGoal extends NearestAttackableTargetGoal<SoulCoreTarget> {
+    private static final class AttackVehicleGoal extends NearestAttackableTargetGoal<AttackTarget> {
         AttackVehicleGoal(Mob mob) {
-            super(mob, SoulCoreTarget.class, MOB_SEARCH_INTERVAL, false, false, null);
+            super(mob, AttackTarget.class, MOB_SEARCH_INTERVAL, false, false, null);
         }
 
         @Override

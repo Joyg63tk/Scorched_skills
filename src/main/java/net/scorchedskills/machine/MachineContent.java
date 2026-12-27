@@ -1,0 +1,111 @@
+package net.scorchedskills.machine;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.compat.create.CreateContent;
+import net.scorchedskills.item.ModItems;
+
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/** Arcana Pipes, the Soul Collector, leylines and the Arcana Extractor. The Arcana Dyno is in CreateContent. */
+public final class MachineContent {
+    /** Whether Create is installed. Classes in compat.create may only be touched if it is. */
+    public static final boolean CREATE = ModList.get().isLoaded("create");
+
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ScorchedSkills.MODID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ScorchedSkills.MODID);
+    private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, ScorchedSkills.MODID);
+    private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, ScorchedSkills.MODID);
+
+    public static final DeferredBlock<ArcanaPipeBlock> ARCANA_PIPE = BLOCKS.register("arcana_pipe",
+            () -> new ArcanaPipeBlock(machine().strength(1.5f, 6f).noOcclusion().lightLevel(s -> 4)));
+    public static final DeferredBlock<SoulCollectorBlock> SOUL_COLLECTOR = BLOCKS.register("soul_collector",
+            () -> new SoulCollectorBlock(machine().lightLevel(s -> 6)));
+    public static final DeferredBlock<LeylineBlock> LEYLINE = BLOCKS.register("arcane_leyline",
+            () -> new LeylineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3f, 6f).sound(SoundType.AMETHYST)
+                    .noLootTable().lightLevel(s -> s.getValue(LeylineBlock.CHARGED) ? 11 : 0)));
+    public static final DeferredBlock<Block> EXTRACTOR = BLOCKS.register("arcana_extractor",
+            () -> CREATE ? CreateContent.extractor(machine().noOcclusion()) : new ExtractorBlock(machine().noOcclusion()));
+
+    public static final DeferredItem<BlockItem> ARCANA_PIPE_ITEM = item(ARCANA_PIPE);
+    public static final DeferredItem<BlockItem> SOUL_COLLECTOR_ITEM = item(SOUL_COLLECTOR);
+    public static final DeferredItem<BlockItem> LEYLINE_ITEM = item(LEYLINE);
+    public static final DeferredItem<BlockItem> EXTRACTOR_ITEM = item(EXTRACTOR);
+
+    public static final Supplier<BlockEntityType<SoulCollectorBlockEntity>> SOUL_COLLECTOR_ENTITY = BLOCK_ENTITIES.register("soul_collector",
+            () -> BlockEntityType.Builder.of(SoulCollectorBlockEntity::new, SOUL_COLLECTOR.get()).build(null));
+    public static final Supplier<BlockEntityType<LeylineBlockEntity>> LEYLINE_ENTITY = BLOCK_ENTITIES.register("arcane_leyline",
+            () -> BlockEntityType.Builder.of(LeylineBlockEntity::new, LEYLINE.get()).build(null));
+    /** An ExtractorBlockEntity, or with Create a KineticExtractorBlockEntity. */
+    public static final Supplier<BlockEntityType<BlockEntity>> EXTRACTOR_ENTITY = BLOCK_ENTITIES.register("arcana_extractor",
+            () -> BlockEntityType.Builder.<BlockEntity>of(MachineContent::extractorEntity, EXTRACTOR.get()).build(null));
+
+    public static final Holder<MobEffect> FRENZY = EFFECTS.register("frenzy", FrenzyEffect::new);
+
+    public static final Supplier<Feature<NoneFeatureConfiguration>> LEYLINE_FEATURE = FEATURES.register("arcane_leyline",
+            () -> new LeylineFeature(NoneFeatureConfiguration.CODEC));
+
+    private MachineContent() {}
+
+    private static BlockEntity extractorEntity(BlockPos pos, BlockState state) {
+        return CREATE ? CreateContent.extractorEntity(pos, state) : new ExtractorBlockEntity(pos, state);
+    }
+
+    public static BlockBehaviour.Properties machine() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3f, 8f).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK);
+    }
+
+    public static DeferredItem<BlockItem> item(DeferredBlock<? extends Block> block) {
+        return ModItems.ITEMS.register(block.getId().getPath(), () -> new DescribedBlockItem(block.get(), new Item.Properties()));
+    }
+
+    /** Call before ModItems registers, so that the items above are in its list. */
+    public static void register(IEventBus modBus) {
+        if (CREATE) CreateContent.register(modBus);
+        BLOCKS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        EFFECTS.register(modBus);
+        FEATURES.register(modBus);
+        modBus.addListener(MachineContent::addCapabilities);
+        modBus.addListener(MachineContent::addToCreativeTabs);
+    }
+
+    private static void addCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, SOUL_COLLECTOR_ENTITY.get(), (entity, side) -> entity.output());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, EXTRACTOR_ENTITY.get(),
+                (entity, side) -> entity instanceof Extractor.Holder h ? h.extractor().output() : null);
+    }
+
+    private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(ARCANA_PIPE_ITEM);
+            event.accept(SOUL_COLLECTOR_ITEM);
+            event.accept(EXTRACTOR_ITEM);
+        }
+        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) event.accept(LEYLINE_ITEM);
+    }
+}

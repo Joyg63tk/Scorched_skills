@@ -43,8 +43,8 @@ counts at most, and how much less spawner mobs give. The player attributes `scor
 ## Soul Core
 
 The Soul Core turns fuel into **live Arcana**, power for machines that cannot be stored. On a
-[Create: Aeronautics](https://github.com/Creators-of-Aeronautics/Simulated-Project) vehicle it also shields the hull. The machines that
-use the power (pipes, the Arcana Dyno and the Arcana Combuster) are not in yet.
+[Create: Aeronautics](https://github.com/Creators-of-Aeronautics/Simulated-Project) vehicle it also shields the hull. The Arcana Combuster,
+which will turn the power into heat, is not in yet.
 
 - **Fuel.** Arcana Gems (by hand, hopper, chute or funnel) or liquid Arcana (by bucket or pipe). Liquid burns first. A gem or a
   bucket gives 100 Arcana. Crafting turns one into the other.
@@ -67,6 +67,24 @@ use the power (pipes, the Arcana Dyno and the Arcana Combuster) are not in yet.
 
 The server config section `soul_core` has all these numbers and a friendly fire switch. The block data map
 `scorched_skills:hull_hardness` gives a block another hardness as a hull.
+
+## Arcana machines
+
+- **Arcana Pipe.** Carries live Arcana from Soul Cores to machines. A machine that touches a core needs no pipe.
+- **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns live Arcana into rotation: 64 RPM and 2,048 SU for
+  0.5 Arcana per second. A redstone signal stops it.
+- **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
+- **Arcane Leylines** glow in the ground of the Overworld. Using one draws 5 Arcana at a time. Each block holds 2 buckets and never
+  refills, and breaking it gives nothing.
+- **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
+  from the whole leyline for 1 live Arcana per second. With Create, rotation on its back can drive it instead, and faster rotation
+  extracts faster. It fills cores and tanks that touch it.
+- **Leyline frenzy.** While an extractor works, monsters within 24 blocks move faster and attack it. It breaks after 100 damage, and
+  the liquid in it is lost. On a vehicle with a working core, the core takes the damage.
+- **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.
+
+The numbers are in the server config: `soul_core` (with `fuelEfficiency`, the base efficiency of every core), `machines` and `leylines`.
+How rare leylines are is set by the placed feature `scorched_skills:arcane_leyline` in a data pack (one in 160 chunks by default).
 
 ## Keywords
 
