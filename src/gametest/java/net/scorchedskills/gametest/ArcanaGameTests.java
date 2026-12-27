@@ -91,7 +91,7 @@ public final class ArcanaGameTests {
         return stack;
     }
 
-    /** Clears the igloo away, for a free view and way. */
+    /** Clears the igloo away, for a free view and way. Zombies burn in the sun then, husks do not. */
     private static void open(GameTestHelper t) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 2, 0, 6, 5, 7)) t.setBlock(pos, Blocks.AIR);
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 1, 7)) t.setBlock(pos, Blocks.STONE);
@@ -209,7 +209,7 @@ public final class ArcanaGameTests {
         use(t, p, key("demolition", "blaze_load"));
         List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(p).activeEffects(SkillTrees.SERVER);
         t.assertTrue(Keywords.forHeld(p, p.getMainHandItem(), effects).contains("fire"), "shots do not count as fire");
-        Zombie z = t.spawn(EntityType.ZOMBIE, 4, 2, 2);
+        Zombie z = t.spawn(EntityType.HUSK, 4, 2, 2);
         z.setNoAi(true);
         z.hurt(new DamageSource(t.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(ScorchedGunsCompat.BULLET), p), 1);
         t.assertTrue(z.isOnFire(), "the target does not burn");
@@ -248,7 +248,7 @@ public final class ArcanaGameTests {
         String key = key("precision", "wanted_poster");
         learn(p, key, 1);
         ActiveSkills.assign(p, 0, key);
-        Zombie z = t.spawn(EntityType.ZOMBIE, 5, 2, 2);
+        Zombie z = t.spawn(EntityType.HUSK, 5, 2, 2);
         z.setNoAi(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(-10, 1, 0));
         same(t, ActiveSkills.tryUse(p, 0), Result.NO_EFFECT, "looking away");
@@ -279,7 +279,7 @@ public final class ArcanaGameTests {
     public static void sandBlindsThoseLeftBehind(GameTestHelper t) {
         open(t);
         FakePlayer p = player(t, ItemStack.EMPTY);
-        Zombie z = t.spawn(EntityType.ZOMBIE, 3, 2, 2);
+        Zombie z = t.spawn(EntityType.HUSK, 3, 2, 2);
         z.setNoAi(true);
         use(t, p, key("precision", "sand_in_the_eyes"));
         t.assertTrue(z.hasEffect(MobEffects.BLINDNESS) && z.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the zombie sees and walks as before");
@@ -292,7 +292,7 @@ public final class ArcanaGameTests {
     public static void gateCrasherHitsEachEnemyOnce(GameTestHelper t) {
         open(t);
         FakePlayer p = player(t, ItemStack.EMPTY);
-        Zombie z = t.spawn(EntityType.ZOMBIE, 3, 2, 2);
+        Zombie z = t.spawn(EntityType.HUSK, 3, 2, 2);
         z.setNoAi(true);
         float before = z.getHealth();
         use(t, p, key("assault", "gate_crasher"));
@@ -361,11 +361,13 @@ public final class ArcanaGameTests {
     public static void fanTheHammerEmptiesTheGun(GameTestHelper t) {
         open(t);
         FakePlayer p = player(t, pistol(6));
+        // Bullets start halfway from where the shooter was a tick ago.
+        p.setOldPosAndRot();
         String key = key("precision", "fan_the_hammer");
         learn(p, key, 1);
         ActiveSkills.assign(p, 0, key);
         same(t, ActiveSkills.tryUse(p, 0), Result.NO_EFFECT, "with nobody in view");
-        Zombie z = t.spawn(EntityType.ZOMBIE, 5, 2, 2);
+        Zombie z = t.spawn(EntityType.HUSK, 5, 2, 2);
         z.setNoAi(true);
         z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
         z.setHealth(500);
@@ -387,7 +389,7 @@ public final class ArcanaGameTests {
     public static void fireMissionLandsAfterASecond(GameTestHelper t) {
         open(t);
         FakePlayer p = player(t, ItemStack.EMPTY);
-        Zombie z = t.spawn(EntityType.ZOMBIE, 5, 2, 2);
+        Zombie z = t.spawn(EntityType.HUSK, 5, 2, 2);
         z.setNoAi(true);
         z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
         z.setHealth(100);
