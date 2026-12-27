@@ -5,6 +5,7 @@
     "scorched_skills:soul_collector",
     "scorched_skills:arcana_extractor",
     "scorched_skills:arcane_leyline",
+    "scorched_skills:crystallized_arcana",
     {
       "id": "scorched_skills:arcana_dyno",
       "required": false

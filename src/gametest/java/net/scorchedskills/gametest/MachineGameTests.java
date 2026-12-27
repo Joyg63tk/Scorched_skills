@@ -205,6 +205,7 @@ public final class MachineGameTests {
         int blocks = 0;
         BlockPos any = null;
         for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) {
+            t.assertFalse(t.getBlockState(p).is(MachineContent.CRYSTALLIZED_ARCANA.get()), "crystals without ice");
             if (!t.getBlockState(p).is(MachineContent.LEYLINE.get())) continue;
             blocks++;
             any = p.immutable();
@@ -212,6 +213,29 @@ public final class MachineGameTests {
         t.assertTrue(blocks >= 12 && blocks <= 29, "blocks in the leyline: " + blocks);
         same(t, Leylines.left(t.getLevel(), t.absolutePos(any)), blocks * 2000, "mB in the leyline, all of it connected");
         for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) t.setBlock(p, Blocks.AIR);
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void crystalsGrowAroundLeylinesOnIce(GameTestHelper t) {
+        int y = HIGH + 40;
+        BlockPos floor = new BlockPos(-16, y, -16);
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) t.setBlock(p, Blocks.PACKED_ICE);
+        boolean placed = MachineContent.LEYLINE_FEATURE.get().place(NoneFeatureConfiguration.INSTANCE, t.getLevel(),
+                t.getLevel().getChunkSource().getGenerator(), t.getLevel().getRandom(), t.absolutePos(new BlockPos(3, y + 1, 3)));
+        t.assertTrue(placed, "nothing was placed");
+        int blocks = 0;
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) {
+            if (!t.getBlockState(p).is(MachineContent.LEYLINE.get())) continue;
+            blocks++;
+            t.assertTrue(t.getBlockState(p.above()).isAir(), "something lies on the leyline");
+            for (BlockPos next : BlockPos.betweenClosed(p.offset(-1, 0, -1), p.offset(1, 0, 1))) {
+                BlockState state = t.getBlockState(next);
+                t.assertTrue(state.is(MachineContent.LEYLINE.get()) || state.is(MachineContent.CRYSTALLIZED_ARCANA.get()), "next to the leyline: " + state);
+            }
+        }
+        t.assertTrue(blocks >= 12, "blocks in the leyline: " + blocks);
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 2, 38))) t.setBlock(p, Blocks.AIR);
         t.succeed();
     }
 

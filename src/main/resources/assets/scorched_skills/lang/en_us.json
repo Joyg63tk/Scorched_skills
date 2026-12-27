@@ -514,6 +514,8 @@
   "block.scorched_skills.soul_collector.desc": "Turns deaths nearby into liquid Arcana",
   "block.scorched_skills.arcane_leyline": "Arcane Leyline",
   "block.scorched_skills.arcane_leyline.desc": "Holds Arcana that only a powered Arcana Extractor can draw out. Breaking it gives nothing.",
+  "block.scorched_skills.crystallized_arcana": "Crystallized Arcana",
+  "block.scorched_skills.crystallized_arcana.desc": "Grows where a leyline runs through ice",
   "effect.scorched_skills.frenzy": "Leyline Frenzy",
   "message.scorched_skills.collector_holds": "Liquid Arcana: %s / %s mB",
   "gui.scorched_skills.dyno_stopped": "No live Arcana, or stopped by redstone",

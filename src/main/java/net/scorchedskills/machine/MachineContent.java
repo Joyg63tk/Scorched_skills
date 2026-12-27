@@ -48,12 +48,16 @@ public final class MachineContent {
     public static final DeferredBlock<LeylineBlock> LEYLINE = BLOCKS.register("arcane_leyline",
             () -> new LeylineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3f, 6f).sound(SoundType.AMETHYST)
                     .noLootTable().lightLevel(s -> s.getValue(LeylineBlock.CHARGED) ? 11 : 0)));
+    /** Grows around leylines on ice. */
+    public static final DeferredBlock<Block> CRYSTALLIZED_ARCANA = BLOCKS.registerSimpleBlock("crystallized_arcana", BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_PURPLE).strength(1.5f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 5));
     public static final DeferredBlock<Block> EXTRACTOR = BLOCKS.register("arcana_extractor",
             () -> CREATE ? CreateContent.extractor(machine().noOcclusion()) : new ExtractorBlock(machine().noOcclusion()));
 
     public static final DeferredItem<BlockItem> ARCANA_PIPE_ITEM = item(ARCANA_PIPE);
     public static final DeferredItem<BlockItem> SOUL_COLLECTOR_ITEM = item(SOUL_COLLECTOR);
     public static final DeferredItem<BlockItem> LEYLINE_ITEM = item(LEYLINE);
+    public static final DeferredItem<BlockItem> CRYSTALLIZED_ARCANA_ITEM = item(CRYSTALLIZED_ARCANA);
     public static final DeferredItem<BlockItem> EXTRACTOR_ITEM = item(EXTRACTOR);
 
     public static final Supplier<BlockEntityType<SoulCollectorBlockEntity>> SOUL_COLLECTOR_ENTITY = BLOCK_ENTITIES.register("soul_collector",
@@ -106,6 +110,9 @@ public final class MachineContent {
             event.accept(SOUL_COLLECTOR_ITEM);
             event.accept(EXTRACTOR_ITEM);
         }
-        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) event.accept(LEYLINE_ITEM);
+        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(LEYLINE_ITEM);
+            event.accept(CRYSTALLIZED_ARCANA_ITEM);
+        }
     }
 }
