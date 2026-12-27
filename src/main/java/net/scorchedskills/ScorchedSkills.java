@@ -11,6 +11,7 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.compat.apotheosis.ApotheosisCompat;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.MachineContent;
@@ -35,6 +36,7 @@ public class ScorchedSkills {
         modBus.addListener(ArcanaAttributes::addToPlayers);
         modBus.addListener(GunAttributes::addToPlayers);
         modBus.addListener(ModItems::addToCreativeTabs);
+        modBus.addListener(ArcanaRounds::registerDataMap);
         if (ModList.get().isLoaded("apotheosis")) ApotheosisCompat.init(modBus);
         ScorchedGunsCompat.onBlockHit(CoreShield::hullHit);
         container.registerConfig(ModConfig.Type.SERVER, SkillsConfig.SPEC);

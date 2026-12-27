@@ -42,9 +42,17 @@ counts at most, and how much less spawner mobs give. The player attributes `scor
 
 ## Arcana Feed
 
-An enchantment for any gun (levels I to III, not together with Phantom Rounds). Shots spend the player's Arcana and leave the
-magazine alone; without enough Arcana the gun uses its ammo. Firing a gun's whole magazine costs 60 Arcana at level I, 45 at II and
-30 at III, so each shot costs its share of that. These shots leave no casings. The server config section `arcana` sets the cost.
+An enchantment for any gun (levels I to III, not together with Phantom Rounds). Reloading takes the player's Arcana instead of ammo.
+
+- **Cost.** Each missing round costs its damage x 0.2 x the strength of its ammo type, 25% less for each level after the first. Copper
+  rounds have strength 1, advanced rounds 1.5, Krahg rounds 3 and rockets 5. The tooltip shows what a full reload costs.
+- **Not enough Arcana** for all missing rounds: a message says so, and the gun reloads with ammo from the inventory, if there is any.
+- **Ammo types.** Guns that can switch ammo can switch to any type the player has the Arcana for.
+- **Unloading** turns these rounds back into Arcana, not into items, and they leave no casings to collect. In a mixed magazine real
+  rounds are fired first.
+
+The server config section `arcana` has the cost per damage and the discount per level. The strength of each ammo type is the item data
+map `scorched_skills:arcana_ammo`, which data packs can change. Ammo that is not listed has strength 1.5.
 
 ## Apotheosis (optional)
 

@@ -5,21 +5,29 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.gun.ArcanaRounds;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import top.ribs.scguns.common.ShootTracker;
 import top.ribs.scguns.common.network.ServerPlayHandler;
 import top.ribs.scguns.network.message.C2SMessageShoot;
 
-/** Lets a shot come from the off hand. */
+/** Lets a shot come from the off hand, and keeps track of rounds from Arcana. */
 @Mixin(value = ServerPlayHandler.class, remap = false)
 public abstract class ServerPlayHandlerMixin {
     @WrapMethod(method = "handleShoot")
     private static void scorched_skills$chooseHand(C2SMessageShoot message, ServerPlayer player, Operation<Void> original) {
-        ArcanaRounds.startShot();
-        DualWield.fireOnServer(player, () -> original.call(message, player));
+        DualWield.fireOnServer(player, () -> {
+            ItemStack gun = player.getMainHandItem();
+            ArcanaRounds.beforeShot(gun);
+            original.call(message, player);
+            ArcanaRounds.afterShot(gun);
+        });
     }
 
     @ModifyExpressionValue(method = "handleShoot", at = @At(value = "INVOKE",
@@ -28,16 +36,24 @@ public abstract class ServerPlayHandlerMixin {
         return DualWield.trackerFor(player, tracker);
     }
 
-    /** Arcana Feed: a shot paid with Arcana takes no round (see ArcanaRounds). */
-    @ModifyExpressionValue(method = {"handleShoot", "consumeAmmo"}, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/nbt/CompoundTag;getBoolean(Ljava/lang/String;)Z"))
-    private static boolean scorched_skills$payWithArcana(boolean ignoreAmmo, @Local(argsOnly = true) ServerPlayer player) {
-        return ignoreAmmo || ArcanaRounds.pay(player, player.getMainHandItem());
-    }
-
-    /** The roll for a casing to collect, which never succeeds for a shot paid with Arcana. */
+    /** The roll for a casing to collect, which never succeeds for a round from Arcana. */
     @ModifyExpressionValue(method = "handleShoot", at = @At(value = "INVOKE", target = "Ljava/lang/Math;random()D"))
     private static double scorched_skills$noCasing(double roll) {
-        return ArcanaRounds.isPaid() ? 1.0 : roll;
+        return ArcanaRounds.isArcanaShot() ? 1.0 : roll;
+    }
+
+    /** Arcana Feed: rounds from Arcana turn back into Arcana, not into ammo items. */
+    @Inject(method = "handleUnload", at = @At("HEAD"))
+    private static void scorched_skills$unloadArcana(ServerPlayer player, CallbackInfo ci) {
+        ItemStack stack = player.getMainHandItem();
+        if (ScorchedGunsCompat.canUnload(stack)) ArcanaRounds.takeOut(player, stack, Integer.MAX_VALUE);
+    }
+
+    /** The same for rounds that no longer fit, such as after taking off a larger magazine. */
+    @Inject(method = "handleExtraAmmo", at = @At("HEAD"))
+    private static void scorched_skills$extraArcana(ServerPlayer player, CallbackInfo ci) {
+        ItemStack stack = player.getMainHandItem();
+        if (ScorchedGunsCompat.arcanaRounds(stack) <= 0) return;
+        ArcanaRounds.takeOut(player, stack, ScorchedGunsCompat.loadedAmmo(stack) - ScorchedGunsCompat.magazineSize(stack));
     }
 }

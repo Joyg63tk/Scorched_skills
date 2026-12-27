@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -29,13 +30,17 @@ import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.minecraft.world.entity.Entity;
 import top.ribs.scguns.attributes.SCAttributes;
+import top.ribs.scguns.common.AmmoContext;
 import top.ribs.scguns.common.FireMode;
 import top.ribs.scguns.common.GripType;
 import top.ribs.scguns.common.Gun;
+import top.ribs.scguns.common.ReloadType;
+import top.ribs.scguns.common.network.ServerPlayHandler;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
 import top.ribs.scguns.event.GunProjectileHitEvent;
 import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
+import top.ribs.scguns.item.ammo_boxes.CreativeAmmoBoxItem;
 import top.ribs.scguns.item.animated.AnimatedDualWieldGunItem;
 import top.ribs.scguns.util.GunModifierHelper;
 import org.jetbrains.annotations.Nullable;
@@ -230,6 +235,71 @@ public final class ScorchedGunsCompat {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(AMMO_TAG);
     }
 
+    /** Persistent data of a gun: how many of its loaded rounds came from Arcana (see ArcanaRounds). */
+    private static final String ARCANA_ROUNDS_TAG = "scorched_skills:arcana_rounds";
+
+    public static int arcanaRounds(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(ARCANA_ROUNDS_TAG);
+    }
+
+    public static void setArcanaRounds(ItemStack stack, int rounds) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            if (rounds > 0) tag.putInt(ARCANA_ROUNDS_TAG, rounds);
+            else tag.remove(ARCANA_ROUNDS_TAG);
+        });
+    }
+
+    /** Takes rounds out of a gun without giving them to anyone. */
+    public static void removeRounds(ItemStack stack, int rounds) {
+        int left = Math.max(0, loadedAmmo(stack) - rounds);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(AMMO_TAG, left));
+        if (left == 0) Gun.clearLoadedProjectileItem(stack);
+    }
+
+    /** The ammo this gun takes next: more of what is in it, or if it is empty the type it is set to. */
+    @Nullable
+    public static Item reloadAmmo(ItemStack stack) {
+        return stack.getItem() instanceof GunItem item ? Gun.getDisplayProjectileItem(stack, item.getModifiedGun(stack)) : null;
+    }
+
+    /** Damage of a whole shot with this ammo, all pellets together. */
+    public static float roundDamage(ItemStack stack, Item ammo) {
+        return stack.getItem() instanceof GunItem item ? item.getModifiedGun(stack).getProjectileForItem(ammo).getDamage() : 0;
+    }
+
+    /** Rounds that go in at once: a few for guns loaded by hand, otherwise the whole magazine. */
+    public static int roundsPerLoad(ItemStack stack) {
+        return loadsOneAtATime(stack) ? ((GunItem) stack.getItem()).getModifiedGun(stack).getReloads().getReloadAmount() : Integer.MAX_VALUE;
+    }
+
+    /** Whether unloading this gun gives its rounds back. Guns filled by a single item, such as a fuel can, keep them. */
+    public static boolean canUnload(ItemStack stack) {
+        return stack.getItem() instanceof GunItem item && item.getModifiedGun(stack).getReloads().getReloadType() != ReloadType.SINGLE_ITEM;
+    }
+
+    /** What Scorched Guns gets when it looks for ammo that does not come from the inventory. */
+    public static AmmoContext endlessAmmo(Item ammo) {
+        return new AmmoContext(new ItemStack(ammo, Integer.MAX_VALUE), null);
+    }
+
+    /** Creative players and owners of a creative ammo box reload for free. */
+    public static boolean hasFreeAmmo(Player player) {
+        return player.getAbilities().instabuild
+                || player.getInventory().items.stream().anyMatch(i -> i.getItem() instanceof CreativeAmmoBoxItem)
+                || player instanceof ServerPlayer server && ServerPlayHandler.hasCreativeAmmoBoxInCurios(server);
+    }
+
+    /** Whether the player carries real ammo that the next reload of this gun can use. */
+    public static boolean carriesReloadAmmo(Player player, ItemStack stack) {
+        if (!(stack.getItem() instanceof GunItem item)) return false;
+        Gun gun = item.getModifiedGun(stack);
+        AmmoContext found;
+        if (gun.getReloads().getReloadType() == ReloadType.SINGLE_ITEM) found = Gun.findAmmo(player, gun.getReloads().getReloadItem());
+        else if (loadedAmmo(stack) > 0 || gun.getGeneral().allowsAmmoChange()) found = Gun.findAmmo(player, reloadAmmo(stack));
+        else found = Gun.findAmmo(player, gun);
+        return !found.stack().isEmpty();
+    }
+
     /** Whether the player is reloading right now (synced by Scorched Guns). */
     public static boolean isReloading(Player player) {
         Boolean reloading = ModSyncedDataKeys.RELOADING.getValue(player);
@@ -293,7 +363,7 @@ public final class ScorchedGunsCompat {
     /** Whether the gun reloads a few rounds at a time (shotgun tubes, revolvers) rather than a whole magazine. */
     public static boolean loadsOneAtATime(ItemStack stack) {
         return stack.getItem() instanceof GunItem item
-                && item.getModifiedGun(stack).getReloads().getReloadType() == top.ribs.scguns.common.ReloadType.MANUAL;
+                && item.getModifiedGun(stack).getReloads().getReloadType() == ReloadType.MANUAL;
     }
 
     /** Loads up to this many more rounds, taking ammo from the player's inventory as Scorched Guns does. Creative players need none. */
@@ -306,7 +376,7 @@ public final class ScorchedGunsCompat {
         if (player.getAbilities().instabuild) return loadRounds(stack, rounds);
         int loaded = 0;
         while (loaded < rounds) {
-            top.ribs.scguns.common.AmmoContext ctx = Gun.findAmmo(player, gun);
+            AmmoContext ctx = Gun.findAmmo(player, gun);
             ItemStack ammo = ctx.stack();
             if (ammo.isEmpty()) break;
             int take = Math.min(ammo.getCount(), rounds - loaded);

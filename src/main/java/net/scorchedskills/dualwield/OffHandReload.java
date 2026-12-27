@@ -9,6 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.mixin.AnimatedGunItemAccessor;
 import net.scorchedskills.network.Payloads;
@@ -50,8 +51,15 @@ public final class OffHandReload {
     }
 
     public static void start(ServerPlayer player) {
-        if (isReloading(player) || player.isSpectator() || !canContinue(player) || !needsAmmo(player)) return;
+        if (isReloading(player) || player.isSpectator() || !canContinue(player)) return;
         ItemStack gun = player.getOffhandItem();
+        if (!needsAmmo(player)) {
+            // Neither gun of the pair can reload. Say so if Arcana would have done it.
+            ItemStack main = player.getMainHandItem();
+            if (ArcanaRounds.lacksArcana(player, main)) ArcanaRounds.tellLacking(player, main, false);
+            else if (ArcanaRounds.lacksArcana(player, gun)) ArcanaRounds.tellLacking(player, gun, false);
+            return;
+        }
         RELOADS.put(player, new OffHandReload(gun, duration(player, gun, isManual(gun) ? FIRST_ROUND : MAGAZINE)));
         if (gun.getItem() instanceof AnimatedGunItemAccessor sounds) play(player, sounds.scorched_skills$magOut());
         PacketDistributor.sendToPlayer(player, new Payloads.OffHandReloading(true));

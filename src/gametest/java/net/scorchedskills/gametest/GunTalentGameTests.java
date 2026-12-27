@@ -41,6 +41,7 @@ import net.scorchedskills.skill.SkillEffect;
 import net.scorchedskills.skill.Trigger;
 import top.ribs.scguns.common.FireMode;
 import top.ribs.scguns.common.Gun;
+import top.ribs.scguns.common.ReloadTracker;
 import top.ribs.scguns.common.network.ServerPlayHandler;
 import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
@@ -418,38 +419,143 @@ public final class GunTalentGameTests {
         t.succeed();
     }
 
-    /** Arcana Feed: shots cost Arcana, less at higher levels, and the gun falls back to its ammo without it. */
-    @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void arcanaFeedFiresOnArcana(GameTestHelper t) {
-        ItemStack pistol = gun("defender_pistol");
-        FakePlayer p = player(t, pistol);
+    /** A player with an empty Arcana Feed gun and this much Arcana. */
+    private static FakePlayer fed(GameTestHelper t, String gun, int level, float arcana) {
+        ItemStack stack = gun(gun);
+        stack.enchant(t.getLevel().registryAccess().holderOrThrow(ArcanaRounds.ENCHANTMENT), level);
+        setAmmo(stack, 0);
+        FakePlayer p = player(t, stack);
         PlayerEvents.refreshAttributes(p);
-        var feed = t.getLevel().registryAccess().holderOrThrow(ArcanaRounds.ENCHANTMENT);
-        t.assertTrue(feed.value().canEnchant(pistol), "the enchantment fits guns");
-        t.assertFalse(Gun.hasAmmo(pistol), "an empty gun without the enchantment can't fire");
-        pistol.enchant(feed, 1);
-        float first = ArcanaRounds.cost(pistol);
-        t.assertTrue(first > 0 && Gun.hasAmmo(pistol), "an empty gun fires on Arcana for " + first);
+        PlayerArcana.get(p).set(arcana);
+        return p;
+    }
 
-        PlayerArcana arcana = PlayerArcana.get(p);
-        arcana.set(50);
+    private static void close(GameTestHelper t, double actual, double expected, String what) {
+        t.assertTrue(Math.abs(actual - expected) < 0.01, what + ": expected " + expected + ", got " + actual);
+    }
+
+    private static int ammoCarried(FakePlayer p, ItemStack stack) {
+        return p.getInventory().countItem(ScorchedGunsCompat.reloadAmmo(stack));
+    }
+
+    /** Arcana Feed: a reload takes Arcana for the missing rounds and leaves the ammo in the inventory alone. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaFeedReloadsWithArcana(GameTestHelper t) {
+        FakePlayer p = fed(t, "defender_pistol", 1, 100);
+        ItemStack pistol = p.getMainHandItem();
+        t.assertFalse(Gun.hasAmmo(pistol), "an empty gun can't fire, however much Arcana there is");
+        int size = ScorchedGunsCompat.magazineSize(pistol);
+        float full = ArcanaRounds.fullCost(pistol);
+        close(t, full, size * 8.5 * 0.2 * 1.25, "Arcana for a full reload");
+        p.getInventory().add(new ItemStack(ScorchedGunsCompat.reloadAmmo(pistol), 20));
+
+        ReloadTracker tracker = new ReloadTracker(p);
+        t.assertFalse(tracker.hasNoAmmo(p), "the reload can start");
+        tracker.increaseMagAmmo(p);
+        same(t, ScorchedGunsCompat.loadedAmmo(pistol), size, "rounds after the reload");
+        same(t, ammoCarried(p, pistol), 20, "ammo in the inventory");
+        close(t, PlayerArcana.get(p).amount(p), 100 - full, "Arcana after the reload");
+
         ServerPlayHandler.handleShoot(new C2SMessageShoot(0f, 0f), p);
-        same(t, arcana.amount(p), 50 - first, "Arcana after a shot from an empty gun");
+        same(t, ScorchedGunsCompat.loadedAmmo(pistol), size - 1, "rounds after a shot");
+        close(t, PlayerArcana.get(p).amount(p), 100 - full, "a shot costs no Arcana");
+        new ReloadTracker(p).increaseMagAmmo(p);
+        close(t, PlayerArcana.get(p).amount(p), 100 - full - full / size, "topping up costs one round");
 
-        // Too little Arcana: empty means empty, and loaded rounds are used.
-        arcana.set(first / 2);
-        t.assertFalse(Gun.hasAmmo(pistol), "no ammo and too little Arcana");
-        FakePlayer q = player(t, pistol.copy()); // no wait left over from the first shot
-        PlayerEvents.refreshAttributes(q);
-        PlayerArcana.get(q).set(first / 2);
-        setAmmo(q.getMainHandItem(), 5);
-        ServerPlayHandler.handleShoot(new C2SMessageShoot(0f, 0f), q);
-        same(t, ScorchedGunsCompat.loadedAmmo(q.getMainHandItem()), 4, "rounds left after a shot without Arcana");
-        same(t, PlayerArcana.get(q).amount(q), first / 2, "Arcana after a shot with ammo");
+        // Unloading gives back Arcana, never items.
+        ServerPlayHandler.handleUnload(p);
+        same(t, ScorchedGunsCompat.loadedAmmo(pistol), 0, "rounds after unloading");
+        same(t, ammoCarried(p, pistol), 20, "ammo in the inventory after unloading");
+        close(t, PlayerArcana.get(p).amount(p), 100 - full / size, "Arcana after unloading");
+        t.succeed();
+    }
 
-        ItemStack better = gun("defender_pistol");
-        better.enchant(feed, 3);
-        t.assertTrue(Math.abs(ArcanaRounds.cost(better) - first / 2) < 0.001f, "level III costs half: " + ArcanaRounds.cost(better));
+    /** Arcana Feed with too little Arcana for all missing rounds: ammo from the inventory, or no reload at all. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaFeedFallsBackToAmmo(GameTestHelper t) {
+        FakePlayer p = fed(t, "defender_pistol", 1, 10);
+        ItemStack pistol = p.getMainHandItem();
+        t.assertTrue(ArcanaRounds.lacksArcana(p, pistol), "10 Arcana is too little");
+        t.assertTrue(new ReloadTracker(p).hasNoAmmo(p), "no reload without ammo and Arcana");
+        new ReloadTracker(p).increaseMagAmmo(p);
+        same(t, ScorchedGunsCompat.loadedAmmo(pistol), 0, "rounds without ammo and Arcana");
+
+        int size = ScorchedGunsCompat.magazineSize(pistol);
+        p.getInventory().add(new ItemStack(ScorchedGunsCompat.reloadAmmo(pistol), 20));
+        t.assertFalse(new ReloadTracker(p).hasNoAmmo(p), "a reload with ammo");
+        new ReloadTracker(p).increaseMagAmmo(p);
+        same(t, ScorchedGunsCompat.loadedAmmo(pistol), size, "rounds from the inventory");
+        same(t, ammoCarried(p, pistol), 20 - size, "ammo left in the inventory");
+        close(t, PlayerArcana.get(p).amount(p), 10, "Arcana after a reload with ammo");
+        ServerPlayHandler.handleUnload(p);
+        same(t, ammoCarried(p, pistol), 20, "real rounds come back as items");
+
+        // A mixed magazine gives back only the real rounds.
+        setAmmo(pistol, 5);
+        PlayerArcana.get(p).set(100);
+        new ReloadTracker(p).increaseMagAmmo(p);
+        same(t, ArcanaRounds.arcanaRounds(pistol), size - 5, "rounds from Arcana");
+        ServerPlayHandler.handleShoot(new C2SMessageShoot(0f, 0f), p);
+        same(t, ArcanaRounds.arcanaRounds(pistol), size - 5, "real rounds are fired first");
+        ServerPlayHandler.handleUnload(p);
+        same(t, ammoCarried(p, pistol), 24, "ammo after unloading a mixed magazine");
+        t.succeed();
+    }
+
+    /** Guns loaded round by round need Arcana for all missing rounds to start, but pay for each as it goes in. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaFeedLoadsRoundByRound(GameTestHelper t) {
+        FakePlayer p = fed(t, "winnie", 1, 100);
+        ItemStack rifle = p.getMainHandItem();
+        float round = ArcanaRounds.roundCost(rifle, ScorchedGunsCompat.reloadAmmo(rifle));
+        ModSyncedDataKeys.RELOADING.setValue(p, true);
+        ReloadTracker tracker = new ReloadTracker(p);
+        t.assertFalse(tracker.hasNoAmmo(p), "the reload can start");
+        tracker.increaseAmmo(p);
+        int first = ScorchedGunsCompat.loadedAmmo(rifle);
+        t.assertTrue(first > 0 && first < ScorchedGunsCompat.magazineSize(rifle), "the first rounds only: " + first);
+        close(t, PlayerArcana.get(p).amount(p), 100 - first * round, "Arcana after the first rounds");
+        PlayerArcana.get(p).set(0); // used by a skill halfway
+        tracker.increaseAmmo(p);
+        same(t, ScorchedGunsCompat.loadedAmmo(rifle), first, "rounds once the Arcana is gone");
+        t.assertTrue(tracker.hasNoAmmo(p), "the reload ends");
+        t.succeed();
+    }
+
+    /** One fuel can fills the whole gun. With Arcana every missing round counts, and no can is used. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaFeedFillsFuelGuns(GameTestHelper t) {
+        FakePlayer p = fed(t, "basker", 1, 100);
+        ItemStack gun = p.getMainHandItem();
+        float full = ArcanaRounds.fullCost(gun);
+        new ReloadTracker(p).reloadItem(p);
+        same(t, ScorchedGunsCompat.loadedAmmo(gun), ScorchedGunsCompat.magazineSize(gun), "fuel after the reload");
+        close(t, PlayerArcana.get(p).amount(p), 100 - full, "Arcana after the reload");
+        t.succeed();
+    }
+
+    /** Stronger ammo costs more in the same gun, higher levels cost less, and all of Scorched Guns' ammo has a price. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arcanaFeedPricesAmmo(GameTestHelper t) {
+        ItemStack gun = fed(t, "thunderhead", 1, 100).getMainHandItem();
+        Gun data = ((GunItem) gun.getItem()).getModifiedGun(gun);
+        var types = data.getAcceptedProjectiles();
+        same(t, types.size(), 2, "ammo types of the Thunderhead");
+        t.assertTrue(ArcanaRounds.roundCost(gun, types.get(1).getItem()) > 2 * ArcanaRounds.roundCost(gun, types.get(0).getItem()), "Krahg rounds cost much more than shatter rounds");
+        float rocket = ArcanaRounds.roundCost(fed(t, "dozier_rl", 1, 0).getMainHandItem(), ScorchedGunsCompat.reloadAmmo(gun("dozier_rl")));
+        float pistol = ArcanaRounds.roundCost(fed(t, "defender_pistol", 1, 0).getMainHandItem(), ScorchedGunsCompat.reloadAmmo(gun("defender_pistol")));
+        t.assertTrue(rocket > 10 * pistol, "a rocket costs " + rocket + ", a pistol round " + pistol);
+        close(t, ArcanaRounds.fullCost(fed(t, "defender_pistol", 3, 0).getMainHandItem()),
+                ArcanaRounds.fullCost(fed(t, "defender_pistol", 1, 0).getMainHandItem()) / 2, "level III costs half");
+
+        Set<String> unpriced = new java.util.TreeSet<>();
+        for (var item : BuiltInRegistries.ITEM) {
+            if (!(item instanceof GunItem g)) continue;
+            for (var type : g.getGun().getAcceptedProjectiles()) {
+                if (type.getItem().builtInRegistryHolder().getData(ArcanaRounds.AMMO_COST) == null) unpriced.add(type.getItem().toString());
+            }
+        }
+        t.assertTrue(unpriced.isEmpty(), "ammo without a price: " + unpriced);
         t.succeed();
     }
 
