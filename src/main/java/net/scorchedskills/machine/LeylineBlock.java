@@ -70,7 +70,8 @@ public class LeylineBlock extends BaseEntityBlock {
             p.displayClientMessage(Component.translatable("message.scorched_skills.arcana_full"), true);
             return InteractionResult.CONSUME;
         }
-        int mb = Leylines.drain(level, pos, Math.max(1, (int) (Math.min(room, SkillsConfig.LEYLINE_BY_HAND.get()) / perMb)));
+        // The bit on top keeps 49.9999 from becoming 49.
+        int mb = Leylines.drain(level, pos, Math.max(1, (int) (Math.min(room, SkillsConfig.LEYLINE_BY_HAND.get()) / perMb + 0.01)));
         if (mb <= 0) {
             p.displayClientMessage(Component.translatable("message.scorched_skills.leyline_empty"), true);
             return InteractionResult.CONSUME;

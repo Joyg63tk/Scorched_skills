@@ -43,6 +43,7 @@ public final class Vehicles {
     }
 
     public static double distanceToSqr(Level level, Vec3 a, Vec3 b) {
-        return SableCompanion.INSTANCE.distanceSquaredWithSubLevels(level, a, b);
+        // Without Sable, the version of this that takes two positions only measures along x.
+        return SableCompanion.INSTANCE.distanceSquaredWithSubLevels(level, a.x, a.y, a.z, b.x, b.y, b.z);
     }
 }

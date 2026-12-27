@@ -127,7 +127,7 @@ public final class MachineGameTests {
     public static void playersDrawFromLeylines(GameTestHelper t) {
         BlockPos at = new BlockPos(2, HIGH, 2);
         leyline(t, at, 1);
-        ServerPlayer p = t.makeMockServerPlayerInLevel();
+        ServerPlayer p = SoulCoreGameTests.player(t);
         p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above())));
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(t.absolutePos(at)), Direction.UP, t.absolutePos(at), false);
@@ -198,10 +198,12 @@ public final class MachineGameTests {
     public static void leylinesLieInTheGround(GameTestHelper t) {
         var registries = t.getLevel().registryAccess();
         t.assertTrue(registries.registryOrThrow(Registries.PLACED_FEATURE).containsKey(ScorchedSkills.id("arcane_leyline")), "no placed feature");
-        BlockPos floor = new BlockPos(-16, HIGH, -16);
+        // The floor reaches over the tests around this one, so it goes above them.
+        int y = HIGH + 30;
+        BlockPos floor = new BlockPos(-16, y, -16);
         for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(38, 0, 38))) t.setBlock(p, Blocks.GRASS_BLOCK);
         boolean placed = MachineContent.LEYLINE_FEATURE.get().place(NoneFeatureConfiguration.INSTANCE, t.getLevel(),
-                t.getLevel().getChunkSource().getGenerator(), t.getLevel().getRandom(), t.absolutePos(new BlockPos(3, HIGH + 1, 3)));
+                t.getLevel().getChunkSource().getGenerator(), t.getLevel().getRandom(), t.absolutePos(new BlockPos(3, y + 1, 3)));
         t.assertTrue(placed, "nothing was placed");
         int blocks = 0;
         BlockPos any = null;
