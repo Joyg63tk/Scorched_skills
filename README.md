@@ -80,6 +80,9 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 - **Arcane Leylines** run through geodes of **Crystallized Arcana** and amethyst in the Overworld. Most are underground and closed on all
   sides, and a very few lie open on the surface. Each block holds 2 buckets and never refills. Only a powered Arcana Extractor gets them
   out, and breaking one gives nothing. The crystal blocks drop themselves, for building.
+- **Leyline Compass.** A block with a needle that points to the nearest full leyline, also on a moving vehicle. Using it tells how far away
+  and how deep that is. The sides toward it give a redstone signal, up to 15 for the one that faces it. It knows the land that was
+  generated so far, and forgets a leyline as soon as anything is drawn from it. Its recipe needs Crystallized Arcana.
 - **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
   from the whole leyline for 1 live Arcana per second. With Create, rotation on its back can drive it instead, and faster rotation
   extracts faster. It fills cores and tanks that touch it.

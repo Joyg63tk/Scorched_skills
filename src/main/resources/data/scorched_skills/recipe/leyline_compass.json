@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AGA",
+    "ACA",
+    "III"
+  ],
+  "key": {
+    "A": {
+      "item": "scorched_skills:crystallized_arcana"
+    },
+    "G": {
+      "item": "scorched_skills:arcana_gem"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "I": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:leyline_compass",
+    "count": 1
+  }
+}

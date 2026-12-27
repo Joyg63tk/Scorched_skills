@@ -32,6 +32,7 @@ import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.core.AttackTarget;
 import net.scorchedskills.core.Vehicles;
 import net.scorchedskills.machine.Extractor;
+import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.Leylines;
 import net.scorchedskills.machine.MachineContent;
 import top.ribs.scguns.common.Gun;
@@ -239,6 +240,23 @@ public final class VehicleGameTests {
                 t.assertTrue(v.core().health() < before, "the core did not take the blow");
                 near(t, extractor.health(), extractorHealth, "health of the extractor");
                 zombie.discard();
+                t.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void compassWorksOnAVehicle(GameTestHelper t) {
+        onVehicle(t, Blocks.OAK_PLANKS, 5, v -> {
+            BlockPos at = v.core().getBlockPos().above(2);
+            t.getLevel().setBlockAndUpdate(at, MachineContent.LEYLINE_COMPASS.get().defaultBlockState());
+            BlockPos leyline = BlockPos.containing(v.center()).offset(12, -2, 0);
+            t.getLevel().setBlockAndUpdate(leyline, MachineContent.LEYLINE.get().defaultBlockState());
+            t.runAfterDelay(30, () -> {
+                same(t, ((LeylineCompassBlockEntity) t.getLevel().getBlockEntity(at)).target(), leyline, "target");
+                int signal = t.getLevel().getSignal(at, Direction.WEST);
+                t.assertTrue(signal >= 12, "signal on the side toward it: " + signal);
+                t.getLevel().setBlockAndUpdate(leyline, Blocks.AIR.defaultBlockState());
                 t.succeed();
             });
         });

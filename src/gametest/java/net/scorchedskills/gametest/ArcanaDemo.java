@@ -280,6 +280,7 @@ public final class ArcanaDemo {
             ((SoulCoreBlockEntity) p.level().getBlockEntity(at)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
             p.level().setBlockAndUpdate(at.relative(right, -1), MachineGameTests.facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
             p.level().setBlockAndUpdate(at.relative(right, -2), MachineContent.SOUL_COLLECTOR.get().defaultBlockState());
+            p.level().setBlockAndUpdate(at.relative(right, -2).above(), MachineContent.LEYLINE_COMPASS.get().defaultBlockState().setValue(BlockStateProperties.FACING, p.getDirection().getOpposite()));
             BlockPos dyno = at.relative(right, 3);
             if (MachineContent.CREATE) {
                 Block block = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_dyno"));

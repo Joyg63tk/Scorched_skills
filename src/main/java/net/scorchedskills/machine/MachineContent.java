@@ -31,7 +31,7 @@ import net.scorchedskills.item.ModItems;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** Arcana Pipes, the Soul Collector, leylines and the Arcana Extractor. The Arcana Dyno and Combuster are in CreateContent. */
+/** Arcana Pipes, the Soul Collector, leylines, their compass and the Arcana Extractor. The Arcana Dyno and Combuster are in CreateContent. */
 public final class MachineContent {
     /** Whether Create is installed. Classes in compat.create may only be touched if it is. */
     public static final boolean CREATE = ModList.get().isLoaded("create");
@@ -53,13 +53,18 @@ public final class MachineContent {
             .mapColor(MapColor.COLOR_PURPLE).strength(1.5f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 5));
     public static final DeferredBlock<Block> EXTRACTOR = BLOCKS.register("arcana_extractor",
             () -> CREATE ? CreateContent.extractor(machine().noOcclusion()) : new ExtractorBlock(machine().noOcclusion()));
+    public static final DeferredBlock<LeylineCompassBlock> LEYLINE_COMPASS = BLOCKS.register("leyline_compass",
+            () -> new LeylineCompassBlock(machine().noOcclusion().lightLevel(s -> 6)));
 
     public static final DeferredItem<BlockItem> ARCANA_PIPE_ITEM = item(ARCANA_PIPE);
     public static final DeferredItem<BlockItem> SOUL_COLLECTOR_ITEM = item(SOUL_COLLECTOR);
     public static final DeferredItem<BlockItem> LEYLINE_ITEM = item(LEYLINE);
     public static final DeferredItem<BlockItem> CRYSTALLIZED_ARCANA_ITEM = item(CRYSTALLIZED_ARCANA);
     public static final DeferredItem<BlockItem> EXTRACTOR_ITEM = item(EXTRACTOR);
+    public static final DeferredItem<BlockItem> LEYLINE_COMPASS_ITEM = item(LEYLINE_COMPASS);
 
+    public static final Supplier<BlockEntityType<LeylineCompassBlockEntity>> LEYLINE_COMPASS_ENTITY = BLOCK_ENTITIES.register("leyline_compass",
+            () -> BlockEntityType.Builder.of(LeylineCompassBlockEntity::new, LEYLINE_COMPASS.get()).build(null));
     public static final Supplier<BlockEntityType<SoulCollectorBlockEntity>> SOUL_COLLECTOR_ENTITY = BLOCK_ENTITIES.register("soul_collector",
             () -> BlockEntityType.Builder.of(SoulCollectorBlockEntity::new, SOUL_COLLECTOR.get()).build(null));
     public static final Supplier<BlockEntityType<LeylineBlockEntity>> LEYLINE_ENTITY = BLOCK_ENTITIES.register("arcane_leyline",
@@ -111,6 +116,7 @@ public final class MachineContent {
             event.accept(ARCANA_PIPE_ITEM);
             event.accept(SOUL_COLLECTOR_ITEM);
             event.accept(EXTRACTOR_ITEM);
+            event.accept(LEYLINE_COMPASS_ITEM);
         }
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(LEYLINE_ITEM);

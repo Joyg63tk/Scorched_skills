@@ -34,9 +34,11 @@ import net.scorchedskills.machine.ArcanaInput;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.LeylineBlock;
+import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.Leylines;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
+import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -350,9 +352,53 @@ public final class MachineGameTests {
         for (BlockPos p : BlockPos.betweenClosed(floor.below(4), end.above(4))) if (!t.getBlockState(p).isAir()) t.setBlock(p, Blocks.AIR);
     }
 
+    /** High up, so that the leylines of other tests are farther away. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void compassPointsToTheNearestFullLeyline(GameTestHelper t) {
+        BlockPos at = new BlockPos(3, HIGH + 290, 3), east = at.offset(3, -1, 0), west = at.offset(-5, -1, 0);
+        t.setBlock(at, MachineContent.LEYLINE_COMPASS.get());
+        t.setBlock(east, MachineContent.LEYLINE.get());
+        leyline(t, west.west(), 2);
+        LeylineCompassBlockEntity compass = t.getBlockEntity(at);
+        t.runAfterDelay(30, () -> {
+            same(t, compass.target(), t.absolutePos(east), "the nearest leyline");
+            same(t, t.getLevel().getSignal(t.absolutePos(at), Direction.WEST), 15, "signal on the east side");
+            same(t, t.getLevel().getSignal(t.absolutePos(at), Direction.EAST), 0, "signal on the west side");
+            same(t, t.getLevel().getSignal(t.absolutePos(at), Direction.UP), 0, "signal below");
+            same(t, Leylines.drain(t.getLevel(), t.absolutePos(east), 1), 1, "mB taken");
+            t.runAfterDelay(30, () -> {
+                same(t, compass.target() != null && compass.target().distManhattan(t.absolutePos(west)) <= 1, true, "it moves on to the full one, not " + compass.target());
+                same(t, t.getLevel().getSignal(t.absolutePos(at), Direction.EAST), 15, "signal on the west side");
+                // Tapping one end counts for the whole leyline.
+                Leylines.drain(t.getLevel(), t.absolutePos(west), 1);
+                t.runAfterDelay(30, () -> {
+                    same(t, compass.target() == null || compass.target().distManhattan(t.absolutePos(at)) > 10, true, "tapped leylines are gone, but it points to " + compass.target());
+                    t.setBlock(east, Blocks.AIR);
+                    t.setBlock(west, Blocks.AIR);
+                    t.setBlock(west.west(), Blocks.AIR);
+                    t.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void compassNeedleTurnsToTheHeading(GameTestHelper t) {
+        // As its renderer does: the needle points north on a dial that looks up, turns, and the dial is turned to its side.
+        for (Direction facing : Direction.values()) {
+            for (Direction heading : Direction.values()) {
+                if (heading.getAxis() == facing.getAxis()) continue;
+                Vector3f needle = new Vector3f(0, 0, -1).rotateY(LeylineCompassBlockEntity.angle(facing, Vec3.atLowerCornerOf(heading.getNormal())));
+                facing.getRotation().transform(needle);
+                t.assertTrue(needle.distance(heading.step()) < 0.01, "facing " + facing + ", heading " + heading + ": " + needle);
+            }
+        }
+        t.succeed();
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void machineRecipesLoad(GameTestHelper t) {
-        for (String name : List.of("arcana_pipe", "soul_collector", "arcana_extractor")) {
+        for (String name : List.of("arcana_pipe", "soul_collector", "arcana_extractor", "leyline_compass")) {
             t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
         }
         for (String name : List.of("arcana_dyno", "arcana_combuster", "superheat_upgrade", "compacting/arcana_gem", "mixing/liquid_arcana")) {

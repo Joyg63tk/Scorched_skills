@@ -3,6 +3,7 @@ package net.scorchedskills.machine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.scorchedskills.SkillsConfig;
@@ -14,6 +15,26 @@ public class LeylineBlockEntity extends BlockEntity {
 
     public LeylineBlockEntity(BlockPos pos, BlockState state) {
         super(MachineContent.LEYLINE_ENTITY.get(), pos, state);
+    }
+
+    /** Whether anything was ever taken from its leyline. */
+    public boolean isTapped() {
+        return left >= 0;
+    }
+
+    /** Its leyline counts as tapped from now on, this block included. Returns whether that is new. */
+    boolean tap() {
+        if (isTapped()) return false;
+        left = left();
+        setChanged();
+        return true;
+    }
+
+    /** New blocks do not show up with a chunk. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel s && !isTapped()) LeylineIndex.update(s, worldPosition);
     }
 
     public int left() {

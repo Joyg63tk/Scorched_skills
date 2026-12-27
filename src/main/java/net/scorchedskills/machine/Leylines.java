@@ -1,6 +1,8 @@
 package net.scorchedskills.machine;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayDeque;
@@ -8,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** A leyline as a whole: every leyline block connected to one of them. Empty blocks still connect. */
 public final class Leylines {
@@ -48,6 +51,12 @@ public final class Leylines {
     public static int drain(Level level, BlockPos start, int mb) {
         int taken = 0;
         List<LeylineBlockEntity> blocks = blocks(level, start);
+        // One that is tapped no longer counts as full anywhere, so compasses move on to the next.
+        List<LeylineBlockEntity> fresh = blocks.stream().filter(LeylineBlockEntity::tap).toList();
+        if (level instanceof ServerLevel s) {
+            fresh.stream().map(LeylineBlockEntity::getBlockPos).collect(Collectors.toMap(ChunkPos::new, pos -> pos, (a, b) -> a)).values()
+                    .forEach(pos -> LeylineIndex.update(s, pos));
+        }
         for (int i = blocks.size() - 1; i >= 0 && taken < mb; i--) taken += blocks.get(i).take(mb - taken);
         return taken;
     }
