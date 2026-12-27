@@ -51,7 +51,6 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue FRENZY_RADIUS;
     public static final ModConfigSpec.DoubleValue COLLECTOR_SHARE;
     public static final ModConfigSpec.DoubleValue COLLECTOR_RADIUS;
-    public static final ModConfigSpec.DoubleValue LEYLINE_BY_HAND;
     public static final ModConfigSpec.IntValue LEYLINE_CAPACITY;
 
     static {
@@ -117,7 +116,6 @@ public final class SkillsConfig {
         b.pop();
 
         b.push("leylines");
-        LEYLINE_BY_HAND = b.comment("Arcana a player draws from a leyline with each use.").defineInRange("arcanaPerUse", 5.0, 1.0, 1000.0);
         LEYLINE_CAPACITY = b.comment("Liquid Arcana (mB) in each block of a leyline. How often leylines appear is set by the placed feature scorched_skills:arcane_leyline in a data pack.").defineInRange("capacityPerBlock", 2000, 1, 1_000_000);
         b.pop();
 

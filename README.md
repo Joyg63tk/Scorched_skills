@@ -74,8 +74,8 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 - **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns live Arcana into rotation: 64 RPM and 2,048 SU for
   0.5 Arcana per second. A redstone signal stops it.
 - **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
-- **Arcane Leylines** glow in the ground of the Overworld. Using one draws 5 Arcana at a time. Each block holds 2 buckets and never
-  refills, and breaking it gives nothing.
+- **Arcane Leylines** glow in the ground of the Overworld. Each block holds 2 buckets and never refills. Only a powered Arcana
+  Extractor gets them out, and breaking one gives nothing.
 - **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
   from the whole leyline for 1 live Arcana per second. With Create, rotation on its back can drive it instead, and faster rotation
   extracts faster. It fills cores and tanks that touch it.

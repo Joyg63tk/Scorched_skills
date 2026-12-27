@@ -124,7 +124,7 @@ public final class MachineGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void playersDrawFromLeylines(GameTestHelper t) {
+    public static void leylinesGiveNothingByHand(GameTestHelper t) {
         BlockPos at = new BlockPos(2, HIGH, 2);
         leyline(t, at, 1);
         ServerPlayer p = SoulCoreGameTests.player(t);
@@ -133,11 +133,8 @@ public final class MachineGameTests {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(t.absolutePos(at)), Direction.UP, t.absolutePos(at), false);
         PlayerArcana.get(p).set(10);
         t.getBlockState(at).useWithoutItem(t.getLevel(), p, hit);
-        near(t, PlayerArcana.get(p).amount(p), 15, "Arcana after one use");
-        same(t, Leylines.left(t.getLevel(), t.absolutePos(at)), 1950, "mB left");
-        PlayerArcana.get(p).set(PlayerArcana.max(p));
-        t.getBlockState(at).useWithoutItem(t.getLevel(), p, hit);
-        same(t, Leylines.left(t.getLevel(), t.absolutePos(at)), 1950, "mB left after a use with full Arcana");
+        near(t, PlayerArcana.get(p).amount(p), 10, "Arcana after using a leyline");
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(at)), 2000, "mB left");
         p.discard();
         t.succeed();
     }
