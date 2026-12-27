@@ -82,11 +82,12 @@ public final class LangGameTests {
                 "melee", "energy", "sculk", "toxic", "shell", "black_powder", "any", "fall", "aiming", "hip_fire",
                 "close_range", "long_range", "target_burning", "target_undead", "low_health"));
         for (SkillTree tree : SkillTrees.SERVER.all()) {
-            List<String> keys = new ArrayList<>(List.of(tree.name(), tree.description()));
+            List<String> keys = new ArrayList<>(List.of(tree.name(), tree.description(), tree.lore()));
             List<SkillEffect> effects = new ArrayList<>();
             for (SkillNode node : tree.nodes().values()) {
                 keys.add(node.name());
                 keys.add(node.description());
+                keys.add(node.lore());
                 effects.addAll(node.effects());
             }
             for (String key : keys) {

@@ -47,7 +47,7 @@ public class SkillTreeScreen extends Screen {
     private static final int MIN_GRID_W = 4, MIN_GRID_H = 5;
     private static final int MIN_CELL = 15, MAX_CELL = 44;
     private static final int MIN_ROW = 27;
-    private static final int ACTIVE = 0xC7A8FF, SLOTTED = 0x5B2FBF;
+    private static final int ACTIVE = 0xC7A8FF, SLOTTED = 0x5B2FBF, LORE = 0xB8A07A;
 
     private List<SkillTree> trees = List.of();
     private int left, top, panelW, panelH;
@@ -390,6 +390,7 @@ public class SkillTreeScreen extends Screen {
         lines.add(title(tree.name(), tree));
         String description = KeywordText.description(tree.description());
         if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), TOOLTIP_W));
+        addLore(lines, tree.lore());
         lines.add(Component.translatable("gui.scorched_skills.points_here", skills.pointsInTree(tree)).withStyle(ChatFormatting.GRAY).getVisualOrderText());
         addPinHint(lines, description);
         return lines;
@@ -402,6 +403,7 @@ public class SkillTreeScreen extends Screen {
         lines.add(Component.translatable("gui.scorched_skills.rank", rank, node.maxRank()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
         String description = KeywordText.description(node.description());
         if (!description.isEmpty()) lines.addAll(font.split(KeywordText.parse(description), TOOLTIP_W));
+        addLore(lines, node.lore());
         lines.add(Component.translatable("gui.scorched_skills.cost", node.cost()).withStyle(ChatFormatting.DARK_AQUA).getVisualOrderText());
         if (node.active() != null) {
             lines.add(Component.translatable("gui.scorched_skills.active", node.active().arcana(), node.active().cooldown() / 20)
@@ -437,6 +439,11 @@ public class SkillTreeScreen extends Screen {
 
     private static FormattedCharSequence title(String name, SkillTree tree) {
         return Component.literal(KeywordText.text(name)).withStyle(s -> s.withColor(tree.color()).withBold(true)).getVisualOrderText();
+    }
+
+    private void addLore(List<FormattedCharSequence> lines, String loreKey) {
+        String lore = KeywordText.description(loreKey);
+        if (!lore.isEmpty()) lines.addAll(font.split(Component.literal(lore).withStyle(s -> s.withColor(LORE).withItalic(true)), TOOLTIP_W));
     }
 
     private static void addPinHint(List<FormattedCharSequence> lines, String description) {

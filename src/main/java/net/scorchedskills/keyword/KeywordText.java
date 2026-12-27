@@ -30,7 +30,7 @@ public final class KeywordText {
         return Language.getInstance().getOrDefault(keyOrText, keyOrText);
     }
 
-    /** Like {@link #text}, but empty when the default key for a missing description has no translation. */
+    /** Like {@link #text}, but empty when the default key for a missing description or lore line has no translation. */
     public static String description(String keyOrText) {
         boolean missing = keyOrText.startsWith("skill.") && !keyOrText.contains(" ") && !Language.getInstance().has(keyOrText);
         return missing ? "" : text(keyOrText);
