@@ -101,6 +101,8 @@ final class GadgetRenderers {
             Vec3 facing = plate.worldFacing();
             pose.pushPose();
             pose.mulPose(Axis.YP.rotation((float) Math.atan2(facing.x, facing.z)));
+            // Models can be 32 pixels high at most, so this one is drawn at 90% of its 35.
+            pose.scale(1f, 1f / 0.9f, 1f);
             // Three panels side by side.
             for (int i = -1; i <= 1; i++) {
                 pose.pushPose();

@@ -404,7 +404,7 @@ public final class ArcanaGameTests {
     }
 
     private static Zombie sturdyZombie(GameTestHelper t, int x, int z) {
-        Zombie zombie = t.spawn(EntityType.ZOMBIE, x, 2, z);
+        Zombie zombie = t.spawn(EntityType.HUSK, x, 2, z);
         zombie.setNoAi(true);
         zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
         zombie.setHealth(100);
@@ -442,10 +442,11 @@ public final class ArcanaGameTests {
         BoilerPlate plate = only(t, BoilerPlate.class, p);
         t.assertTrue(plate.getBoundingBox().getZsize() > 2.9 && plate.getBoundingBox().getXsize() < 0.3, "it stands the wrong way: " + plate.getBoundingBox());
         var types = t.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
-        // Bullets ignore no armor, and a zombie has 2.
+        // Armor would take some off, and other mods change how much.
+        z.getAttribute(Attributes.ARMOR).setBaseValue(0);
         z.hurt(new DamageSource(types.getHolderOrThrow(ScorchedGunsCompat.BULLET), p), 10);
         float mine = 100 - z.getHealth();
-        t.assertTrue(mine > 10 && mine <= 11.5, "the owner's shot dealt " + mine);
+        near(t, mine, 11.5, "damage of the owner's shot");
         Zombie behind = sturdyZombie(t, 2, 2);
         behind.hurt(new DamageSource(types.getHolderOrThrow(ScorchedGunsCompat.BULLET), z), 10);
         near(t, behind.getHealth(), 100, "health after a monster's shot through the wall");
@@ -501,14 +502,16 @@ public final class ArcanaGameTests {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, t.absoluteVec(new Vec3(4, 2, 4)));
         Zombie a = sturdyZombie(t, 5, 1), b = sturdyZombie(t, 1, 6);
         double before = a.distanceTo(b);
-        // Creatures without a mind do not move at all.
+        // Creatures without a mind do not move at all, and need a moment to stand on the ground.
         a.setNoAi(false);
         b.setNoAi(false);
-        use(t, p, key("engineering", "soul_tether"));
-        t.assertTrue(a.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && b.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "they are not slowed");
-        t.runAfterDelay(12, () -> {
-            t.assertTrue(a.distanceTo(b) < before - 2, "apart by " + before + " before and " + a.distanceTo(b) + " after");
-            t.succeed();
+        t.runAfterDelay(5, () -> {
+            use(t, p, key("engineering", "soul_tether"));
+            t.assertTrue(a.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && b.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "they are not slowed");
+            t.runAfterDelay(12, () -> {
+                t.assertTrue(a.distanceTo(b) < before - 2, "apart by " + before + " before and " + a.distanceTo(b) + " after");
+                t.succeed();
+            });
         });
     }
 

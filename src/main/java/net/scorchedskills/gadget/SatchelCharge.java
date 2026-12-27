@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.event.Triggers;
 import net.scorchedskills.skill.SkillEffect;
 import org.jetbrains.annotations.Nullable;
@@ -58,6 +59,12 @@ public class SatchelCharge extends Gadget {
         if (life % 20 != 0) return;
         level.sendParticles(ParticleTypes.SMALL_FLAME, getX(), getY() + 0.2, getZ(), 1, 0, 0, 0, 0);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 0.4f, 1.6f);
+    }
+
+    /** Off the block it sticks to, since it is dark inside that. */
+    @Override
+    public Vec3 getLightProbePosition(float partialTick) {
+        return position().add(worldFacing().scale(0.25));
     }
 
     /** It goes out without exploding. */
