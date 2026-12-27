@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -124,7 +125,7 @@ public final class ArcanaDemo {
             keys.keyReleased(GLFW.GLFW_KEY_J, 0, 0);
             expect("slot 4 rebound to " + ClientSetup.USE_SKILL[3].getTranslatedKeyMessage().getString(),
                     ClientSetup.USE_SKILL[3].getTranslatedKeyMessage().getString().equals("J"));
-            Minecraft.getInstance().setScreen(new SkillTreeScreen());
+            Minecraft.getInstance().setScreen(new DemoSkillScreen());
         });
         then(10, () -> {
             picture("rebound_key");
@@ -152,7 +153,7 @@ public final class ArcanaDemo {
         then(1, () -> {
             resize(854, 480, 2);
             Minecraft.getInstance().gui.getChat().clearMessages(true);
-            Minecraft.getInstance().setScreen(new SkillTreeScreen());
+            Minecraft.getInstance().setScreen(new DemoSkillScreen());
         });
         then(20, () -> picture("skill_screen"));
         then(1, () -> {
@@ -168,8 +169,12 @@ public final class ArcanaDemo {
             then(1, () -> resize(size[0], size[1], size[2]));
             then(20, () -> clickOn(skillScreen().slotArea(0)));
             then(5, () -> picture(name));
-            then(1, () -> clickOn(skillScreen().slotArea(3)));
+            then(1, () -> hover(skillScreen().optionArea(1)));
+            then(5, () -> picture(name + "_details"));
+            then(1, () -> { hover(null); clickOn(skillScreen().slotArea(3)); });
             then(5, () -> picture(name + "_right"));
+            then(1, () -> hover(skillScreen().optionArea(4)));
+            then(5, () -> { picture(name + "_right_details"); hover(null); });
             then(1, () -> skillScreen().keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0));
             then(1, () -> expect("Escape only closes the menu", Minecraft.getInstance().screen instanceof SkillTreeScreen));
         }
@@ -201,6 +206,22 @@ public final class ArcanaDemo {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
             Minecraft.getInstance().stop();
         });
+    }
+
+    /** Where the skill screen thinks the mouse is, so the real one can neither spoil a picture nor has to move. */
+    private static int hoverX = -1, hoverY = -1;
+
+    private static final class DemoSkillScreen extends SkillTreeScreen {
+        @Override
+        public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            super.render(g, hoverX, hoverY, partialTick);
+        }
+    }
+
+    /** Points at the middle of an area, or away from everything with null. */
+    private static void hover(ScreenRectangle area) {
+        hoverX = area == null ? -1 : area.left() + area.width() / 2;
+        hoverY = area == null ? -1 : area.top() + area.height() / 2;
     }
 
     private static SkillTreeScreen skillScreen() {
