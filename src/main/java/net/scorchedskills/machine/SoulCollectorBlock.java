@@ -2,7 +2,6 @@ package net.scorchedskills.machine;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -39,7 +38,7 @@ public class SoulCollectorBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new SoulCollectorBlockEntity(pos, state);
+        return MachineContent.collectorEntity(pos, state);
     }
 
     @Nullable
@@ -60,10 +59,8 @@ public class SoulCollectorBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof SoulCollectorBlockEntity collector) {
-            player.displayClientMessage(Component.translatable("message.scorched_skills.collector_holds",
-                    collector.output().amount(), collector.output().getTankCapacity(0)), true);
-        }
+        if (!MachineContent.readsByHand(player)) return InteractionResult.PASS;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof SoulCollectorBlockEntity collector) player.displayClientMessage(collector.report(), true);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

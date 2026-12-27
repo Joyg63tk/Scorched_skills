@@ -6,11 +6,15 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -24,17 +28,24 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.scorchedskills.compat.create.ArcanaCombusterBlock;
 import net.scorchedskills.compat.create.ArcanaDynoBlock;
 import net.scorchedskills.compat.create.CreateContent;
+import net.scorchedskills.compat.create.KineticExtractorBlockEntity;
+import net.scorchedskills.core.CoreState;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static net.scorchedskills.gametest.MachineGameTests.HIGH;
 import static net.scorchedskills.gametest.MachineGameTests.core;
 import static net.scorchedskills.gametest.MachineGameTests.facing;
 import static net.scorchedskills.gametest.SoulCoreGameTests.near;
+import static net.scorchedskills.gametest.SoulCoreGameTests.player;
 import static net.scorchedskills.gametest.SoulCoreGameTests.same;
+import static net.scorchedskills.gametest.SoulCoreGameTests.use;
 
 /** The checks of CreateGameTests. Only loaded with Create installed. */
 final class CreateChecks {
@@ -92,6 +103,64 @@ final class CreateChecks {
             near(t, speed(t, at), 64, "speed of the extractor");
             same(t, extractor.status(), Extractor.Status.WORKING, "the extractor");
             t.assertTrue(extractor.output().amount() >= 150 && extractor.output().amount() <= 250, "mB after about four seconds: " + extractor.output().amount());
+            t.succeed();
+        });
+    }
+
+    private static ItemStack item(String name) {
+        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("create", name)));
+    }
+
+    private static int goggleLines(GameTestHelper t, BlockPos at) {
+        List<Component> lines = new ArrayList<>();
+        ((IHaveGoggleInformation) t.getBlockEntity(at)).addToGoggleTooltip(lines, false);
+        return lines.size();
+    }
+
+    /** Using an Extractor with a shaft places it, with a wrench turns it, and what it does is sent for goggles. */
+    static void extractorLeavesClicksToCreate(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH + 1, 2);
+        t.setBlock(at.below(), MachineContent.LEYLINE.get());
+        t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        ServerPlayer p = player(t);
+        p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above(3))));
+        use(t, p, item("shaft"), at, Direction.UP);
+        same(t, t.getBlockState(at.above()).is(create("shaft")), true, "a shaft placed on its back");
+        t.runAfterDelay(45, () -> {
+            Extractor.Readout sent = Extractor.Readout.load(t.getBlockEntity(at).getUpdateTag(t.getLevel().registryAccess()));
+            same(t, sent, new Extractor.Readout(Extractor.Status.NO_POWER, 0, 2000, 100), "what goggles show");
+            // Create's lines above these need a client.
+            same(t, ((KineticExtractorBlockEntity) t.getBlockEntity(at)).describe().size(), 4, "lines on goggles");
+            use(t, p, item("wrench"), at, Direction.EAST);
+            t.assertTrue(t.getBlockState(at).getValue(BlockStateProperties.FACING) != Direction.DOWN, "a wrench turns it");
+            p.discard();
+            t.succeed();
+        });
+    }
+
+    static void gogglesAndWrenchesWorkOnMachines(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH, 2);
+        SoulCoreBlockEntity core = core(t, at, 3);
+        BlockPos collector = at.east(2), compass = at.south(2);
+        t.setBlock(collector, MachineContent.SOUL_COLLECTOR.get());
+        t.setBlock(compass, MachineContent.LEYLINE_COMPASS.get());
+        core.damage(20);
+        ServerPlayer p = player(t);
+        p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above(3))));
+        t.runAfterDelay(25, () -> {
+            same(t, goggleLines(t, at), 4, "lines for the core");
+            same(t, goggleLines(t, collector), 1, "lines for the collector");
+            same(t, goggleLines(t, compass), 1, "lines for the compass");
+            use(t, p, item("shaft"), at, Direction.UP);
+            same(t, t.getBlockState(at.above()).is(create("shaft")), true, "a shaft placed on the core");
+            p.setShiftKeyDown(true);
+            use(t, p, item("wrench"), at, Direction.EAST);
+            same(t, t.getBlockState(at).isAir(), true, "a sneaking player picks the core up with a wrench");
+            ItemStack kept = p.getInventory().items.stream().filter(s -> s.is(SoulCoreContent.SOUL_CORE.get().asItem())).findFirst().orElse(ItemStack.EMPTY);
+            CoreState state = kept.get(SoulCoreContent.CORE_STATE.get());
+            t.assertTrue(state != null, "the core in the inventory keeps its state");
+            near(t, state.health(), 80, "its health");
+            p.discard();
             t.succeed();
         });
     }

@@ -1,6 +1,7 @@
 package net.scorchedskills.core;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
@@ -38,7 +40,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.compat.create.CreateContent;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.MachineContent;
 
 import java.util.List;
 import java.util.UUID;
@@ -70,7 +74,7 @@ public final class SoulCoreContent {
     public static final DeferredItem<BlockItem> SOUL_CORE_ITEM = ModItems.ITEMS.register("soul_core",
             () -> new BlockItem(SOUL_CORE.get(), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Supplier<BlockEntityType<SoulCoreBlockEntity>> SOUL_CORE_ENTITY = BLOCK_ENTITIES.register("soul_core",
-            () -> BlockEntityType.Builder.of(SoulCoreBlockEntity::new, SOUL_CORE.get()).build(null));
+            () -> BlockEntityType.Builder.of(SoulCoreContent::soulCoreEntity, SOUL_CORE.get()).build(null));
     public static final Supplier<MenuType<SoulCoreMenu>> SOUL_CORE_MENU = MENUS.register("soul_core",
             () -> new MenuType<>(SoulCoreMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<EntityType<AttackTarget>> ATTACK_TARGET = ENTITIES.register("attack_target",
@@ -97,6 +101,10 @@ public final class SoulCoreContent {
             () -> new BucketItem(LIQUID_ARCANA.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
     private SoulCoreContent() {}
+
+    static SoulCoreBlockEntity soulCoreEntity(BlockPos pos, BlockState state) {
+        return MachineContent.CREATE ? CreateContent.soulCoreEntity(pos, state) : new SoulCoreBlockEntity(pos, state);
+    }
 
     private static DeferredItem<CoreUpgradeItem> upgrade(CoreUpgrade type) {
         return ModItems.ITEMS.register(type.getSerializedName() + "_upgrade",

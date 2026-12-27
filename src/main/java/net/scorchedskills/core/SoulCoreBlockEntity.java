@@ -1,11 +1,13 @@
 package net.scorchedskills.core;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +20,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -30,9 +33,14 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.network.ModNetwork;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -93,6 +101,9 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     private boolean disabled;
     /** What is left of the gem or liquid burned last. */
     private float live;
+
+    /** What goggles show. On the server what was sent last, on the client what came in. */
+    private int[] readout = {};
 
     /** The linked player, while they are close enough and carry the link. Looked up once a second. */
     @Nullable
@@ -362,7 +373,10 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SoulCoreBlockEntity core) {
         CoreShield.track(core);
-        if (core.ticks++ % LINK_CHECK_TICKS == 0) core.everySecond();
+        if (core.ticks++ % LINK_CHECK_TICKS == 0) {
+            core.everySecond();
+            core.sendReadout();
+        }
         core.refresh();
     }
 
@@ -415,6 +429,53 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         CoreShield.untrack(this);
     }
 
+    // Goggles
+
+    private int[] readoutNow() {
+        return new int[]{status().ordinal(), linkStatus().ordinal(), (int) Math.ceil(health()), (int) Math.ceil(maxHealth()),
+                tank.getFluidAmount(), tank.getCapacity(), items.getStackInSlot(FUEL).getCount()};
+    }
+
+    /** Only goggles need this. The screen gets its own numbers. */
+    private void sendReadout() {
+        if (!MachineContent.CREATE) return;
+        int[] now = readoutNow();
+        if (Arrays.equals(now, readout)) return;
+        readout = now;
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** What it is doing, line by line, from what the server last sent. */
+    public List<Component> describe() {
+        int[] r = readout;
+        if (r.length < 7) return List.of();
+        List<Component> lines = new ArrayList<>();
+        Status status = Status.values()[r[0]];
+        lines.add(Component.translatable("gui.scorched_skills.core.status." + status.name().toLowerCase(Locale.ROOT))
+                .withStyle(status == Status.WORKING ? ChatFormatting.LIGHT_PURPLE : status == Status.DISABLED ? ChatFormatting.RED : ChatFormatting.GOLD));
+        lines.add(Component.translatable("gui.scorched_skills.machine_health", r[2], r[3]).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("gui.scorched_skills.core.tank", r[4], r[5]).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("gui.scorched_skills.core.gems", r[6]).withStyle(ChatFormatting.GRAY));
+        LinkStatus link = LinkStatus.values()[r[1]];
+        if (link != LinkStatus.NO_UPGRADE) {
+            lines.add(Component.translatable("gui.scorched_skills.core.link." + link.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
+        }
+        return lines;
+    }
+
+    /** Clients only get what goggles show. */
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        if (MachineContent.CREATE) tag.putIntArray("readout", readoutNow());
+        return tag;
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
     // Saving
 
     @Override
@@ -433,6 +494,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (tag.contains("readout")) readout = tag.getIntArray("readout");
         if (tag.contains("health")) health = tag.getFloat("health");
         disabled = tag.getBoolean("disabled");
         live = tag.getFloat("live");

@@ -5,7 +5,6 @@ import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +18,7 @@ import net.scorchedskills.machine.ArcanaPort;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
 
-/** The Arcana Extractor with Create: a shaft on its back drives it. See Extractor. */
+/** The Arcana Extractor with Create: a shaft on its back drives it, and goggles show what it is doing. See Extractor. */
 public class KineticExtractorBlock extends DirectionalKineticBlock implements IBE<KineticExtractorBlockEntity>, ArcanaPort {
     public KineticExtractorBlock(Properties properties) {
         super(properties);
@@ -50,12 +49,6 @@ public class KineticExtractorBlock extends DirectionalKineticBlock implements IB
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         return Extractor.useBucket(stack, level, pos, player, hand);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        Extractor.report(level, pos, state, player);
-        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

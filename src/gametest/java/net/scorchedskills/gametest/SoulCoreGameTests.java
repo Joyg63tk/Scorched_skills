@@ -32,6 +32,7 @@ import net.scorchedskills.core.SoulCoreBlockEntity.Status;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.core.SoulLinkItem;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.MachineContent;
 
 import java.util.List;
 import java.util.UUID;
@@ -162,6 +163,30 @@ public final class SoulCoreGameTests {
         near(t, HullDamage.hardness(t.getLevel(), t.absolutePos(AT)), 10, "hardness of obsidian");
         t.setBlock(AT, Blocks.BEDROCK);
         near(t, HullDamage.hardness(t.getLevel(), t.absolutePos(AT)), 10, "hardness of bedrock");
+        t.succeed();
+    }
+
+    /** Uses an item on a block the way a player does, and returns whether anything happened. */
+    static boolean use(GameTestHelper t, ServerPlayer p, ItemStack stack, BlockPos at, Direction side) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos pos = t.absolutePos(at);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false);
+        return p.gameMode.useItemOn(p, t.getLevel(), stack, InteractionHand.MAIN_HAND, hit).consumesAction();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void itemsKeepTheirUseOnMachines(GameTestHelper t) {
+        core(t);
+        ServerPlayer p = player(t);
+        p.setPos(t.absoluteVec(Vec3.atCenterOf(AT.above(4))));
+        for (Block machine : List.of(SoulCoreContent.SOUL_CORE.get(), MachineContent.SOUL_COLLECTOR.get(), MachineContent.LEYLINE_COMPASS.get(), MachineContent.EXTRACTOR.get())) {
+            t.setBlock(AT, machine);
+            t.setBlock(AT.above(), Blocks.AIR);
+            use(t, p, new ItemStack(Items.STONE), AT, Direction.UP);
+            same(t, t.getBlockState(AT.above()).is(Blocks.STONE), true, "a block placed against " + machine);
+            same(t, use(t, p, new ItemStack(Items.STICK), AT, Direction.UP), machine == SoulCoreContent.SOUL_CORE.get(), "a stick opens " + machine);
+        }
+        p.discard();
         t.succeed();
     }
 

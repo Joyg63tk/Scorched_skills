@@ -17,8 +17,11 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.SoulCollectorBlockEntity;
 
 import java.util.function.Supplier;
 
@@ -49,6 +52,18 @@ public final class CreateContent {
 
     public static BlockEntity extractorEntity(BlockPos pos, BlockState state) {
         return new KineticExtractorBlockEntity(pos, state);
+    }
+
+    public static SoulCoreBlockEntity soulCoreEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Core(pos, state);
+    }
+
+    public static SoulCollectorBlockEntity collectorEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Collector(pos, state);
+    }
+
+    public static LeylineCompassBlockEntity compassEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Compass(pos, state);
     }
 
     /** Create counts stress per RPM. It may ask before a world, and with it the config, is loaded. */

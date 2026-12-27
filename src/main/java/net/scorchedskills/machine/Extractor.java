@@ -193,14 +193,38 @@ public final class Extractor implements AttackTarget.Owner {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Tells a player what it is doing and how much the leyline has left. */
-    public static void report(Level level, BlockPos pos, BlockState state, Player player) {
+    /** What a player can read off it. Amounts are in mB. */
+    public record Readout(Status status, int tank, int leyline, int health) {
+        public static final Readout NONE = new Readout(Status.NO_LEYLINE, 0, 0, 0);
+
+        public String key() {
+            return status.name().toLowerCase(Locale.ROOT);
+        }
+
+        public void save(CompoundTag tag) {
+            tag.putIntArray("readout", new int[]{status.ordinal(), tank, leyline, health});
+        }
+
+        public static Readout load(CompoundTag tag) {
+            int[] values = tag.getIntArray("readout");
+            return values.length == 4 ? new Readout(Status.values()[values[0]], values[1], values[2], values[3]) : NONE;
+        }
+    }
+
+    /** Only the server knows this. */
+    public Readout readout() {
+        Level level = entity.getLevel();
+        if (level == null) return Readout.NONE;
+        BlockPos leyline = findLeyline(level, getBlockPos(), entity.getBlockState().getValue(BlockStateProperties.FACING));
+        return new Readout(status, output.amount(), leyline == null ? 0 : Leylines.left(level, leyline), (int) Math.ceil(health()));
+    }
+
+    /** Tells a player who uses it with an empty hand, for games without Create and its goggles. */
+    public static void report(Level level, BlockPos pos, Player player) {
         if (level.isClientSide || !(level.getBlockEntity(pos) instanceof Holder h)) return;
-        BlockPos leyline = findLeyline(level, pos, state.getValue(BlockStateProperties.FACING));
-        player.displayClientMessage(Component.translatable("message.scorched_skills.extractor."
-                        + h.extractor().status.name().toLowerCase(Locale.ROOT),
-                h.extractor().output.amount(), leyline == null ? 0 : Leylines.left(level, leyline),
-                (int) Math.ceil(h.extractor().health()), SkillsConfig.EXTRACTOR_HEALTH.get().intValue()), true);
+        Readout r = h.extractor().readout();
+        player.displayClientMessage(Component.translatable("message.scorched_skills.extractor." + r.key(),
+                r.tank(), r.leyline(), r.health(), SkillsConfig.EXTRACTOR_HEALTH.get().intValue()), true);
     }
 
     public void save(CompoundTag tag, HolderLookup.Provider registries) {

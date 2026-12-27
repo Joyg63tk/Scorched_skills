@@ -15,6 +15,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -65,7 +66,7 @@ public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new SoulCoreBlockEntity(pos, state);
+        return SoulCoreContent.soulCoreEntity(pos, state);
     }
 
     @Nullable
@@ -111,7 +112,9 @@ public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
             if (!level.isClientSide) FluidUtil.interactWithFluidHandler(player, hand, core.liquidInput());
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        // Items keep their own use, such as placing a block or shaft against the core. Whatever has none opens the screen.
+        return stack.useOn(new UseOnContext(player, hand, hit)).consumesAction()
+                ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
