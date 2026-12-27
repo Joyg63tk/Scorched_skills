@@ -7,6 +7,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -138,6 +139,12 @@ final class GadgetRenderers {
         @Override
         public ResourceLocation getTextureLocation(TinDouble copy) {
             return TEXTURE;
+        }
+
+        /** It appears where the player stands, and from inside it would fill the whole view. */
+        @Override
+        public boolean shouldRender(TinDouble copy, Frustum frustum, double x, double y, double z) {
+            return !copy.getBoundingBox().inflate(0.3).contains(x, y, z) && super.shouldRender(copy, frustum, x, y, z);
         }
 
         @Override
