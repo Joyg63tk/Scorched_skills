@@ -67,7 +67,7 @@ public final class SoulCoreGameTests {
     }
 
     /** A player in the level who can be sent anything. */
-    private static ServerPlayer player(GameTestHelper t) {
+    static ServerPlayer player(GameTestHelper t) {
         FakePlayer p = new FakePlayer(t.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
         t.getLevel().addNewPlayer(p);
         return p;

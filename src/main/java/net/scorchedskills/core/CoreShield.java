@@ -10,6 +10,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Explosion;
@@ -27,6 +28,8 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.machine.Extractor;
+import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -61,6 +64,7 @@ public final class CoreShield {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         CORES.clear();
+        SoulCollectorBlockEntity.forgetAll();
     }
 
     /** The core that shields this vehicle: a working one, if there is any. */
@@ -82,11 +86,16 @@ public final class CoreShield {
 
     // Hits
 
-    /** A shot hit this block. If it is part of a shielded vehicle, the core takes the damage. */
+    /** A shot hit this block. If it is part of a shielded vehicle, the core takes the damage. A bare extractor takes it itself. */
     public static void hullHit(Level level, BlockPos pos, Entity projectile, @Nullable Entity shooter, float damage) {
         if (level.isClientSide) return;
         SoulCoreBlockEntity core = coreOn(level, Vehicles.at(level, pos));
-        if (core != null) core.rememberHit(projectile.getId(), hit(core, shooter, damage, pos));
+        if (core != null) {
+            core.rememberHit(projectile.getId(), hit(core, shooter, damage, pos));
+        } else if (!(shooter instanceof Player) && level.getBlockEntity(pos) instanceof Extractor.Holder h) {
+            // Players who want an extractor gone can break it.
+            h.extractor().damage(damage);
+        }
     }
 
     /** Damages the core for a hit on this hull block and returns how much it took. */
@@ -106,7 +115,7 @@ public final class CoreShield {
         return owner == null || !player.isAlliedTo(owner);
     }
 
-    /** Arrows, tridents and small fireballs. Scorched Guns' own shots come in through ScorchedGunsCompat. */
+    /** Arrows, tridents and the fireballs of blazes and ghasts. Scorched Guns' own shots come in through ScorchedGunsCompat. */
     @SubscribeEvent
     public static void onProjectileImpact(ProjectileImpactEvent event) {
         if (!(event.getRayTraceResult() instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
@@ -114,6 +123,7 @@ public final class CoreShield {
         float damage;
         if (projectile instanceof AbstractArrow arrow) damage = Mth.ceil(arrow.getDeltaMovement().length() * arrow.getBaseDamage());
         else if (projectile instanceof SmallFireball) damage = 5f;
+        else if (projectile instanceof LargeFireball) damage = 6f;
         else return;
         hullHit(projectile.level(), hit.getBlockPos(), projectile, projectile.getOwner(), damage);
     }
@@ -207,9 +217,9 @@ public final class CoreShield {
         }
     }
 
-    private static final class AttackVehicleGoal extends NearestAttackableTargetGoal<SoulCoreTarget> {
+    private static final class AttackVehicleGoal extends NearestAttackableTargetGoal<AttackTarget> {
         AttackVehicleGoal(Mob mob) {
-            super(mob, SoulCoreTarget.class, MOB_SEARCH_INTERVAL, false, false, null);
+            super(mob, AttackTarget.class, MOB_SEARCH_INTERVAL, false, false, null);
         }
 
         @Override

@@ -19,6 +19,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -29,8 +30,10 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.compat.create.CreateClient;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.enchant.EnchantBonuses;
+import net.scorchedskills.machine.MachineContent;
 import org.lwjgl.glfw.GLFW;
 
 public final class ClientSetup {
@@ -87,7 +90,15 @@ public final class ClientSetup {
         /** Mobs aim at it, but there is nothing to see. */
         @SubscribeEvent
         public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerEntityRenderer(SoulCoreContent.SOUL_CORE_TARGET.get(), NoopRenderer::new);
+            event.registerEntityRenderer(SoulCoreContent.ATTACK_TARGET.get(), NoopRenderer::new);
+            event.registerBlockEntityRenderer(MachineContent.LEYLINE_COMPASS_ENTITY.get(), LeylineCompassRenderer::new);
+            if (MachineContent.CREATE) CreateClient.registerRenderers(event);
+        }
+
+        /** Models that belong to no block or item. */
+        @SubscribeEvent
+        public static void onModels(ModelEvent.RegisterAdditional event) {
+            event.register(LeylineCompassRenderer.NEEDLE);
         }
 
         @SubscribeEvent

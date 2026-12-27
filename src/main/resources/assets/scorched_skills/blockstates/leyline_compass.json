@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "scorched_skills:block/leyline_compass"
+    },
+    "facing=down": {
+      "model": "scorched_skills:block/leyline_compass",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "scorched_skills:block/leyline_compass",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "scorched_skills:block/leyline_compass",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "scorched_skills:block/leyline_compass",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "scorched_skills:block/leyline_compass",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

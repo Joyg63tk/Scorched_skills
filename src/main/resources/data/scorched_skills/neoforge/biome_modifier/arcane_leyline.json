@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "scorched_skills:arcane_leyline",
+  "step": "top_layer_modification"
+}

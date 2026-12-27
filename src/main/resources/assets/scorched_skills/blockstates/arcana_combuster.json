@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "blaze=none": {
+      "model": "scorched_skills:block/arcana_combuster"
+    },
+    "blaze=smouldering": {
+      "model": "scorched_skills:block/arcana_combuster_on"
+    },
+    "blaze=fading": {
+      "model": "scorched_skills:block/arcana_combuster_on"
+    },
+    "blaze=kindled": {
+      "model": "scorched_skills:block/arcana_combuster_on"
+    },
+    "blaze=seething": {
+      "model": "scorched_skills:block/arcana_combuster_super"
+    }
+  }
+}

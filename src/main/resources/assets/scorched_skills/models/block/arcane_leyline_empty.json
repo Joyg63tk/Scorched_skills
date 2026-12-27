@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "scorched_skills:block/arcane_leyline_empty"
+  }
+}

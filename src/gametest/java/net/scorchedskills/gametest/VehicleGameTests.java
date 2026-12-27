@@ -2,6 +2,7 @@ package net.scorchedskills.gametest;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -28,8 +29,12 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
-import net.scorchedskills.core.SoulCoreTarget;
+import net.scorchedskills.core.AttackTarget;
 import net.scorchedskills.core.Vehicles;
+import net.scorchedskills.machine.Extractor;
+import net.scorchedskills.machine.LeylineCompassBlockEntity;
+import net.scorchedskills.machine.Leylines;
+import net.scorchedskills.machine.MachineContent;
 import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.common.ProjectileManager;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
@@ -121,7 +126,7 @@ public final class VehicleGameTests {
             same(t, v.core().items().getStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE).is(SoulCoreContent.CAPACITY_UPGRADE.get()), true, "upgrade moved");
             int dropped = t.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(v.center(), v.center()).inflate(6)).size();
             same(t, dropped, 0, "stacks dropped by assembling");
-            SoulCoreTarget target = v.core().target();
+            AttackTarget target = v.core().target();
             t.assertTrue(target != null && !target.isRemoved(), "mobs have nothing to aim at");
             t.assertTrue(target.position().distanceTo(v.center()) < 1.5, "the target is away from the vehicle: " + target.position() + " " + v.center());
             t.succeed();
@@ -208,6 +213,51 @@ public final class VehicleGameTests {
             t.succeedWhen(() -> {
                 t.assertTrue(zombie.getTarget() == v.core().target(), "the zombie does not attack the vehicle: " + zombie.getTarget());
                 t.assertTrue(v.core().health() < 100, "the zombie does not hurt the core");
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 400)
+    public static void extractionVehicleTapsALeyline(GameTestHelper t) {
+        onVehicle(t, Blocks.WHITE_WOOL, 5, v -> {
+            // The drill sits under the core and looks down through the bottom of the vehicle, at the floor.
+            BlockPos drill = v.core().getBlockPos().below();
+            t.getLevel().setBlockAndUpdate(drill, MachineGameTests.facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+            BlockPos below = BlockPos.containing(v.center().x, t.absolutePos(v.floor()).getY(), v.center().z);
+            for (BlockPos p : BlockPos.betweenClosed(below.offset(-1, 0, -1), below.offset(1, 0, 1))) {
+                t.getLevel().setBlockAndUpdate(p, MachineContent.LEYLINE.get().defaultBlockState());
+            }
+            Extractor extractor = ((Extractor.Holder) t.getLevel().getBlockEntity(drill)).extractor();
+            t.runAfterDelay(80, () -> {
+                same(t, extractor.status(), Extractor.Status.WORKING, "the extractor on the vehicle");
+                t.assertTrue(Leylines.left(t.getLevel(), below) < 18000, "the leyline is still full");
+                t.assertTrue(v.core().tank().getFluidAmount() > 0, "the core got no liquid Arcana");
+                // Monsters that go for the extractor hit the core that shields it.
+                Zombie zombie = t.spawn(EntityType.ZOMBIE, v.floor().offset(6, 1, 3));
+                float extractorHealth = extractor.health();
+                float before = v.core().health();
+                t.assertTrue(extractor.target() != null && zombie.doHurtTarget(extractor.target()), "the blow did nothing");
+                t.assertTrue(v.core().health() < before, "the core did not take the blow");
+                near(t, extractor.health(), extractorHealth, "health of the extractor");
+                zombie.discard();
+                t.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void compassWorksOnAVehicle(GameTestHelper t) {
+        onVehicle(t, Blocks.OAK_PLANKS, 5, v -> {
+            BlockPos at = v.core().getBlockPos().above(2);
+            t.getLevel().setBlockAndUpdate(at, MachineContent.LEYLINE_COMPASS.get().defaultBlockState());
+            BlockPos leyline = BlockPos.containing(v.center()).offset(12, -2, 0);
+            t.getLevel().setBlockAndUpdate(leyline, MachineContent.LEYLINE.get().defaultBlockState());
+            t.runAfterDelay(30, () -> {
+                same(t, ((LeylineCompassBlockEntity) t.getLevel().getBlockEntity(at)).target(), leyline, "target");
+                int signal = t.getLevel().getSignal(at, Direction.WEST);
+                t.assertTrue(signal >= 12, "signal on the side toward it: " + signal);
+                t.getLevel().setBlockAndUpdate(leyline, Blocks.AIR.defaultBlockState());
+                t.succeed();
             });
         });
     }

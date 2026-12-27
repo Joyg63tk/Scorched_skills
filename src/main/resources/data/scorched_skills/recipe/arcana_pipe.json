@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "LGL",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "L": {
+      "item": "minecraft:glass"
+    },
+    "G": {
+      "item": "scorched_skills:arcana_gem"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:arcana_pipe",
+    "count": 8
+  }
+}

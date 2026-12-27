@@ -19,6 +19,7 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.keyword.Keywords;
+import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.EffectType;
@@ -64,6 +65,7 @@ public final class ArcanaEvents {
             if (player == dead || !player.isAlive() || player.isSpectator()) continue;
             if (drain(player, dead) > 0) ModNetwork.syncArcana(player);
         }
+        SoulCollectorBlockEntity.collect(level, dead);
     }
 
     /** Gives a player with a drain talent Arcana for a death within its radius. Returns how much they got. */
@@ -82,18 +84,22 @@ public final class ArcanaEvents {
             share += e.value() * a.rank();
         }
         if (share <= 0) return 0;
+        float gained = PlayerArcana.get(player).add(player, worth(dead, share));
+        if (gained > 0) trail(player.serverLevel(), dead.getBoundingBox().getCenter(), player.getBoundingBox().getCenter());
+        return gained;
+    }
+
+    /** The Arcana in a death, as a share of the dead's maximum health. */
+    public static float worth(LivingEntity dead, double share) {
         double amount = share * Math.min(dead.getMaxHealth(), SkillsConfig.ARCANA_DRAIN_HEALTH_CAP.get());
         if (dead instanceof Mob mob && (mob.getSpawnType() == MobSpawnType.SPAWNER || mob.getSpawnType() == MobSpawnType.TRIAL_SPAWNER)) {
             amount *= SkillsConfig.ARCANA_DRAIN_SPAWNER.get();
         }
-        float gained = PlayerArcana.get(player).add(player, (float) amount);
-        if (gained > 0) trail(player.serverLevel(), dead, player);
-        return gained;
+        return (float) amount;
     }
 
-    /** Soul particles from the body to the player. */
-    private static void trail(ServerLevel level, LivingEntity from, Player to) {
-        Vec3 a = from.getBoundingBox().getCenter(), b = to.getBoundingBox().getCenter();
+    /** Soul particles from one point to another. */
+    public static void trail(ServerLevel level, Vec3 a, Vec3 b) {
         int steps = Math.max(4, (int) (a.distanceTo(b) * 1.5));
         for (int i = 0; i < steps; i++) {
             Vec3 p = a.lerp(b, i / (double) steps);

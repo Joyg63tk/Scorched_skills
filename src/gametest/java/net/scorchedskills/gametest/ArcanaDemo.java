@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -22,6 +23,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -43,6 +47,7 @@ import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import org.lwjgl.glfw.GLFW;
@@ -262,6 +267,39 @@ public final class ArcanaDemo {
             Minecraft.getInstance().setScreen(null);
         });
         then(10, () -> picture("soul_core_block_disabled"));
+        // The machines: leyline, extractor, core, pipes, collector and, with Create, a Dyno.
+        then(1, () -> server(p -> {
+            // Level enough to have the Combusters on top in the picture.
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getDirection().toYRot(), 5);
+            BlockPos at = p.blockPosition().relative(p.getDirection(), 4).above();
+            Direction right = p.getDirection().getClockWise();
+            for (int i = -3; i <= 3; i++) {
+                for (int up = -1; up <= 2; up++) p.level().setBlockAndUpdate(at.relative(right, i).above(up), Blocks.AIR.defaultBlockState());
+                p.level().setBlockAndUpdate(at.relative(right, i).below(2), MachineContent.LEYLINE.get().defaultBlockState());
+            }
+            p.level().setBlockAndUpdate(at, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+            ((SoulCoreBlockEntity) p.level().getBlockEntity(at)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+            p.level().setBlockAndUpdate(at.relative(right, -1), MachineGameTests.facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+            p.level().setBlockAndUpdate(at.relative(right, -2), MachineContent.SOUL_COLLECTOR.get().defaultBlockState());
+            p.level().setBlockAndUpdate(at.relative(right, -2).above(), MachineContent.LEYLINE_COMPASS.get().defaultBlockState().setValue(BlockStateProperties.FACING, p.getDirection().getOpposite()));
+            BlockPos dyno = at.relative(right, 3);
+            if (MachineContent.CREATE) {
+                Block block = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_dyno"));
+                p.level().setBlockAndUpdate(dyno, MachineGameTests.facing(block, Direction.UP));
+                p.level().setBlockAndUpdate(dyno.above(), BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "shaft")).defaultBlockState());
+                // One Combuster on each core: plain heat on the pipes, superheat on a core of its own.
+                Block combuster = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_combuster"));
+                p.level().setBlockAndUpdate(at.relative(right, 1).above(), combuster.defaultBlockState());
+                BlockPos hot = at.relative(right, -3);
+                p.level().setBlockAndUpdate(hot, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                SoulCoreBlockEntity hotCore = (SoulCoreBlockEntity) p.level().getBlockEntity(hot);
+                hotCore.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                hotCore.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.SUPERHEAT_UPGRADE.get()));
+                p.level().setBlockAndUpdate(hot.above(), combuster.defaultBlockState());
+            }
+            for (int i = 1; i <= 2; i++) p.level().setBlockAndUpdate(at.relative(right, i), Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at.relative(right, i)));
+        }));
+        then(60, () -> picture("machines"));
         then(20, () -> {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
             Minecraft.getInstance().stop();

@@ -34,6 +34,15 @@ repositories {
         }
         filter { includeGroup "dev.ryanhcode.sable-companion" }
     }
+    maven {
+        name = "CreateMod"
+        url = "https://maven.createmod.net"
+        content {
+            includeGroup "com.simibubi.create"
+            includeGroup "net.createmod.ponder"
+            includeGroup "dev.engine-room.flywheel"
+        }
+    }
 }
 
 // In-game tests, kept out of the mod jar. Run them with: gradlew runGameTestServer
@@ -112,6 +121,10 @@ dependencies {
     jarJar(api("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:[${sable_companion_version},)")) {
         version { prefer sable_companion_version }
     }
+    // The Arcana Dyno is a Create block. Compiled against only: without Create it is left out of the game.
+    compileOnly("com.simibubi.create:create-1.21.1:${create_version}:slim") { transitive = false }
+    compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc1.21.1") { transitive = false }
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:${flywheel_version}") { transitive = false }
     // The Soul Link can be worn. Scorched Guns needs Curios too; put its jar in run/mods to run the game.
     compileOnly "maven.modrinth:curios:${curios_modrinth_version}"
     // Scorched Guns: a local jar in libs/ wins, otherwise the Modrinth maven version.

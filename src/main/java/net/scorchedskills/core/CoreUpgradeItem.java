@@ -24,7 +24,7 @@ public class CoreUpgradeItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         if (SkillsConfig.SPEC.isLoaded()) lines.add(upgrade.description().copy().withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable(upgrade == CoreUpgrade.EFFICIENCY
+        lines.add(Component.translatable(upgrade.fits(SoulCoreBlockEntity.EFFICIENCY)
                 ? "tooltip.scorched_skills.fits_efficiency_slot" : "tooltip.scorched_skills.fits_upgrade_slot").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -73,13 +73,15 @@ public final class SoulCoreContent {
             () -> BlockEntityType.Builder.of(SoulCoreBlockEntity::new, SOUL_CORE.get()).build(null));
     public static final Supplier<MenuType<SoulCoreMenu>> SOUL_CORE_MENU = MENUS.register("soul_core",
             () -> new MenuType<>(SoulCoreMenu::new, FeatureFlags.DEFAULT_FLAGS));
-    public static final Supplier<EntityType<SoulCoreTarget>> SOUL_CORE_TARGET = ENTITIES.register("soul_core_target",
-            () -> EntityType.Builder.<SoulCoreTarget>of(SoulCoreTarget::new, MobCategory.MISC).sized(1f, 1f).eyeHeight(0.5f)
-                    .noSave().noSummon().fireImmune().clientTrackingRange(4).build("soul_core_target"));
+    public static final Supplier<EntityType<AttackTarget>> ATTACK_TARGET = ENTITIES.register("attack_target",
+            () -> EntityType.Builder.<AttackTarget>of(AttackTarget::new, MobCategory.MISC).sized(1f, 1f).eyeHeight(0.5f)
+                    .noSave().noSummon().fireImmune().clientTrackingRange(4).build("attack_target"));
 
     public static final DeferredItem<SoulLinkItem> SOUL_LINK = ModItems.ITEMS.register("soul_link",
             () -> new SoulLinkItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final DeferredItem<CoreUpgradeItem> EFFICIENCY_UPGRADE = upgrade(CoreUpgrade.EFFICIENCY);
+    /** Only craftable and in the creative menu with Create, which it is for. */
+    public static final DeferredItem<CoreUpgradeItem> SUPERHEAT_UPGRADE = upgrade(CoreUpgrade.SUPERHEAT);
     public static final DeferredItem<CoreUpgradeItem> LINK_UPGRADE = upgrade(CoreUpgrade.LINK);
     public static final DeferredItem<CoreUpgradeItem> CAPACITY_UPGRADE = upgrade(CoreUpgrade.CAPACITY);
     public static final DeferredItem<CoreUpgradeItem> REPAIR_UPGRADE = upgrade(CoreUpgrade.REPAIR);
@@ -116,7 +118,7 @@ public final class SoulCoreContent {
     }
 
     private static void addAttributes(EntityAttributeCreationEvent event) {
-        event.put(SOUL_CORE_TARGET.get(), LivingEntity.createLivingAttributes().build());
+        event.put(ATTACK_TARGET.get(), LivingEntity.createLivingAttributes().build());
     }
 
     private static void addCapabilities(RegisterCapabilitiesEvent event) {

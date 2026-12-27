@@ -2,6 +2,7 @@ package net.scorchedskills.core;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,9 +30,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.ArcanaPort;
 import org.jetbrains.annotations.Nullable;
 
-public class SoulCoreBlock extends BaseEntityBlock {
+public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
     public static final MapCodec<SoulCoreBlock> CODEC = simpleCodec(SoulCoreBlock::new);
     /** On while the core works. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -49,6 +51,11 @@ public class SoulCoreBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
+    }
+
+    @Override
+    public boolean hasArcanaPort(BlockState state, Direction side) {
+        return true;
     }
 
     @Override
