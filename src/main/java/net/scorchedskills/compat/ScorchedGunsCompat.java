@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageType;
@@ -44,6 +45,8 @@ import java.util.Set;
 /** Every reference to Scorched Guns classes lives here. */
 public final class ScorchedGunsCompat {
     public static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("scguns", "bullet"));
+    /** Fire, cold and other damage that other mods' attributes add to a hit. With no direct entity, it came from a beam. */
+    public static final TagKey<DamageType> BONUS_GUN_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, net.scorchedskills.ScorchedSkills.id("bonus_gun_damage"));
     public static final ResourceKey<DamageType> MELEE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("scguns", "melee"));
 
     private ScorchedGunsCompat() {}
@@ -150,7 +153,7 @@ public final class ScorchedGunsCompat {
             ItemStack weapon = projectile.getWeapon();
             return weapon.isEmpty() ? shooter.getMainHandItem() : weapon;
         }
-        if (source.is(BULLET) || isGunMelee(source, shooter)) {
+        if (source.is(BULLET) || isGunMelee(source, shooter) || source.getDirectEntity() == null && source.is(BONUS_GUN_DAMAGE)) {
             ItemStack held = shooter.getMainHandItem();
             return isGun(held) ? held : ItemStack.EMPTY;
         }

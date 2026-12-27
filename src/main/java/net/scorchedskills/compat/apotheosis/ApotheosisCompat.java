@@ -65,12 +65,17 @@ public final class ApotheosisCompat {
         NeoForge.EVENT_BUS.addListener(ApotheosisCompat::beforeHit);
         NeoForge.EVENT_BUS.addListener(ApotheosisCompat::afterHit);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ApotheosisCompat::onKill);
+        NeoForge.EVENT_BUS.addListener(BonusDamage::afterTick);
     }
 
-    /** The gun behind this damage, as it was when it fired, or empty. Extra damage from talents doesn't count as a hit. */
+    /** The gun behind this hit, as it was when it fired, or empty. Extra damage from talents and attributes is no hit of its own. */
     private static ItemStack weapon(DamageSource source, LivingEntity target) {
-        if (target.level().isClientSide || Triggers.isSecondary()
-                || !(source.getEntity() instanceof ServerPlayer shooter) || shooter == target) return ItemStack.EMPTY;
+        return Triggers.isSecondary() ? ItemStack.EMPTY : anyWeapon(source, target);
+    }
+
+    /** Like weapon, but extra damage counts too: a target that burns to death from a shot is still a kill. */
+    private static ItemStack anyWeapon(DamageSource source, LivingEntity target) {
+        if (target.level().isClientSide || !(source.getEntity() instanceof ServerPlayer shooter) || shooter == target) return ItemStack.EMPTY;
         return ScorchedGunsCompat.weaponFor(source, shooter);
     }
 
@@ -97,7 +102,10 @@ public final class ApotheosisCompat {
         ItemStack weapon = weapon(event.getSource(), target);
         if (weapon.isEmpty()) return;
         ServerPlayer shooter = (ServerPlayer) event.getSource().getEntity();
-        if (ScorchedGunsCompat.isGunMelee(event.getSource(), shooter) || !firstHit(shooter, weapon, target)) return;
+        if (ScorchedGunsCompat.isGunMelee(event.getSource(), shooter)) return;
+        BonusDamage.lifeSteal(shooter, Math.min(event.getNewDamage(), target.getData(ALObjects.Attachments.PRE_DAMAGE_HEALTH)));
+        if (!firstHit(shooter, weapon, target)) return;
+        BonusDamage.queue(shooter, target, event.getSource().getDirectEntity());
         SocketHelper.getGems(weapon).doPostAttack(shooter, target);
         AffixHelper.streamAffixes(weapon).forEach(inst -> inst.doPostAttack(shooter, target));
     }
@@ -113,7 +121,7 @@ public final class ApotheosisCompat {
     }
 
     private static void onKill(LivingDeathEvent event) {
-        ItemStack weapon = weapon(event.getSource(), event.getEntity());
+        ItemStack weapon = anyWeapon(event.getSource(), event.getEntity());
         if (weapon.isEmpty()) return;
         ServerPlayer shooter = (ServerPlayer) event.getSource().getEntity();
         float arcana = ability(weapon, GunAbilityAffix.Ability.KILL_ARCANA);

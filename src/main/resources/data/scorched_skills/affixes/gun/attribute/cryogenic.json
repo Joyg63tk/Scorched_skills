@@ -1,0 +1,53 @@
+{
+  "type": "apotheosis:attribute",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [
+      "scorched_skills:gun/attribute/incendiary"
+    ],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "attribute": "apothic_attributes:cold_damage",
+  "operation": "add_value",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.5,
+      "max": 1,
+      "step": 0.25
+    },
+    "apotheosis:uncommon": {
+      "min": 1,
+      "max": 2,
+      "step": 0.25
+    },
+    "apotheosis:rare": {
+      "min": 1.5,
+      "max": 3,
+      "step": 0.25
+    },
+    "apotheosis:epic": {
+      "min": 2.5,
+      "max": 4.5,
+      "step": 0.25
+    },
+    "apotheosis:mythic": {
+      "min": 4,
+      "max": 7,
+      "step": 0.25
+    }
+  },
+  "categories": [
+    "scorched_skills:pistol",
+    "scorched_skills:magnum",
+    "scorched_skills:rifle",
+    "scorched_skills:shotgun",
+    "scorched_skills:sniper",
+    "scorched_skills:shock",
+    "scorched_skills:plasma",
+    "scorched_skills:laser",
+    "scorched_skills:special"
+  ]
+}

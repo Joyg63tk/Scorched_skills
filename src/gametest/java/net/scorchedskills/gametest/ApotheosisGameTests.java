@@ -55,6 +55,21 @@ public final class ApotheosisGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void bulletsBurnFreezeAndDrain(GameTestHelper t) {
+        withApotheosis(t, () -> ApotheosisChecks.bulletsBurnFreezeAndDrain(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void burningToDeathIsOneGunKill(GameTestHelper t) {
+        withApotheosis(t, () -> ApotheosisChecks.burningToDeathIsOneGunKill(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void bulletsPierceArmorAndProtection(GameTestHelper t) {
+        withApotheosis(t, () -> ApotheosisChecks.bulletsPierceArmorAndProtection(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void gemsFitGuns(GameTestHelper t) {
         withApotheosis(t, () -> ApotheosisChecks.gemsFitGuns(t));
     }

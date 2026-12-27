@@ -1,0 +1,41 @@
+{
+  "type": "apotheosis:attribute",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "attribute": "apothic_attributes:prot_shred",
+  "operation": "add_value",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.04,
+      "max": 0.06
+    },
+    "apotheosis:uncommon": {
+      "min": 0.05,
+      "max": 0.09
+    },
+    "apotheosis:rare": {
+      "min": 0.08,
+      "max": 0.12
+    },
+    "apotheosis:epic": {
+      "min": 0.11,
+      "max": 0.17
+    },
+    "apotheosis:mythic": {
+      "min": 0.15,
+      "max": 0.24
+    }
+  },
+  "categories": [
+    "scorched_skills:shotgun",
+    "scorched_skills:lmg",
+    "scorched_skills:flamethrower",
+    "scorched_skills:shock"
+  ]
+}

@@ -119,7 +119,7 @@ final class ApotheosisChecks {
             if (!lang.has("affix." + id) || !lang.has("affix." + id + ".suffix")) problems.add(id + " has no name");
         }
         for (ResourceLocation id : AffixLootRegistry.INSTANCE.getKeys()) if (id.getNamespace().equals(ScorchedSkills.MODID)) loot++;
-        if (affixes != 30) problems.add(affixes + " affixes loaded, not 30");
+        if (affixes != 37) problems.add(affixes + " affixes loaded, not 37");
         if (loot != 40) problems.add(loot + " guns in the loot, not 40");
         for (String type : ApotheosisCompat.TYPES) {
             if (!lang.has("loot_category.scorched_skills." + type) || !lang.has("loot_category.scorched_skills." + type + ".plural")) problems.add(type + " has no name");
@@ -207,6 +207,90 @@ final class ApotheosisChecks {
         z.hurt(shot(p), 2f);
         float dealt = before - z.getHealth();
         z.discard();
+        return dealt;
+    }
+
+    /** A husk that stays put and doesn't burn in the sun. */
+    private static net.minecraft.world.entity.monster.Husk husk(GameTestHelper t, int x) {
+        var husk = t.spawn(EntityType.HUSK, x, 2, 3);
+        husk.setNoAi(true);
+        return husk;
+    }
+
+    static void bulletsBurnFreezeAndDrain(GameTestHelper t) {
+        FakePlayer fire = holding(t, withAffix("boomstick", "attribute/incendiary", "mythic"));
+        FakePlayer cold = holding(t, withAffix("iron_spear", "attribute/cryogenic", "mythic"));
+        FakePlayer giant = holding(t, withAffix("iron_spear", "attribute/colossal", "mythic"));
+        for (FakePlayer p : List.of(fire, cold, giant)) p.getAttribute(dev.shadowsoffire.apothic_attributes.api.ALObjects.Attributes.CRIT_CHANCE).setBaseValue(0);
+        var burned = husk(t, 1);
+        var frozen = husk(t, 3);
+        var big = husk(t, 5);
+        for (int pellet = 0; pellet < 3; pellet++) {
+            burned.invulnerableTime = 0;
+            burned.hurt(shot(fire), 1f);
+        }
+        frozen.hurt(shot(cold), 1f);
+        big.hurt(shot(giant), 1f);
+        float burnedHealth = burned.getHealth(), frozenHealth = frozen.getHealth(), bigHealth = big.getHealth();
+        t.assertTrue(burned.getRemainingFireTicks() <= 0, "the extra damage waits for the end of the tick");
+
+        FakePlayer thief = holding(t, withAffix("greaser_smg", "attribute/bloodthirsty", "mythic"));
+        thief.setHealth(5);
+        var victim = husk(t, 2);
+        float before = victim.getHealth();
+        victim.hurt(shot(thief), 10f);
+        near(t, thief.getHealth() - 5, (before - victim.getHealth()) * 0.1, "life stolen");
+
+        t.runAfterDelay(2, () -> {
+            near(t, burnedHealth - burned.getHealth(), 7, "fire damage of a blast of three pellets");
+            t.assertTrue(burned.getRemainingFireTicks() > 0, "the target burns");
+            near(t, frozenHealth - frozen.getHealth(), 7, "cold damage");
+            t.assertTrue(frozen.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the target is slowed");
+            t.assertTrue(bigHealth - big.getHealth() > 0.5f, "damage by current health");
+            t.succeed();
+        });
+    }
+
+    /** A target finished off by the fire damage dies once, and counts for the gun's kill effects. */
+    static void burningToDeathIsOneGunKill(GameTestHelper t) {
+        ItemStack stack = withAffix("boomstick", "attribute/incendiary", "mythic");
+        AffixHelper.applyAffix(stack, new AffixInstance(AffixRegistry.INSTANCE.holder(ScorchedSkills.id("gun/ability/soul_drinking")), 1f,
+                RarityRegistry.INSTANCE.holder(rarity("mythic")), stack));
+        FakePlayer p = holding(t, stack);
+        PlayerArcana.get(p).set(20);
+        var target = husk(t, 3);
+        target.setHealth(4);
+        target.hurt(shot(p), 1f);
+        t.assertTrue(target.isAlive(), "the shot alone does not kill");
+        t.runAfterDelay(2, () -> {
+            t.assertTrue(target.isDeadOrDying(), "the fire damage kills");
+            near(t, PlayerArcana.get(p).amount(p), 30, "Arcana after one kill");
+            t.succeed();
+        });
+    }
+
+    /** Each way through armor and protection makes the same shot hurt an armored target more. */
+    static void bulletsPierceArmorAndProtection(GameTestHelper t) {
+        float armor = armoredHit(t, gun("iron_spear")), shotgun = armoredHit(t, gun("boomstick"));
+        t.assertTrue(armoredHit(t, withAffix("iron_spear", "attribute/piercing", "mythic")) > armor + 0.05f, "armor pierce");
+        t.assertTrue(armoredHit(t, withAffix("iron_spear", "attribute/ward_breaking", "mythic")) > armor + 0.05f, "protection pierce");
+        t.assertTrue(armoredHit(t, withAffix("boomstick", "attribute/shredding", "mythic")) > shotgun + 0.05f, "armor shred");
+        t.assertTrue(armoredHit(t, withAffix("boomstick", "attribute/corrosive", "mythic")) > shotgun + 0.05f, "protection shred");
+        t.succeed();
+    }
+
+    private static float armoredHit(GameTestHelper t, ItemStack gun) {
+        FakePlayer p = holding(t, gun);
+        p.getAttribute(dev.shadowsoffire.apothic_attributes.api.ALObjects.Attributes.CRIT_CHANCE).setBaseValue(0);
+        var target = husk(t, 3);
+        ItemStack chest = new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE);
+        chest.enchant(t.getLevel().registryAccess().holderOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION), 4);
+        target.setItemSlot(EquipmentSlot.CHEST, chest);
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(10);
+        float before = target.getHealth();
+        target.hurt(shot(p), 10f);
+        float dealt = before - target.getHealth();
+        target.discard();
         return dealt;
     }
 

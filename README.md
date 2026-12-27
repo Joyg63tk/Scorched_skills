@@ -67,6 +67,10 @@ affixes, can be reforged and salvaged, and take gems.
   | Flamethrower | armor, armor shred, shorter burning |
   | Shock, plasma, laser, special | critical hits, fire rate or armor pierce |
 
+- **Elements and more.** Fire or cold damage (never both), protection pierce and shred, damage by the target's current health
+  (magnum, sniper, heavy), life steal (SMG, shotgun) and more experience (pistol,
+  magnum, rifle). Apothic Attributes only uses elemental damage, current health damage and life steal for melee; this mod
+  applies them to gun hits. Each kind of extra damage hurts a target at most twice a second, so fast guns gain no more from it.
 - **Hits.** Apotheosis affixes and gems that act on hits also work with bullets and beams, once per target and shot.
 - **Data.** Affixes are in `data/scorched_skills/affixes`, gem bonuses in `extra_gem_bonuses` and guns that drop in
   `affix_loot_entries`. A data pack can replace any of them.
