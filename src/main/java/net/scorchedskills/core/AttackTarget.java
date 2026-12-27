@@ -2,6 +2,7 @@ package net.scorchedskills.core;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
@@ -87,10 +88,16 @@ public class AttackTarget extends LivingEntity {
         return block == null || partOfMachine(block);
     }
 
-    /** The first block on the way from the attacker to the machine, or null if there is none. */
+    /**
+     * The first block on the way from the attacker to the side of the machine it is on, or null if there is none. From
+     * close by, what stands on top of the machine would hide its middle.
+     */
     @Nullable
     private BlockPos blockToward(LivingEntity attacker) {
-        BlockHitResult hit = level().clip(new ClipContext(attacker.getEyePosition(), getBoundingBox().getCenter(),
+        Vec3 eyes = attacker.getEyePosition();
+        AABB box = getBoundingBox().deflate(0.01);
+        Vec3 side = new Vec3(Mth.clamp(eyes.x, box.minX, box.maxX), box.getCenter().y, Mth.clamp(eyes.z, box.minZ, box.maxZ));
+        BlockHitResult hit = level().clip(new ClipContext(eyes, side,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, attacker));
         return hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos();
     }

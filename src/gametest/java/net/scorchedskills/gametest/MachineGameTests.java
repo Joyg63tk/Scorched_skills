@@ -191,6 +191,25 @@ public final class MachineGameTests {
                 .thenSucceed();
     }
 
+    /** As in a geode: the floor lies one block lower than the ledge around it, and the machines are stacked. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 600)
+    public static void frenziedMonstersStepDownToTheExtractor(GameTestHelper t) {
+        // High above the other extractor, which would draw the zombie too.
+        BlockPos floor = new BlockPos(0, HIGH + 100, 0), at = floor.offset(3, 1, 3);
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(6, 1, 6))) {
+            if (p.getY() == floor.getY() || Math.max(Math.abs(p.getX() - at.getX()), Math.abs(p.getZ() - at.getZ())) > 1) t.setBlock(p, Blocks.OBSIDIAN);
+        }
+        leyline(t, at.below(), 1);
+        t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        core(t, at.above(), 5);
+        t.setBlock(at.above(2), Blocks.OBSIDIAN);
+        Extractor extractor = ((Extractor.Holder) t.getBlockEntity(at)).extractor();
+        Zombie zombie = t.spawn(EntityType.ZOMBIE, floor.offset(0, 2, 3));
+        zombie.setPersistenceRequired();
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        t.succeedWhen(() -> t.assertTrue(extractor.health() < 100, "the zombie, " + Math.sqrt(zombie.distanceToSqr(t.absoluteVec(at.getBottomCenter()))) + " blocks away, does not hurt the extractor"));
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void leylinesLieInGeodes(GameTestHelper t) {
         var registries = t.getLevel().registryAccess();
