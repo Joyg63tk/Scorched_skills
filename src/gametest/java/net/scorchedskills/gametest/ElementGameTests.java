@@ -217,7 +217,7 @@ public final class ElementGameTests {
         ItemStack gun = p.getMainHandItem();
         var item = (top.ribs.scguns.item.GunItem) gun.getItem();
         var stats = item.getModifiedGun(gun);
-        ProjectileEntity bullet = top.ribs.scguns.common.ProjectileManager.getInstance().getFactory(stats.getProjectile().getItem())
+        ProjectileEntity bullet = top.ribs.scguns.common.ProjectileManager.getInstance().getFactory(BuiltInRegistries.ITEM.getKey(stats.getProjectile().getItem()))
                 .create(t.getLevel(), p, gun, item, stats);
         Wolf pet = still(t, EntityType.WOLF, 1);
         pet.tame(p);
