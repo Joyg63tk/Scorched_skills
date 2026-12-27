@@ -1,0 +1,159 @@
+package net.scorchedskills.core;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * What mobs aim at when they attack a vehicle: an unseen entity that follows a working Soul Core. It has no health of
+ * its own; what hits it goes to the core. Players and shots pass through it, since shots stop at the hull.
+ */
+public class SoulCoreTarget extends LivingEntity {
+    @Nullable
+    private SoulCoreBlockEntity core;
+
+    public SoulCoreTarget(EntityType<? extends SoulCoreTarget> type, Level level) {
+        super(type, level);
+        noPhysics = true;
+        setNoGravity(true);
+        setSilent(true);
+    }
+
+    @Nullable
+    static SoulCoreTarget spawn(ServerLevel level, SoulCoreBlockEntity core) {
+        SoulCoreTarget target = new SoulCoreTarget(SoulCoreContent.SOUL_CORE_TARGET.get(), level);
+        target.core = core;
+        target.follow();
+        return level.addFreshEntity(target) ? target : null;
+    }
+
+    @Nullable
+    public SoulCoreBlockEntity core() {
+        return core;
+    }
+
+    /** Moves to where the core appears in the world. */
+    void follow() {
+        Vec3 at = Vehicles.toWorld(level(), Vec3.atCenterOf(core.getBlockPos()));
+        setPos(at.x, at.y - getBbHeight() / 2, at.z);
+    }
+
+    @Override
+    public void tick() {
+        // The core moves it. One without a core, such as from /summon, has nothing to do.
+        if (!level().isClientSide && (core == null || core.isRemoved())) discard();
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        setPos(x, y, z);
+    }
+
+    /** The whole vehicle, so that mobs which fight up close can strike any part of the hull. */
+    @Override
+    public AABB getHitbox() {
+        AABB hull = core == null ? null : Vehicles.bounds(level(), core.getBlockPos());
+        return hull == null ? super.getHitbox() : hull;
+    }
+
+    /** Whether nothing but this vehicle's own hull is between the viewer and the core. */
+    public boolean isVisibleTo(LivingEntity viewer) {
+        if (viewer.level() != level() || core == null || viewer.distanceToSqr(this) > 128 * 128) return false;
+        BlockPos block = blockToward(viewer);
+        return block == null || onSameVehicle(block);
+    }
+
+    /** The first block on the way from the attacker to the core, or null if there is none. */
+    @Nullable
+    private BlockPos blockToward(LivingEntity attacker) {
+        BlockHitResult hit = level().clip(new ClipContext(attacker.getEyePosition(), getBoundingBox().getCenter(),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, attacker));
+        return hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos();
+    }
+
+    private boolean onSameVehicle(BlockPos pos) {
+        UUID mine = Vehicles.at(level(), core.getBlockPos());
+        return mine != null && mine.equals(Vehicles.at(level(), pos));
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (level().isClientSide || core == null || !(source.getEntity() instanceof LivingEntity attacker)) return false;
+        BlockPos struck = blockToward(attacker);
+        // A reaching attack can end up behind something else, so fall back on the core's own block.
+        BlockPos hull = struck != null && onSameVehicle(struck) ? struck : core.getBlockPos();
+        return CoreShield.hit(core, attacker, amount, hull) > 0;
+    }
+
+    @Override
+    public void kill() {
+        discard();
+    }
+
+    @Override
+    public void knockback(double strength, double x, double z) {}
+
+    @Override
+    public boolean ignoreExplosion(Explosion explosion) {
+        return true;
+    }
+
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        return false;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return false;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    protected void pushEntities() {}
+
+    @Override
+    public PushReaction getPistonPushReaction() {
+        return PushReaction.IGNORE;
+    }
+
+    @Override
+    public Iterable<ItemStack> getArmorSlots() {
+        return List.of();
+    }
+
+    @Override
+    public ItemStack getItemBySlot(EquipmentSlot slot) {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public void setItemSlot(EquipmentSlot slot, ItemStack stack) {}
+
+    @Override
+    public HumanoidArm getMainArm() {
+        return HumanoidArm.RIGHT;
+    }
+}

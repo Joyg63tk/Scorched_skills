@@ -23,6 +23,23 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue ARCANA_DRAIN_HEALTH_CAP;
     public static final ModConfigSpec.DoubleValue ARCANA_DRAIN_SPAWNER;
 
+    public static final ModConfigSpec.DoubleValue CORE_HEALTH;
+    public static final ModConfigSpec.DoubleValue CORE_ARMOR_HEALTH;
+    public static final ModConfigSpec.DoubleValue CORE_ARMOR;
+    public static final ModConfigSpec.DoubleValue CORE_EFFICIENCY;
+    public static final ModConfigSpec.DoubleValue CORE_REPAIR;
+    public static final ModConfigSpec.DoubleValue CORE_REPAIR_COST;
+    public static final ModConfigSpec.DoubleValue CORE_REPAIR_PER_GEM;
+    public static final ModConfigSpec.DoubleValue SHIELD_UPKEEP;
+    public static final ModConfigSpec.DoubleValue LINK_RANGE;
+    public static final ModConfigSpec.DoubleValue HULL_FLAT_PER_HARDNESS;
+    public static final ModConfigSpec.DoubleValue HULL_SHARE_PER_HARDNESS;
+    public static final ModConfigSpec.DoubleValue BLAST_ON_SOFT_HULL;
+    public static final ModConfigSpec.DoubleValue BLAST_LESS_PER_HARDNESS;
+    public static final ModConfigSpec.IntValue ARCANA_PER_BUCKET;
+    public static final ModConfigSpec.BooleanValue CORE_FRIENDLY_FIRE;
+    public static final ModConfigSpec.BooleanValue MOBS_TARGET_VEHICLES;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("progression");
@@ -50,6 +67,25 @@ public final class SkillsConfig {
         ARCANA_AFTER_DEATH = b.comment("Share of your maximum Arcana you respawn with (0.5 = half).").defineInRange("arcanaAfterDeath", 0.5, 0.0, 1.0);
         ARCANA_DRAIN_HEALTH_CAP = b.comment("Drain talents count at most this much of a dead mob's max health, so bosses do not fill you at once.").defineInRange("drainHealthCap", 100.0, 0.0, 100_000.0);
         ARCANA_DRAIN_SPAWNER = b.comment("Arcana drained from mobs that came from a spawner, compared to others (0.25 = a quarter).").defineInRange("drainFromSpawnerMobs", 0.25, 0.0, 1.0);
+        b.pop();
+
+        b.push("soul_core");
+        CORE_HEALTH = b.comment("Health of a Soul Core without upgrades.").defineInRange("health", 100.0, 1.0, 30000.0);
+        CORE_ARMOR_HEALTH = b.comment("Extra health from each Armor Upgrade.").defineInRange("healthPerArmorUpgrade", 50.0, 0.0, 5000.0);
+        CORE_ARMOR = b.comment("Damage each Armor Upgrade takes off every hit.").defineInRange("armorPerArmorUpgrade", 1.0, 0.0, 1000.0);
+        CORE_EFFICIENCY = b.comment("Extra Arcana from fuel with an Efficiency Upgrade (0.25 = 25%).").defineInRange("efficiencyUpgradeBonus", 0.25, 0.0, 100.0);
+        CORE_REPAIR = b.comment("Health each Repair Upgrade restores per second while the core works.").defineInRange("repairPerSecond", 1.0, 0.0, 1000.0);
+        CORE_REPAIR_COST = b.comment("Arcana a Repair Upgrade spends per point of health.").defineInRange("repairCost", 1.0, 0.0, 1000.0);
+        CORE_REPAIR_PER_GEM = b.comment("Health restored by using an Arcana Gem on a damaged core.").defineInRange("repairPerGem", 25.0, 0.0, 30000.0);
+        SHIELD_UPKEEP = b.comment("Arcana per second a core spends to shield a vehicle. Cores that are not on a vehicle spend none.").defineInRange("shieldUpkeep", 0.5, 0.0, 1000.0);
+        LINK_RANGE = b.comment("How many blocks away a Soul Link still reaches its core.").defineInRange("linkRange", 64.0, 1.0, 1024.0);
+        HULL_FLAT_PER_HARDNESS = b.comment("Damage taken off a hit on the hull for each point of the hit block's hardness. Hardness counts up to 10.").defineInRange("hitLessPerHardness", 0.7, 0.0, 100.0);
+        HULL_SHARE_PER_HARDNESS = b.comment("Then, the share taken off for each point of hardness (0.05 = 5%).").defineInRange("hitShareLessPerHardness", 0.05, 0.0, 1.0);
+        BLAST_ON_SOFT_HULL = b.comment("How much more explosions hurt a core through blocks of no hardness (2 = twice).").defineInRange("blastOnSoftHull", 2.0, 0.0, 100.0);
+        BLAST_LESS_PER_HARDNESS = b.comment("How much that drops for each point of hardness.").defineInRange("blastLessPerHardness", 0.15, 0.0, 10.0);
+        ARCANA_PER_BUCKET = b.comment("Arcana in one bucket of liquid Arcana.").defineInRange("arcanaPerBucket", 100, 1, 100_000);
+        CORE_FRIENDLY_FIRE = b.comment("Whether a core's owner, their team and the linked player can hurt it.").define("friendlyFire", false);
+        MOBS_TARGET_VEHICLES = b.comment("Whether monsters attack vehicles with a working core.").define("mobsAttackVehicles", true);
         b.pop();
         SPEC = b.build();
     }

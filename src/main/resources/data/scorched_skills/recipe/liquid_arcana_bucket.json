@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bucket"
+    },
+    {
+      "item": "scorched_skills:arcana_gem"
+    }
+  ],
+  "result": {
+    "id": "scorched_skills:liquid_arcana_bucket",
+    "count": 1
+  }
+}

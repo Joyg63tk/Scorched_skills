@@ -6,6 +6,9 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.scorchedskills.arcana.ArcanaAttributes;
+import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.core.CoreShield;
+import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.ModAttachments;
@@ -20,10 +23,12 @@ public class ScorchedSkills {
     public ScorchedSkills(IEventBus modBus, ModContainer container) {
         ModAttachments.ATTACHMENT_TYPES.register(modBus);
         ArcanaAttributes.ATTRIBUTES.register(modBus);
+        SoulCoreContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(ArcanaAttributes::addToPlayers);
         modBus.addListener(ModItems::addToCreativeTabs);
+        ScorchedGunsCompat.onBlockHit(CoreShield::hullHit);
         container.registerConfig(ModConfig.Type.SERVER, SkillsConfig.SPEC);
     }
 

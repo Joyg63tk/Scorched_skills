@@ -4,6 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -12,16 +15,21 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.enchant.EnchantBonuses;
 import org.lwjgl.glfw.GLFW;
 
@@ -69,6 +77,30 @@ public final class ClientSetup {
             event.register(PIN_TOOLTIP);
             event.register(FIRE_MODE);
             for (KeyMapping key : USE_SKILL) event.register(key);
+        }
+
+        @SubscribeEvent
+        public static void onScreens(RegisterMenuScreensEvent event) {
+            event.register(SoulCoreContent.SOUL_CORE_MENU.get(), SoulCoreScreen::new);
+        }
+
+        /** Mobs aim at it, but there is nothing to see. */
+        @SubscribeEvent
+        public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(SoulCoreContent.SOUL_CORE_TARGET.get(), NoopRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void onClientExtensions(RegisterClientExtensionsEvent event) {
+            event.registerFluidType(LiquidArcanaLook.INSTANCE, SoulCoreContent.LIQUID_ARCANA_TYPE.get());
+        }
+
+        @SubscribeEvent
+        public static void onSetup(FMLClientSetupEvent event) {
+            event.enqueueWork(() -> {
+                ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.LIQUID_ARCANA.get(), RenderType.translucent());
+                ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.FLOWING_LIQUID_ARCANA.get(), RenderType.translucent());
+            });
         }
 
         @SubscribeEvent

@@ -32,3 +32,15 @@ type="required"
 versionRange="${scguns_version_range}"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="curios"
+type="optional"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="sable"
+type="optional"
+ordering="AFTER"
+side="BOTH"

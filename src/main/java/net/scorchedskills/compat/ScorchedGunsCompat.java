@@ -1,5 +1,6 @@
 package net.scorchedskills.compat;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,8 +14,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import top.ribs.scguns.interfaces.IEnergyGun;
 import top.ribs.scguns.util.GunModifierHelper;
@@ -25,10 +30,12 @@ import top.ribs.scguns.common.FireMode;
 import top.ribs.scguns.common.GripType;
 import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
+import top.ribs.scguns.event.GunProjectileHitEvent;
 import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
 import top.ribs.scguns.item.animated.AnimatedDualWieldGunItem;
 import top.ribs.scguns.util.GunModifierHelper;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
@@ -38,6 +45,20 @@ public final class ScorchedGunsCompat {
     public static final ResourceKey<DamageType> MELEE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("scguns", "melee"));
 
     private ScorchedGunsCompat() {}
+
+    /** Told about every shot from a gun that hits a block. */
+    public interface BlockHit {
+        void accept(Level level, BlockPos pos, Entity projectile, @Nullable Entity shooter, float damage);
+    }
+
+    /** Lets the shot carry on as usual, so that rockets still explode and bullets still break glass. */
+    public static void onBlockHit(BlockHit listener) {
+        NeoForge.EVENT_BUS.addListener(GunProjectileHitEvent.class, event -> {
+            if (!(event.getRayTrace() instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
+            ProjectileEntity projectile = event.getProjectile();
+            listener.accept(projectile.level(), hit.getBlockPos(), projectile, projectile.getShooter(), projectile.getDamage());
+        });
+    }
 
     public static boolean isGun(ItemStack stack) {
         return stack.getItem() instanceof GunItem;

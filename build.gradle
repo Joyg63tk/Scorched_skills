@@ -25,6 +25,15 @@ repositories {
         url = "https://www.cursemaven.com"
         content { includeGroup "curse.maven" }
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "RyanHCode"
+                url = "https://maven.ryanhcode.dev/releases"
+            }
+        }
+        filter { includeGroup "dev.ryanhcode.sable-companion" }
+    }
 }
 
 // In-game tests, kept out of the mod jar. Run them with: gradlew runGameTestServer
@@ -99,6 +108,12 @@ processResources {
 }
 
 dependencies {
+    // Where Create: Aeronautics vehicles are. Bundled in the jar; does nothing unless Sable is installed.
+    jarJar(api("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:[${sable_companion_version},)")) {
+        version { prefer sable_companion_version }
+    }
+    // The Soul Link can be worn. Scorched Guns needs Curios too; put its jar in run/mods to run the game.
+    compileOnly "maven.modrinth:curios:${curios_modrinth_version}"
     // Scorched Guns: a local jar in libs/ wins, otherwise the Modrinth maven version.
     def localJars = fileTree(dir: 'libs', include: '*.jar')
     if (!localJars.isEmpty()) {
