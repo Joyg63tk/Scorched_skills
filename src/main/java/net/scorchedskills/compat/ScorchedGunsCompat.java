@@ -88,11 +88,6 @@ public final class ScorchedGunsCompat {
         return projectile instanceof ProjectileEntity bullet ? bullet.getWeapon() : ItemStack.EMPTY;
     }
 
-    @Nullable
-    public static Entity shooterOf(Entity projectile) {
-        return projectile instanceof ProjectileEntity bullet ? bullet.getShooter() : null;
-    }
-
     /** Sulfur gas and Vicious Acid deal plain magic damage. This tells them apart by what the target is suffering from or standing in. */
     public static boolean isToxicMagic(LivingEntity target) {
         if (target.hasEffect(ModEffects.SULFUR_POISONING)) return true;
