@@ -28,6 +28,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.scorchedskills.compat.create.ArcanaCombusterBlock;
 import net.scorchedskills.compat.create.ArcanaDynoBlock;
 import net.scorchedskills.compat.create.CreateContent;
+import net.scorchedskills.compat.create.KineticExtractorBlockEntity;
 import net.scorchedskills.core.CoreState;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
@@ -128,7 +129,8 @@ final class CreateChecks {
         t.runAfterDelay(45, () -> {
             Extractor.Readout sent = Extractor.Readout.load(t.getBlockEntity(at).getUpdateTag(t.getLevel().registryAccess()));
             same(t, sent, new Extractor.Readout(Extractor.Status.NO_POWER, 0, 2000, 100), "what goggles show");
-            t.assertTrue(goggleLines(t, at) >= 4, "lines on goggles");
+            // Create's lines above these need a client.
+            same(t, ((KineticExtractorBlockEntity) t.getBlockEntity(at)).describe().size(), 4, "lines on goggles");
             use(t, p, item("wrench"), at, Direction.EAST);
             t.assertTrue(t.getBlockState(at).getValue(BlockStateProperties.FACING) != Direction.DOWN, "a wrench turns it");
             p.discard();

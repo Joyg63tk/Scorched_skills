@@ -44,12 +44,17 @@ public class KineticExtractorBlockEntity extends KineticBlockEntity implements E
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         if (super.addToGoggleTooltip(tooltip, isPlayerSneaking)) tooltip.add(Component.empty());
+        return Goggles.show(tooltip, describe());
+    }
+
+    /** The addon's own lines, below Create's about stress. */
+    public List<Component> describe() {
         boolean working = readout.status() == Extractor.Status.WORKING;
-        return Goggles.show(tooltip, List.of(
+        return List.of(
                 Component.translatable("gui.scorched_skills.extractor." + readout.key()).withStyle(working ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD),
                 Component.translatable("gui.scorched_skills.extractor.tank", readout.tank(), extractor.output().getTankCapacity(0)).withStyle(ChatFormatting.GRAY),
                 Component.translatable("gui.scorched_skills.extractor.leyline", readout.leyline()).withStyle(ChatFormatting.GRAY),
-                Component.translatable("gui.scorched_skills.machine_health", readout.health(), SkillsConfig.EXTRACTOR_HEALTH.get().intValue()).withStyle(ChatFormatting.GRAY)));
+                Component.translatable("gui.scorched_skills.machine_health", readout.health(), SkillsConfig.EXTRACTOR_HEALTH.get().intValue()).withStyle(ChatFormatting.GRAY));
     }
 
     @Override
