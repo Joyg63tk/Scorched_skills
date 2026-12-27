@@ -1,0 +1,69 @@
+{
+  "type": "apotheosis:mob_effect",
+  "definition": {
+    "affix_type": "basic_effect",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "mob_effect": "apothic_attributes:grievous",
+  "target": "attack_target",
+  "values": {
+    "apotheosis:uncommon": {
+      "duration": {
+        "min": 100,
+        "max": 160,
+        "step": 20
+      },
+      "amplifier": 0,
+      "cooldown": 300
+    },
+    "apotheosis:rare": {
+      "duration": {
+        "min": 140,
+        "max": 200,
+        "step": 20
+      },
+      "amplifier": 0,
+      "cooldown": 300
+    },
+    "apotheosis:epic": {
+      "duration": {
+        "min": 160,
+        "max": 240,
+        "step": 20
+      },
+      "amplifier": {
+        "min": 0,
+        "max": 1,
+        "step": 0.25
+      },
+      "cooldown": 260
+    },
+    "apotheosis:mythic": {
+      "duration": {
+        "min": 200,
+        "max": 300,
+        "step": 20
+      },
+      "amplifier": {
+        "min": 0,
+        "max": 2,
+        "step": 0.25
+      },
+      "cooldown": 240
+    }
+  },
+  "types": [
+    "scorched_skills:pistol",
+    "scorched_skills:magnum",
+    "scorched_skills:smg",
+    "scorched_skills:rifle",
+    "scorched_skills:lmg",
+    "scorched_skills:shotgun",
+    "scorched_skills:sniper",
+    "scorched_skills:special"
+  ]
+}

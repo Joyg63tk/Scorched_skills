@@ -1,0 +1,37 @@
+{
+  "type": "apotheosis:extra_gem_bonus",
+  "gem": "apotheosis:core/samurai",
+  "bonuses": [
+    {
+      "type": "apotheosis:attribute",
+      "attribute": "apothic_attributes:crit_chance",
+      "gem_class": {
+        "key": "scorched_skills.guns",
+        "types": [
+          "scorched_skills:pistol",
+          "scorched_skills:magnum",
+          "scorched_skills:smg",
+          "scorched_skills:rifle",
+          "scorched_skills:lmg",
+          "scorched_skills:shotgun",
+          "scorched_skills:sniper",
+          "scorched_skills:heavy",
+          "scorched_skills:flamethrower",
+          "scorched_skills:shock",
+          "scorched_skills:plasma",
+          "scorched_skills:laser",
+          "scorched_skills:special"
+        ]
+      },
+      "operation": "add_value",
+      "values": {
+        "cracked": 0.03,
+        "chipped": 0.06,
+        "flawed": 0.1,
+        "normal": 0.14,
+        "flawless": 0.18,
+        "perfect": 0.25
+      }
+    }
+  ]
+}

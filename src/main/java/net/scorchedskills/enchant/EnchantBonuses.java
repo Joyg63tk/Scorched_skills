@@ -16,6 +16,7 @@ import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.gun.FireModes;
+import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.EffectType;
 import net.scorchedskills.skill.SkillEffect;
@@ -53,7 +54,7 @@ public final class EnchantBonuses {
     private static HeldBonus compute(Player player, List<PlayerSkills.ActiveEffect> effects, Set<String> keywords) {
         if (!keywords.contains("gun")) return HeldBonus.NONE;
         Map<ResourceLocation, Integer> levels = new HashMap<>();
-        double fireRate = 0;
+        double fireRate = player.getAttributeValue(GunAttributes.FIRE_RATE) - 1;
         boolean autoTalent = false;
         for (PlayerSkills.ActiveEffect a : effects) {
             SkillEffect e = a.effect();

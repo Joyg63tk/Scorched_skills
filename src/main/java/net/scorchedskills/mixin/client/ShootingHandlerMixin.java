@@ -2,6 +2,7 @@ package net.scorchedskills.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -10,7 +11,10 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.scorchedskills.client.DualWieldClient;
+import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.FireRates;
+import top.ribs.scguns.common.AmmoContext;
 import top.ribs.scguns.common.Gun;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -75,5 +79,24 @@ public abstract class ShootingHandlerMixin {
     private void scorched_skills$handCooldown(ItemCooldowns cooldowns, Item item, int ticks, Operation<Void> original) {
         if (DualWieldClient.isFiring()) DualWieldClient.startCooldown(ticks);
         else original.call(cooldowns, item, ticks);
+    }
+
+    /** Without ammo and with too little Arcana the reload never starts, so the player is told why. */
+    @WrapOperation(method = "fire", at = @At(value = "INVOKE",
+            target = "Ltop/ribs/scguns/common/Gun;findReloadAmmo(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Ltop/ribs/scguns/common/Gun;)Ltop/ribs/scguns/common/AmmoContext;"))
+    private AmmoContext scorched_skills$tellLackingArcana(Player player, ItemStack stack, Gun gun, Operation<AmmoContext> original) {
+        AmmoContext found = original.call(player, stack, gun);
+        if (found.stack().isEmpty() && ArcanaRounds.lacksArcana(player, stack)) ArcanaRounds.tellLacking(player, stack, false);
+        return found;
+    }
+
+    /** Guns filled by a single item reload by themselves with Arcana too. */
+    @WrapOperation(method = "fire", at = @At(value = "INVOKE",
+            target = "Ltop/ribs/scguns/common/Gun;findAmmo(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/Item;)Ltop/ribs/scguns/common/AmmoContext;"))
+    private AmmoContext scorched_skills$singleItemFromArcana(Player player, Item ammo, Operation<AmmoContext> original, @Local(argsOnly = true) ItemStack stack) {
+        if (ArcanaRounds.feeds(player, stack)) return ScorchedGunsCompat.endlessAmmo(ammo);
+        AmmoContext found = original.call(player, ammo);
+        if (found.stack().isEmpty() && ArcanaRounds.lacksArcana(player, stack)) ArcanaRounds.tellLacking(player, stack, false);
+        return found;
     }
 }

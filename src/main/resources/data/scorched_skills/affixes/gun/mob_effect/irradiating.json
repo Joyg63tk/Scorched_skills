@@ -1,0 +1,65 @@
+{
+  "type": "apotheosis:mob_effect",
+  "definition": {
+    "affix_type": "basic_effect",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "mob_effect": "minecraft:wither",
+  "target": "attack_target",
+  "values": {
+    "apotheosis:uncommon": {
+      "duration": {
+        "min": 40,
+        "max": 60,
+        "step": 20
+      },
+      "amplifier": 0,
+      "cooldown": 120
+    },
+    "apotheosis:rare": {
+      "duration": {
+        "min": 60,
+        "max": 80,
+        "step": 20
+      },
+      "amplifier": 0,
+      "cooldown": 120
+    },
+    "apotheosis:epic": {
+      "duration": {
+        "min": 80,
+        "max": 120,
+        "step": 20
+      },
+      "amplifier": {
+        "min": 0,
+        "max": 1,
+        "step": 0.25
+      },
+      "cooldown": 120
+    },
+    "apotheosis:mythic": {
+      "duration": {
+        "min": 100,
+        "max": 160,
+        "step": 20
+      },
+      "amplifier": {
+        "min": 0,
+        "max": 2,
+        "step": 0.25
+      },
+      "cooldown": 100
+    }
+  },
+  "types": [
+    "scorched_skills:flamethrower",
+    "scorched_skills:shock",
+    "scorched_skills:plasma",
+    "scorched_skills:laser"
+  ]
+}

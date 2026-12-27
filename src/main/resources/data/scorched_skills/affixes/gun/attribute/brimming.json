@@ -1,0 +1,55 @@
+{
+  "type": "apotheosis:attribute",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "attribute": "scorched_skills:max_arcana",
+  "operation": "add_value",
+  "values": {
+    "apotheosis:common": {
+      "min": 5,
+      "max": 10,
+      "step": 1
+    },
+    "apotheosis:uncommon": {
+      "min": 10,
+      "max": 15,
+      "step": 1
+    },
+    "apotheosis:rare": {
+      "min": 15,
+      "max": 25,
+      "step": 1
+    },
+    "apotheosis:epic": {
+      "min": 20,
+      "max": 35,
+      "step": 1
+    },
+    "apotheosis:mythic": {
+      "min": 30,
+      "max": 50,
+      "step": 1
+    }
+  },
+  "categories": [
+    "scorched_skills:pistol",
+    "scorched_skills:magnum",
+    "scorched_skills:smg",
+    "scorched_skills:rifle",
+    "scorched_skills:lmg",
+    "scorched_skills:shotgun",
+    "scorched_skills:sniper",
+    "scorched_skills:heavy",
+    "scorched_skills:flamethrower",
+    "scorched_skills:shock",
+    "scorched_skills:plasma",
+    "scorched_skills:laser",
+    "scorched_skills:special"
+  ]
+}

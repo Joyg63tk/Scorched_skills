@@ -1,0 +1,40 @@
+{
+  "type": "apotheosis:attribute",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "attribute": "apothic_attributes:experience_gained",
+  "operation": "add_multiplied_base",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.06,
+      "max": 0.1
+    },
+    "apotheosis:uncommon": {
+      "min": 0.08,
+      "max": 0.15
+    },
+    "apotheosis:rare": {
+      "min": 0.12,
+      "max": 0.22
+    },
+    "apotheosis:epic": {
+      "min": 0.18,
+      "max": 0.3
+    },
+    "apotheosis:mythic": {
+      "min": 0.25,
+      "max": 0.45
+    }
+  },
+  "categories": [
+    "scorched_skills:pistol",
+    "scorched_skills:magnum",
+    "scorched_skills:rifle"
+  ]
+}

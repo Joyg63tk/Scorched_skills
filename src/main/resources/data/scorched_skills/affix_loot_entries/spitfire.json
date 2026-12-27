@@ -1,0 +1,27 @@
+{
+  "type": "apotheosis:affix_loot_entry",
+  "stack": {
+    "id": "scguns:spitfire",
+    "count": 1
+  },
+  "weights": {
+    "haven": {
+      "weight": 0
+    },
+    "frontier": {
+      "weight": 5,
+      "quality": 0.5
+    },
+    "ascent": {
+      "weight": 5,
+      "quality": 0.5
+    },
+    "summit": {
+      "weight": 5,
+      "quality": 0.5
+    },
+    "pinnacle": {
+      "weight": 0
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "type": "apotheosis:mob_effect",
+  "definition": {
+    "affix_type": "basic_effect",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "mob_effect": "minecraft:weakness",
+  "target": "attack_target",
+  "values": {
+    "apotheosis:uncommon": {
+      "duration": {
+        "min": 40,
+        "max": 80,
+        "step": 20
+      },
+      "amplifier": 0
+    },
+    "apotheosis:rare": {
+      "duration": {
+        "min": 60,
+        "max": 100,
+        "step": 20
+      },
+      "amplifier": 0
+    },
+    "apotheosis:epic": {
+      "duration": {
+        "min": 80,
+        "max": 140,
+        "step": 20
+      },
+      "amplifier": 0
+    },
+    "apotheosis:mythic": {
+      "duration": {
+        "min": 100,
+        "max": 180,
+        "step": 20
+      },
+      "amplifier": {
+        "min": 0,
+        "max": 1,
+        "step": 0.25
+      }
+    }
+  },
+  "types": [
+    "scorched_skills:magnum",
+    "scorched_skills:shotgun",
+    "scorched_skills:heavy",
+    "scorched_skills:flamethrower",
+    "scorched_skills:shock",
+    "scorched_skills:plasma",
+    "scorched_skills:special"
+  ]
+}

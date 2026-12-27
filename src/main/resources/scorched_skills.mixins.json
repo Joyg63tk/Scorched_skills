@@ -5,14 +5,18 @@
   "minVersion": "0.8",
   "mixins": [
     "AnimatedGunItemAccessor",
+    "EjectCasingMixin",
     "EnchantmentHelperMixin",
     "GroundPathNavigationMixin",
     "GunGeneralAccessor",
     "GunItemMixin",
     "GunModifierHelperMixin",
+    "GunReloadMixin",
     "LivingEntityMixin",
     "ProjectileEntityMixin",
-    "ServerPlayHandlerMixin"
+    "ReloadTrackerMixin",
+    "ServerPlayHandlerMixin",
+    "SwapAmmoMixin"
   ],
   "client": [
     "client.AnimatedGunItemMixin",

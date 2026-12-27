@@ -175,6 +175,17 @@ public final class Triggers {
         }
     }
 
+    /** Runs something that hurts enemies without setting off talents that react to hits. Kills still count. */
+    public static void asSecondary(Runnable damage) {
+        boolean before = SECONDARY.get();
+        SECONDARY.set(true);
+        try {
+            damage.run();
+        } finally {
+            SECONDARY.set(before);
+        }
+    }
+
     private static void explode(Player player, LivingEntity target, SkillEffect e, float damage) {
         Vec3 at = target.position().add(0, target.getBbHeight() / 2, 0);
         if (player.level() instanceof ServerLevel level) {

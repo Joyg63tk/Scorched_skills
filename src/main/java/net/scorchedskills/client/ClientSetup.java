@@ -33,8 +33,12 @@ import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.compat.create.CreateClient;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.enchant.EnchantBonuses;
+import net.minecraft.util.Mth;
+import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.machine.MachineContent;
 import org.lwjgl.glfw.GLFW;
+
 
 public final class ClientSetup {
     public static final KeyMapping OPEN_SKILLS = new KeyMapping(
@@ -156,6 +160,11 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onTooltip(ItemTooltipEvent event) {
             ItemStack stack = event.getItemStack();
+            float arcana = ArcanaRounds.fullCost(stack);
+            if (arcana > 0) {
+                event.getToolTip().add(Component.translatable("tooltip.scorched_skills.arcana_feed",
+                        Mth.ceil(arcana), new ItemStack(ScorchedGunsCompat.reloadAmmo(stack)).getHoverName()).withStyle(ChatFormatting.AQUA));
+            }
             var bonuses = EnchantBonuses.forStack(stack);
             var registries = event.getContext().registries();
             if (bonuses.isEmpty() || registries == null) return;

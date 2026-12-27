@@ -1,0 +1,41 @@
+{
+  "type": "apotheosis:attribute",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 25,
+      "quality": 0.1
+    }
+  },
+  "attribute": "scorched_skills:headshot_damage",
+  "operation": "add_multiplied_base",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.08,
+      "max": 0.12
+    },
+    "apotheosis:uncommon": {
+      "min": 0.1,
+      "max": 0.16
+    },
+    "apotheosis:rare": {
+      "min": 0.14,
+      "max": 0.24
+    },
+    "apotheosis:epic": {
+      "min": 0.2,
+      "max": 0.32
+    },
+    "apotheosis:mythic": {
+      "min": 0.28,
+      "max": 0.45
+    }
+  },
+  "categories": [
+    "scorched_skills:pistol",
+    "scorched_skills:magnum",
+    "scorched_skills:rifle",
+    "scorched_skills:sniper"
+  ]
+}

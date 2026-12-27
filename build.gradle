@@ -43,6 +43,11 @@ repositories {
             includeGroup "dev.engine-room.flywheel"
         }
     }
+    maven {
+        name = "ShadowsOfFire"
+        url = "https://maven.shadowsoffire.dev/releases"
+        content { includeGroup "dev.shadowsoffire" }
+    }
 }
 
 // In-game tests, kept out of the mod jar. Run them with: gradlew runGameTestServer
@@ -125,6 +130,10 @@ dependencies {
     compileOnly("com.simibubi.create:create-1.21.1:${create_version}:slim") { transitive = false }
     compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc1.21.1") { transitive = false }
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:${flywheel_version}") { transitive = false }
+    // Guns can have Apotheosis affixes. Compiled against only: without Apotheosis they have none.
+    compileOnly("dev.shadowsoffire:Apotheosis:${minecraft_version}-${apotheosis_version}") { transitive = false }
+    compileOnly("dev.shadowsoffire:Placebo:${minecraft_version}-${placebo_version}") { transitive = false }
+    compileOnly("dev.shadowsoffire:ApothicAttributes:${minecraft_version}-${apothic_attributes_version}") { transitive = false }
     // The Soul Link can be worn. Scorched Guns needs Curios too; put its jar in run/mods to run the game.
     compileOnly "maven.modrinth:curios:${curios_modrinth_version}"
     // Scorched Guns: a local jar in libs/ wins, otherwise the Modrinth maven version.

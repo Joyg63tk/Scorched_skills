@@ -1,0 +1,33 @@
+{
+  "type": "apotheosis:extra_gem_bonus",
+  "gem": "apotheosis:core/brawlers",
+  "bonuses": [
+    {
+      "type": "apotheosis:attribute",
+      "attribute": "scorched_skills:fire_rate",
+      "gem_class": {
+        "key": "scorched_skills.repeating_guns",
+        "types": [
+          "scorched_skills:pistol",
+          "scorched_skills:magnum",
+          "scorched_skills:smg",
+          "scorched_skills:rifle",
+          "scorched_skills:lmg",
+          "scorched_skills:shotgun",
+          "scorched_skills:shock",
+          "scorched_skills:plasma",
+          "scorched_skills:special"
+        ]
+      },
+      "operation": "add_multiplied_base",
+      "values": {
+        "cracked": 0.05,
+        "chipped": 0.08,
+        "flawed": 0.12,
+        "normal": 0.16,
+        "flawless": 0.2,
+        "perfect": 0.28
+      }
+    }
+  ]
+}
