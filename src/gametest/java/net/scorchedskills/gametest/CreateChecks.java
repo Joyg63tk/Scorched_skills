@@ -96,6 +96,34 @@ final class CreateChecks {
         });
     }
 
+    /** Using an Extractor with a shaft places it, with a wrench turns it, and what it does is sent for goggles. */
+    static void extractorLeavesClicksToCreate(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH + 1, 2);
+        t.setBlock(at.below(), MachineContent.LEYLINE.get());
+        t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        var p = new net.neoforged.neoforge.common.util.FakePlayer(t.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "tester"));
+        p.setPos(net.minecraft.world.phys.Vec3.atCenterOf(t.absolutePos(at.above(2))));
+        use(t, p, create("shaft"), at, Direction.UP);
+        t.assertTrue(t.getBlockState(at.above()).is(create("shaft")), "a shaft can be placed on its back");
+        t.runAfterDelay(45, () -> {
+            var tag = t.getBlockEntity(at).getUpdateTag(t.getLevel().registryAccess());
+            Extractor.Readout sent = Extractor.Readout.load(tag);
+            same(t, sent.status(), Extractor.Status.NO_POWER, "the state goggles show");
+            t.assertTrue(sent.leyline() > 0 && sent.health() == 100, "leyline and health for goggles: " + sent);
+            use(t, p, net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "wrench")), at, Direction.EAST);
+            t.assertTrue(t.getBlockState(at).getValue(BlockStateProperties.FACING) != Direction.DOWN, "a wrench turns it");
+            t.succeed();
+        });
+    }
+
+    private static void use(GameTestHelper t, net.minecraft.server.level.ServerPlayer p, net.minecraft.world.level.ItemLike item, BlockPos at, Direction side) {
+        var stack = new net.minecraft.world.item.ItemStack(item);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        BlockPos pos = t.absolutePos(at);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false);
+        p.gameMode.useItemOn(p, t.getLevel(), stack, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
     static void pressMakesGems(GameTestHelper t) {
         BlockPos basin = new BlockPos(2, HIGH, 2);
         t.setBlock(basin.below(), Blocks.STONE);

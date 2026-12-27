@@ -131,7 +131,8 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   generated so far, and forgets a leyline as soon as anything is drawn from it. Its recipe needs Crystallized Arcana.
 - **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
   from the whole leyline for 1 live Arcana per second. With Create, rotation on its back can drive it instead, and faster rotation
-  extracts faster. It fills cores and tanks that touch it.
+  extracts faster. It fills cores and tanks that touch it. Create's goggles show its state, tank, leyline and health. Without Create, use it
+  with an empty hand.
 - **Leyline frenzy.** While an extractor works, monsters within 24 blocks, flying ones too, move faster and attack it. It breaks after 100 damage, and
   the liquid in it is lost. On a vehicle with a working core, the core takes the damage.
 - **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.
