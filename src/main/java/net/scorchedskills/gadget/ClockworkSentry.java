@@ -71,7 +71,10 @@ public class ClockworkSentry extends Gadget {
             level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
         }
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 0.7f, 1.7f);
+        // Its shots would soon push the target out of its own range.
+        Vec3 motion = target.getDeltaMovement();
         Triggers.secondaryHit(owner, target, damage, false);
+        target.setDeltaMovement(motion);
     }
 
     @Override

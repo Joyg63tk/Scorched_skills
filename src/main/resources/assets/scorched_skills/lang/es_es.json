@@ -470,7 +470,7 @@
   "skill.scorched_skills.precision.wanted_poster.desc": "Marca durante 15 segundos al enemigo que miras, hasta a 64 bloques. Brilla y recibe +20% de daño de cualquier fuente. Si muere marcado, ganas 20 de {arcana|Arcana}.",
   "skill.scorched_skills.precision.wanted_poster.lore": "Vivo o muerto, decía el cartel. La frontera solo leyó la última palabra.",
   "skill.scorched_skills.precision.rocket_jump.name": "Salto cohete",
-  "skill.scorched_skills.precision.rocket_jump.desc": "Te lanza unos 7 bloques hacia arriba y 9 hacia delante. La caída no te hace daño.",
+  "skill.scorched_skills.precision.rocket_jump.desc": "Te lanza unos 7 bloques hacia arriba y 10 hacia delante, o más si vas corriendo. La caída no te hace daño.",
   "skill.scorched_skills.precision.rocket_jump.lore": "Los arponeros se atornillaban cohetes de señales a las botas para abordar leviatanes. Bajar ya era asunto suyo.",
   "skill.scorched_skills.assault.second_wind.name": "Segundo aliento",
   "skill.scorched_skills.assault.second_wind.desc": "Cura unos 4 corazones en 5 segundos, con +20% de velocidad. Cada muerte con {gun|arma} añade 1 segundo, hasta que queden 5 segundos.",

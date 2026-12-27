@@ -113,7 +113,7 @@
       ]
     },
     {
-      "id": "fire_mission", "icon": "minecraft:tnt", "x": 4, "y": 4, "max_rank": 1, "cost": 1,
+      "id": "fire_mission", "icon": "minecraft:spyglass", "x": 4, "y": 4, "max_rank": 1, "cost": 1,
       "active": { "arcana": 70, "cooldown": 45 },
       "effects": [
         { "type": "strike", "value": 20, "duration": 20, "range": 40, "radius": 4 }

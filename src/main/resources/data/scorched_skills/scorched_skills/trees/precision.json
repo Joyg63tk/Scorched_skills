@@ -212,7 +212,7 @@
       "effects": [
         { "type": "apply_effect", "trigger": "on_use", "target": "nearby", "effect": "minecraft:blindness", "duration": 60, "radius": 4 },
         { "type": "apply_effect", "trigger": "on_use", "target": "nearby", "effect": "minecraft:slowness", "duration": 60, "amplifier": 1, "radius": 4 },
-        { "type": "launch", "mode": "move", "value": 0.9, "lift": 0.25 }
+        { "type": "launch", "mode": "move", "value": 0.64, "lift": 0.25 }
       ]
     },
     {

@@ -470,7 +470,7 @@
   "skill.scorched_skills.precision.wanted_poster.desc": "Marks the enemy you look at, up to 64 blocks away, for 15 seconds. It glows and takes +20% damage from every source. If it dies while marked, you gain 20 {arcana|Arcana}.",
   "skill.scorched_skills.precision.wanted_poster.lore": "Dead or alive, the poster said. The frontier only ever read the first word.",
   "skill.scorched_skills.precision.rocket_jump.name": "Rocket Jump",
-  "skill.scorched_skills.precision.rocket_jump.desc": "Launches you about 7 blocks up and 9 blocks forward. The landing does not hurt.",
+  "skill.scorched_skills.precision.rocket_jump.desc": "Launches you about 7 blocks up and 10 blocks forward, or farther at a run. The landing does not hurt.",
   "skill.scorched_skills.precision.rocket_jump.lore": "Harpooners bolted signal rockets to their boots to board leviathans. Getting down was their own problem.",
   "skill.scorched_skills.assault.second_wind.name": "Second Wind",
   "skill.scorched_skills.assault.second_wind.desc": "Heals about 4 hearts over 5 seconds, with +20% move speed. Each {gun|gun} kill adds 1 second, up to 5 seconds left.",

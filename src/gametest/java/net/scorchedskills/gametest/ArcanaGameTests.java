@@ -296,7 +296,7 @@ public final class ArcanaGameTests {
         z.setNoAi(true);
         float before = z.getHealth();
         use(t, p, key("assault", "gate_crasher"));
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 7; i++) {
             p.setDeltaMovement(Vec3.ZERO);
             Movement.tick(p);
             near(t, p.getDeltaMovement().horizontalDistance(), 1, "speed in tick " + i);
@@ -315,6 +315,11 @@ public final class ArcanaGameTests {
         FakePlayer p = player(t, ItemStack.EMPTY);
         Vec3 from = t.absoluteVec(new Vec3(1.5, 2, 2.5));
         p.setPos(from);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, p.getEyePosition().add(1, 0, 0));
+        Vec3 ground = t.absoluteVec(new Vec3(5, 2, 2.5));
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, ground);
+        Vec3 landed = Movement.blinkSpot(p, 10);
+        t.assertTrue(landed != null && landed.distanceTo(ground) < 0.1, "looked at the ground at " + ground + ", went to " + landed);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, p.getEyePosition().add(1, 0, 0));
         for (int y = 2; y <= 4; y++) for (int z = 1; z <= 3; z++) t.setBlock(6, y, z, Blocks.STONE);
         Vec3 to = Movement.blinkSpot(p, 10);

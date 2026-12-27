@@ -1,5 +1,6 @@
 package net.scorchedskills.event;
 
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -8,9 +9,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -96,9 +97,10 @@ public final class Movement {
         }
     }
 
+    /** Runs one block per tick. What is left of the speed carries the player the last block. */
     static void charge(Player player, SkillEffect e, int rank) {
         if (!isFree(player)) return;
-        CHARGES.put(player.getUUID(), new Charge(ahead(player), (float) e.value() * rank, e.radius(), Math.max(1, (int) Math.round(e.range()))));
+        CHARGES.put(player.getUUID(), new Charge(ahead(player), (float) e.value() * rank, e.radius(), Math.max(1, (int) Math.round(e.range()) - 1)));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.7f, 1.4f);
     }
 
@@ -138,24 +140,29 @@ public final class Movement {
     /** The farthest place along the player's view where they fit, or null if there is none. */
     @Nullable
     public static Vec3 blinkSpot(Player player, double range) {
-        Level level = player.level();
         Vec3 eyes = player.getEyePosition(), look = player.getLookAngle();
-        HitResult wall = clip(player, eyes, eyes.add(look.scale(range)));
+        BlockHitResult wall = clip(player, eyes, eyes.add(look.scale(range)));
+        // Someone who looks at the ground wants to stand there.
+        if (wall.getType() != HitResult.Type.MISS && wall.getDirection() == Direction.UP
+                && wall.getLocation().distanceToSqr(player.position()) > 1 && fits(player, wall.getLocation())) return wall.getLocation();
         double most = wall.getType() == HitResult.Type.MISS ? range : wall.getLocation().distanceTo(eyes);
         for (double far = most; far >= 1.5; far -= 0.25) {
             Vec3 seen = eyes.add(look.scale(far));
             // Up to a block higher, for a view along the ground or down at it.
             for (double up = 0; up <= 1; up += 0.25) {
                 Vec3 at = player.position().add(look.scale(far)).add(0, up, 0);
-                AABB box = player.getBoundingBox().move(at.subtract(player.position()));
-                if (level.getWorldBorder().isWithinBounds(box) && level.noCollision(player, box)
-                        && clip(player, seen, seen.add(0, up, 0)).getType() == HitResult.Type.MISS) return at;
+                if (fits(player, at) && clip(player, seen, seen.add(0, up, 0)).getType() == HitResult.Type.MISS) return at;
             }
         }
         return null;
     }
 
-    private static HitResult clip(Player player, Vec3 from, Vec3 to) {
+    private static boolean fits(Player player, Vec3 at) {
+        AABB box = player.getBoundingBox().move(at.subtract(player.position()));
+        return player.level().getWorldBorder().isWithinBounds(box) && player.level().noCollision(player, box);
+    }
+
+    private static BlockHitResult clip(Player player, Vec3 from, Vec3 to) {
         return player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
     }
 

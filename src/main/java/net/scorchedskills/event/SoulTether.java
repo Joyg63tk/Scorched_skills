@@ -33,6 +33,8 @@ public final class SoulTether {
         for (LivingEntity enemy : targets(player, e)) {
             Vec3 way = at.subtract(enemy.position()).multiply(1, 0, 1);
             double give = 1 - Math.min(1, enemy.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            // Without the ground to slow it down at first, it flies about twice as far.
+            if (!enemy.onGround()) way = way.scale(0.5);
             enemy.setDeltaMovement(way.x * PULL * give, 0.3 * give, way.z * PULL * give);
             enemy.hurtMarked = true;
             if (enemy.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, e.duration(), e.amplifier()), player)) {
