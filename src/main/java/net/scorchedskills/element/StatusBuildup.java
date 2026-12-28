@@ -6,11 +6,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -150,8 +148,7 @@ public final class StatusBuildup {
     @SubscribeEvent
     public static void onShot(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || event.loadedFromDisk()) return;
-        Entity shooter = event.getEntity() instanceof Projectile projectile ? projectile.getOwner() : ScorchedGunsCompat.shooterOf(event.getEntity());
-        if (shooter instanceof LivingEntity living && StatusEffects.isStaggered(living)) event.setCanceled(true);
+        if (ScorchedGunsCompat.shooterOf(event.getEntity()) instanceof LivingEntity living && StatusEffects.isStaggered(living)) event.setCanceled(true);
     }
 
     /** Nor do staggered mobs hurt anyone with their body, as slimes would. One that was already bound to blow up still does. */
