@@ -84,7 +84,7 @@ public final class SkillsConfig {
         b.push("progression");
         STARTING_POINTS = b.comment("Skill points a new player starts with.").defineInRange("startingPoints", 1, 0, 1000);
         POINTS_PER_LEVEL = b.comment("Skill points granted per skill level gained.").defineInRange("pointsPerLevel", 1, 0, 100);
-        MAX_LEVEL = b.comment("Highest skill level.").defineInRange("maxLevel", 50, 1, 1000);
+        MAX_LEVEL = b.comment("Highest skill level.").defineInRange("levelCap", 100, 1, 1000);
         XP_BASE = b.comment("Skill XP needed to go from level 1 to 2.").defineInRange("xpBase", 100, 1, 1_000_000);
         XP_PER_LEVEL = b.comment("Extra skill XP needed for each level after that.").defineInRange("xpPerLevel", 40, 0, 1_000_000);
         XP_PER_MAX_HEALTH = b.comment("Skill XP per point of max health of a mob killed with a gun.").defineInRange("xpPerMaxHealth", 1.0, 0.0, 1000.0);

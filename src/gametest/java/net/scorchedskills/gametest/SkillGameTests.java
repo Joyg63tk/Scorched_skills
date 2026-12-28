@@ -42,8 +42,10 @@ import top.ribs.scguns.item.GunItem;
 import top.ribs.scguns.network.message.C2SMessageShoot;
 import top.ribs.scguns.util.GunModifierHelper;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -317,27 +319,34 @@ public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
     /** Several starters on the top row; a talent with arrows into it has no point gate, any other one is gated by its row. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void treesFollowTheUnlockRules(GameTestHelper t) {
+        Map<String, Integer> totals = new HashMap<>();
         for (SkillTree tree : SkillTrees.SERVER.all()) {
-            int starters = 0, points = 0;
+            int starters = 0, points = 0, gated = 0;
             for (SkillNode node : tree.nodes().values()) {
                 String name = tree.id() + "#" + node.id();
                 points += node.cost() * node.maxRank();
-                t.assertTrue(node.x() >= 0 && node.x() < 7 && node.y() >= 0 && node.y() < 5, name + " is off the grid");
+                t.assertTrue(node.x() >= 0 && node.x() < 7 && node.y() >= 0 && node.y() < 7, name + " is off the grid");
                 if (node.requires().isEmpty()) {
                     t.assertTrue(node.treePoints() == SkillNode.POINTS_PER_ROW * node.y(), name + " needs " + node.treePoints() + " points");
                     if (node.y() == 0) starters++;
                 } else {
                     t.assertTrue(node.treePoints() == 0, name + " has arrows and a point gate");
+                    gated++;
                 }
                 for (String req : node.requires()) {
-                    t.assertTrue(tree.node(req).y() <= node.y(), name + " is above " + req);
+                    t.assertTrue(tree.node(req).y() < node.y(), name + " is not below " + req);
                 }
             }
+            totals.put(tree.id().getPath(), points);
+            t.assertTrue(gated >= 6, tree.id() + " has " + gated + " talents behind arrows");
             t.assertTrue(starters >= 2, tree.id() + " has " + starters + " starters");
             for (SkillNode node : tree.nodes().values()) {
                 t.assertTrue(node.treePoints() <= points - node.cost() * node.maxRank(), node.id() + " can never unlock");
             }
         }
+        // Filling any tree takes about as many points as filling Precision, and one tree fits within the level cap.
+        totals.forEach((name, points) -> t.assertTrue(Math.abs(points - totals.get("precision")) <= 10, name + " takes " + points + " points: " + totals));
+        t.assertTrue(SkillsConfig.MAX_LEVEL.getDefault() == 100, "level cap " + SkillsConfig.MAX_LEVEL.getDefault());
         t.succeed();
     }
 
@@ -358,9 +367,11 @@ public static void dualWieldOnlyPairsCoveredGuns(GameTestHelper t) {
         for (int i = 0; i < 3; i++) s.allocate(assault, pointBlank);
         for (int i = 0; i < 3; i++) s.allocate(assault, assault.node("pump_action"));
         t.assertTrue(s.pointsInTree(assault) == 12, "12 points spent");
-        t.assertTrue(s.canAllocate(assault, crowd) == PlayerSkills.AllocateResult.NEEDS_TREE_POINTS, "row 3 needs 15 points");
+        t.assertTrue(s.canAllocate(assault, crowd) == PlayerSkills.AllocateResult.NEEDS_TREE_POINTS, "row 4 needs 20 points");
         for (int i = 0; i < 3; i++) s.allocate(assault, assault.node("hip_shooter"));
-        t.assertTrue(s.canAllocate(assault, crowd) == PlayerSkills.AllocateResult.OK, "15 points open row 3");
+        for (int i = 0; i < 5; i++) s.allocate(assault, assault.node("mobility"));
+        t.assertTrue(s.pointsInTree(assault) == 20, "20 points spent");
+        t.assertTrue(s.canAllocate(assault, crowd) == PlayerSkills.AllocateResult.OK, "20 points open row 4");
         for (int i = 0; i < 4; i++) s.allocate(assault, crowd);
         t.assertTrue(s.canAllocate(assault, stand) == PlayerSkills.AllocateResult.MISSING_REQUIREMENT, "crowd dispersal is not maxed");
         s.allocate(assault, crowd);

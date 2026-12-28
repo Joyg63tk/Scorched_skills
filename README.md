@@ -19,10 +19,10 @@ Press **K** in game to open the skill screen.
 - **Hybrid builds.** There are no classes to pick. Points can go into any tree: go deep in one for its
   capstones, or spread out.
 - **Unlocking talents.** A talent with arrows into it unlocks once **any one** of the talents the arrows come
-  from is at max rank. Any other talent unlocks by points spent in its tree: the top row is free, then 5, 10, 15
-  and 20 points for rows 2 to 5. The tooltip says what is still missing.
+  from is at max rank. Any other talent unlocks by points spent in its tree: the top row is free, then 5 more
+  points for each row, up to 30 for row 7. The tooltip says what is still missing.
 - **Skill points.** Killing mobs with a gun gives skill XP (by default 1 XP per point of the mob's max health).
-  Every skill level gives a point. Resetting refunds all points for a few vanilla XP levels (configurable).
+  Every skill level gives a point, up to level 100. Filling one whole tree takes 83 to 92 points. Resetting refunds all points for a few vanilla XP levels (configurable).
 
 ## Arcana and active talents
 
@@ -251,7 +251,7 @@ replace any specialization. Example node:
 
 - `name`, `description` and `lore` (a line of flavor text) can be plain text or a translation key. Leave them
   out to use the default keys, see *Text and translations* below.
-- `x` and `y` are grid cells within the tree's column, from the top left. The shipped trees use 7 columns and 5
+- `x` and `y` are grid cells within the tree's column, from the top left. The shipped trees use 7 columns and 7
   rows; the screen shrinks the grid to fit. `requires` lists the nodes with arrows into this one; any one of them at
   max rank unlocks it. A node without `requires` needs 5 points spent in this tree per row below the top
   (`tree_points` overrides that).

@@ -187,6 +187,10 @@ public final class ArcanaDemo {
             resize(1920, 1080, 2);
         });
         then(20, () -> picture("skill_screen_large"));
+        for (int scale : new int[]{3, 4}) {
+            then(1, () -> resize(1920, 1080, scale));
+            then(20, () -> picture("skill_screen_scale_" + scale));
+        }
         // Slot 1's menu: pick what is in slot 3, then empty the slot, each with real clicks.
         for (int[] size : new int[][]{{1920, 1080, 2}, {1920, 1080, 4}, {854, 480, 2}}) {
             String name = "menu_" + size[0] + "_scale_" + size[2];

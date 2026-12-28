@@ -10,94 +10,94 @@
       ]
     },
     {
-      "id": "heavy_hitter", "icon": "minecraft:iron_block", "x": 2, "y": 0, "max_rank": 5, "cost": 1,
+      "id": "heavy_hitter", "icon": "minecraft:iron_block", "x": 3, "y": 0, "max_rank": 5, "cost": 1,
       "effects": [
         { "type": "damage_percent", "value": 0.05, "when_any": ["heavy", "flamethrower"] }
       ]
     },
     {
-      "id": "bigger_boom", "icon": "minecraft:gunpowder", "x": 3, "y": 0, "max_rank": 5, "cost": 1,
+      "id": "bigger_boom", "icon": "minecraft:gunpowder", "x": 5, "y": 0, "max_rank": 5, "cost": 1,
       "effects": [
         { "type": "damage_percent", "value": 0.06, "when": ["explosive"] }
       ]
     },
     {
-      "id": "napalm", "icon": "minecraft:fire_charge", "x": 0, "y": 1, "max_rank": 3, "cost": 1,
+      "id": "napalm", "icon": "minecraft:fire_charge", "x": 0, "y": 1, "max_rank": 5, "cost": 1,
       "effects": [
         { "type": "ignite", "chance": 0.15, "seconds": 4, "when": ["fire"] }
       ]
     },
     {
-      "id": "fireproof", "icon": "minecraft:magma_cream", "x": 1, "y": 1, "max_rank": 3, "cost": 1,
+      "id": "fireproof", "icon": "minecraft:magma_cream", "x": 1, "y": 1, "max_rank": 5, "cost": 1,
       "effects": [
         { "type": "damage_reduction", "value": 0.08, "when": ["fire"] }
       ]
     },
     {
-      "id": "heavy_lifter", "icon": "minecraft:anvil", "x": 2, "y": 1, "max_rank": 2, "cost": 1,
+      "id": "heavy_lifter", "icon": "minecraft:anvil", "x": 3, "y": 1, "max_rank": 3, "cost": 1, "requires": ["heavy_hitter"],
       "effects": [
         { "type": "attribute", "attribute": "minecraft:generic.movement_speed", "value": 0.04, "operation": "add_multiplied_base", "when_any": ["heavy", "flamethrower"] }
       ]
     },
     {
-      "id": "blast_shielding", "icon": "minecraft:obsidian", "x": 3, "y": 1, "max_rank": 3, "cost": 1,
+      "id": "blast_shielding", "icon": "minecraft:obsidian", "x": 4, "y": 2, "max_rank": 5, "cost": 1,
       "effects": [
         { "type": "damage_reduction", "value": 0.08, "when": ["explosive"] }
       ]
     },
     {
-      "id": "scorch", "icon": "minecraft:campfire", "x": 0, "y": 2, "max_rank": 3, "cost": 1,
+      "id": "scorch", "icon": "minecraft:campfire", "x": 0, "y": 2, "max_rank": 5, "cost": 1, "requires": ["napalm"],
       "effects": [
         { "type": "damage_percent", "value": 0.08, "when": ["gun", "target_burning"] }
       ]
     },
     {
-      "id": "thick_skin", "icon": "minecraft:leather_chestplate", "x": 1, "y": 2, "max_rank": 3, "cost": 1,
+      "id": "thick_skin", "icon": "minecraft:leather_chestplate", "x": 2, "y": 2, "max_rank": 5, "cost": 1,
       "effects": [
         { "type": "damage_reduction", "value": 0.04, "when": ["melee"] }
       ]
     },
     {
-      "id": "body_armor", "icon": "minecraft:iron_chestplate", "x": 2, "y": 2, "max_rank": 3, "cost": 1,
+      "id": "body_armor", "icon": "minecraft:iron_chestplate", "x": 3, "y": 3, "max_rank": 5, "cost": 1, "requires": ["thick_skin", "blast_shielding"],
       "effects": [
         { "type": "damage_reduction", "value": 0.04, "when_any": ["projectile", "bullet"] }
       ]
     },
     {
-      "id": "shrapnel", "icon": "minecraft:iron_nugget", "x": 3, "y": 2, "max_rank": 3, "cost": 1,
+      "id": "shrapnel", "icon": "minecraft:iron_nugget", "x": 5, "y": 1, "max_rank": 5, "cost": 1, "requires": ["bigger_boom"],
       "effects": [
         { "type": "damage_flat", "value": 1.0, "when": ["explosive"] }
       ]
     },
     {
-      "id": "incendiary_payload", "icon": "scguns:fire_grenade_round", "x": 3, "y": 3, "max_rank": 1, "cost": 2,
+      "id": "incendiary_payload", "icon": "scguns:fire_grenade_round", "x": 5, "y": 3, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "grant_keywords", "grant": ["fire"], "when": ["explosive"] }
       ]
     },
     {
-      "id": "inferno", "icon": "scguns:blasphemy", "x": 0, "y": 4, "max_rank": 1, "cost": 2,
+      "id": "inferno", "icon": "scguns:blasphemy", "x": 1, "y": 6, "max_rank": 1, "cost": 2, "requires": ["white_heat"],
       "effects": [
         { "type": "damage_percent", "value": 0.2, "when": ["fire"] },
         { "type": "apply_effect", "effect": "minecraft:slowness", "chance": 0.2, "duration": 40, "amplifier": 0, "when": ["fire"] }
       ]
     },
     {
-      "id": "shockwave", "icon": "minecraft:tnt", "x": 3, "y": 4, "max_rank": 1, "cost": 2,
+      "id": "shockwave", "icon": "minecraft:tnt", "x": 6, "y": 5, "max_rank": 1, "cost": 2, "requires": ["shell_shock"],
       "effects": [
         { "type": "damage_percent", "value": 0.15, "when": ["explosive"] },
         { "type": "knockback", "value": 0.4, "when": ["explosive"] }
       ]
     },
     {
-      "id": "backblast", "icon": "minecraft:wind_charge", "x": 4, "y": 2, "max_rank": 1, "cost": 1,
+      "id": "backblast", "icon": "minecraft:wind_charge", "x": 6, "y": 2, "max_rank": 1, "cost": 1,
       "active": { "arcana": 40, "cooldown": 20 },
       "effects": [
         { "type": "blast", "value": 10, "radius": 6 }
       ]
     },
     {
-      "id": "blaze_load", "icon": "scguns:blaze_fuel", "x": 4, "y": 1, "max_rank": 1, "cost": 1,
+      "id": "blaze_load", "icon": "scguns:blaze_fuel", "x": 1, "y": 2, "max_rank": 1, "cost": 1,
       "active": { "arcana": 40, "cooldown": 25 },
       "effects": [
         { "type": "grant_status", "trigger": "on_use", "status": "blaze_load", "until": "reload", "duration": 300, "when": ["gun"] },
@@ -106,28 +106,28 @@
       ]
     },
     {
-      "id": "reactive_plating", "icon": "minecraft:netherite_chestplate", "x": 4, "y": 3, "max_rank": 1, "cost": 1,
+      "id": "reactive_plating", "icon": "minecraft:netherite_chestplate", "x": 3, "y": 5, "max_rank": 1, "cost": 1,
       "active": { "arcana": 45, "cooldown": 40 },
       "effects": [
         { "type": "apply_effect", "trigger": "on_use", "effect": "minecraft:absorption", "duration": 200, "amplifier": 3 }
       ]
     },
     {
-      "id": "fire_mission", "icon": "minecraft:spyglass", "x": 4, "y": 4, "max_rank": 1, "cost": 1,
+      "id": "fire_mission", "icon": "minecraft:spyglass", "x": 3, "y": 6, "max_rank": 1, "cost": 1,
       "active": { "arcana": 70, "cooldown": 45 },
       "effects": [
         { "type": "strike", "value": 20, "duration": 20, "range": 40, "radius": 4 }
       ]
     },
     {
-      "id": "satchel_charge", "icon": "minecraft:tnt_minecart", "x": 5, "y": 2, "max_rank": 1, "cost": 1,
+      "id": "satchel_charge", "icon": "minecraft:tnt_minecart", "x": 6, "y": 3, "max_rank": 1, "cost": 1,
       "active": { "arcana": 45, "cooldown": 25 },
       "effects": [
         { "type": "satchel", "value": 25, "duration": 600, "range": 20, "radius": 5 }
       ]
     },
     {
-      "id": "microjet_salvo", "icon": "scguns:microjet", "x": 5, "y": 4, "max_rank": 1, "cost": 1,
+      "id": "microjet_salvo", "icon": "scguns:microjet", "x": 5, "y": 6, "max_rank": 1, "cost": 1,
       "active": { "arcana": 65, "cooldown": 45 },
       "effects": [
         { "type": "salvo", "value": 7, "count": 6, "range": 32, "radius": 2 }
@@ -140,33 +140,33 @@
       ]
     },
     {
-      "id": "white_heat", "icon": "minecraft:blaze_rod", "x": 1, "y": 4, "max_rank": 3, "cost": 1,
+      "id": "white_heat", "icon": "minecraft:blaze_rod", "x": 1, "y": 4, "max_rank": 5, "cost": 1, "requires": ["slow_match"],
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:fire_potency", "value": 0.2, "operation": "add_multiplied_base" }
       ]
     },
     {
-      "id": "bad_air", "icon": "scguns:gas_grenade_round", "x": 2, "y": 3, "max_rank": 3, "cost": 1,
+      "id": "bad_air", "icon": "scguns:gas_grenade_round", "x": 2, "y": 4, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:toxic_threshold", "value": -0.1, "operation": "add_multiplied_base" },
         { "type": "attribute", "attribute": "scorched_skills:toxic_potency", "value": 0.15, "operation": "add_multiplied_base" }
       ]
     },
     {
-      "id": "cutting_torch", "icon": "scguns:laser_musket", "x": 4, "y": 0, "max_rank": 1, "cost": 2,
+      "id": "cutting_torch", "icon": "scguns:laser_musket", "x": 2, "y": 0, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "grant_keywords", "grant": ["plasma"], "when": ["laser"] }
       ]
     },
     {
-      "id": "shell_shock", "icon": "minecraft:bell", "x": 5, "y": 3, "max_rank": 3, "cost": 1,
+      "id": "shell_shock", "icon": "minecraft:bell", "x": 5, "y": 4, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:concussion_threshold", "value": -0.1, "operation": "add_multiplied_base" },
         { "type": "attribute", "attribute": "scorched_skills:concussion_potency", "value": 0.15, "operation": "add_multiplied_base" }
       ]
     },
     {
-      "id": "down_for_the_count", "icon": "minecraft:mace", "x": 2, "y": 4, "max_rank": 1, "cost": 2,
+      "id": "down_for_the_count", "icon": "minecraft:mace", "x": 4, "y": 5, "max_rank": 1, "cost": 2, "requires": ["shell_shock"],
       "effects": [
         { "type": "damage_percent", "value": 0.2, "when": ["target_concussed"] }
       ]
