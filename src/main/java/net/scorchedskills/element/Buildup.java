@@ -44,7 +44,7 @@ public final class Buildup {
     private float bleedStill, bleedMoving;
     private long bleedsUntil;
     private double bledX, bledZ;
-    /** When holy damage last hurt or healed this creature. */
+    /** When holy damage last healed this creature. */
     private long lastHeal = Long.MIN_VALUE / 2;
 
     /** How full a bar is now, 0 to 1. */
