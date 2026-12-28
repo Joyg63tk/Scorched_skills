@@ -126,6 +126,13 @@ Damage of an element leaves a status once it is a large enough share of the targ
 
 The server config section `status` has all these numbers.
 
+### Immune frames
+
+For half a second after a hit, Minecraft lets a creature take only what a new hit deals above the last one. Damage of Scorched Guns (bullets,
+beams, rockets, grenades) and of this mod (statuses, strikes, holy damage) ignores that and leaves it as it was for other damage, so fast guns and
+several players on one target all count in full. Turn it off with the server config `gunsIgnoreImmuneFrames` in section `balance`. The damage type tag
+`scorched_skills:ignores_immune_frames` adds more damage types. Gas, acid and melee attacks keep the frames.
+
 ## Soul Core
 
 The Soul Core turns fuel into **live Arcana**, power for machines that cannot be stored. On a

@@ -144,6 +144,27 @@ public final class ElementGameTests {
         });
     }
 
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void gunDamageIgnoresImmuneFrames(GameTestHelper t) {
+        var husk = big(t, 3);
+        DamageSource melee = source(t, DamageTypes.GENERIC, null);
+        DamageSource first = source(t, ScorchedGunsCompat.BULLET, player(t, "marlin")), second = source(t, ScorchedGunsCompat.BULLET, player(t, "marlin"));
+        husk.hurt(melee, 10);
+        husk.hurt(first, 6);
+        husk.hurt(second, 6);
+        near(t, 200 - husk.getHealth(), 22, "a blow and the shots of two players in one tick");
+        husk.hurt(melee, 10);
+        near(t, 200 - husk.getHealth(), 22, "the frames of the first blow still stop a second one");
+
+        var cow = still(t, EntityType.COW, 1);
+        cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        cow.setHealth(200);
+        cow.hurt(first, 6);
+        cow.hurt(melee, 5);
+        near(t, 200 - cow.getHealth(), 11, "shots start no frames for others");
+        t.succeed();
+    }
+
     /** Flamethrowers set the fire back to a full 100 ticks with every hit, and fire hurts at each multiple of 20. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void burnsHurtOnceASecond(GameTestHelper t) {
