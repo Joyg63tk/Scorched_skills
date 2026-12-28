@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.scorchedskills.SkillsConfig;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -42,9 +43,10 @@ public final class Leylines {
 
     /** What is left in the whole leyline, in mB. */
     public static int left(Level level, BlockPos start) {
-        int sum = 0;
-        for (LeylineBlockEntity block : blocks(level, start)) sum += block.left();
-        return sum;
+        List<LeylineBlockEntity> blocks = blocks(level, start);
+        if (blocks.isEmpty()) return 0;
+        if (blocks.stream().noneMatch(LeylineBlockEntity::isTapped)) return SkillsConfig.LEYLINE_CAPACITY.get();
+        return blocks.stream().mapToInt(LeylineBlockEntity::left).sum();
     }
 
     /** Takes liquid Arcana from the leyline, its far ends first, and returns how many mB there were. */
@@ -52,7 +54,10 @@ public final class Leylines {
         int taken = 0;
         List<LeylineBlockEntity> blocks = blocks(level, start);
         // One that is tapped no longer counts as full anywhere, so compasses move on to the next.
-        List<LeylineBlockEntity> fresh = blocks.stream().filter(LeylineBlockEntity::tap).toList();
+        List<LeylineBlockEntity> fresh = blocks.stream().filter(block -> !block.isTapped()).toList();
+        // The first tap shares the whole amount out. Blocks that turn up later, from chunks that were not loaded, get none.
+        int whole = fresh.size() == blocks.size() ? SkillsConfig.LEYLINE_CAPACITY.get() : 0;
+        for (int i = 0; i < fresh.size(); i++) fresh.get(i).tap(whole / fresh.size() + (i < whole % fresh.size() ? 1 : 0));
         if (level instanceof ServerLevel s) {
             fresh.stream().map(LeylineBlockEntity::getBlockPos).collect(Collectors.toMap(ChunkPos::new, pos -> pos, (a, b) -> a)).values()
                     .forEach(pos -> LeylineIndex.update(s, pos));

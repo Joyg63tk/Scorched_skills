@@ -63,4 +63,9 @@ public final class CreateGameTests {
     public static void mixerMeltsGems(GameTestHelper t) {
         withCreate(t, () -> CreateChecks.mixerMeltsGems(t));
     }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 1000)
+    public static void superheatedMixerMeltsCrystals(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.superheatedMixerMeltsCrystals(t));
+    }
 }

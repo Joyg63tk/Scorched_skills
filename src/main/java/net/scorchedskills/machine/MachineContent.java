@@ -46,6 +46,7 @@ public final class MachineContent {
             () -> new ArcanaPipeBlock(machine().strength(1.5f, 6f).noOcclusion().lightLevel(s -> 4)));
     public static final DeferredBlock<SoulCollectorBlock> SOUL_COLLECTOR = BLOCKS.register("soul_collector",
             () -> new SoulCollectorBlock(machine().lightLevel(s -> 6)));
+    /** This strength is for one that has run dry. */
     public static final DeferredBlock<LeylineBlock> LEYLINE = BLOCKS.register("arcane_leyline",
             () -> new LeylineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3f, 6f).sound(SoundType.AMETHYST)
                     .noLootTable().lightLevel(s -> s.getValue(LeylineBlock.CHARGED) ? 11 : 0)));

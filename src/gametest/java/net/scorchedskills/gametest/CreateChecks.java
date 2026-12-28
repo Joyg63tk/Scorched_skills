@@ -263,6 +263,15 @@ final class CreateChecks {
     }
 
     static void mixerMeltsGems(GameTestHelper t) {
+        mixerMelts(t, new ItemStack(ModItems.ARCANA_GEM.get()), false, 1000);
+    }
+
+    static void superheatedMixerMeltsCrystals(GameTestHelper t) {
+        mixerMelts(t, new ItemStack(MachineContent.CRYSTALLIZED_ARCANA_ITEM.get()), true, 9000);
+    }
+
+    /** With superheat, it first checks that plain heat is not enough. */
+    private static void mixerMelts(GameTestHelper t, ItemStack stack, boolean superheat, int mb) {
         BlockPos at = new BlockPos(2, HIGH, 2);
         t.setBlock(at, CreateContent.ARCANA_COMBUSTER.get());
         BlockPos basin = at.above();
@@ -274,12 +283,20 @@ final class CreateChecks {
         core(t, cog.above(2), 5);
         t.runAfterDelay(20, () -> {
             var items = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, t.absolutePos(basin), Direction.UP);
-            t.assertTrue(items.insertItem(0, new ItemStack(ModItems.ARCANA_GEM.get()), false).isEmpty(), "the basin takes no gem");
+            t.assertTrue(items.insertItem(0, stack, false).isEmpty(), "the basin takes no " + stack);
             t.runAfterDelay(200, () -> {
                 t.assertTrue(speed(t, basin.above(2)) > 0, "the mixer does not turn");
                 same(t, liquid(t, basin), 0, "mB without heat");
-                core(t, at.west(), 5);
-                t.succeedWhen(() -> same(t, liquid(t, basin), 1000, "mB in the basin"));
+                SoulCoreBlockEntity core = core(t, at.west(), 5);
+                if (!superheat) {
+                    t.succeedWhen(() -> same(t, liquid(t, basin), mb, "mB in the basin"));
+                    return;
+                }
+                t.runAfterDelay(200, () -> {
+                    same(t, liquid(t, basin), 0, "mB with plain heat");
+                    core.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.SUPERHEAT_UPGRADE.get()));
+                    t.succeedWhen(() -> same(t, liquid(t, basin), mb, "mB in the basin"));
+                });
             });
         });
     }

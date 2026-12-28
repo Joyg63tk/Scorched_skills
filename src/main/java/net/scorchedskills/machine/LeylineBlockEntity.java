@@ -6,11 +6,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.scorchedskills.SkillsConfig;
 
 /** How much liquid Arcana is left in one block of a leyline. It never refills. */
 public class LeylineBlockEntity extends BlockEntity {
-    /** In mB, or -1 while nothing has been taken, which counts as full. */
+    /** In mB, or -1 while nothing has been taken from its leyline. What a full leyline holds is up to Leylines. */
     private int left = -1;
 
     public LeylineBlockEntity(BlockPos pos, BlockState state) {
@@ -22,12 +21,9 @@ public class LeylineBlockEntity extends BlockEntity {
         return left >= 0;
     }
 
-    /** Its leyline counts as tapped from now on, this block included. Returns whether that is new. */
-    boolean tap() {
-        if (isTapped()) return false;
-        left = left();
-        setChanged();
-        return true;
+    /** Its leyline counts as tapped from now on, and this block holds this many mB of it. */
+    void tap(int share) {
+        set(share);
     }
 
     /** New blocks do not show up with a chunk. */
@@ -37,19 +33,24 @@ public class LeylineBlockEntity extends BlockEntity {
         if (level instanceof ServerLevel s && !isTapped()) LeylineIndex.update(s, worldPosition);
     }
 
-    public int left() {
-        return left < 0 ? SkillsConfig.LEYLINE_CAPACITY.get() : left;
+    /** 0 before its leyline is tapped. */
+    int left() {
+        return Math.max(0, left);
     }
 
     /** Takes up to this many mB and returns how much there was. */
     int take(int mb) {
         int taken = Math.min(mb, left());
-        left = left() - taken;
+        set(left() - taken);
+        return taken;
+    }
+
+    private void set(int mb) {
+        left = mb;
         setChanged();
         if (left == 0 && getBlockState().getValue(LeylineBlock.CHARGED)) {
             level.setBlockAndUpdate(worldPosition, getBlockState().setValue(LeylineBlock.CHARGED, false));
         }
-        return taken;
     }
 
     @Override
