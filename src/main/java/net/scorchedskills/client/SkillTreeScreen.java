@@ -47,7 +47,7 @@ public class SkillTreeScreen extends Screen {
     private static final int MIN_GRID_W = 4, MIN_GRID_H = 7;
     private static final int MIN_CELL = 15, MAX_CELL = 44;
     private static final int MIN_ROW = 20;
-    private static final int ACTIVE = 0xC7A8FF, SLOTTED = 0x5B2FBF, LORE = 0xB8A07A;
+    private static final int ACTIVE = 0xC7A8FF, ACTIVE_LOCKED = 0x8A5CE6, SLOTTED = 0x5B2FBF, LORE = 0xB8A07A;
 
     private List<SkillTree> trees = List.of();
     private int left, top, panelW, panelH;
@@ -498,8 +498,11 @@ public class SkillTreeScreen extends Screen {
         int size = nodeSize;
         // Active talents have an eight-sided frame with a violet rim, all others a plain square.
         int cut = !active ? 0 : size >= 16 ? 4 : 3;
-        if (active) octagon(g, x - 2, y - 2, size + 4, cut + 1, 0xFF000000 | (locked ? darker(ACTIVE) : ACTIVE));
-        octagon(g, x - 1, y - 1, size + 2, cut, border);
+        // In small windows the rim takes the place of half the border, so that neighbours do not touch.
+        int rim = !active ? 0 : size >= 16 ? 2 : 1;
+        if (active) octagon(g, x - rim, y - rim, size + 2 * rim, cut + 1, 0xFF000000 | (locked ? ACTIVE_LOCKED : ACTIVE));
+        int edge = rim == 1 ? 0 : 1;
+        octagon(g, x - edge, y - edge, size + 2 * edge, cut, border);
         int bg = active ? (rank > 0 ? 0xFF3A2A5C : 0xFF211836) : rank > 0 ? 0xFF2A2A30 : 0xFF18181B;
         octagon(g, x + 1, y + 1, size - 2, Math.max(0, cut - 1), over ? 0xFF3A3A44 : bg);
         float iconSize = size - (size >= 20 ? 6 : size >= 16 ? 4 : 1), inset = (size - iconSize) / 2;
@@ -527,11 +530,14 @@ public class SkillTreeScreen extends Screen {
         }
         String label = rank + "/" + node.maxRank();
         if (size >= 16) {
+            // On a dark plate, or the numbers get lost on a bright frame.
+            g.fill(x + size - font.width(label) - 1, y + size - 7, x + size + 1, y + size + 2, 0xD0000000);
             g.drawString(font, label, x + size - font.width(label), y + size - 6, rank > 0 ? 0xFFFFFFFF : 0xFF999999);
         } else {
             g.pose().pushPose();
             g.pose().translate(x + size + 1, y + size - 3, 0);
             g.pose().scale(0.5f, 0.5f, 1);
+            g.fill(-font.width(label) - 1, -1, 1, 8, 0xD0000000);
             g.drawString(font, label, -font.width(label), 0, rank > 0 ? 0xFFFFFFFF : 0xFF999999);
             g.pose().popPose();
         }
