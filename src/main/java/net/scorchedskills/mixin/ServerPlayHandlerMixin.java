@@ -51,7 +51,7 @@ public abstract class ServerPlayHandlerMixin {
     /** Beams end their target's immune frames after each hit, as bullets do (see ProjectileFramesMixin). */
     @WrapWithCondition(method = "handleBeamEffects", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;invulnerableTime:I", opcode = Opcodes.PUTFIELD))
     private static boolean scorched_skills$keepFrames(Entity target, int frames) {
-        return !ImmuneFrames.enabled(target);
+        return ImmuneFrames.endFor(null, target);
     }
 
     /** The roll for a casing to collect, which never succeeds for a free round or one from Arcana. */

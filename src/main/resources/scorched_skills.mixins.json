@@ -14,6 +14,7 @@
     "GunReloadMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
+    "NailBombMixin",
     "ProjectileEntityMixin",
     "ProjectileFramesMixin",
     "ReloadTrackerMixin",

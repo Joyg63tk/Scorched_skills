@@ -1,7 +1,5 @@
 {
   "values": [
-    "#scorched_skills:bonus_gun_damage",
-    "scorched_skills:bleed",
     {
       "id": "scguns:bullet",
       "required": false

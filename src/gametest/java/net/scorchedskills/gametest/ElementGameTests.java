@@ -165,15 +165,110 @@ public final class ElementGameTests {
         t.succeed();
     }
 
+    private static ProjectileEntity bullet(GameTestHelper t, FakePlayer p) {
+        ItemStack gun = p.getMainHandItem();
+        var item = (top.ribs.scguns.item.GunItem) gun.getItem();
+        var stats = item.getModifiedGun(gun);
+        return top.ribs.scguns.common.ProjectileManager.getInstance().getFactory(BuiltInRegistries.ITEM.getKey(stats.getProjectile().getItem()))
+                .create(t.getLevel(), p, gun, item, stats);
+    }
+
+    private static DamageSource from(GameTestHelper t, ResourceKey<DamageType> type, Entity direct, @Nullable Entity attacker) {
+        return new DamageSource(t.getLevel().registryAccess().holderOrThrow(type), direct, attacker);
+    }
+
+    /** Rockets count on the frames to keep their blast from adding to the hit. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void aShotHurtsOncePerHalfSecond(GameTestHelper t) {
+        FakePlayer p = player(t, "marlin");
+        var husk = big(t, 3);
+        ProjectileEntity one = bullet(t, p), other = bullet(t, p);
+        husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
+        husk.hurt(from(t, DamageTypes.PLAYER_EXPLOSION, one, p), 5);
+        near(t, 200 - husk.getHealth(), 8, "a hit and its weaker blast");
+        husk.hurt(from(t, DamageTypes.PLAYER_EXPLOSION, one, p), 10);
+        near(t, 200 - husk.getHealth(), 10, "a hit and its stronger blast");
+        husk.hurt(from(t, ScorchedGunsCompat.BULLET, other, p), 8);
+        near(t, 200 - husk.getHealth(), 18, "another shot");
+        t.runAfterDelay(8, () -> {
+            husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
+            near(t, 200 - husk.getHealth(), 18, "the first shot again within half a second");
+        });
+        t.runAfterDelay(11, () -> {
+            husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
+            near(t, 200 - husk.getHealth(), 26, "the first shot again after half a second");
+            t.succeed();
+        });
+    }
+
+    /** The Gyrojet Pistol's hit and mini explosion, through Scorched Guns' own code. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void microjetBlastsDoNotAddToTheirHit(GameTestHelper t) {
+        FakePlayer p = player(t, "gyrojet_pistol");
+        ProjectileEntity jet = bullet(t, p);
+        t.assertTrue(jet instanceof top.ribs.scguns.entity.projectile.MicroJetEntity, "the pistol fires microjets");
+        var husk = big(t, 3);
+        Vec3 at = husk.position().add(0, 0.5, 0);
+        jet.setPos(at);
+        husk.hurt(source(t, DamageTypes.GENERIC, null), 10);
+        float before = husk.getHealth(), hit = jet.getDamage();
+        jet.onHit(new top.ribs.scguns.util.math.ExtendedEntityRayTraceResult(new ProjectileEntity.EntityResult(husk, at, false)), p.getEyePosition(), at);
+        float dealt = before - husk.getHealth();
+        ProjectileEntity other = bullet(t, p);
+        other.setPos(at);
+        before = husk.getHealth();
+        top.ribs.scguns.entity.projectile.MicroJetEntity.createMiniExplosion(other, 1);
+        float blast = before - husk.getHealth();
+        t.assertTrue(blast > 0, "the blast hurts by itself");
+        near(t, dealt, Math.max(hit, blast), "damage of a hit of " + hit + " with a blast of " + blast);
+        t.succeed();
+    }
+
+    /** Each nail counts, and none of them ends the frames of other damage. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void nailBombsLeaveFramesForOtherDamage(GameTestHelper t) {
+        var husk = big(t, 3);
+        DamageSource blow = source(t, DamageTypes.GENERIC, null);
+        husk.hurt(blow, 10);
+        var bomb = new top.ribs.scguns.entity.throwable.ThrowableNailBombEntity(t.getLevel(), player(t, "marlin"), 20);
+        bomb.setPos(husk.position().add(0.5, 1, 0));
+        for (int i = 0; i < 3; i++) top.ribs.scguns.entity.throwable.ThrowableNailBombEntity.createShrapnelExplosion(bomb, 6, false);
+        float after = husk.getHealth();
+        t.assertTrue(after <= 190 - 2 * 8, "several nails hurt, not " + (190 - after));
+        husk.hurt(blow, 10);
+        near(t, husk.getHealth(), after, "health after a second blow, which the frames still stop");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void talentsAndPoisonKeepTheirTime(GameTestHelper t) {
+        FakePlayer p = player(t, "marlin");
+        var husk = big(t, 3);
+        DamageSource blow = source(t, DamageTypes.GENERIC, null);
+        husk.hurt(blow, 10);
+        net.scorchedskills.event.Triggers.secondaryHit(p, husk, 5, true);
+        husk.hurt(blow, 10);
+        near(t, 200 - husk.getHealth(), 15, "a blow, a talent's blast and a second blow that the frames stop");
+
+        // High levels wither every few ticks and count on the frames to space it out.
+        net.scorchedskills.event.Triggers.markAppliedBy(husk, MobEffects.WITHER.getRegisteredName(), p);
+        DamageSource wither = source(t, DamageTypes.WITHER, null);
+        husk.hurt(wither, 1);
+        near(t, 200 - husk.getHealth(), 16, "withering during the frames of the blow");
+        husk.hurt(wither, 1);
+        near(t, 200 - husk.getHealth(), 16, "withering again at once");
+        t.runAfterDelay(11, () -> {
+            husk.hurt(wither, 1);
+            near(t, 200 - husk.getHealth(), 17, "withering half a second later");
+            t.succeed();
+        });
+    }
+
     /** Scorched Guns ends the frames itself after a bullet's hit. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void bulletsLeaveFramesForOtherDamage(GameTestHelper t) {
         FakePlayer p = player(t, "marlin");
-        ItemStack gun = p.getMainHandItem();
-        var item = (top.ribs.scguns.item.GunItem) gun.getItem();
-        var stats = item.getModifiedGun(gun);
-        ProjectileEntity bullet = top.ribs.scguns.common.ProjectileManager.getInstance().getFactory(BuiltInRegistries.ITEM.getKey(stats.getProjectile().getItem()))
-                .create(t.getLevel(), p, gun, item, stats);
+        ProjectileEntity bullet = bullet(t, p);
         var husk = big(t, 3);
         DamageSource blow = source(t, DamageTypes.GENERIC, null);
         husk.hurt(blow, 10);

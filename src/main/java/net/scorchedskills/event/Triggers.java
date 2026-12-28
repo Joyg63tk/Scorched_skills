@@ -25,6 +25,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.gadget.BoilerPlate;
 import net.scorchedskills.gadget.ClockworkSentry;
 import net.scorchedskills.gadget.SatchelCharge;
@@ -210,8 +211,7 @@ public final class Triggers {
                         .getHolderOrThrow(ScorchedGunsCompat.BULLET), player);
         SECONDARY.set(true);
         try {
-            victim.invulnerableTime = 0;
-            victim.hurt(source, amount);
+            HolyDamage.hurtBesides(victim, source, amount);
         } finally {
             SECONDARY.set(false);
         }

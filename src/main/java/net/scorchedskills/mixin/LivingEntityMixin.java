@@ -18,16 +18,19 @@ public abstract class LivingEntityMixin {
     @Shadow
     protected float lastHurt;
 
-    /** Damage of guns and statuses neither waits for the immune frames nor starts them. */
+    /** Damage of guns and statuses neither waits for the immune frames nor starts them. Each shot has its own instead. */
     @WrapMethod(method = "hurt")
     private boolean scorched_skills$ignoreImmuneFrames(DamageSource source, float amount, Operation<Boolean> original) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!ImmuneFrames.ignoredBy(source, self)) return original.call(source, amount);
         int frames = self.invulnerableTime;
-        float last = lastHurt;
-        self.invulnerableTime = 0;
+        float last = lastHurt, sameShot = ImmuneFrames.lastHit(source, self);
+        self.invulnerableTime = sameShot > 0 ? ImmuneFrames.FRAMES : 0;
+        lastHurt = sameShot;
         try {
-            return original.call(source, amount);
+            boolean hurt = original.call(source, amount);
+            if (hurt) ImmuneFrames.remember(source, self, lastHurt, sameShot > 0);
+            return hurt;
         } finally {
             self.invulnerableTime = frames;
             lastHurt = last;

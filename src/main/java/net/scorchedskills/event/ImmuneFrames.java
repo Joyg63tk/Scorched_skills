@@ -10,9 +10,17 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.neoforge.common.Tags;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.compat.ScorchedGunsCompat;
+import org.jetbrains.annotations.Nullable;
+import top.ribs.scguns.entity.projectile.ProjectileEntity;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * For half a second after a hit, creatures only take what a new hit deals above the last one. That eats the
@@ -21,20 +29,31 @@ import net.scorchedskills.SkillsConfig;
 public final class ImmuneFrames {
     private static final TagKey<DamageType> IGNORES = TagKey.create(Registries.DAMAGE_TYPE, ScorchedSkills.id("ignores_immune_frames"));
 
+    /** How long the frames last. Only the first half stops damage. */
+    public static final int FRAMES = 20;
+
     private ImmuneFrames() {}
 
-    public static boolean enabled(Entity target) {
+    private static boolean enabled(Entity target) {
         return !target.level().isClientSide && SkillsConfig.GUNS_IGNORE_IMMUNE_FRAMES.get();
     }
 
     /** Whether this damage is dealt in full, and leaves the immune frames for other damage as they were. */
     public static boolean ignoredBy(DamageSource source, LivingEntity target) {
-        if (!enabled(target)) return false;
-        if (source.is(IGNORES)) return true;
-        // Explosions of rockets, grenades and bombs. Creatures and clouds of Scorched Guns keep to the frames, which limit how often they hurt.
-        Entity direct = source.getDirectEntity();
-        if (direct != null && !(direct instanceof LivingEntity) && EntityType.getKey(direct.getType()).getNamespace().equals("scguns")) return true;
-        // Poison and Wither that a player's hits built up to.
+        // Extra damage on hits counts its own time, in Apothic Attributes' case with the frames themselves.
+        if (!enabled(target) || source.is(ScorchedGunsCompat.BONUS_GUN_DAMAGE)) return false;
+        // Creatures, clouds and kegs of Scorched Guns keep to the frames, which limit how often they hurt.
+        return source.is(IGNORES) || isShot(source.getDirectEntity()) || isAppliedStatus(source, target);
+    }
+
+    /** Bullets, rockets, grenades and bombs of Scorched Guns. */
+    private static boolean isShot(@Nullable Entity direct) {
+        return direct instanceof ProjectileEntity
+                || direct instanceof Projectile && EntityType.getKey(direct.getType()).getNamespace().equals("scguns");
+    }
+
+    /** Poison and Wither that a player's hits built up to. */
+    private static boolean isAppliedStatus(DamageSource source, LivingEntity target) {
         if (source.getEntity() != null) return false;
         if (source.is(Tags.DamageTypes.IS_POISON)) return applied(target, MobEffects.POISON.getRegisteredName());
         return source.is(DamageTypes.WITHER) && applied(target, MobEffects.WITHER.getRegisteredName());
@@ -43,5 +62,50 @@ public final class ImmuneFrames {
     private static boolean applied(LivingEntity target, String effect) {
         CompoundTag tag = target.getPersistentData().getCompound(Triggers.APPLIED_TAG);
         return tag.contains(effect);
+    }
+
+    private record Hit(long time, float damage) {}
+
+    /**
+     * The last hit of each shot on each target, by entity id. Scorched Guns counts on the frames to keep a blast from adding
+     * to the direct hit that set it off, and a ball or grenade from hurting each tick that it touches something. High levels
+     * of Poison and Wither count on them too, and stand here under their target. So each of these keeps frames of its own.
+     */
+    private static final Map<Entity, Map<Object, Hit>> LAST_HITS = new WeakHashMap<>();
+
+    @Nullable
+    private static Entity owner(DamageSource source, LivingEntity target) {
+        if (isShot(source.getDirectEntity())) return source.getDirectEntity();
+        return isAppliedStatus(source, target) ? target : null;
+    }
+
+    private static Object key(Entity owner, DamageSource source, LivingEntity target) {
+        return owner == target ? source.typeHolder() : target.getId();
+    }
+
+    /** What the same shot or status dealt to this target in the last half second, or 0. */
+    public static float lastHit(DamageSource source, LivingEntity target) {
+        Entity owner = owner(source, target);
+        Hit hit = owner == null ? null : LAST_HITS.getOrDefault(owner, Map.of()).get(key(owner, source, target));
+        return hit != null && target.level().getGameTime() - hit.time() < FRAMES - 10 ? hit.damage() : 0;
+    }
+
+    /** Remembers a hit. One that only added to the last leaves its time, as the game does. */
+    public static void remember(DamageSource source, LivingEntity target, float damage, boolean added) {
+        Entity owner = owner(source, target);
+        if (owner == null) return;
+        LAST_HITS.computeIfAbsent(owner, o -> new HashMap<>()).compute(key(owner, source, target),
+                (k, last) -> new Hit(added && last != null ? last.time() : target.level().getGameTime(), damage));
+    }
+
+    /**
+     * Called where Scorched Guns ends a target's frames so that the next hit of a shot counts, such as each piece of shrapnel.
+     * Ends only those of the shot. Returns whether to end the target's as well.
+     */
+    public static boolean endFor(@Nullable Entity shot, Entity target) {
+        if (!enabled(target)) return true;
+        Map<Object, Hit> hits = LAST_HITS.get(shot);
+        if (hits != null) hits.remove(target.getId());
+        return false;
     }
 }

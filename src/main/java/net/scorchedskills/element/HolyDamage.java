@@ -167,7 +167,7 @@ public final class HolyDamage {
     }
 
     /** Extra damage that neither waits for the invulnerability after an ordinary hit nor changes it. Returns whether it hurt. */
-    static boolean hurtBesides(LivingEntity target, DamageSource source, float damage) {
+    public static boolean hurtBesides(LivingEntity target, DamageSource source, float damage) {
         LivingEntityAccessor access = (LivingEntityAccessor) target;
         int invulnerable = target.invulnerableTime;
         float lastHurt = access.scorched_skills$getLastHurt();
