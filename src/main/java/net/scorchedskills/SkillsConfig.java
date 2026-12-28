@@ -172,7 +172,7 @@ public final class SkillsConfig {
         b.pop();
 
         b.push("leylines");
-        LEYLINE_CAPACITY = b.comment("Liquid Arcana (mB) in each block of a leyline. How often leylines appear is set by the placed features scorched_skills:arcane_leyline (surface) and scorched_skills:buried_leyline in a data pack.").defineInRange("capacityPerBlock", 2000, 1, 1_000_000);
+        LEYLINE_CAPACITY = b.comment("Liquid Arcana (mB) in a whole leyline, however long it is. The default runs 9 Combusters without superheat, a full boiler, for 24 hours. A leyline that was already tapped keeps what it has. How often leylines appear is set by the placed features scorched_skills:arcane_leyline (surface) and scorched_skills:buried_leyline in a data pack.").defineInRange("capacity", 7_776_000, 1, 1_000_000_000);
         b.pop();
 
         SPEC = b.build();

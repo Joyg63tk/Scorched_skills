@@ -5,6 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -14,11 +18,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-/** Part of an Arcane Leyline. Breaking it gives nothing; only an Arcana Extractor gets the Arcana out. */
+/** Part of an Arcane Leyline. As hard as bedrock until an Arcana Extractor has drained it. Breaking it gives nothing. */
 public class LeylineBlock extends BaseEntityBlock {
     public static final MapCodec<LeylineBlock> CODEC = simpleCodec(LeylineBlock::new);
     /** Off once it has run dry, for good. */
     public static final BooleanProperty CHARGED = BooleanProperty.create("charged");
+
+    private static final float BEDROCK_RESISTANCE = 3_600_000f;
 
     public LeylineBlock(Properties properties) {
         super(properties);
@@ -43,6 +49,22 @@ public class LeylineBlock extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LeylineBlockEntity(pos, state);
+    }
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return state.getValue(CHARGED) ? 0f : super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override
+    public float getExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion) {
+        return state.getValue(CHARGED) ? BEDROCK_RESISTANCE : super.getExplosionResistance(state, level, pos, explosion);
+    }
+
+    /** Withers and the like. */
+    @Override
+    public boolean canEntityDestroy(BlockState state, BlockGetter level, BlockPos pos, Entity entity) {
+        return !state.getValue(CHARGED) && super.canEntityDestroy(state, level, pos, entity);
     }
 
     @Override

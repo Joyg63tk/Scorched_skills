@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -15,7 +16,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -27,9 +31,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.ArcanaInput;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
@@ -59,6 +65,8 @@ public final class MachineGameTests {
     private static final String NS = "minecraft";
     /** Far enough above other tests that a frenzy does not reach their mobs. */
     static final int HIGH = 60;
+    /** mB in a whole leyline. */
+    static final int FULL = 7_776_000;
 
     static SoulCoreBlockEntity core(GameTestHelper t, BlockPos at, int fuel) {
         t.setBlock(at, SoulCoreContent.SOUL_CORE.get());
@@ -125,14 +133,72 @@ public final class MachineGameTests {
         // One step up the hill still counts.
         t.setBlock(at.east(3).above(2), MachineContent.LEYLINE.get());
         BlockPos pos = t.absolutePos(at);
-        same(t, Leylines.left(t.getLevel(), pos), 8000, "mB in four blocks");
-        same(t, Leylines.drain(t.getLevel(), pos, 2500), 2500, "taken");
+        same(t, Leylines.left(t.getLevel(), pos), FULL, "mB in four blocks");
+        same(t, Leylines.drain(t.getLevel(), pos, 2_000_000), 2_000_000, "taken");
         same(t, t.getBlockState(at.east(3).above(2)).getValue(LeylineBlock.CHARGED), false, "the far end runs dry first");
         same(t, t.getBlockState(at).getValue(LeylineBlock.CHARGED), true, "this end still glows");
-        same(t, Leylines.drain(t.getLevel(), pos, 99999), 5500, "the rest");
+        same(t, Leylines.left(t.getLevel(), pos), FULL - 2_000_000, "mB left");
+        // As if its chunk had not been loaded before.
+        t.setBlock(at.south(), MachineContent.LEYLINE.get());
+        same(t, Leylines.drain(t.getLevel(), pos, FULL), FULL - 2_000_000, "the rest, with a block that turned up late");
         same(t, Leylines.drain(t.getLevel(), pos, 100), 0, "from a dry leyline");
         same(t, Block.getDrops(t.getBlockState(at), t.getLevel(), pos, null).size(), 0, "drops");
         t.succeed();
+    }
+
+    /** Raul's rule for its size, with a core that has no upgrades. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void leylineRunsAFullBoilerForADay(GameTestHelper t) {
+        double arcana = 9 * SkillsConfig.COMBUSTER_ARCANA.get() * 24 * 60 * 60;
+        near(t, SkillsConfig.LEYLINE_CAPACITY.get() / 1000f * SkillsConfig.ARCANA_PER_BUCKET.get(), (float) arcana, "Arcana in a leyline");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void leylinesAreUnbreakableUntilDry(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH, 2);
+        leyline(t, at, 1);
+        BlockPos pos = t.absolutePos(at);
+        ServerPlayer p = SoulCoreGameTests.player(t);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
+        same(t, t.getBlockState(at).getDestroyProgress(p, t.getLevel(), pos), 0f, "mining progress on a full one");
+        t.getLevel().explode(null, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 6f, Level.ExplosionInteraction.TNT);
+        same(t, t.getBlockState(at).is(MachineContent.LEYLINE.get()), true, "a full one survives an explosion");
+        Leylines.drain(t.getLevel(), pos, FULL - 1);
+        same(t, t.getBlockState(at).getDestroyProgress(p, t.getLevel(), pos), 0f, "mining progress with 1 mB left");
+        Leylines.drain(t.getLevel(), pos, 1);
+        t.assertTrue(t.getBlockState(at).getDestroyProgress(p, t.getLevel(), pos) > 0, "a dry one cannot be mined");
+        t.getLevel().explode(null, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 6f, Level.ExplosionInteraction.TNT);
+        same(t, t.getBlockState(at).isAir(), true, "a dry one is blown up");
+        p.discard();
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void crystalsBreakIntoGems(GameTestHelper t) {
+        same(t, gemCounts(t, null, 0), Set.of(1, 2, 3, 4), "gems from a crystal");
+        same(t, gemCounts(t, Enchantments.FORTUNE, 3), Set.of(1, 2, 3, 4, 5, 6, 7), "gems with Fortune III");
+        List<ItemStack> silk = crystalDrops(t, Enchantments.SILK_TOUCH, 1);
+        t.assertTrue(silk.size() == 1 && silk.getFirst().is(MachineContent.CRYSTALLIZED_ARCANA_ITEM.get()) && silk.getFirst().getCount() == 1, "with Silk Touch: " + silk);
+        t.succeed();
+    }
+
+    private static Set<Integer> gemCounts(GameTestHelper t, ResourceKey<Enchantment> enchantment, int enchantLevel) {
+        Set<Integer> counts = new HashSet<>();
+        for (int i = 0; i < 1000; i++) {
+            List<ItemStack> drops = crystalDrops(t, enchantment, enchantLevel);
+            t.assertTrue(drops.size() == 1 && drops.getFirst().is(ModItems.ARCANA_GEM.get()), "drops: " + drops);
+            counts.add(drops.getFirst().getCount());
+        }
+        return counts;
+    }
+
+    private static List<ItemStack> crystalDrops(GameTestHelper t, ResourceKey<Enchantment> enchantment, int enchantLevel) {
+        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+        if (enchantment != null) {
+            pickaxe.enchant(t.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(enchantment), enchantLevel);
+        }
+        return Block.getDrops(MachineContent.CRYSTALLIZED_ARCANA.get().defaultBlockState(), t.getLevel(), t.absolutePos(BlockPos.ZERO), null, null, pickaxe);
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
@@ -146,7 +212,7 @@ public final class MachineGameTests {
         PlayerArcana.get(p).set(10);
         t.getBlockState(at).useWithoutItem(t.getLevel(), p, hit);
         near(t, PlayerArcana.get(p).amount(p), 10, "Arcana after using a leyline");
-        same(t, Leylines.left(t.getLevel(), t.absolutePos(at)), 2000, "mB left");
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(at)), FULL, "mB left");
         p.discard();
         t.succeed();
     }
@@ -167,7 +233,7 @@ public final class MachineGameTests {
                 t.runAfterDelay(80, () -> {
                     same(t, extractor.status(), Extractor.Status.WORKING, "with power");
                     int left = Leylines.left(t.getLevel(), t.absolutePos(new BlockPos(2, HIGH, 2)));
-                    t.assertTrue(left >= 3750 && left <= 3850, "mB left after three to four seconds: " + left);
+                    t.assertTrue(left >= FULL - 250 && left <= FULL - 150, "mB left after three to four seconds: " + left);
                     t.assertTrue(core.tank().getFluidAmount() + extractor.output().amount() > 100, "the core got nothing");
                     t.succeed();
                 });
@@ -305,7 +371,7 @@ public final class MachineGameTests {
         }
         t.assertTrue(leylines >= 13 && leylines <= 23, "blocks in the leyline: " + leylines);
         t.assertTrue(clusters > 10, "amethyst: " + clusters);
-        same(t, Leylines.left(t.getLevel(), t.absolutePos(middle)), leylines * 2000, "mB in the leyline, all of it connected");
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(middle)), FULL, "mB in the leyline, all of it connected");
         for (BlockPos p : BlockPos.betweenClosed(from, to)) t.getLevel().setBlock(t.absolutePos(p), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         t.succeed();
     }
@@ -349,7 +415,7 @@ public final class MachineGameTests {
         t.assertTrue(blocks >= 12 && blocks <= 27, "blocks in the leyline: " + blocks);
         t.assertTrue(crystals > blocks * 3, "crystals: " + crystals);
         t.assertTrue(clusters > 5, "amethyst clusters and buds: " + clusters);
-        same(t, Leylines.left(t.getLevel(), t.absolutePos(any)), blocks * 2000, "mB in the leyline, all of it connected");
+        same(t, Leylines.left(t.getLevel(), t.absolutePos(any)), FULL, "mB in the leyline, all of it connected");
         for (BlockPos p : BlockPos.betweenClosed(floor.below(4), end.above(4))) if (!t.getBlockState(p).isAir()) t.setBlock(p, Blocks.AIR);
     }
 
@@ -415,7 +481,7 @@ public final class MachineGameTests {
         for (String name : List.of("arcana_pipe", "soul_collector", "arcana_extractor", "leyline_compass")) {
             t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
         }
-        for (String name : List.of("arcana_dyno", "arcana_combuster", "superheat_upgrade", "compacting/arcana_gem", "mixing/liquid_arcana")) {
+        for (String name : List.of("arcana_dyno", "arcana_combuster", "superheat_upgrade", "compacting/arcana_gem", "mixing/liquid_arcana", "mixing/liquid_arcana_from_crystal")) {
             same(t, t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), MachineContent.CREATE, "recipe with Create only: " + name);
         }
         t.succeed();

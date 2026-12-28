@@ -186,8 +186,10 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   falls back to plain heat when there is too little. A redstone signal stops it.
 - **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
 - **Arcane Leylines** run through geodes of **Crystallized Arcana** and amethyst in the Overworld. Most are underground and closed on all
-  sides, and a very few lie open on the surface. Each block holds 2 buckets and never refills. Only a powered Arcana Extractor gets them
-  out, and breaking one gives nothing. The crystal blocks drop themselves, for building.
+  sides, and a very few lie open on the surface. A whole leyline holds 7,776 buckets (7,776,000 mB) and
+  never refills. That runs a full boiler on nine Combusters without superheat for 24 hours.
+  Only a powered Arcana Extractor gets them out. Its blocks are as hard as bedrock until they run dry, and breaking one gives nothing.
+  Crystallized Arcana breaks into 1 to 4 Arcana Gems, up to one more per level of Fortune. With Silk Touch it drops itself.
 - **Leyline Compass.** A block with a needle that points to the nearest full leyline, also on a moving vehicle. The sides
   toward it give a redstone signal, up to 15 for the one that faces it. It knows the land that was generated so far,
   and forgets a leyline as soon as anything is drawn from it. Its recipe needs Crystallized Arcana.
@@ -200,6 +202,7 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   free for wrenches and for placing shafts and blocks. Without Create, use the last three with empty hands. A sneaking player can pick up
   any machine with Create's wrench.
 - **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.
+  A superheated mixer melts a block of Crystallized Arcana into 9,000 mB.
 
 The numbers are in the server config: `soul_core` (with `fuelEfficiency`, the base efficiency of every core), `machines` and `leylines`.
 How rare leylines are is set by the placed features `scorched_skills:buried_leyline` (one in 50 chunks by default) and `scorched_skills:arcane_leyline` (the
