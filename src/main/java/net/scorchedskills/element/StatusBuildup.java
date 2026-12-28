@@ -138,12 +138,26 @@ public final class StatusBuildup {
         }
     }
 
-    /** Burning hurts as much as the hit that caused it says. */
+    private static boolean dealingBurn;
+
+    /**
+     * Burning hurts as much as the hit that caused it says, once a second. It leaves the invulnerability after
+     * hits alone; otherwise each burn would take its damage off the next shot of a fast gun.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBurn(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || !event.getSource().is(DamageTypes.ON_FIRE)) return;
-        float burn = Buildup.get(target).burnDamage(target);
-        if (burn > 0) event.setAmount(burn);
+        if (target.level().isClientSide || !event.getSource().is(DamageTypes.ON_FIRE) || dealingBurn) return;
+        Buildup buildup = Buildup.get(target);
+        float burn = buildup.burnDamage(target);
+        if (burn <= 0) return;
+        event.setCanceled(true);
+        if (!buildup.burnReady(target)) return;
+        dealingBurn = true;
+        try {
+            HolyDamage.hurtBesides(target, event.getSource(), burn);
+        } finally {
+            dealingBurn = false;
+        }
     }
 }

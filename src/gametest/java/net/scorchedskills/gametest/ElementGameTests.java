@@ -138,6 +138,21 @@ public final class ElementGameTests {
         float before = husk.getHealth();
         t.runAfterDelay(25, () -> {
             near(t, before - husk.getHealth(), 3.2, "the first second of burning");
+            husk.hurt(source(t, DamageTypes.GENERIC, null), 5);
+            near(t, before - husk.getHealth(), 8.2, "a hit right after it, which must not lose the burn's damage");
+            t.succeed();
+        });
+    }
+
+    /** Flamethrowers set the fire back to a full 100 ticks with every hit, and fire hurts at each multiple of 20. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void burnsHurtOnceASecond(GameTestHelper t) {
+        var husk = big(t, 3);
+        hit(husk, source(t, DamageTypes.IN_FIRE, null), 60);
+        for (int i = 1; i <= 20; i++) t.runAfterDelay(3 * i, () -> husk.setRemainingFireTicks(100));
+        t.runAfterDelay(62, () -> {
+            float burned = 140 - husk.getHealth();
+            t.assertTrue(burned >= 2 * 12 && burned <= 4 * 12, "2 to 4 seconds of burning at 12 damage, not " + burned);
             t.succeed();
         });
     }

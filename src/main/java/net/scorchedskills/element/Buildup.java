@@ -39,6 +39,7 @@ public final class Buildup {
     private final List<Chance> flammability = new ArrayList<>();
     private float burnDamage;
     private long burnsUntil;
+    private long lastBurn = Long.MIN_VALUE / 2;
     /** Damage per second of a bleed while standing still and while moving, and where its target was a second ago. */
     private float bleedStill, bleedMoving;
     private long bleedsUntil;
@@ -99,6 +100,14 @@ public final class Buildup {
         if (damage < burnDamage(target)) return false;
         burnDamage = damage;
         burnsUntil = target.level().getGameTime() + ticks;
+        return true;
+    }
+
+    /** Whether a second has passed since the burn last hurt. Flamethrowers restart the fire so often that it would hurt with every hit. */
+    boolean burnReady(LivingEntity target) {
+        long now = target.level().getGameTime();
+        if (now - lastBurn < 20) return false;
+        lastBurn = now;
         return true;
     }
 
