@@ -20,6 +20,7 @@ public abstract class ProjectileFramesMixin {
     @WrapWithCondition(method = {"onHit", "onHitEntity", "handleEntityCollision", "damageEntityWithShrapnel"},
             at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;invulnerableTime:I", opcode = Opcodes.PUTFIELD))
     private boolean scorched_skills$keepFrames(Entity target, int frames) {
-        return ImmuneFrames.endFor((Entity) (Object) this, target);
+        ProjectileEntity self = (ProjectileEntity) (Object) this;
+        return ImmuneFrames.endFor(self, self.getShooter(), target);
     }
 }

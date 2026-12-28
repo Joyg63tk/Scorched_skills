@@ -128,13 +128,14 @@ The server config section `status` has all these numbers.
 
 ### Immune frames
 
-For half a second after a hit, Minecraft lets a creature take only what a new hit deals above the last one. Damage of Scorched Guns (bullets,
+For half a second after a hit, Minecraft lets a creature take only what a new hit deals above the last one. Damage of players' guns (bullets,
 beams, rockets, grenades) and of this mod (statuses, strikes, holy damage) ignores that and leaves it as it was for other damage, so fast guns and
 several players on one target all count in full. Turn it off with the server config `gunsIgnoreImmuneFrames` in section `balance`. The damage type tag
-`scorched_skills:ignores_immune_frames` adds more damage types. Gas, acid, kegs and melee attacks keep the frames.
+`scorched_skills:ignores_immune_frames` adds more damage types. Gas, acid, kegs, melee attacks and everything
+that mobs shoot keep the frames.
 
-Each bullet, rocket or grenade still has frames of its own on each target: a blast adds nothing to the direct hit that set it off unless it is
-stronger, and a grenade doesn't hurt with every tick that it touches something. Poison, Wither and extra damage from affixes keep their own time too.
+Each volley or grenade still has frames of its own on each target: a blast adds nothing to the direct hit that set it off unless it is stronger,
+splash and arcs of one volley hurt a bystander once, while every pellet that hits counts, and a grenade doesn't hurt with every tick that it touches something. Poison, Wither and extra damage from affixes keep their own time too.
 
 ## Soul Core
 
