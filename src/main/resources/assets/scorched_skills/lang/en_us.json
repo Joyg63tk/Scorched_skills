@@ -784,6 +784,6 @@
   "skill.scorched_skills.engineering.storm_front.desc": "Your {lightning|lightning} hits need 10% less damage per rank to call down a strike, and the strike deals 15% more damage per rank.",
   "skill.scorched_skills.engineering.storm_front.lore": "The barometer on the stock is not for decoration.",
   "skill.scorched_skills.engineering.leyden_heart.name": "Leyden Heart",
-  "skill.scorched_skills.engineering.leyden_heart.desc": "Strikes that your {lightning|lightning} hits call down deal half of all the damage that filled the bar, instead of half of the last hit.",
+  "skill.scorched_skills.engineering.leyden_heart.desc": "Strikes that your {lightning|lightning} hits call down deal half of all the damage that filled the bar, instead of half of the last hit. Needing less damage to fill it does not weaken them.",
   "skill.scorched_skills.engineering.leyden_heart.lore": "It keeps every spark you spend, then pays them all out at once."
 }

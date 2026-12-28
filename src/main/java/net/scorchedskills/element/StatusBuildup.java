@@ -47,7 +47,9 @@ public final class StatusBuildup {
             if (attacker == null || attacker == target) return;
             double dealt = fill(buildup, target, element, share, damage);
             if (dealt <= 0) return;
-            double strike = Math.max(damage * SkillsConfig.STRIKE_SHARE.get(), dealt * ElementAttributes.strikeBuildupShare(attacker));
+            // Counted as if the bar had its full size: a lower threshold must not make the strike weaker.
+            double whole = dealt / ElementAttributes.threshold(attacker, element);
+            double strike = Math.max(damage * SkillsConfig.STRIKE_SHARE.get(), whole * ElementAttributes.strikeBuildupShare(attacker));
             strike = Math.max(strike, SkillsConfig.STRIKE_MIN_DAMAGE.get()) * potency;
             if (strike <= 0) return;
             LightningStrike.call(attacker, target, (float) strike);

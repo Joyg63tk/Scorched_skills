@@ -784,6 +784,6 @@
   "skill.scorched_skills.engineering.storm_front.desc": "Tus impactos de {lightning|rayo} necesitan un 10 % menos de daño por rango para hacer caer un rayo, y ese rayo hace un 15 % más de daño por rango.",
   "skill.scorched_skills.engineering.storm_front.lore": "El barómetro de la culata no está de adorno.",
   "skill.scorched_skills.engineering.leyden_heart.name": "Corazón de Leyden",
-  "skill.scorched_skills.engineering.leyden_heart.desc": "Los rayos que hacen caer tus impactos de {lightning|rayo} hacen la mitad de todo el daño que llenó la barra, en vez de la mitad del último impacto.",
+  "skill.scorched_skills.engineering.leyden_heart.desc": "Los rayos que hacen caer tus impactos de {lightning|rayo} hacen la mitad de todo el daño que llenó la barra, en vez de la mitad del último impacto. Necesitar menos daño para llenarla no los debilita.",
   "skill.scorched_skills.engineering.leyden_heart.lore": "Guarda cada chispa que gastas y luego las paga todas de golpe."
 }

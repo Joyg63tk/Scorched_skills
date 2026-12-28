@@ -255,6 +255,21 @@ public final class ElementGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void stormFrontStrengthensLeydenHeart(GameTestHelper t) {
+        FakePlayer p = player(t, "arc_worker");
+        learn(p, "engineering", "storm_front", 3);
+        learn(p, "engineering", "leyden_heart", 1);
+        var husk = unarmored(t, EntityType.HUSK, 3);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        husk.setHealth(200);
+        for (int i = 0; i < 4; i++) hit(husk, source(t, DamageTypes.LIGHTNING_BOLT, p), 10);
+        t.runAfterDelay(2, () -> {
+            near(t, husk.getHealth(), 200 - 40 - 40 / 0.7 * 0.5 * 1.45, "after a strike sooner and stronger than without Storm Front");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void gunsAndPotionsHaveTheRightElement(GameTestHelper t) {
         var husk = still(t, EntityType.HUSK, 3);
         for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "nailer", Element.TOXIC, "crusader", Element.HOLY, "arc_worker", Element.LIGHTNING).entrySet()) {
