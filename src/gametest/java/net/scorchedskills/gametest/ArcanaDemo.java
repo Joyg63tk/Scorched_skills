@@ -48,6 +48,7 @@ import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import org.lwjgl.glfw.GLFW;
@@ -304,6 +305,27 @@ public final class ArcanaDemo {
             for (int i = 1; i <= 2; i++) p.level().setBlockAndUpdate(at.relative(right, i), Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at.relative(right, i)));
         }));
         then(60, () -> picture("machines"));
+        // The hull blocks in two rows, with the better cores.
+        then(1, () -> server(p -> {
+            BlockPos at = p.blockPosition().relative(p.getDirection(), 4);
+            Direction right = p.getDirection().getClockWise();
+            for (int i = -4; i <= 4; i++) {
+                for (int up = 0; up <= 3; up++) p.level().setBlockAndUpdate(at.relative(right, i).above(up), Blocks.AIR.defaultBlockState());
+            }
+            List<Block> row = List.of(MagitekContent.SOUL_IRON_CASING.get(), MagitekContent.WARPLATE.get(), MagitekContent.CONDUIT_PLATE.get(), MagitekContent.ARCANA_GLASS.get(),
+                    MagitekContent.SOUL_IRON_GRATE.get(), MagitekContent.SOUL_IRON_LAMP.get(), MagitekContent.SOUL_IRON_PANEL.get());
+            for (int i = 0; i < row.size(); i++) p.level().setBlockAndUpdate(at.relative(right, i - 3), row.get(i).defaultBlockState());
+            BlockPos up = at.above(1);
+            p.level().setBlockAndUpdate(up.relative(right, -3), MagitekContent.WARPLATE_STAIRS.get().defaultBlockState());
+            p.level().setBlockAndUpdate(up.relative(right, -2), MagitekContent.WARPLATE_SLAB.get().defaultBlockState());
+            p.level().setBlockAndUpdate(up.relative(right, -1), MagitekContent.CONDUIT_PLATE.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+            for (Block block : List.of(SoulCoreContent.SOUL_CORE_MARK_2.get(), SoulCoreContent.SOUL_CORE_MARK_3.get())) {
+                BlockPos to = up.relative(right, block == SoulCoreContent.SOUL_CORE_MARK_2.get() ? 1 : 3);
+                p.level().setBlockAndUpdate(to, block.defaultBlockState());
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+            }
+        }));
+        then(40, () -> picture("hull_blocks"));
         then(20, () -> {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
             Minecraft.getInstance().stop();

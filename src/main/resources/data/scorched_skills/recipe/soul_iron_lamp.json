@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " P ",
+    "PGP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "scorched_skills:soul_iron_panel"
+    },
+    "G": {
+      "item": "scorched_skills:arcana_gem"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:soul_iron_lamp",
+    "count": 4
+  }
+}

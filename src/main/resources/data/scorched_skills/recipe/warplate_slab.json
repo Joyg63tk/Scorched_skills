@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "scorched_skills:warplate"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:warplate_slab",
+    "count": 6
+  }
+}

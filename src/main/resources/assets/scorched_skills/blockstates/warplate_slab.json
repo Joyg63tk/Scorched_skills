@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "scorched_skills:block/warplate_slab"
+    },
+    "type=top": {
+      "model": "scorched_skills:block/warplate_slab_top"
+    },
+    "type=double": {
+      "model": "scorched_skills:block/warplate"
+    }
+  }
+}

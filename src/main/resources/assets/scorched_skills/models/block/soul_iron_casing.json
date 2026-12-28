@@ -1,0 +1,6 @@
+{
+  "parent": "scorched_skills:block/framed_block",
+  "textures": {
+    "all": "scorched_skills:block/soul_iron_casing"
+  }
+}

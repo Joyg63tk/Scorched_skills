@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "RGR",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "scguns:treated_brass_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "scorched_skills:arcana_gem"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:arcana_coil",
+    "count": 1
+  }
+}

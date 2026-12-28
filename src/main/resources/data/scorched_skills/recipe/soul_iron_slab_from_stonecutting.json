@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "scorched_skills:soul_iron_panel"
+  },
+  "result": {
+    "id": "scorched_skills:soul_iron_slab",
+    "count": 2
+  }
+}

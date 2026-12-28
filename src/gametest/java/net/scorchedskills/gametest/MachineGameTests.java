@@ -21,6 +21,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,6 +47,7 @@ import net.scorchedskills.machine.LeylineIndex;
 import net.scorchedskills.machine.Leylines;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
+import net.scorchedskills.material.MagitekContent;
 import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
@@ -95,13 +98,63 @@ public final class MachineGameTests {
         BlockState pipe = t.getBlockState(machine.east(2));
         t.assertTrue(pipe.getValue(ArcanaPipeBlock.EAST) && pipe.getValue(ArcanaPipeBlock.WEST) && pipe.getValue(ArcanaPipeBlock.UP)
                 && !pipe.getValue(ArcanaPipeBlock.DOWN), "pipe arms: " + pipe);
-        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 150), 150, "power from two cores with a gem each");
+        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 15, 20), 15, "power from two cores that give 10 per second");
+        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 30, 20), 20, "all that two cores can give in a second");
         t.setBlock(machine.east(1), Blocks.AIR);
         same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores with the pipe cut");
         // The side the drill is on takes no power.
         core(t, machine.below(), 1);
         same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores in front of the drill");
         t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void conduitPlatesCarryArcana(GameTestHelper t) {
+        BlockPos machine = new BlockPos(0, HIGH, 0);
+        t.setBlock(machine, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        t.setBlock(machine.east(1), MagitekContent.CONDUIT_PLATE.get());
+        t.setBlock(machine.east(2), MachineContent.ARCANA_PIPE.get());
+        core(t, machine.east(3), 1);
+        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)), List.of(t.absolutePos(machine.east(3))), "cores through a plate and a pipe");
+        t.setBlock(machine.east(1), MagitekContent.SOUL_IRON_CASING.get());
+        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores through a casing");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 100)
+    public static void machinesShareWhatACoreGives(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t, new BlockPos(0, HIGH, 0), 10);
+        BlockPos a = new BlockPos(1, 0, 0), b = new BlockPos(2, 0, 0), c = new BlockPos(3, 0, 0);
+        near(t, core.supply(a, 3, 10, false), 3, "the first machine, 6 per second");
+        near(t, core.supply(b, 3, 10, false), 2, "the second gets the other 4 per second");
+        near(t, core.supply(c, 3, 10, false), 0, "nothing is left for a third");
+        near(t, core.load(), 10, "load");
+        near(t, core.supply(a, 5, 10, false), 3, "the first cannot take from the second");
+        near(t, core.supply(b, 1, 10, false), 1, "the second asks for less");
+        near(t, core.supply(c, 3, 10, true), 1, "that goes to the third");
+        near(t, core.draw(1000, true), 991, "Arcana left of ten gems");
+        t.runAfterDelay(30, () -> {
+            near(t, core.load(), 0, "load after all of them stopped");
+            near(t, core.supply(c, 9, 10, false), 5, "then the third gets it all");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void extractorGivesLeylineShards(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH + 3, 2);
+        t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        t.setBlock(at.east(), Blocks.BARREL);
+        leyline(t, new BlockPos(2, HIGH, 2), 1);
+        core(t, at.west(), 1);
+        BlockEntity entity = t.getBlockEntity(at);
+        CompoundTag tag = entity.saveWithoutMetadata(t.getLevel().registryAccess());
+        tag.putInt("toward_shard", 89_990);
+        entity.loadWithComponents(tag, t.getLevel().registryAccess());
+        t.succeedWhen(() -> {
+            t.assertContainerContains(at.east(), MagitekContent.LEYLINE_SHARD.get());
+            same(t, ((net.minecraft.world.Container) t.getBlockEntity(at.east())).countItem(MagitekContent.LEYLINE_SHARD.get()), 1, "shards");
+        });
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 60)
@@ -481,7 +534,12 @@ public final class MachineGameTests {
         for (String name : List.of("arcana_pipe", "soul_collector", "arcana_extractor", "leyline_compass")) {
             t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
         }
-        for (String name : List.of("arcana_dyno", "arcana_combuster", "superheat_upgrade", "compacting/arcana_gem", "mixing/liquid_arcana", "mixing/liquid_arcana_from_crystal")) {
+        for (String name : List.of("soul_iron_ingot", "focus_lens", "arcana_coil", "regulator", "soul_iron_casing", "warplate", "warplate_stairs", "warplate_slab",
+                "conduit_plate", "arcana_glass", "soul_iron_panel", "soul_iron_stairs", "soul_iron_slab", "soul_iron_grate", "soul_iron_lamp",
+                "soul_core_mark_2", "soul_core_mark_3")) {
+            t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
+        }
+        for (String name : List.of("arcana_dyno", "arcana_combuster", "superheat_upgrade", "compacting/arcana_gem", "mixing/liquid_arcana", "mixing/liquid_arcana_from_crystal", "mixing/soul_iron_ingot")) {
             same(t, t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), MachineContent.CREATE, "recipe with Create only: " + name);
         }
         t.succeed();

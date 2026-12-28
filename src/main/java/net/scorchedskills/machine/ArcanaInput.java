@@ -24,28 +24,34 @@ public final class ArcanaInput {
     private List<BlockPos> cores = List.of();
     private long lookAgainAt = Long.MIN_VALUE;
 
-    /** Takes up to this much from the connected cores, nearest first, and returns how much there was. */
-    public float draw(Level level, BlockPos machine, float amount) {
+    /**
+     * Takes up to this much from the connected cores, nearest first, to run the machine for this many ticks. Returns
+     * how much they had to give.
+     */
+    public float draw(Level level, BlockPos machine, float amount, int ticks) {
         float drawn = 0f;
         for (SoulCoreBlockEntity core : cores(level, machine)) {
             if (drawn >= amount) break;
-            drawn += core.draw(amount - drawn, false);
+            drawn += core.supply(machine, amount - drawn, ticks, false);
         }
         return drawn;
     }
 
-    /** Takes this much from the working cores that pass, or nothing at all if together they have less. */
-    public boolean drawAll(Level level, BlockPos machine, float amount, Predicate<SoulCoreBlockEntity> from) {
+    /** Takes this much from the working cores that pass, or nothing at all if together they can give less. */
+    public boolean drawAll(Level level, BlockPos machine, float amount, int ticks, Predicate<SoulCoreBlockEntity> from) {
         List<SoulCoreBlockEntity> usable = new ArrayList<>();
         float there = 0f;
         for (SoulCoreBlockEntity core : cores(level, machine)) {
             if (!core.isWorking() || !from.test(core)) continue;
             usable.add(core);
-            there += core.draw(amount, true);
+            there += core.supply(machine, amount, ticks, true);
         }
         if (usable.isEmpty() || there < amount * ENOUGH) return false;
         float drawn = 0f;
-        for (SoulCoreBlockEntity core : usable) drawn += core.draw(amount - drawn, false);
+        for (SoulCoreBlockEntity core : usable) {
+            if (drawn >= amount) break;
+            drawn += core.supply(machine, amount - drawn, ticks, false);
+        }
         return true;
     }
 
@@ -80,7 +86,7 @@ public final class ArcanaInput {
                 BlockState there = level.getBlockState(next);
                 if (!(there.getBlock() instanceof ArcanaPort to) || !to.hasArcanaPort(there, d.getOpposite()) || !seen.add(next)) continue;
                 if (level.getBlockEntity(next) instanceof SoulCoreBlockEntity) found.add(next);
-                else if (there.getBlock() instanceof ArcanaPipeBlock && pipes++ < MAX_PIPES) open.add(next);
+                else if (to.carriesArcana() && pipes++ < MAX_PIPES) open.add(next);
             }
         }
         return found;

@@ -155,6 +155,16 @@ The Soul Core turns fuel into **live Arcana**, power for machines that cannot be
 
 - **Fuel.** Arcana Gems (by hand, hopper, chute or funnel) or liquid Arcana (by bucket or pipe). Liquid burns first. A gem or a
   bucket gives 100 Arcana. Crafting turns one into the other.
+- **Marks.** Better cores give more Arcana at a time and withstand more. A core is upgraded by crafting, and keeps its liquid and its damage.
+
+  | Core | Output | Health |
+  |---|---|---|
+  | Soul Core (Mark I) | 10 Arcana per second | 100 |
+  | Mark II | 20 Arcana per second | 250 |
+  | Mark III | 40 Arcana per second | 500 |
+
+  Its machines share that output, together with its shield and its repairs. When they need more, the ones that started last
+  get nothing. Connect more cores to add up their output.
 - **Slots.** One for an Efficiency or Superheat Upgrade and three for any mix of the others. Only the Link Upgrade is limited to one:
 
   | Upgrade | Effect |
@@ -175,6 +185,15 @@ The Soul Core turns fuel into **live Arcana**, power for machines that cannot be
 
 The server config section `soul_core` has all these numbers and a friendly fire switch. The block data map
 `scorched_skills:hull_hardness` gives a block another hardness as a hull.
+
+## Magitek materials
+
+- **Soul Iron.** Four iron ingots and an Arcana Gem by hand, or in a heated mixer with soul sand and liquid Arcana for half the Arcana.
+- **Parts.** Focus Lens (cut from Crystallized Arcana), Arcana Coil and Regulator.
+- **Leyline Shard.** An Arcana Extractor gives one for every 90,000 mB it draws from a leyline, about 30 minutes at 64 RPM. It goes into a
+  container that touches the Extractor, or drops out of its back. A Mark III core needs two.
+- **Hull blocks.** Warplate, also as stairs and slabs (hardness 8 as a hull), Arcana Glass (hardness 4) and the Conduit Plate, a hull block that
+  carries live Arcana like a pipe. Soul Iron Casing, Panels, Stairs, Slabs, Grates and Lamps are for building.
 
 ## Arcana machines
 

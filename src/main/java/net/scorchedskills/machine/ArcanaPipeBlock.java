@@ -40,6 +40,11 @@ public class ArcanaPipeBlock extends PipeBlock implements ArcanaPort {
         return true;
     }
 
+    @Override
+    public boolean carriesArcana() {
+        return true;
+    }
+
     private static boolean connects(BlockGetter level, BlockPos pos, Direction side) {
         BlockState other = level.getBlockState(pos.relative(side));
         return other.getBlock() instanceof ArcanaPort port && port.hasArcanaPort(other, side.getOpposite());

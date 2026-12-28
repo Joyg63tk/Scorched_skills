@@ -72,6 +72,8 @@ public class SoulCoreScreen extends AbstractContainerScreen<SoulCoreMenu> {
                     case DISABLED -> BAD;
                     case NO_FUEL -> WAIT;
                 }, false);
+        g.drawString(font, SoulCoreBlockEntity.outputText(menu.data(7), menu.data(8)), 34, 45,
+                menu.data(8) > 0 && menu.data(7) >= menu.data(8) ? WAIT : DIM, false);
         var link = menu.linkStatus();
         if (link != SoulCoreBlockEntity.LinkStatus.NO_UPGRADE) {
             g.drawString(font, Component.translatable("gui.scorched_skills.core.link." + link.name().toLowerCase(java.util.Locale.ROOT)), 34, 80,

@@ -1,3 +1,8 @@
 {
-  "values": {}
+  "values": {
+    "scorched_skills:warplate": 8.0,
+    "scorched_skills:warplate_stairs": 8.0,
+    "scorched_skills:warplate_slab": 8.0,
+    "scorched_skills:arcana_glass": 4.0
+  }
 }
