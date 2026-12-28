@@ -12,8 +12,8 @@ import net.scorchedskills.compat.apotheosis.ApotheosisCompat;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.element.ElementAttributes;
-import net.scorchedskills.element.LaceratedEffect;
 import net.scorchedskills.element.HolyDamage;
+import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.gadget.Gadgets;
 import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.GunAttributes;
@@ -34,7 +34,7 @@ public class ScorchedSkills {
         ArcanaAttributes.ATTRIBUTES.register(modBus);
         GunAttributes.ATTRIBUTES.register(modBus);
         ElementAttributes.ATTRIBUTES.register(modBus);
-        LaceratedEffect.EFFECTS.register(modBus);
+        StatusEffects.EFFECTS.register(modBus);
         SoulCoreContent.register(modBus);
         Gadgets.register(modBus);
         MachineContent.register(modBus);

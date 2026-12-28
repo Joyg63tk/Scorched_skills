@@ -110,7 +110,7 @@ public final class Buildup {
     /** Only the strongest bleed counts. Returns false if a stronger one is going. */
     boolean bleed(LivingEntity target, float still, float moving, int ticks) {
         long now = target.level().getGameTime();
-        if (now <= bleedsUntil && moving < bleedMoving && target.hasEffect(LaceratedEffect.LACERATED)) return false;
+        if (now <= bleedsUntil && moving < bleedMoving && target.hasEffect(StatusEffects.LACERATED)) return false;
         bleedStill = still;
         bleedMoving = moving;
         bleedsUntil = now + ticks;

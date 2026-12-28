@@ -35,6 +35,10 @@ public final class ElementAttributes {
     public static final DeferredHolder<Attribute, Attribute> BLEED_WHILE_STILL = ATTRIBUTES.register("bleed_while_still",
             () -> new RangedAttribute("attribute.scorched_skills.bleed_while_still", 0.0, 0.0, 1.0).setSyncable(true));
 
+    /** Blocks around a melting target within which its attacker's other enemies melt too. */
+    public static final DeferredHolder<Attribute, Attribute> MELTDOWN_RADIUS = ATTRIBUTES.register("meltdown_radius",
+            () -> new RangedAttribute("attribute.scorched_skills.meltdown_radius", 0.0, 0.0, 32.0).setSyncable(true));
+
     /** 0.8 = statuses need 20% less damage. */
     public static final DeferredHolder<Attribute, Attribute> STATUS_THRESHOLD = threshold("status");
     /** 1.5 = statuses are 50% stronger. */
