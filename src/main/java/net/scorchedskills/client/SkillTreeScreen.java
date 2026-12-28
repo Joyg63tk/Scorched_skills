@@ -44,9 +44,9 @@ public class SkillTreeScreen extends Screen {
     private static final int MIN_MENU_W = 140;
     /** Tooltip text wraps at this width. */
     private static final int TOOLTIP_W = 200;
-    private static final int MIN_GRID_W = 4, MIN_GRID_H = 5;
+    private static final int MIN_GRID_W = 4, MIN_GRID_H = 7;
     private static final int MIN_CELL = 15, MAX_CELL = 44;
-    private static final int MIN_ROW = 27;
+    private static final int MIN_ROW = 20;
     private static final int ACTIVE = 0xC7A8FF, SLOTTED = 0x5B2FBF, LORE = 0xB8A07A;
 
     private List<SkillTree> trees = List.of();
@@ -89,7 +89,7 @@ public class SkillTreeScreen extends Screen {
         int availW = width - 2 * MARGIN, availH = height - 2 * MARGIN - HEADER - SLOT_ROW - FOOTER;
         cellX = Mth.clamp((availW / columns - 2 * PAD) / gridW, MIN_CELL, MAX_CELL);
         cellY = Mth.clamp((availH - 2 * PAD) / gridH, MIN_ROW, MAX_CELL);
-        nodeSize = cellX >= 27 && cellY >= 30 ? 24 : cellX >= 22 ? 20 : 13;
+        nodeSize = cellX >= 27 && cellY >= 30 ? 20 : cellX >= 22 && cellY >= 24 ? 17 : 11;
         colW = gridW * cellX + 2 * PAD;
         contentW = columns * colW;
         contentH = gridH * cellY + 2 * PAD;
@@ -477,6 +477,15 @@ public class SkillTreeScreen extends Screen {
         g.fill(x - 1, Math.min(y1, y2) - 1, x + 1, Math.max(y1, y2) + 1, color);
     }
 
+    /** A filled square with its corners cut off by this many pixels (0 = a plain square). */
+    private static void octagon(GuiGraphics g, int x, int y, int size, int cut, int color) {
+        for (int i = 0; i < cut; i++) {
+            g.fill(x + cut - i, y + i, x + size - cut + i, y + i + 1, color);
+            g.fill(x + cut - i, y + size - i - 1, x + size - cut + i, y + size - i, color);
+        }
+        g.fill(x, y + cut, x + size, y + size - cut, color);
+    }
+
     private void renderNode(GuiGraphics g, PlayerSkills skills, SkillTree tree, SkillNode node, int x, int y, boolean over) {
         int rank = skills.rank(tree.id(), node.id());
         PlayerSkills.AllocateResult can = skills.canAllocate(tree, node);
@@ -485,30 +494,28 @@ public class SkillTreeScreen extends Screen {
         else if (can == PlayerSkills.AllocateResult.OK) border = 0xFFFFDD55;
         else if (rank > 0) border = 0xFF000000 | darker(tree.color());
         else border = 0xFF555555;
-        int bg = rank > 0 ? 0xFF2A2A30 : 0xFF18181B;
-        int size = nodeSize, inset = (size - 16) / 2;
-        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, border);
-        g.fill(x + 1, y + 1, x + size - 1, y + size - 1, over ? 0xFF3A3A44 : bg);
-        if (size >= 16) {
-            g.renderItem(icon(node.icon()), x + inset, y + inset);
-        } else {
-            // Small windows: shrink the icon to fit the node.
-            g.pose().pushPose();
-            g.pose().translate(x + 0.5f, y + 0.5f, 0);
-            g.pose().scale((size - 1) / 16f, (size - 1) / 16f, 1);
-            g.renderItem(icon(node.icon()), 0, 0);
-            g.pose().popPose();
-        }
+        boolean active = node.active() != null, locked = rank == 0 && can != PlayerSkills.AllocateResult.OK;
+        int size = nodeSize;
+        // Active talents have an eight-sided frame with a violet rim, all others a plain square.
+        int cut = !active ? 0 : size >= 16 ? 4 : 3;
+        if (active) octagon(g, x - 2, y - 2, size + 4, cut + 1, 0xFF000000 | (locked ? darker(ACTIVE) : ACTIVE));
+        octagon(g, x - 1, y - 1, size + 2, cut, border);
+        int bg = active ? (rank > 0 ? 0xFF3A2A5C : 0xFF211836) : rank > 0 ? 0xFF2A2A30 : 0xFF18181B;
+        octagon(g, x + 1, y + 1, size - 2, Math.max(0, cut - 1), over ? 0xFF3A3A44 : bg);
+        float iconSize = size - (size >= 20 ? 6 : size >= 16 ? 4 : 1), inset = (size - iconSize) / 2;
+        g.pose().pushPose();
+        g.pose().translate(x + inset, y + inset, 0);
+        g.pose().scale(iconSize / 16, iconSize / 16, 1);
+        g.renderItem(icon(node.icon()), 0, 0);
+        g.pose().popPose();
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         // Above the item, which is drawn in front of plain fills.
-        if (rank == 0 && can != PlayerSkills.AllocateResult.OK) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x99000000);
-        if (node.active() != null) {
-            // A marked corner says "active"; once it is in a skill slot, the corner shows which.
+        if (locked) octagon(g, x + 1, y + 1, size - 2, Math.max(0, cut - 1), 0x99000000);
+        if (active) {
+            // Once it is in a skill slot, the corner shows which.
             int slot = ClientArcana.slots().indexOf(PlayerSkills.key(tree.id(), node.id()));
-            if (slot < 0) {
-                g.fill(x + 1, y + 1, x + 5, y + 5, 0xFF000000 | ACTIVE);
-            } else {
+            if (slot >= 0) {
                 float scale = size >= 16 ? 1 : 0.5f;
                 g.pose().pushPose();
                 g.pose().translate(x + 1, y + 1, 0);

@@ -22,7 +22,7 @@
       ]
     },
     {
-      "id": "focusing_lens", "icon": "minecraft:amethyst_shard", "x": 3, "y": 0, "max_rank": 3, "cost": 1,
+      "id": "focusing_lens", "icon": "minecraft:amethyst_shard", "x": 3, "y": 1, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "damage_percent", "value": 0.05, "when": ["laser"] }
       ]
@@ -34,76 +34,76 @@
       ]
     },
     {
-      "id": "shell_juggler", "icon": "scguns:shotgun_shell", "x": 1, "y": 1, "max_rank": 1, "cost": 2,
+      "id": "shell_juggler", "icon": "scguns:shotgun_shell", "x": 1, "y": 2, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "enchantment", "enchantment": "scguns:quick_hands", "level": 1, "when": ["shotgun"] }
       ]
     },
     {
-      "id": "coolant", "icon": "minecraft:blue_ice", "x": 2, "y": 1, "max_rank": 3, "cost": 1,
+      "id": "coolant", "icon": "minecraft:blue_ice", "x": 2, "y": 1, "max_rank": 3, "cost": 1, "requires": ["capacitors"],
       "effects": [
         { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when": ["energy"] }
       ]
     },
     {
-      "id": "arc_discharge", "icon": "scguns:shock_cell", "x": 3, "y": 1, "max_rank": 3, "cost": 1,
+      "id": "arc_discharge", "icon": "scguns:shock_cell", "x": 3, "y": 2, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "apply_effect", "effect": "minecraft:weakness", "chance": 0.1, "duration": 60, "amplifier": 0, "when": ["shock"] }
       ]
     },
     {
-      "id": "armor_piercing", "icon": "scguns:gibbs_round", "x": 0, "y": 2, "max_rank": 2, "cost": 1,
+      "id": "armor_piercing", "icon": "scguns:gibbs_round", "x": 0, "y": 2, "max_rank": 2, "cost": 1, "requires": ["high_velocity"],
       "effects": [
         { "type": "enchantment", "enchantment": "scguns:puncturing", "level": 1, "when_any": ["rifle", "sniper"] }
       ]
     },
     {
-      "id": "lightweight_frame", "icon": "minecraft:feather", "x": 1, "y": 2, "max_rank": 2, "cost": 1,
+      "id": "lightweight_frame", "icon": "minecraft:feather", "x": 1, "y": 3, "max_rank": 2, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "minecraft:generic.movement_speed", "value": 0.03, "operation": "add_multiplied_base", "when": ["gun"] }
       ]
     },
     {
-      "id": "plasma_burn", "icon": "scguns:energy_core", "x": 2, "y": 2, "max_rank": 1, "cost": 2,
+      "id": "plasma_burn", "icon": "scguns:energy_core", "x": 2, "y": 3, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "grant_keywords", "grant": ["fire"], "when": ["plasma"] },
         { "type": "ignite", "chance": 0.2, "seconds": 3, "when": ["plasma"] }
       ]
     },
     {
-      "id": "grounding", "icon": "minecraft:lightning_rod", "x": 3, "y": 2, "max_rank": 2, "cost": 1,
+      "id": "grounding", "icon": "minecraft:lightning_rod", "x": 3, "y": 3, "max_rank": 2, "cost": 1, "requires": ["arc_discharge"],
       "effects": [
         { "type": "damage_reduction", "value": 0.05, "when": ["projectile"] }
       ]
     },
     {
-      "id": "overcharge", "icon": "minecraft:redstone", "x": 2, "y": 3, "max_rank": 3, "cost": 1,
+      "id": "overcharge", "icon": "minecraft:redstone", "x": 2, "y": 4, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "crit", "chance": 0.05, "multiplier": 1.75, "when": ["energy"] }
       ]
     },
     {
-      "id": "feedback_loop", "icon": "minecraft:beacon", "x": 3, "y": 3, "max_rank": 2, "cost": 1,
+      "id": "feedback_loop", "icon": "minecraft:beacon", "x": 3, "y": 5, "max_rank": 2, "cost": 1,
       "effects": [
         { "type": "lifesteal", "value": 0.02, "when": ["energy"] }
       ]
     },
     {
-      "id": "masterwork", "icon": "minecraft:smithing_table", "x": 0, "y": 4, "max_rank": 1, "cost": 2,
+      "id": "masterwork", "icon": "minecraft:smithing_table", "x": 3, "y": 6, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "damage_percent", "value": 0.1, "when": ["gun"] },
         { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.1, "operation": "add_multiplied_base", "when": ["gun"] }
       ]
     },
     {
-      "id": "singularity", "icon": "scguns:dark_matter", "x": 2, "y": 4, "max_rank": 1, "cost": 2,
+      "id": "singularity", "icon": "scguns:dark_matter", "x": 2, "y": 5, "max_rank": 1, "cost": 2, "requires": ["overcharge"],
       "effects": [
         { "type": "damage_percent", "value": 0.15, "when": ["energy"] },
         { "type": "damage_flat", "value": 1.0, "when": ["energy"] }
       ]
     },
     {
-      "id": "arcana_reserve", "icon": "minecraft:amethyst_cluster", "x": 5, "y": 0, "max_rank": 5, "cost": 1,
+      "id": "arcana_reserve", "icon": "minecraft:amethyst_cluster", "x": 4, "y": 0, "max_rank": 5, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:max_arcana", "value": 10, "operation": "add_value" }
       ]
@@ -115,27 +115,27 @@
       ]
     },
     {
-      "id": "soul_siphon", "icon": "minecraft:soul_lantern", "x": 5, "y": 1, "max_rank": 3, "cost": 1,
+      "id": "soul_siphon", "icon": "minecraft:soul_lantern", "x": 5, "y": 1, "max_rank": 3, "cost": 1, "requires": ["arcana_reserve", "steady_current"],
       "effects": [
         { "type": "arcana_drain", "value": 0.1, "radius": 12 }
       ]
     },
     {
-      "id": "field_fabricator", "icon": "minecraft:crafter", "x": 5, "y": 2, "max_rank": 1, "cost": 1,
+      "id": "field_fabricator", "icon": "minecraft:crafter", "x": 5, "y": 3, "max_rank": 1, "cost": 1,
       "active": { "arcana": 50, "cooldown": 45 },
       "effects": [
         { "type": "load_ammo", "trigger": "on_use", "value": 1000, "when": ["gun"] }
       ]
     },
     {
-      "id": "blink_drive", "icon": "minecraft:ender_pearl", "x": 6, "y": 1, "max_rank": 1, "cost": 1,
+      "id": "blink_drive", "icon": "minecraft:ender_pearl", "x": 6, "y": 2, "max_rank": 1, "cost": 1,
       "active": { "arcana": 40, "cooldown": 12 },
       "effects": [
         { "type": "blink", "range": 10 }
       ]
     },
     {
-      "id": "arcana_shield", "icon": "minecraft:shield", "x": 6, "y": 2, "max_rank": 1, "cost": 1,
+      "id": "arcana_shield", "icon": "minecraft:shield", "x": 6, "y": 3, "max_rank": 1, "cost": 1,
       "active": { "arcana": 30, "cooldown": 30 },
       "effects": [
         { "type": "grant_status", "trigger": "on_use", "status": "arcana_shield", "duration": 160 },
@@ -143,47 +143,47 @@
       ]
     },
     {
-      "id": "core_surge", "icon": "minecraft:heart_of_the_sea", "x": 5, "y": 3, "max_rank": 1, "cost": 1,
+      "id": "core_surge", "icon": "minecraft:heart_of_the_sea", "x": 4, "y": 5, "max_rank": 1, "cost": 1,
       "active": { "arcana": 60, "cooldown": 60 },
       "effects": [
         { "type": "core_surge", "value": 0.25, "duration": 160 }
       ]
     },
     {
-      "id": "soul_tether", "icon": "minecraft:chain", "x": 6, "y": 3, "max_rank": 1, "cost": 1,
+      "id": "soul_tether", "icon": "minecraft:chain", "x": 6, "y": 5, "max_rank": 1, "cost": 1,
       "active": { "arcana": 45, "cooldown": 25 },
       "effects": [
         { "type": "tether", "duration": 60, "amplifier": 2, "range": 24, "radius": 6 }
       ]
     },
     {
-      "id": "clockwork_sentry", "icon": "minecraft:clock", "x": 5, "y": 4, "max_rank": 1, "cost": 1,
+      "id": "clockwork_sentry", "icon": "minecraft:clock", "x": 5, "y": 6, "max_rank": 1, "cost": 1,
       "active": { "arcana": 60, "cooldown": 60 },
       "effects": [
         { "type": "sentry", "value": 4, "duration": 400, "range": 16 }
       ]
     },
     {
-      "id": "tin_double", "icon": "minecraft:armor_stand", "x": 6, "y": 4, "max_rank": 1, "cost": 1,
+      "id": "tin_double", "icon": "minecraft:armor_stand", "x": 6, "y": 6, "max_rank": 1, "cost": 1,
       "active": { "arcana": 45, "cooldown": 35 },
       "effects": [
         { "type": "decoy", "value": 15, "duration": 160, "range": 16, "radius": 4 }
       ]
     },
     {
-      "id": "silver_bullets", "icon": "minecraft:iron_nugget", "x": 4, "y": 0, "max_rank": 3, "cost": 1,
+      "id": "silver_bullets", "icon": "minecraft:iron_nugget", "x": 1, "y": 1, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:holy_damage", "value": 1.0, "operation": "add_value", "when": ["gun"] }
       ]
     },
     {
-      "id": "primer", "icon": "minecraft:glowstone_dust", "x": 4, "y": 1, "max_rank": 5, "cost": 1,
+      "id": "primer", "icon": "minecraft:glowstone_dust", "x": 4, "y": 2, "max_rank": 5, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:status_threshold", "value": -0.05, "operation": "add_multiplied_base" }
       ]
     },
     {
-      "id": "cold_chamber", "icon": "minecraft:packed_ice", "x": 4, "y": 2, "max_rank": 3, "cost": 1,
+      "id": "cold_chamber", "icon": "minecraft:packed_ice", "x": 4, "y": 4, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "grant_keywords", "grant": ["cold"], "when": ["laser"] },
         { "type": "attribute", "attribute": "scorched_skills:cold_threshold", "value": -0.1, "operation": "add_multiplied_base" },
@@ -191,40 +191,40 @@
       ]
     },
     {
-      "id": "echo_chamber", "icon": "minecraft:sculk_shrieker", "x": 4, "y": 3, "max_rank": 3, "cost": 1,
+      "id": "echo_chamber", "icon": "minecraft:sculk_shrieker", "x": 6, "y": 4, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:magic_threshold", "value": -0.1, "operation": "add_multiplied_base" },
         { "type": "attribute", "attribute": "scorched_skills:magic_potency", "value": 0.15, "operation": "add_multiplied_base" }
       ]
     },
     {
-      "id": "critical_mass", "icon": "minecraft:nether_star", "x": 4, "y": 4, "max_rank": 1, "cost": 2,
+      "id": "critical_mass", "icon": "minecraft:nether_star", "x": 5, "y": 5, "max_rank": 1, "cost": 2, "requires": ["cold_chamber", "echo_chamber"],
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:status_potency", "value": 0.5, "operation": "add_multiplied_base" }
       ]
     },
     {
-      "id": "storm_front", "icon": "minecraft:trident", "x": 1, "y": 3, "max_rank": 3, "cost": 1,
+      "id": "storm_front", "icon": "minecraft:trident", "x": 1, "y": 4, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:lightning_threshold", "value": -0.1, "operation": "add_multiplied_base" },
         { "type": "attribute", "attribute": "scorched_skills:lightning_potency", "value": 0.15, "operation": "add_multiplied_base" }
       ]
     },
     {
-      "id": "leyden_heart", "icon": "minecraft:heavy_core", "x": 1, "y": 4, "max_rank": 1, "cost": 2, "requires": ["storm_front"],
+      "id": "leyden_heart", "icon": "minecraft:heavy_core", "x": 1, "y": 6, "max_rank": 1, "cost": 2, "requires": ["storm_front"],
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:strike_buildup_share", "value": 0.5, "operation": "add_value" }
       ]
     },
     {
-      "id": "thin_shielding", "icon": "minecraft:lava_bucket", "x": 0, "y": 3, "max_rank": 3, "cost": 1,
+      "id": "thin_shielding", "icon": "minecraft:lava_bucket", "x": 0, "y": 4, "max_rank": 3, "cost": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:plasma_threshold", "value": -0.1, "operation": "add_multiplied_base" },
         { "type": "attribute", "attribute": "scorched_skills:plasma_potency", "value": 0.15, "operation": "add_multiplied_base" }
       ]
     },
     {
-      "id": "cascade_failure", "icon": "minecraft:magma_block", "x": 3, "y": 4, "max_rank": 1, "cost": 2,
+      "id": "cascade_failure", "icon": "minecraft:magma_block", "x": 0, "y": 6, "max_rank": 1, "cost": 2, "requires": ["thin_shielding"],
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:meltdown_radius", "value": 4.0, "operation": "add_value" }
       ]

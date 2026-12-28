@@ -28,7 +28,7 @@
       ]
     },
     {
-      "id": "point_blank", "icon": "minecraft:tnt_minecart", "x": 0, "y": 1, "max_rank": 3,
+      "id": "point_blank", "icon": "minecraft:tnt_minecart", "x": 0, "y": 1, "max_rank": 5,
       "effects": [
         { "type": "damage_percent", "value": 0.06, "when": ["shotgun", "close_range"] }
       ]
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "id": "battle_hardened", "icon": "minecraft:iron_chestplate", "x": 3, "y": 1, "max_rank": 3,
+      "id": "battle_hardened", "icon": "minecraft:iron_chestplate", "x": 3, "y": 1, "max_rank": 5,
       "effects": [
         { "type": "attribute", "attribute": "minecraft:generic.armor", "value": 0.10, "operation": "add_multiplied_total", "when_any": ["lmg", "shotgun"] }
       ]
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "id": "suppressive_fire", "icon": "minecraft:cobweb", "x": 6, "y": 1, "max_rank": 3,
+      "id": "suppressive_fire", "icon": "minecraft:cobweb", "x": 6, "y": 1, "max_rank": 5,
       "effects": [
         { "type": "apply_effect", "effect": "minecraft:slowness", "duration": 60, "chance": 0.08, "when": ["lmg"] }
       ]
@@ -71,26 +71,26 @@
       ]
     },
     {
-      "id": "kick", "icon": "minecraft:slime_ball", "x": 2, "y": 2, "max_rank": 2,
+      "id": "kick", "icon": "minecraft:slime_ball", "x": 2, "y": 2, "max_rank": 3,
       "effects": [
         { "type": "knockback", "value": 0.5, "when": ["shotgun"] }
       ]
     },
     {
-      "id": "akimbo_smgs", "icon": "scguns:greaser_smg", "x": 3, "y": 2, "max_rank": 1,
+      "id": "akimbo_smgs", "icon": "scguns:greaser_smg", "x": 4, "y": 2, "max_rank": 1, "requires": ["run_and_gun"],
       "effects": [
         { "type": "dual_wield", "when": ["smg"] }
       ]
     },
     {
-      "id": "spray_and_pray", "icon": "minecraft:dispenser", "x": 4, "y": 2, "max_rank": 3,
+      "id": "spray_and_pray", "icon": "minecraft:dispenser", "x": 4, "y": 3, "max_rank": 3,
       "effects": [
         { "type": "attribute", "attribute": "scguns:spread_multiplier", "value": 0.06, "operation": "add_multiplied_base", "when": ["hip_fire"] },
         { "type": "damage_percent", "value": 0.05, "when": ["hip_fire"] }
       ]
     },
     {
-      "id": "fast_hands", "icon": "minecraft:sugar", "x": 5, "y": 2, "max_rank": 3,
+      "id": "fast_hands", "icon": "minecraft:sugar", "x": 5, "y": 3, "max_rank": 5,
       "effects": [
         { "type": "attribute", "attribute": "scguns:reload_speed", "value": 0.08, "operation": "add_multiplied_base", "when_any": ["smg", "lmg"] }
       ]
@@ -102,7 +102,7 @@
       ]
     },
     {
-      "id": "crowd_dispersal", "icon": "minecraft:firework_rocket", "x": 0, "y": 3, "max_rank": 5,
+      "id": "crowd_dispersal", "icon": "minecraft:firework_rocket", "x": 0, "y": 4, "max_rank": 5,
       "effects": [
         { "type": "attribute", "attribute": "scguns:spread_multiplier", "value": 0.10, "operation": "add_multiplied_base", "when": ["hip_fire"], "when_any": ["shotgun", "lmg"] }
       ]
@@ -114,58 +114,58 @@
       ]
     },
     {
-      "id": "dragons_breath", "icon": "minecraft:fire_charge", "x": 2, "y": 3, "max_rank": 1,
+      "id": "dragons_breath", "icon": "minecraft:fire_charge", "x": 2, "y": 4, "max_rank": 1,
       "effects": [
         { "type": "grant_keywords", "grant": ["fire"], "when": ["shotgun"] },
         { "type": "ignite", "seconds": 3, "chance": 0.25, "when": ["gun"] }
       ]
     },
     {
-      "id": "adrenaline", "icon": "minecraft:golden_apple", "x": 4, "y": 3, "max_rank": 2,
+      "id": "adrenaline", "icon": "minecraft:golden_apple", "x": 4, "y": 4, "max_rank": 3,
       "effects": [
         { "type": "damage_percent", "value": 0.08, "when": ["low_health"] }
       ]
     },
     {
-      "id": "advanced_thermals", "icon": "minecraft:magma_block", "x": 6, "y": 3, "max_rank": 1,
+      "id": "advanced_thermals", "icon": "minecraft:magma_block", "x": 6, "y": 4, "max_rank": 1,
       "effects": [
         { "type": "enchantment", "enchantment": "scguns:hot_barrel", "level": 1, "when_any": ["smg", "rifle", "lmg"] }
       ]
     },
     {
-      "id": "stand_your_ground", "icon": "minecraft:shield", "x": 0, "y": 4, "max_rank": 1, "requires": ["crowd_dispersal"],
+      "id": "stand_your_ground", "icon": "minecraft:shield", "x": 0, "y": 5, "max_rank": 1, "requires": ["crowd_dispersal"],
       "effects": [
         { "type": "grant_status", "status": "stand_your_ground", "until": "shot", "duration": 200, "max_stacks": 10, "when": ["shotgun"] },
         { "type": "damage_percent", "value": 0.10, "per_stack": "stand_your_ground", "when": ["shotgun"] }
       ]
     },
     {
-      "id": "blast_powder", "icon": "minecraft:gunpowder", "x": 2, "y": 4, "max_rank": 1, "requires": ["dragons_breath"],
+      "id": "blast_powder", "icon": "minecraft:gunpowder", "x": 2, "y": 6, "max_rank": 1, "requires": ["dragons_breath"],
       "effects": [
         { "type": "explode", "value": 0.5, "radius": 4.5, "when": ["fire", "target_burning"] }
       ]
     },
     {
-      "id": "combat_medic", "icon": "minecraft:glistering_melon_slice", "x": 4, "y": 4, "max_rank": 2,
+      "id": "combat_medic", "icon": "minecraft:glistering_melon_slice", "x": 4, "y": 5, "max_rank": 3, "requires": ["adrenaline"],
       "effects": [
         { "type": "lifesteal", "value": 0.02, "when_any": ["smg", "lmg"] }
       ]
     },
     {
-      "id": "lead_storm", "icon": "scguns:earths_corpse", "x": 5, "y": 4, "max_rank": 1, "cost": 2,
+      "id": "lead_storm", "icon": "scguns:earths_corpse", "x": 5, "y": 6, "max_rank": 1, "cost": 2,
       "effects": [
         { "type": "damage_percent", "value": 0.12, "when_any": ["smg", "lmg"] },
         { "type": "apply_effect", "effect": "minecraft:weakness", "duration": 100, "chance": 0.10, "when": ["lmg"] }
       ]
     },
     {
-      "id": "fire_storm", "icon": "minecraft:blaze_rod", "x": 6, "y": 4, "max_rank": 1, "requires": ["advanced_thermals"],
+      "id": "fire_storm", "icon": "minecraft:blaze_rod", "x": 6, "y": 6, "max_rank": 1, "requires": ["advanced_thermals"],
       "effects": [
         { "type": "fragment", "value": 0.25, "radius": 6, "count": 4, "when": ["high_heat", "bullet"] }
       ]
     },
     {
-      "id": "overdrive", "icon": "minecraft:sugar", "x": 1, "y": 2, "max_rank": 1, "cost": 1,
+      "id": "overdrive", "icon": "minecraft:sugar", "x": 3, "y": 3, "max_rank": 1, "cost": 1,
       "active": { "arcana": 50, "cooldown": 30 },
       "effects": [
         { "type": "grant_status", "trigger": "on_use", "status": "overdrive", "duration": 160, "when": ["gun"] },
@@ -174,7 +174,7 @@
       ]
     },
     {
-      "id": "second_wind", "icon": "scguns:basic_poultice", "x": 5, "y": 1, "max_rank": 1, "cost": 1,
+      "id": "second_wind", "icon": "scguns:basic_poultice", "x": 5, "y": 2, "max_rank": 1, "cost": 1,
       "active": { "arcana": 40, "cooldown": 30 },
       "effects": [
         { "type": "grant_status", "trigger": "on_use", "status": "second_wind", "duration": 100 },
@@ -184,14 +184,14 @@
       ]
     },
     {
-      "id": "gate_crasher", "icon": "minecraft:iron_door", "x": 3, "y": 3, "max_rank": 1, "cost": 1,
+      "id": "gate_crasher", "icon": "minecraft:iron_door", "x": 3, "y": 4, "max_rank": 1, "cost": 1,
       "active": { "arcana": 40, "cooldown": 20 },
       "effects": [
         { "type": "charge", "value": 8, "range": 8, "radius": 2 }
       ]
     },
     {
-      "id": "lead_rain", "icon": "minecraft:iron_nugget", "x": 3, "y": 4, "max_rank": 1, "cost": 1,
+      "id": "lead_rain", "icon": "minecraft:iron_nugget", "x": 3, "y": 6, "max_rank": 1, "cost": 1,
       "active": { "arcana": 70, "cooldown": 60 },
       "effects": [
         { "type": "grant_status", "trigger": "on_use", "status": "lead_rain", "duration": 120, "when": ["gun"] },
@@ -199,7 +199,7 @@
       ]
     },
     {
-      "id": "boiler_plate", "icon": "minecraft:iron_trapdoor", "x": 5, "y": 3, "max_rank": 1, "cost": 1,
+      "id": "boiler_plate", "icon": "minecraft:iron_trapdoor", "x": 5, "y": 5, "max_rank": 1, "cost": 1,
       "active": { "arcana": 50, "cooldown": 40 },
       "effects": [
         { "type": "wall", "value": 0.15, "duration": 200 }
@@ -213,7 +213,7 @@
       ]
     },
     {
-      "id": "bled_dry", "icon": "minecraft:redstone", "x": 1, "y": 4, "max_rank": 1,
+      "id": "bled_dry", "icon": "minecraft:redstone", "x": 1, "y": 5, "max_rank": 1,
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:bleed_while_still", "value": 1.0, "operation": "add_value" }
       ]
