@@ -778,7 +778,7 @@
   "skill.scorched_skills.demolition.bad_air.desc": "Tus impactos {toxic|tóxicos} necesitan un 10 % menos de daño por rango para envenenar, y el veneno es un 15 % más potente por rango.",
   "skill.scorched_skills.demolition.bad_air.lore": "El canario fue el primero en renunciar.",
   "skill.scorched_skills.engineering.silver_bullets.name": "Balas de plata",
-  "skill.scorched_skills.engineering.silver_bullets.desc": "Los impactos con cualquier {gun|arma de fuego} hacen 1 de daño {holy|sagrado} extra por rango, como mucho dos veces por segundo. Los disparos a aliados los curan.",
+  "skill.scorched_skills.engineering.silver_bullets.desc": "Los impactos con cualquier {gun|arma de fuego} hacen 1 de daño {holy|sagrado} extra por rango. Los disparos a aliados los curan.",
   "skill.scorched_skills.engineering.silver_bullets.lore": "Fundidas de la campana de una capilla. Aún suenan al dar en el blanco.",
   "skill.scorched_skills.engineering.primer.name": "Fulminante sensible",
   "skill.scorched_skills.engineering.primer.desc": "Todos los {status|estados} necesitan un 5 % menos de daño por rango.",

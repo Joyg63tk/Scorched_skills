@@ -90,7 +90,7 @@ public final class HolyDamage {
     }
 
     private static void heal(LivingEntity target, float amount) {
-        if (!Buildup.get(target).holyReady(target)) return;
+        if (!Buildup.get(target).healReady(target)) return;
         float before = target.getHealth();
         target.heal(amount);
         if (target.getHealth() > before && target.level() instanceof ServerLevel level) {
@@ -147,6 +147,8 @@ public final class HolyDamage {
         if (target.level().isClientSide || !(event.getSource().getEntity() instanceof Player attacker) || attacker == target) return;
         double holy = attacker.getAttributeValue(ElementAttributes.HOLY_DAMAGE);
         if (holy > 0 && isHit(event.getSource(), attacker)) {
+            // The pellets of a shell count once together.
+            if (PENDING.stream().anyMatch(hit -> hit.attacker() == attacker && hit.target() == target)) return;
             PENDING.add(new Hit(attacker, target, event.getSource().getDirectEntity(), (float) holy));
         }
     }
@@ -161,7 +163,7 @@ public final class HolyDamage {
 
     private static void deal(Hit hit) {
         LivingEntity target = hit.target();
-        if (target.isRemoved() || target.isDeadOrDying() || !Buildup.get(target).holyReady(target)) return;
+        if (target.isRemoved() || target.isDeadOrDying()) return;
         hurtBesides(target, new DamageSource(target.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(HOLY),
                 hit.direct(), hit.attacker()), hit.damage());
     }

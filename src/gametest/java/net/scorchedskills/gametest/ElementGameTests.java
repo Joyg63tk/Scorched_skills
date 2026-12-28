@@ -607,8 +607,14 @@ public final class ElementGameTests {
         var husk = still(t, EntityType.HUSK, 4);
         hit(husk, shot, 1);
         float before = husk.getHealth();
+        float[] secondShot = {0};
+        t.runAfterDelay(1, () -> {
+            float now = husk.getHealth();
+            hit(husk, shot, 1);
+            secondShot[0] = now - husk.getHealth();
+        });
         t.runAfterDelay(2, () -> {
-            near(t, before - husk.getHealth(), 4.5, "extra holy damage to the undead");
+            near(t, before - husk.getHealth() - secondShot[0], 9, "extra holy damage to the undead by two shots right after each other");
             t.succeed();
         });
     }

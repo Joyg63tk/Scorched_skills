@@ -78,7 +78,8 @@ affixes, can be reforged and salvaged, and take gems.
 - **Elements and more.** Fire, cold or holy damage (only one of them), protection pierce and shred, damage by the target's current health
   (magnum, sniper, heavy), life steal (SMG, shotgun) and more experience (pistol,
   magnum, rifle). Apothic Attributes only uses elemental damage, current health damage and life steal for melee; this mod
-  applies them to gun hits. Each kind of extra damage hurts a target at most twice a second, so fast guns gain no more from it.
+  applies them to gun hits. Fire and cold damage count with every shot (once for all pellets of a shell),
+  current health damage at most twice a second per target.
 - **Hits.** Apotheosis affixes and gems that act on hits also work with bullets and beams, once per target and shot.
 - **Data.** Affixes are in `data/scorched_skills/affixes`, gem bonuses in `extra_gem_bonuses` and guns that drop in
   `affix_loot_entries`. A data pack can replace any of them.
@@ -116,8 +117,8 @@ Damage of an element leaves a status once it is a large enough share of the targ
   blocks, never fills a bar itself, and strikes under a roof too. A shot that fills several bars in one group calls one bolt. Lightning potency raises its damage, fire potency its burn.
   With the capstone *Leyden Heart* (attribute `strike_buildup_share`) it deals half of all the damage that filled the bar, so it keeps up with healthier mobs. A lower threshold does not weaken it: the damage is divided by the threshold first.
 - **Holy damage** always crits against the undead (x1.5, or your critical damage with Apothic Attributes) and heals allies. With the attribute
-  `scorched_skills:holy_damage`, gun and melee hits deal that much extra, at most twice a second per target. Hits on allies then do no
-  harm and heal them by it, and bullets fly on. Allies are your team, your pets, villagers and golems, and all players while neither is on a
+  `scorched_skills:holy_damage`, gun and melee hits deal that much extra (once for all pellets of a shell). Hits on allies then do no
+  harm and heal them by it at most twice a second, and bullets fly on. Allies are your team, your pets, villagers and golems, and all players while neither is on a
   team (`holyHealsPlayers`).
 - **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_`, `laceration_`, `plasma_`, `lightning_` and `magic_` ones for a single
   one. A threshold of 0.8 needs 20% less damage. Potency makes a status last longer, with one more level for each extra 100%; for fire it raises the burn's damage.
@@ -135,7 +136,7 @@ several players on one target all count in full. Turn it off with the server con
 that mobs shoot keep the frames.
 
 Each bullet, rocket or grenade still has frames of its own on each target: a blast adds nothing to the direct hit that set it off unless it is stronger,
-and a grenade doesn't hurt with every tick that it touches something. Poison, Wither and extra damage from affixes keep their own time too.
+and a grenade doesn't hurt with every tick that it touches something. Poison, Wither and current health damage from affixes keep their own time too.
 
 ## Soul Core
 
