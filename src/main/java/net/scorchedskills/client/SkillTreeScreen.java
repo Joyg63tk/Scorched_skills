@@ -89,7 +89,7 @@ public class SkillTreeScreen extends Screen {
         int availW = width - 2 * MARGIN, availH = height - 2 * MARGIN - HEADER - SLOT_ROW - FOOTER;
         cellX = Mth.clamp((availW / columns - 2 * PAD) / gridW, MIN_CELL, MAX_CELL);
         cellY = Mth.clamp((availH - 2 * PAD) / gridH, MIN_ROW, MAX_CELL);
-        nodeSize = cellX >= 27 && cellY >= 30 ? 20 : cellX >= 22 && cellY >= 24 ? 17 : 11;
+        nodeSize = cellX >= 27 && cellY >= 32 ? 20 : cellX >= 22 && cellY >= 29 ? 17 : 11;
         colW = gridW * cellX + 2 * PAD;
         contentW = columns * colW;
         contentH = gridH * cellY + 2 * PAD;
@@ -477,7 +477,7 @@ public class SkillTreeScreen extends Screen {
         g.fill(x - 1, Math.min(y1, y2) - 1, x + 1, Math.max(y1, y2) + 1, color);
     }
 
-    /** Text with a dark edge all around, so it can be read on a bright frame. */
+    /** Text with a dark edge all around, so it can be read on top of the arrows. */
     private void outlined(GuiGraphics g, String text, int x, int y, int color) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.drawString(font, text, x + dx, y + dy, 0xFF000000, false);
@@ -536,14 +536,15 @@ public class SkillTreeScreen extends Screen {
                 g.pose().popPose();
             }
         }
+        // Below the frame, so the number hides neither the frame nor the icon.
         String label = rank + "/" + node.maxRank();
         if (size >= 16) {
-            outlined(g, label, x + size - font.width(label), y + size - 6, rank > 0 ? 0xFFFFFFFF : 0xFFBBBBBB);
+            outlined(g, label, x + (size - font.width(label) + 1) / 2, y + size + 3, rank > 0 ? 0xFFFFFFFF : 0xFFBBBBBB);
         } else {
             g.pose().pushPose();
-            g.pose().translate(x + size + 1, y + size - 3, 0);
+            g.pose().translate(x + (size - font.width(label) / 2f) / 2, y + size + 2, 0);
             g.pose().scale(0.5f, 0.5f, 1);
-            outlined(g, label, -font.width(label), 0, rank > 0 ? 0xFFFFFFFF : 0xFFBBBBBB);
+            outlined(g, label, 0, 0, rank > 0 ? 0xFFFFFFFF : 0xFFBBBBBB);
             g.pose().popPose();
         }
         g.pose().popPose();
