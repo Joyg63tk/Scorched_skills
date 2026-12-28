@@ -202,6 +202,19 @@
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:status_potency", "value": 0.5, "operation": "add_multiplied_base" }
       ]
+    },
+    {
+      "id": "storm_front", "icon": "minecraft:trident", "x": 1, "y": 3, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:lightning_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:lightning_potency", "value": 0.15, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "leyden_heart", "icon": "minecraft:heavy_core", "x": 1, "y": 4, "max_rank": 1, "cost": 2, "requires": ["storm_front"],
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:strike_buildup_share", "value": 0.5, "operation": "add_value" }
+      ]
     }
   ]
 }

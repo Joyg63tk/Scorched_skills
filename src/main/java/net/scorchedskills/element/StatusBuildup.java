@@ -42,19 +42,38 @@ public final class StatusBuildup {
             return;
         }
         double potency = ElementAttributes.potency(attacker, element);
+        if (element == Element.LIGHTNING) {
+            // Lightning from the sky has nobody whose enemies it could strike, and is a strike already.
+            if (attacker == null || attacker == target) return;
+            double dealt = fill(buildup, target, element, share, damage);
+            if (dealt <= 0) return;
+            // Counted as if the bar had its full size: a lower threshold must not make the strike weaker.
+            double whole = dealt / ElementAttributes.threshold(attacker, element);
+            double strike = Math.max(damage * SkillsConfig.STRIKE_SHARE.get(), whole * ElementAttributes.strikeBuildupShare(attacker));
+            strike = Math.max(strike, SkillsConfig.STRIKE_MIN_DAMAGE.get()) * potency;
+            if (strike <= 0) return;
+            LightningStrike.call(attacker, target, (float) strike);
+            show(target, element);
+            return;
+        }
         int ticks = (int) (20 * SkillsConfig.STATUS_SECONDS.get(element).get() * potency);
         // Every 100% more potency is one more level.
         int amplifier = element.amplifier() + Math.max(0, (int) Math.floor(potency + 1e-6) - 1);
         MobEffectInstance status = new MobEffectInstance(element.effect(), ticks, amplifier);
         if (ticks <= 0 || !target.canBeAffected(status)) return;
-        if (!buildup.fill(target, element, share, SkillsConfig.STATUS_RESISTANCE.get(), 20 * SkillsConfig.STATUS_RESISTANCE_SECONDS.get())) return;
+        if (fill(buildup, target, element, share, damage) <= 0) return;
         if (target.addEffect(status, attacker) && attacker instanceof Player player && player != target) {
             Triggers.markAppliedBy(target, element.effect().getRegisteredName(), player);
         }
         show(target, element);
     }
 
-    private static void ignite(LivingEntity target, @Nullable LivingEntity attacker, Buildup buildup, float damage) {
+    private static double fill(Buildup buildup, LivingEntity target, Element element, double share, float damage) {
+        return buildup.fill(target, element, share, damage, SkillsConfig.STATUS_RESISTANCE.get(), 20 * SkillsConfig.STATUS_RESISTANCE_SECONDS.get());
+    }
+
+    /** Sets a target on fire as a fire hit of this much damage does. */
+    static void ignite(LivingEntity target, @Nullable LivingEntity attacker, Buildup buildup, float damage) {
         double seconds = SkillsConfig.STATUS_SECONDS.get(Element.FIRE).get();
         // Never weaker than ordinary fire, which deals 1 damage per second.
         float burn = (float) (Math.max(1, damage * SkillsConfig.BURN_SHARE.get()) * ElementAttributes.potency(attacker, Element.FIRE));

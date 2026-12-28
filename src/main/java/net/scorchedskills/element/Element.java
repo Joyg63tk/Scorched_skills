@@ -38,6 +38,7 @@ public enum Element {
     FIRE("fire", null, 0, ParticleTypes.FLAME),
     HOLY("holy", MobEffects.GLOWING, 0, ParticleTypes.END_ROD),
     TOXIC("toxic", MobEffects.POISON, 0, ParticleTypes.ITEM_SLIME),
+    LIGHTNING("lightning", null, 0, ParticleTypes.ELECTRIC_SPARK),
     MAGIC("magic", MobEffects.WITHER, 0, ParticleTypes.WITCH);
 
     /** Damage that never adds to a status, such as the damage the statuses themselves deal. */
@@ -63,7 +64,7 @@ public enum Element {
         return id;
     }
 
-    /** The mob effect it leaves; null for fire, which ignites. */
+    /** The mob effect it leaves; null for fire, which ignites, and for lightning, which calls down a strike. */
     @Nullable
     public Holder<MobEffect> effect() {
         return effect;

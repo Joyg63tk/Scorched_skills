@@ -30,6 +30,7 @@ import net.scorchedskills.element.Element;
 import net.scorchedskills.element.ElementAttributes;
 import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.event.PlayerEvents;
+import net.scorchedskills.gadget.StrikeBolt;
 import net.scorchedskills.player.PlayerSkills;
 import org.jetbrains.annotations.Nullable;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
@@ -157,10 +158,121 @@ public final class ElementGameTests {
         t.succeed();
     }
 
+    private static <M extends Mob> M unarmored(GameTestHelper t, EntityType<M> type, int x) {
+        M mob = still(t, type, x);
+        mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);
+        return mob;
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void lightningStrikesEnemiesAroundTheTarget(GameTestHelper t) {
+        FakePlayer p = player(t, "arc_worker");
+        var husk = unarmored(t, EntityType.HUSK, 2);
+        var near = unarmored(t, EntityType.HUSK, 3);
+        var blaze = unarmored(t, EntityType.BLAZE, 4);
+        var cow = still(t, EntityType.COW, 3);
+        Wolf pet = still(t, EntityType.WOLF, 3);
+        pet.tame(p);
+        float cowHealth = cow.getHealth(), petHealth = pet.getHealth();
+        hit(husk, source(t, DamageTypes.LIGHTNING_BOLT, p), 12);
+        near(t, Buildup.get(husk).fill(husk, Element.LIGHTNING), 0, "the bar after it was full");
+        t.runAfterDelay(2, () -> {
+            near(t, husk.getHealth(), 2, "the target after a strike of half the hit");
+            near(t, near.getHealth(), 14, "an enemy beside it");
+            near(t, blaze.getHealth(), 14, "a blaze beside it");
+            t.assertTrue(husk.isOnFire() && near.isOnFire(), "both husks burn");
+            t.assertFalse(blaze.isOnFire(), "a blaze does not burn");
+            near(t, Buildup.get(near).burnDamage(near), 1.2, "burn damage");
+            t.assertTrue(cow.getHealth() == cowHealth && !cow.isOnFire(), "the cow is spared");
+            t.assertTrue(pet.getHealth() == petHealth && !pet.isOnFire(), "the pet is spared");
+            near(t, p.getMaxHealth() - p.getHealth(), 0, "damage to the shooter");
+            near(t, Buildup.get(near).fill(near, Element.LIGHTNING), 0, "a strike filling a bar");
+            t.assertFalse(t.getLevel().getEntitiesOfClass(StrikeBolt.class, husk.getBoundingBox().inflate(1)).isEmpty(), "the bolt shows");
+        });
+        t.runAfterDelay(20, () -> {
+            t.assertTrue(t.getLevel().getEntitiesOfClass(StrikeBolt.class, husk.getBoundingBox().inflate(1)).isEmpty(), "the bolt is gone");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void oneShotCallsOneStrikePerGroup(GameTestHelper t) {
+        FakePlayer p = player(t, "arc_worker");
+        var first = unarmored(t, EntityType.HUSK, 2);
+        var second = unarmored(t, EntityType.HUSK, 4);
+        DamageSource shock = source(t, DamageTypes.LIGHTNING_BOLT, p);
+        hit(first, shock, 6);
+        hit(second, shock, 6);
+        t.runAfterDelay(2, () -> {
+            near(t, first.getHealth(), 9, "the first husk after one strike");
+            near(t, second.getHealth(), 9, "the second husk after one strike");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void stormFrontCallsStrongerStrikesSooner(GameTestHelper t) {
+        FakePlayer p = player(t, "arc_worker");
+        var husk = unarmored(t, EntityType.HUSK, 3);
+        hit(husk, source(t, DamageTypes.LIGHTNING_BOLT, null), 8);
+        near(t, Buildup.get(husk).fill(husk, Element.LIGHTNING), 0, "lightning that nobody called");
+        hit(husk, source(t, DamageTypes.LIGHTNING_BOLT, p), 4);
+        near(t, Buildup.get(husk).fill(husk, Element.LIGHTNING), 0.8, "the bar without talents");
+        t.runAfterDelay(2, () -> {
+            near(t, husk.getHealth(), 8, "no strike yet");
+            husk.setHealth(20);
+            learn(p, "engineering", "storm_front", 3);
+            hit(husk, source(t, DamageTypes.LIGHTNING_BOLT, p), 4);
+        });
+        t.runAfterDelay(5, () -> {
+            near(t, husk.getHealth(), 20 - 4 - 5 * 1.45, "after the weakest strike with Storm Front");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void leydenHeartStrikesWithTheWholeBar(GameTestHelper t) {
+        FakePlayer p = player(t, "arc_worker");
+        var husk = unarmored(t, EntityType.HUSK, 3);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        husk.setHealth(200);
+        DamageSource shock = source(t, DamageTypes.LIGHTNING_BOLT, p);
+        for (int i = 0; i < 5; i++) hit(husk, shock, 10);
+        t.runAfterDelay(2, () -> {
+            near(t, husk.getHealth(), 200 - 50 - 5, "without it, half of the last hit");
+            var other = unarmored(t, EntityType.HUSK, 4);
+            other.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+            other.setHealth(200);
+            husk.discard();
+            learn(p, "engineering", "leyden_heart", 1);
+            for (int i = 0; i < 5; i++) hit(other, shock, 10);
+            t.runAfterDelay(2, () -> {
+                near(t, other.getHealth(), 200 - 50 - 25, "with it, half of the whole bar");
+                near(t, Buildup.get(other).burnDamage(other), 5, "and a burn to match");
+                t.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void stormFrontStrengthensLeydenHeart(GameTestHelper t) {
+        FakePlayer p = player(t, "arc_worker");
+        learn(p, "engineering", "storm_front", 3);
+        learn(p, "engineering", "leyden_heart", 1);
+        var husk = unarmored(t, EntityType.HUSK, 3);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        husk.setHealth(200);
+        for (int i = 0; i < 4; i++) hit(husk, source(t, DamageTypes.LIGHTNING_BOLT, p), 10);
+        t.runAfterDelay(2, () -> {
+            near(t, husk.getHealth(), 200 - 40 - 40 / 0.7 * 0.5 * 1.45, "after a strike sooner and stronger than without Storm Front");
+            t.succeed();
+        });
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void gunsAndPotionsHaveTheRightElement(GameTestHelper t) {
         var husk = still(t, EntityType.HUSK, 3);
-        for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "nailer", Element.TOXIC, "crusader", Element.HOLY).entrySet()) {
+        for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "nailer", Element.TOXIC, "crusader", Element.HOLY, "arc_worker", Element.LIGHTNING).entrySet()) {
             FakePlayer p = player(t, c.getKey());
             Set<Element> got = Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk);
             t.assertTrue(got.equals(Set.of(c.getValue())), c.getKey() + " is " + got);
