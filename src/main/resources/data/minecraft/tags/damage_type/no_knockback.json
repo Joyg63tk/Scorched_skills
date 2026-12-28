@@ -1,6 +1,11 @@
 {
   "values": [
     "scorched_skills:holy",
+    "scorched_skills:toxic",
+    "scorched_skills:laceration",
+    "scorched_skills:plasma",
+    "scorched_skills:lightning",
+    "scorched_skills:magic",
     "scorched_skills:bleed",
     "scorched_skills:lightning_strike"
   ]

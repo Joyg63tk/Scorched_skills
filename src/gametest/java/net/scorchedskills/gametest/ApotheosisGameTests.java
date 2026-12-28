@@ -60,6 +60,11 @@ public final class ApotheosisGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void slowGunsGetMoreElementalDamage(GameTestHelper t) {
+        withApotheosis(t, () -> ApotheosisChecks.slowGunsGetMoreElementalDamage(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void burningToDeathIsOneGunKill(GameTestHelper t) {
         withApotheosis(t, () -> ApotheosisChecks.burningToDeathIsOneGunKill(t));
     }

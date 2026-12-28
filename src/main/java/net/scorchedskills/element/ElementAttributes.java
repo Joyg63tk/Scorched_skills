@@ -24,8 +24,7 @@ public final class ElementAttributes {
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, ScorchedSkills.MODID);
 
     /** Extra holy damage of each hit. */
-    public static final DeferredHolder<Attribute, Attribute> HOLY_DAMAGE = ATTRIBUTES.register("holy_damage",
-            () -> new RangedAttribute("attribute.scorched_skills.holy_damage", 0.0, 0.0, 1000.0).setSyncable(true));
+    public static final DeferredHolder<Attribute, Attribute> HOLY_DAMAGE = damage(Element.HOLY);
 
     /** 0.5 = lightning strikes deal at least half of all the damage that filled the bar. */
     public static final DeferredHolder<Attribute, Attribute> STRIKE_BUILDUP_SHARE = ATTRIBUTES.register("strike_buildup_share",
@@ -44,10 +43,14 @@ public final class ElementAttributes {
     /** 1.5 = statuses are 50% stronger. */
     public static final DeferredHolder<Attribute, Attribute> STATUS_POTENCY = potency("status");
 
+    /** Extra damage of each hit, for the elements that Apothic Attributes doesn't have. */
+    static final Map<Element, Holder<Attribute>> DAMAGE = new EnumMap<>(Element.class);
     private static final Map<Element, Holder<Attribute>> THRESHOLDS = new EnumMap<>(Element.class);
     private static final Map<Element, Holder<Attribute>> POTENCIES = new EnumMap<>(Element.class);
 
     static {
+        DAMAGE.put(Element.HOLY, HOLY_DAMAGE);
+        for (Element e : new Element[]{Element.TOXIC, Element.LACERATION, Element.PLASMA, Element.LIGHTNING, Element.MAGIC}) DAMAGE.put(e, damage(e));
         for (Element e : Element.values()) {
             THRESHOLDS.put(e, threshold(e.id()));
             POTENCIES.put(e, potency(e.id()));
@@ -55,6 +58,11 @@ public final class ElementAttributes {
     }
 
     private ElementAttributes() {}
+
+    private static DeferredHolder<Attribute, Attribute> damage(Element element) {
+        String name = element.id() + "_damage";
+        return ATTRIBUTES.register(name, () -> new RangedAttribute("attribute.scorched_skills." + name, 0.0, 0.0, 1000.0).setSyncable(true));
+    }
 
     private static DeferredHolder<Attribute, Attribute> threshold(String name) {
         return ATTRIBUTES.register(name + "_threshold", () -> new RangedAttribute("attribute.scorched_skills." + name + "_threshold", 1.0, 0.1, 10.0)

@@ -18,14 +18,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.compat.ScorchedGunsCompat;
@@ -33,14 +30,12 @@ import net.scorchedskills.event.Triggers;
 import net.scorchedskills.mixin.LivingEntityAccessor;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
  * Holy damage always crits against the undead and heals allies. The holy_damage attribute adds it to gun
- * hits and melee attacks; a hit on an ally then does no harm at all and heals them by that much instead.
+ * hits and melee attacks (see ElementDamage); a hit on an ally then does no harm at all and heals them by that much instead.
  */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class HolyDamage {
@@ -48,11 +43,6 @@ public final class HolyDamage {
     /** Creatures that holy damage heals for everyone, unless they are fighting the one who deals it. */
     private static final TagKey<EntityType<?>> FRIENDLY = TagKey.create(Registries.ENTITY_TYPE, ScorchedSkills.id("holy_heals"));
     private static final ResourceLocation CRIT_DAMAGE = ResourceLocation.fromNamespaceAndPath("apothic_attributes", "crit_damage");
-
-    /** Dealt at the end of the tick: a kill inside the hit that caused it would make the target die twice. */
-    private static final List<Hit> PENDING = new ArrayList<>();
-
-    private record Hit(Player attacker, LivingEntity target, @Nullable Entity direct, float damage) {}
 
     private HolyDamage() {}
 
@@ -82,7 +72,7 @@ public final class HolyDamage {
         return attacker.getAttributeValue(ElementAttributes.HOLY_DAMAGE) > 0 && isAlly(attacker, other);
     }
 
-    /** Whether this damage is a hit that the holy_damage attribute adds to: from a gun, or a melee attack. */
+    /** Whether this damage is a hit that attributes such as holy_damage add to: from a gun, or a melee attack. */
     public static boolean isHit(DamageSource source, Player attacker) {
         if (Triggers.isSecondary()) return false;
         return source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker
@@ -139,33 +129,6 @@ public final class HolyDamage {
         if (!(attacker instanceof LivingEntity living)) return base;
         return BuiltInRegistries.ATTRIBUTE.getHolder(CRIT_DAMAGE).map(living::getAttribute)
                 .map(crit -> Math.max(base, crit.getValue())).orElse(base);
-    }
-
-    @SubscribeEvent
-    public static void onHit(LivingDamageEvent.Post event) {
-        LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || !(event.getSource().getEntity() instanceof Player attacker) || attacker == target) return;
-        double holy = attacker.getAttributeValue(ElementAttributes.HOLY_DAMAGE);
-        if (holy > 0 && isHit(event.getSource(), attacker)) {
-            // The pellets of a shell count once together.
-            if (PENDING.stream().anyMatch(hit -> hit.attacker() == attacker && hit.target() == target)) return;
-            PENDING.add(new Hit(attacker, target, event.getSource().getDirectEntity(), (float) holy));
-        }
-    }
-
-    @SubscribeEvent
-    public static void afterTick(ServerTickEvent.Post event) {
-        if (PENDING.isEmpty()) return;
-        List<Hit> hits = List.copyOf(PENDING);
-        PENDING.clear();
-        Triggers.asSecondary(() -> hits.forEach(HolyDamage::deal));
-    }
-
-    private static void deal(Hit hit) {
-        LivingEntity target = hit.target();
-        if (target.isRemoved() || target.isDeadOrDying()) return;
-        hurtBesides(target, new DamageSource(target.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(HOLY),
-                hit.direct(), hit.attacker()), hit.damage());
     }
 
     /** Extra damage that neither waits for the invulnerability after an ordinary hit nor changes it. Returns whether it hurt. */

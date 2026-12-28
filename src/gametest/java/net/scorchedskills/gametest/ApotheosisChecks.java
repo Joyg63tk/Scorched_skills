@@ -119,7 +119,7 @@ final class ApotheosisChecks {
             if (!lang.has("affix." + id) || !lang.has("affix." + id + ".suffix")) problems.add(id + " has no name");
         }
         for (ResourceLocation id : AffixLootRegistry.INSTANCE.getKeys()) if (id.getNamespace().equals(ScorchedSkills.MODID)) loot++;
-        if (affixes != 39) problems.add(affixes + " affixes loaded, not 39");
+        if (affixes != 44) problems.add(affixes + " affixes loaded, not 44");
         if (loot != 40) problems.add(loot + " guns in the loot, not 40");
         for (String type : ApotheosisCompat.TYPES) {
             if (!lang.has("loot_category.scorched_skills." + type) || !lang.has("loot_category.scorched_skills." + type + ".plural")) problems.add(type + " has no name");
@@ -218,8 +218,8 @@ final class ApotheosisChecks {
     }
 
     static void bulletsBurnFreezeAndDrain(GameTestHelper t) {
-        FakePlayer fire = holding(t, withAffix("boomstick", "attribute/incendiary", "mythic"));
-        FakePlayer cold = holding(t, withAffix("iron_spear", "attribute/cryogenic", "mythic"));
+        FakePlayer fire = holding(t, withAffix("musket", "attribute/incendiary", "mythic"));
+        FakePlayer cold = holding(t, withAffix("musket", "attribute/cryogenic", "mythic"));
         FakePlayer giant = holding(t, withAffix("iron_spear", "attribute/colossal", "mythic"));
         for (FakePlayer p : List.of(fire, cold, giant)) p.getAttribute(dev.shadowsoffire.apothic_attributes.api.ALObjects.Attributes.CRIT_CHANCE).setBaseValue(0);
         var burned = husk(t, 1);
@@ -259,6 +259,25 @@ final class ApotheosisChecks {
             near(t, bigLeft[0] - big.getHealth(), 0, "current health damage of a second shot right after");
             t.succeed();
         });
+    }
+
+    /** Mythic elemental affixes at full power add 7, times the multiplier of the gun type. */
+    static void slowGunsGetMoreElementalDamage(GameTestHelper t) {
+        near(t, elemental(t, "greaser_smg", "incendiary", "apothic_attributes:fire_damage"), 3.5, "fire damage of an SMG");
+        near(t, elemental(t, "musket", "incendiary", "apothic_attributes:fire_damage"), 7, "fire damage of a rifle");
+        near(t, elemental(t, "boomstick", "incendiary", "apothic_attributes:fire_damage"), 12.25, "fire damage of a shotgun");
+        near(t, elemental(t, "iron_spear", "cryogenic", "apothic_attributes:cold_damage"), 17.5, "cold damage of a sniper");
+        near(t, elemental(t, "defender_pistol", "envenomed", "scorched_skills:toxic_damage"), 7, "toxic damage of a pistol");
+        near(t, elemental(t, "boomstick", "serrated", "scorched_skills:laceration_damage"), 12.25, "laceration damage of a shotgun");
+        near(t, elemental(t, "plasgun", "ionized", "scorched_skills:plasma_damage"), 7, "plasma damage of a plasma gun");
+        near(t, elemental(t, "arc_worker", "galvanic", "scorched_skills:lightning_damage"), 7, "lightning damage of a shock gun");
+        near(t, elemental(t, "iron_spear", "haunted", "scorched_skills:magic_damage"), 17.5, "magic damage of a sniper");
+        t.succeed();
+    }
+
+    private static double elemental(GameTestHelper t, String gun, String affix, String attribute) {
+        FakePlayer p = holding(t, withAffix(gun, "attribute/" + affix, "mythic"));
+        return p.getAttributeValue(BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(attribute)).orElseThrow());
     }
 
     static void hallowedGunsDealHolyDamage(GameTestHelper t) {

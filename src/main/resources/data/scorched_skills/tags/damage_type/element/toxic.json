@@ -1,5 +1,6 @@
 {
   "values": [
+    "scorched_skills:toxic",
     "#neoforge:is_poison",
     "minecraft:sting"
   ]

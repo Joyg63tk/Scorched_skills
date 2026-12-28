@@ -1,18 +1,22 @@
 {
-  "type": "apotheosis:attribute",
+  "type": "scorched_skills:gun_damage",
   "definition": {
     "affix_type": "stat",
     "exclusive_set": [
       "scorched_skills:gun/attribute/cryogenic",
-      "scorched_skills:gun/attribute/hallowed"
+      "scorched_skills:gun/attribute/hallowed",
+      "scorched_skills:gun/attribute/envenomed",
+      "scorched_skills:gun/attribute/serrated",
+      "scorched_skills:gun/attribute/ionized",
+      "scorched_skills:gun/attribute/galvanic",
+      "scorched_skills:gun/attribute/haunted"
     ],
     "weights": {
-      "weight": 25,
+      "weight": 15,
       "quality": 0.1
     }
   },
   "attribute": "apothic_attributes:fire_damage",
-  "operation": "add_value",
   "values": {
     "apotheosis:common": {
       "min": 0.5,
@@ -40,16 +44,16 @@
       "step": 0.25
     }
   },
-  "categories": [
-    "scorched_skills:magnum",
-    "scorched_skills:smg",
-    "scorched_skills:rifle",
-    "scorched_skills:lmg",
-    "scorched_skills:shotgun",
-    "scorched_skills:heavy",
-    "scorched_skills:flamethrower",
-    "scorched_skills:plasma",
-    "scorched_skills:laser",
-    "scorched_skills:special"
-  ]
+  "categories": {
+    "scorched_skills:magnum": 1.25,
+    "scorched_skills:smg": 0.5,
+    "scorched_skills:rifle": 1,
+    "scorched_skills:lmg": 0.6,
+    "scorched_skills:shotgun": 1.75,
+    "scorched_skills:heavy": 1.5,
+    "scorched_skills:flamethrower": 0.5,
+    "scorched_skills:plasma": 1,
+    "scorched_skills:laser": 0.75,
+    "scorched_skills:special": 1.5
+  }
 }
