@@ -51,7 +51,8 @@
     "scorched_skills:heavy": 1.5,
     "scorched_skills:shock": 1,
     "scorched_skills:plasma": 1,
-    "scorched_skills:laser": 0.75,
+    "scorched_skills:laser": 1.25,
     "scorched_skills:special": 1.5
-  }
+  },
+  "continuous_beams": 0.3
 }

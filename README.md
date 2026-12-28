@@ -81,7 +81,8 @@ affixes, can be reforged and salvaged, and take gems.
   applies them to gun hits. Elemental damage counts with every shot (once for all pellets of a shell),
   current health damage at most twice a second per target.
 - **Fast and slow guns.** Elemental damage is multiplied by gun type, so that slow guns gain about as much per second as fast ones: SMG and
-  flamethrower x0.5, LMG x0.6, laser x0.75, pistol, rifle, shock and plasma x1, magnum x1.25, heavy and special x1.5, shotgun x1.75, sniper x2.5.
+  flamethrower x0.5, LMG x0.6, pistol, rifle, shock and plasma x1, magnum and laser x1.25, heavy and special x1.5, shotgun x1.75, sniper x2.5.
+  Lasers with a continuous beam, such as the Shard Culler, only get x0.375 (`continuous_beams`).
   The multipliers are in `categories` of each affix of type `scorched_skills:gun_damage`.
 - **Hits.** Apotheosis affixes and gems that act on hits also work with bullets and beams, once per target and shot.
 - **Data.** Affixes are in `data/scorched_skills/affixes`, gem bonuses in `extra_gem_bonuses` and guns that drop in

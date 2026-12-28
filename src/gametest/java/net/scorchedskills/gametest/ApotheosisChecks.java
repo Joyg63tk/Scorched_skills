@@ -264,6 +264,8 @@ final class ApotheosisChecks {
     /** Mythic elemental affixes at full power add 7, times the multiplier of the gun type. */
     static void slowGunsGetMoreElementalDamage(GameTestHelper t) {
         near(t, elemental(t, "greaser_smg", "incendiary", "apothic_attributes:fire_damage"), 3.5, "fire damage of an SMG");
+        near(t, elemental(t, "laser_musket", "galvanic", "scorched_skills:lightning_damage"), 8.75, "lightning damage of a laser that fires single shots");
+        near(t, elemental(t, "shard_culler", "galvanic", "scorched_skills:lightning_damage"), 2.625, "lightning damage of a continuous beam");
         near(t, elemental(t, "musket", "incendiary", "apothic_attributes:fire_damage"), 7, "fire damage of a rifle");
         near(t, elemental(t, "boomstick", "incendiary", "apothic_attributes:fire_damage"), 12.25, "fire damage of a shotgun");
         near(t, elemental(t, "iron_spear", "cryogenic", "apothic_attributes:cold_damage"), 17.5, "cold damage of a sniper");
