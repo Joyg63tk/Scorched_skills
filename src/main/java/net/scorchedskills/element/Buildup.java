@@ -21,6 +21,9 @@ public final class Buildup {
     /** Ticks each hit's chance to ignite lasts. */
     private static final int MOB_FLAMMABLE = 160, PLAYER_FLAMMABLE = 80;
 
+    /** Blocks a target has to cover in a second to bleed as a moving one. */
+    private static final double BLEED_MOVE = 0.5;
+
     private static final class Bar {
         double fill;
         /** The damage of the hits that filled it. Drains along with it. */
@@ -36,6 +39,10 @@ public final class Buildup {
     private final List<Chance> flammability = new ArrayList<>();
     private float burnDamage;
     private long burnsUntil;
+    /** Damage per second of a bleed while standing still and while moving, and where its target was a second ago. */
+    private float bleedStill, bleedMoving;
+    private long bleedsUntil;
+    private double bledX, bledZ;
     /** When holy damage last hurt or healed this creature. */
     private long lastHoly = Long.MIN_VALUE / 2;
 
@@ -98,6 +105,27 @@ public final class Buildup {
     /** Damage per second of the burn a fire hit left, or 0. */
     public float burnDamage(LivingEntity target) {
         return target.isOnFire() && target.level().getGameTime() <= burnsUntil ? burnDamage : 0;
+    }
+
+    /** Only the strongest bleed counts. Returns false if a stronger one is going. */
+    boolean bleed(LivingEntity target, float still, float moving, int ticks) {
+        long now = target.level().getGameTime();
+        if (now <= bleedsUntil && moving < bleedMoving && target.hasEffect(LaceratedEffect.LACERATED)) return false;
+        bleedStill = still;
+        bleedMoving = moving;
+        bleedsUntil = now + ticks;
+        bledX = target.getX();
+        bledZ = target.getZ();
+        return true;
+    }
+
+    /** Damage of the bleed for the second that just passed, or 0 if no hit caused it. */
+    float nextBleed(LivingEntity target) {
+        if (target.level().getGameTime() > bleedsUntil) return 0;
+        double dx = target.getX() - bledX, dz = target.getZ() - bledZ;
+        bledX = target.getX();
+        bledZ = target.getZ();
+        return dx * dx + dz * dz >= BLEED_MOVE * BLEED_MOVE ? bleedMoving : bleedStill;
     }
 
     /** Whether holy damage may count now: at most twice a second, so that fast guns gain no more from it. */

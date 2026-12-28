@@ -14,19 +14,19 @@
     "scguns:gas_grenade_round": ["explosive", "toxic"],
     "scguns:rocket": ["explosive"],
     "scguns:microjet": ["explosive"],
-    "scguns:shatter_round": ["explosive"],
+    "scguns:shatter_round": ["explosive", "laceration"],
     "scguns:energy_cell": ["energy"],
     "scguns:energy_core": ["energy"],
     "scguns:shock_cell": ["energy", "shock", "lightning"],
     "scguns:sculk_cell": ["energy", "sculk", "magic"],
-    "scguns:shotgun_shell": ["shell"],
-    "scguns:bearpack_shell": ["shell"],
-    "scguns:grapeshot": ["shell"],
-    "scguns:buckshot": ["shell"],
+    "scguns:shotgun_shell": ["shell", "laceration"],
+    "scguns:bearpack_shell": ["shell", "laceration"],
+    "scguns:grapeshot": ["shell", "laceration"],
+    "scguns:buckshot": ["shell", "laceration"],
     "scguns:nitro_buckshot": ["shell", "explosive"],
     "scguns:powder_and_ball": ["black_powder"],
     "scguns:syringe": ["holy"],
-    "scguns:needle": ["toxic"],
-    "scguns:frog_dart": ["toxic"]
+    "scguns:needle": ["toxic", "laceration"],
+    "scguns:frog_dart": ["toxic", "laceration"]
   }
 }

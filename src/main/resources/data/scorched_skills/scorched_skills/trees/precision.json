@@ -221,6 +221,14 @@
       "effects": [
         { "type": "fan", "duration": 20, "range": 20, "when_any": ["pistol", "magnum"] }
       ]
+    },
+    {
+      "id": "barbed_rounds", "icon": "minecraft:cactus", "x": 5, "y": 0, "max_rank": 3,
+      "effects": [
+        { "type": "grant_keywords", "grant": ["laceration"], "when_any": ["rifle", "sniper"] },
+        { "type": "attribute", "attribute": "scorched_skills:laceration_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:laceration_potency", "value": 0.1, "operation": "add_multiplied_base" }
+      ]
     }
   ]
 }

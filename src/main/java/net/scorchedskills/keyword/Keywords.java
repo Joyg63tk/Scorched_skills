@@ -25,7 +25,7 @@ import java.util.Set;
  * Builds the keyword set for a hit or a held weapon. Keywords come from four places:
  * <ol>
  *   <li>the gun (weapon type, gun id, ammo, advantage) and data-driven keyword_mappings;</li>
- *   <li>the damage itself (bullet, projectile, explosive, melee, and its element: fire, cold, holy, toxic, lightning or magic);</li>
+ *   <li>the damage itself (bullet, projectile, explosive, melee, and its element: fire, cold, holy, toxic, laceration, lightning or magic);</li>
  *   <li>the situation (aiming or hip_fire, close_range, long_range, target_burning, target_undead, low_health);</li>
  *   <li>the player's own grant_keywords skills, applied until nothing new is added.</li>
  * </ol>

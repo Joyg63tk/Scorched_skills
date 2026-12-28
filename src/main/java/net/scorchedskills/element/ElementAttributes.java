@@ -31,6 +31,10 @@ public final class ElementAttributes {
     public static final DeferredHolder<Attribute, Attribute> STRIKE_BUILDUP_SHARE = ATTRIBUTES.register("strike_buildup_share",
             () -> new RangedAttribute("attribute.scorched_skills.strike_buildup_share", 0.0, 0.0, 10.0).setSyncable(true));
 
+    /** How much of the extra bleeding of moving targets those that stand still get too: 1 = all of it. */
+    public static final DeferredHolder<Attribute, Attribute> BLEED_WHILE_STILL = ATTRIBUTES.register("bleed_while_still",
+            () -> new RangedAttribute("attribute.scorched_skills.bleed_while_still", 0.0, 0.0, 1.0).setSyncable(true));
+
     /** 0.8 = statuses need 20% less damage. */
     public static final DeferredHolder<Attribute, Attribute> STATUS_THRESHOLD = threshold("status");
     /** 1.5 = statuses are 50% stronger. */
@@ -69,6 +73,10 @@ public final class ElementAttributes {
 
     public static double strikeBuildupShare(@Nullable Entity attacker) {
         return attacker instanceof Player p ? p.getAttributeValue(STRIKE_BUILDUP_SHARE) : 0;
+    }
+
+    public static double bleedWhileStill(@Nullable Entity attacker) {
+        return attacker instanceof Player p ? p.getAttributeValue(BLEED_WHILE_STILL) : 0;
     }
 
     public static double potency(@Nullable Entity attacker, Element element) {
