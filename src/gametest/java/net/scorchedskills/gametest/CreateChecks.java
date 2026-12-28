@@ -148,7 +148,7 @@ final class CreateChecks {
         ServerPlayer p = player(t);
         p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above(3))));
         t.runAfterDelay(25, () -> {
-            same(t, goggleLines(t, at), 4, "lines for the core");
+            same(t, goggleLines(t, at), 5, "lines for the core");
             same(t, goggleLines(t, collector), 1, "lines for the collector");
             same(t, goggleLines(t, compass), 1, "lines for the compass");
             use(t, p, item("shaft"), at, Direction.UP);

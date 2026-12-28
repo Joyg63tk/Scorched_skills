@@ -3,6 +3,7 @@ package net.scorchedskills.gametest;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -258,7 +259,9 @@ public final class ArcanaDemo {
             picture("soul_core_block");
             server(p -> p.openMenu(soulCore));
         });
-        then(20, () -> {
+        // The tank tooltip would cover the output line, wherever the real mouse happens to be.
+        then(18, ArcanaDemo::mouseAway);
+        then(2, () -> {
             expect("the Soul Core screen opened", Minecraft.getInstance().screen instanceof SoulCoreScreen);
             if (Minecraft.getInstance().screen instanceof SoulCoreScreen s) {
                 expect("it shows 110 of 150 health", s.getMenu().data(0) == 110 && s.getMenu().data(1) == 150);
@@ -305,6 +308,8 @@ public final class ArcanaDemo {
             for (int i = 1; i <= 2; i++) p.level().setBlockAndUpdate(at.relative(right, i), Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at.relative(right, i)));
         }));
         then(60, () -> picture("machines"));
+        // An empty hand, so that the gun does not cover the lamp.
+        then(1, () -> Minecraft.getInstance().player.getInventory().selected = 8);
         // The hull blocks in two rows, with the better cores.
         then(1, () -> server(p -> {
             BlockPos at = p.blockPosition().relative(p.getDirection(), 4);
@@ -391,6 +396,18 @@ public final class ArcanaDemo {
 
     private static void clickOn(ScreenRectangle area) {
         skillScreen().mouseClicked(area.left() + area.width() / 2.0, area.top() + area.height() / 2.0, 0);
+    }
+
+    /** Tells the game that the mouse is in the corner, without moving the real one. */
+    private static void mouseAway() {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            var onMove = MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            onMove.setAccessible(true);
+            onMove.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 1.0, 1.0);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static void press() {

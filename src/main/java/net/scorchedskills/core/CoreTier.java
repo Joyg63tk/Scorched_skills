@@ -19,11 +19,11 @@ public enum CoreTier implements StringRepresentable {
 
     /** Health without upgrades. */
     public float health() {
-        return switch (this) {
+        return (switch (this) {
             case MARK_1 -> SkillsConfig.CORE_HEALTH;
             case MARK_2 -> SkillsConfig.CORE_HEALTH_2;
             case MARK_3 -> SkillsConfig.CORE_HEALTH_3;
-        }.get().floatValue();
+        }).get().floatValue();
     }
 
     @Override
