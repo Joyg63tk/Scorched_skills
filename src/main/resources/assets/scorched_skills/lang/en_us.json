@@ -741,6 +741,7 @@
   "affix.scorched_skills:gun/attribute/hallowed.suffix": "of the Last Chapel",
   "affix.scorched_skills:melee/attribute/anointed": "Anointed",
   "affix.scorched_skills:melee/attribute/anointed.suffix": "of the Gravekeeper",
+  "attribute.scorched_skills.strike_buildup_share": "Lightning Strike Damage from Buildup",
   "attribute.scorched_skills.status_threshold": "Status Threshold",
   "attribute.scorched_skills.status_potency": "Status Potency",
   "attribute.scorched_skills.cold_threshold": "Slow Threshold",
@@ -781,5 +782,8 @@
   "skill.scorched_skills.engineering.critical_mass.lore": "The gauge only goes up to ten. The needle does not know that.",
   "skill.scorched_skills.engineering.storm_front.name": "Storm Front",
   "skill.scorched_skills.engineering.storm_front.desc": "Your {lightning|lightning} hits need 10% less damage per rank to call down a strike, and the strike deals 15% more damage per rank.",
-  "skill.scorched_skills.engineering.storm_front.lore": "The barometer on the stock is not for decoration."
+  "skill.scorched_skills.engineering.storm_front.lore": "The barometer on the stock is not for decoration.",
+  "skill.scorched_skills.engineering.leyden_heart.name": "Leyden Heart",
+  "skill.scorched_skills.engineering.leyden_heart.desc": "Strikes that your {lightning|lightning} hits call down deal half of all the damage that filled the bar, instead of half of the last hit.",
+  "skill.scorched_skills.engineering.leyden_heart.lore": "It keeps every spark you spend, then pays them all out at once."
 }

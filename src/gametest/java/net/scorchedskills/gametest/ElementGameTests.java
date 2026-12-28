@@ -231,6 +231,30 @@ public final class ElementGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void leydenHeartStrikesWithTheWholeBar(GameTestHelper t) {
+        FakePlayer p = player(t, "arc_worker");
+        var husk = unarmored(t, EntityType.HUSK, 3);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        husk.setHealth(200);
+        DamageSource shock = source(t, DamageTypes.LIGHTNING_BOLT, p);
+        for (int i = 0; i < 5; i++) hit(husk, shock, 10);
+        t.runAfterDelay(2, () -> {
+            near(t, husk.getHealth(), 200 - 50 - 5, "without it, half of the last hit");
+            var other = unarmored(t, EntityType.HUSK, 4);
+            other.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+            other.setHealth(200);
+            husk.discard();
+            learn(p, "engineering", "leyden_heart", 1);
+            for (int i = 0; i < 5; i++) hit(other, shock, 10);
+            t.runAfterDelay(2, () -> {
+                near(t, other.getHealth(), 200 - 50 - 25, "with it, half of the whole bar");
+                near(t, Buildup.get(other).burnDamage(other), 5, "and a burn to match");
+                t.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void gunsAndPotionsHaveTheRightElement(GameTestHelper t) {
         var husk = still(t, EntityType.HUSK, 3);
         for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "nailer", Element.TOXIC, "crusader", Element.HOLY, "arc_worker", Element.LIGHTNING).entrySet()) {

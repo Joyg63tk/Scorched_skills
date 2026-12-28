@@ -23,6 +23,8 @@ public final class Buildup {
 
     private static final class Bar {
         double fill;
+        /** The damage of the hits that filled it. Drains along with it. */
+        double damage;
         long lastHit;
         long resistedFrom;
         boolean resists;
@@ -46,21 +48,27 @@ public final class Buildup {
         return idle <= 0 ? bar.fill : Math.max(0, bar.fill - idle / 20.0 * (player ? PLAYER_DRAIN : MOB_DRAIN));
     }
 
-    /** Fills a bar by this share. When that makes it full, empties it and returns true. */
-    boolean fill(LivingEntity target, Element element, double share, double resistance, double resistanceTicks) {
+    /**
+     * Fills a bar by this share for a hit of this damage. When that makes it full, empties it and returns the
+     * damage of all the hits that filled it; otherwise returns 0.
+     */
+    double fill(LivingEntity target, Element element, double share, double damage, double resistance, double resistanceTicks) {
         long now = target.level().getGameTime();
         double before = fill(target, element);
         Bar bar = bars.computeIfAbsent(element, e -> new Bar());
         if (bar.resists && resistanceTicks > 0) {
             share /= 1 + resistance * Math.max(0, 1 - (now - bar.resistedFrom) / resistanceTicks);
         }
+        bar.damage = (bar.fill > 0 ? bar.damage * before / bar.fill : 0) + damage;
         bar.fill = before + share;
         bar.lastHit = now;
-        if (bar.fill < 1) return false;
+        if (bar.fill < 1) return 0;
+        double dealt = bar.damage;
         bar.fill = 0;
+        bar.damage = 0;
         bar.resists = true;
         bar.resistedFrom = now;
-        return true;
+        return dealt;
     }
 
     /** The chance that the next fire hit ignites, 0 to 1, before what that hit adds. */

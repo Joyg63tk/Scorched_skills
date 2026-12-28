@@ -27,6 +27,10 @@ public final class ElementAttributes {
     public static final DeferredHolder<Attribute, Attribute> HOLY_DAMAGE = ATTRIBUTES.register("holy_damage",
             () -> new RangedAttribute("attribute.scorched_skills.holy_damage", 0.0, 0.0, 1000.0).setSyncable(true));
 
+    /** 0.5 = lightning strikes deal at least half of all the damage that filled the bar. */
+    public static final DeferredHolder<Attribute, Attribute> STRIKE_BUILDUP_SHARE = ATTRIBUTES.register("strike_buildup_share",
+            () -> new RangedAttribute("attribute.scorched_skills.strike_buildup_share", 0.0, 0.0, 10.0).setSyncable(true));
+
     /** 0.8 = statuses need 20% less damage. */
     public static final DeferredHolder<Attribute, Attribute> STATUS_THRESHOLD = threshold("status");
     /** 1.5 = statuses are 50% stronger. */
@@ -61,6 +65,10 @@ public final class ElementAttributes {
     /** What the damage this attacker needs for a status is multiplied by. */
     public static double threshold(@Nullable Entity attacker, Element element) {
         return attacker instanceof Player p ? p.getAttributeValue(STATUS_THRESHOLD) * p.getAttributeValue(THRESHOLDS.get(element)) : 1;
+    }
+
+    public static double strikeBuildupShare(@Nullable Entity attacker) {
+        return attacker instanceof Player p ? p.getAttributeValue(STRIKE_BUILDUP_SHARE) : 0;
     }
 
     public static double potency(@Nullable Entity attacker, Element element) {
