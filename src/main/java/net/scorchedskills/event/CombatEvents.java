@@ -67,6 +67,8 @@ public final class CombatEvents {
         applyVulnerability(event, target);
         double melting = StatusEffects.meltdownMultiplier(target);
         if (melting > 1) event.setAmount(event.getAmount() * (float) melting);
+        double concussed = StatusEffects.concussionMultiplier(source.getEntity());
+        if (concussed != 1) event.setAmount(event.getAmount() * (float) concussed);
         double marked = Marks.bonus(target);
         if (marked > 0) event.setAmount(event.getAmount() * (float) (1.0 + marked));
         // /kill deals the most damage there is. More than that is infinite and would leave the target with broken health.

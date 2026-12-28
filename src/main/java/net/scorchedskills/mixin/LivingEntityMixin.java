@@ -1,11 +1,13 @@
 package net.scorchedskills.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.scorchedskills.core.AttackTarget;
+import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.event.ImmuneFrames;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,6 +37,12 @@ public abstract class LivingEntityMixin {
             self.invulnerableTime = frames;
             lastHurt = last;
         }
+    }
+
+    /** Immobile mobs skip their AI, but still fall and get knocked back. */
+    @ModifyReturnValue(method = "isImmobile", at = @At("RETURN"))
+    private boolean scorched_skills$staggered(boolean immobile) {
+        return immobile || StatusEffects.isStaggered((LivingEntity) (Object) this);
     }
 
     /** A Soul Core sits inside a hull, which would always hide it. Mobs that see the hull see the core. */

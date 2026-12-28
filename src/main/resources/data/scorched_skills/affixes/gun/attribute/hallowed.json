@@ -9,7 +9,8 @@
       "scorched_skills:gun/attribute/serrated",
       "scorched_skills:gun/attribute/ionized",
       "scorched_skills:gun/attribute/galvanic",
-      "scorched_skills:gun/attribute/haunted"
+      "scorched_skills:gun/attribute/haunted",
+      "scorched_skills:gun/attribute/percussive"
     ],
     "weights": {
       "weight": 15,

@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.Element;
+import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.EffectType;
 
@@ -25,7 +26,7 @@ import java.util.Set;
  * Builds the keyword set for a hit or a held weapon. Keywords come from four places:
  * <ol>
  *   <li>the gun (weapon type, gun id, ammo, advantage) and data-driven keyword_mappings;</li>
- *   <li>the damage itself (bullet, projectile, explosive, melee, and its element: fire, cold, holy, toxic, laceration, plasma, lightning or magic);</li>
+ *   <li>the damage itself (bullet, projectile, explosive, melee, and its element: fire, cold, holy, toxic, laceration, plasma, lightning, concussion or magic);</li>
  *   <li>the situation (aiming or hip_fire, close_range, long_range, target_burning, target_undead, low_health);</li>
  *   <li>the player's own grant_keywords skills, applied until nothing new is added.</li>
  * </ol>
@@ -70,6 +71,7 @@ public final class Keywords {
         if (target.hasEffect(MobEffects.BLINDNESS)) out.add("target_blinded");
         if (target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) out.add("target_slowed");
         if (target.hasEffect(MobEffects.GLOWING)) out.add("target_glowing");
+        if (target.hasEffect(StatusEffects.CONCUSSED)) out.add("target_concussed");
         ItemStack held = attacker.getMainHandItem();
         addPlayerKeywords(attacker, held.getItem() == weapon.getItem() ? held : weapon, Statuses.forHit(attacker, source.getDirectEntity()), out);
 

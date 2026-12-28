@@ -50,7 +50,7 @@ public final class ElementAttributes {
 
     static {
         DAMAGE.put(Element.HOLY, HOLY_DAMAGE);
-        for (Element e : new Element[]{Element.TOXIC, Element.LACERATION, Element.PLASMA, Element.LIGHTNING, Element.MAGIC}) DAMAGE.put(e, damage(e));
+        for (Element e : new Element[]{Element.TOXIC, Element.LACERATION, Element.PLASMA, Element.LIGHTNING, Element.CONCUSSION, Element.MAGIC}) DAMAGE.put(e, damage(e));
         for (Element e : Element.values()) {
             THRESHOLDS.put(e, threshold(e.id()));
             POTENCIES.put(e, potency(e.id()));

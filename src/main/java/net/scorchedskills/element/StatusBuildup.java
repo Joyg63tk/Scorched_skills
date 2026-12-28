@@ -62,9 +62,11 @@ public final class StatusBuildup {
             lacerate(target, attacker, buildup, share, damage, potency);
             return;
         }
+        // Nothing builds up during a concussion: explosives would never let a mob act again.
+        if (element == Element.CONCUSSION && target.hasEffect(StatusEffects.CONCUSSED)) return;
         int ticks = (int) (20 * SkillsConfig.STATUS_SECONDS.get(element).get() * potency);
-        // Every 100% more potency is one more level.
-        int amplifier = element.amplifier() + Math.max(0, (int) Math.floor(potency + 1e-6) - 1);
+        // Every 100% more potency is one more level. A concussion only lasts longer.
+        int amplifier = element == Element.CONCUSSION ? 0 : element.amplifier() + Math.max(0, (int) Math.floor(potency + 1e-6) - 1);
         MobEffectInstance status = new MobEffectInstance(element.effect(), ticks, amplifier);
         if (ticks <= 0 || !target.canBeAffected(status)) return;
         if (fill(buildup, target, element, share, damage) <= 0) return;
@@ -72,6 +74,7 @@ public final class StatusBuildup {
             Triggers.markAppliedBy(target, element.effect().getRegisteredName(), player);
             if (element == Element.PLASMA) spreadMeltdown(target, player, status);
         }
+        if (element == Element.CONCUSSION) StatusEffects.interrupt(target);
         show(target, element);
     }
 
