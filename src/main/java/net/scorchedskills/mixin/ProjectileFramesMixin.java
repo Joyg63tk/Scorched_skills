@@ -1,0 +1,25 @@
+package net.scorchedskills.mixin;
+
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.world.entity.Entity;
+import net.scorchedskills.event.ImmuneFrames;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import top.ribs.scguns.entity.projectile.BearPackShellProjectileEntity;
+import top.ribs.scguns.entity.projectile.BuckshotProjectileEntity;
+import top.ribs.scguns.entity.projectile.OsborneSlugProjectileEntity;
+import top.ribs.scguns.entity.projectile.ProjectileEntity;
+import top.ribs.scguns.entity.projectile.ShatterRoundProjectileEntity;
+import top.ribs.scguns.entity.projectile.ShotballProjectileEntity;
+
+/** Scorched Guns ends its target's immune frames around each hit. When gun damage ignores them, that would only take them from other damage. */
+@Mixin(value = {ProjectileEntity.class, BearPackShellProjectileEntity.class, BuckshotProjectileEntity.class, OsborneSlugProjectileEntity.class,
+        ShatterRoundProjectileEntity.class, ShotballProjectileEntity.class}, remap = false)
+public abstract class ProjectileFramesMixin {
+    @WrapWithCondition(method = {"onHit", "onHitEntity", "handleEntityCollision", "damageEntityWithShrapnel"},
+            at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;invulnerableTime:I", opcode = Opcodes.PUTFIELD))
+    private boolean scorched_skills$keepFrames(Entity target, int frames) {
+        return !ImmuneFrames.enabled(target);
+    }
+}

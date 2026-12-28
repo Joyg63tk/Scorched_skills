@@ -23,9 +23,13 @@ public final class ImmuneFrames {
 
     private ImmuneFrames() {}
 
+    public static boolean enabled(Entity target) {
+        return !target.level().isClientSide && SkillsConfig.GUNS_IGNORE_IMMUNE_FRAMES.get();
+    }
+
     /** Whether this damage is dealt in full, and leaves the immune frames for other damage as they were. */
     public static boolean ignoredBy(DamageSource source, LivingEntity target) {
-        if (target.level().isClientSide || !SkillsConfig.GUNS_IGNORE_IMMUNE_FRAMES.get()) return false;
+        if (!enabled(target)) return false;
         if (source.is(IGNORES)) return true;
         // Explosions of rockets, grenades and bombs. Creatures and clouds of Scorched Guns keep to the frames, which limit how often they hurt.
         Entity direct = source.getDirectEntity();

@@ -165,6 +165,27 @@ public final class ElementGameTests {
         t.succeed();
     }
 
+    /** Scorched Guns ends the frames itself after a bullet's hit. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void bulletsLeaveFramesForOtherDamage(GameTestHelper t) {
+        FakePlayer p = player(t, "marlin");
+        ItemStack gun = p.getMainHandItem();
+        var item = (top.ribs.scguns.item.GunItem) gun.getItem();
+        var stats = item.getModifiedGun(gun);
+        ProjectileEntity bullet = top.ribs.scguns.common.ProjectileManager.getInstance().getFactory(BuiltInRegistries.ITEM.getKey(stats.getProjectile().getItem()))
+                .create(t.getLevel(), p, gun, item, stats);
+        var husk = big(t, 3);
+        DamageSource blow = source(t, DamageTypes.GENERIC, null);
+        husk.hurt(blow, 10);
+        Vec3 at = husk.position().add(0, 0.5, 0);
+        bullet.onHit(new top.ribs.scguns.util.math.ExtendedEntityRayTraceResult(new ProjectileEntity.EntityResult(husk, at, false)), p.getEyePosition(), at);
+        float after = husk.getHealth();
+        t.assertTrue(after < 190, "the bullet hurts during the frames");
+        husk.hurt(blow, 10);
+        near(t, husk.getHealth(), after, "health after a second blow, which the frames still stop");
+        t.succeed();
+    }
+
     /** Flamethrowers set the fire back to a full 100 ticks with every hit, and fire hurts at each multiple of 20. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void burnsHurtOnceASecond(GameTestHelper t) {
