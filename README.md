@@ -106,7 +106,7 @@ Damage of an element leaves a status once it is a large enough share of the targ
   hit that brings them, and each lasts 8 seconds (players: 4). The burn deals 20% of the hit's damage per second, at least 1; only the strongest counts.
 - **Lightning strike.** A full lightning bar calls down a bolt on the target. It deals half the damage of the hit that filled the bar, at least 5,
   to the target and to your enemies within 3 blocks, and sets them on fire as a fire hit of that damage would. It spares you, your allies and
-  blocks, never fills a bar itself, and strikes under a roof too. Lightning potency raises its damage, fire potency its burn.
+  blocks, never fills a bar itself, and strikes under a roof too. A shot that fills several bars in one group calls one bolt. Lightning potency raises its damage, fire potency its burn.
 - **Holy damage** always crits against the undead (x1.5, or your critical damage with Apothic Attributes) and heals allies. With the attribute
   `scorched_skills:holy_damage`, gun and melee hits deal that much extra, at most twice a second per target. Hits on allies then do no
   harm and heal them by it, and bullets fly on. Allies are your team, your pets, villagers and golems, and all players while neither is on a

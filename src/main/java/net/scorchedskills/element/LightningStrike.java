@@ -22,6 +22,7 @@ import net.scorchedskills.gadget.Gadgets;
 import net.scorchedskills.gadget.StrikeBolt;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -36,7 +37,11 @@ public final class LightningStrike {
     /** Dealt at the end of the tick, like extra holy damage. */
     private static final List<Strike> PENDING = new ArrayList<>();
 
-    private record Strike(LivingEntity attacker, LivingEntity target, ServerLevel level, Vec3 at, float damage) {}
+    private record Strike(LivingEntity attacker, LivingEntity target, ServerLevel level, Vec3 at, float damage) {
+        boolean covers(Strike other) {
+            return other.attacker == attacker && other.level == level && (other.target == target || other.at.distanceTo(at) <= SkillsConfig.STRIKE_RADIUS.get());
+        }
+    }
 
     private LightningStrike() {}
 
@@ -47,7 +52,10 @@ public final class LightningStrike {
     @SubscribeEvent
     public static void afterTick(ServerTickEvent.Post event) {
         if (PENDING.isEmpty()) return;
-        List<Strike> strikes = List.copyOf(PENDING);
+        List<Strike> strikes = new ArrayList<>();
+        // Shock guns hit several enemies at once: a strike covers those near it, so they call no more of their own.
+        PENDING.sort(Comparator.comparingDouble(Strike::damage).reversed());
+        for (Strike strike : PENDING) if (strikes.stream().noneMatch(s -> s.covers(strike))) strikes.add(strike);
         PENDING.clear();
         Triggers.asSecondary(() -> strikes.forEach(LightningStrike::land));
     }

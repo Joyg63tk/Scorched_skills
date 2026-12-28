@@ -1,22 +1,23 @@
 package net.scorchedskills.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LightningBoltRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -27,7 +28,9 @@ import net.scorchedskills.gadget.ClockworkSentry;
 import net.scorchedskills.gadget.Gadget;
 import net.scorchedskills.gadget.Gadgets;
 import net.scorchedskills.gadget.SatchelCharge;
+import net.scorchedskills.gadget.StrikeBolt;
 import net.scorchedskills.gadget.TinDouble;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -54,18 +57,71 @@ final class GadgetRenderers {
         event.registerEntityRenderer(Gadgets.STRIKE_BOLT.get(), Bolt::new);
     }
 
-    /** The game's own lightning, but thinner. */
-    private static final class Bolt extends LightningBoltRenderer {
+    /** Jagged lightning with small kinks. The game's own has kinks 16 blocks apart, so up close it looks like a straight beam. */
+    private static final class Bolt extends EntityRenderer<StrikeBolt> {
+        private static final int KINKS = 20, FORKS = 4, FORK_KINKS = 4;
+        private static final float STEP = 1.5f;
+        /** Half the width of each layer: a bright core in a wide glow. */
+        private static final float[] LAYERS = {0.04f, 0.1f, 0.18f};
+
         Bolt(EntityRendererProvider.Context context) {
             super(context);
         }
 
         @Override
-        public void render(LightningBolt bolt, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-            pose.pushPose();
-            pose.scale(0.4f, 1f, 0.4f);
-            super.render(bolt, yaw, partialTick, pose, buffers, light);
-            pose.popPose();
+        public void render(StrikeBolt bolt, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+            RandomSource random = RandomSource.create(bolt.seed);
+            VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+            Matrix4f at = pose.last().pose();
+            Vector3f from = new Vector3f();
+            for (int i = 0; i < KINKS; i++) {
+                Vector3f to = kink(from, random, STEP);
+                draw(out, at, from, to, 1);
+                if (i > 0 && i <= FORKS) {
+                    // Forks hang down from the main bolt.
+                    Vector3f start = to;
+                    for (int k = 0; k < FORK_KINKS; k++) {
+                        Vector3f end = kink(start, random, -0.6f);
+                        draw(out, at, start, end, 0.5f);
+                        start = end;
+                    }
+                }
+                from = to;
+            }
+        }
+
+        private static Vector3f kink(Vector3f from, RandomSource random, float up) {
+            return new Vector3f(from).add((random.nextFloat() - 0.5f) * 1.6f, up, (random.nextFloat() - 0.5f) * 1.6f);
+        }
+
+        private static void draw(VertexConsumer out, Matrix4f at, Vector3f from, Vector3f to, float width) {
+            for (float layer : LAYERS) {
+                float w = layer * width;
+                side(out, at, from, to, -w, -w, w, -w);
+                side(out, at, from, to, w, -w, w, w);
+                side(out, at, from, to, w, w, -w, w);
+                side(out, at, from, to, -w, w, -w, -w);
+            }
+        }
+
+        /** One side of a piece, facing both ways. */
+        private static void side(VertexConsumer out, Matrix4f at, Vector3f from, Vector3f to, float x1, float z1, float x2, float z2) {
+            for (int face = 0; face < 2; face++) {
+                float ax = face == 0 ? x1 : x2, az = face == 0 ? z1 : z2, bx = face == 0 ? x2 : x1, bz = face == 0 ? z2 : z1;
+                corner(out, at, from, ax, az);
+                corner(out, at, from, bx, bz);
+                corner(out, at, to, bx, bz);
+                corner(out, at, to, ax, az);
+            }
+        }
+
+        private static void corner(VertexConsumer out, Matrix4f at, Vector3f point, float x, float z) {
+            out.addVertex(at, point.x + x, point.y, point.z + z).setColor(0.45f, 0.5f, 0.75f, 0.35f);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(StrikeBolt bolt) {
+            return InventoryMenu.BLOCK_ATLAS;
         }
     }
 

@@ -196,6 +196,21 @@ public final class ElementGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void oneShotCallsOneStrikePerGroup(GameTestHelper t) {
+        FakePlayer p = player(t, "arc_worker");
+        var first = unarmored(t, EntityType.HUSK, 2);
+        var second = unarmored(t, EntityType.HUSK, 4);
+        DamageSource shock = source(t, DamageTypes.LIGHTNING_BOLT, p);
+        hit(first, shock, 6);
+        hit(second, shock, 6);
+        t.runAfterDelay(2, () -> {
+            near(t, first.getHealth(), 9, "the first husk after one strike");
+            near(t, second.getHealth(), 9, "the second husk after one strike");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void stormFrontCallsStrongerStrikesSooner(GameTestHelper t) {
         FakePlayer p = player(t, "arc_worker");
         var husk = unarmored(t, EntityType.HUSK, 3);
