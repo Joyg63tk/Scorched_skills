@@ -183,7 +183,6 @@ public final class ElementGameTests {
         FakePlayer p = player(t, "marlin");
         var husk = big(t, 3);
         ProjectileEntity one = bullet(t, p), other = bullet(t, p);
-        other.tickCount = 3; // fired earlier
         husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
         husk.hurt(from(t, DamageTypes.PLAYER_EXPLOSION, one, p), 5);
         near(t, 200 - husk.getHealth(), 8, "a hit and its weaker blast");
@@ -192,21 +191,19 @@ public final class ElementGameTests {
         husk.hurt(from(t, ScorchedGunsCompat.BULLET, other, p), 8);
         near(t, 200 - husk.getHealth(), 18, "another shot");
         t.runAfterDelay(8, () -> {
-            one.tickCount = 8;
             husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
             near(t, 200 - husk.getHealth(), 18, "the first shot again within half a second");
         });
         t.runAfterDelay(11, () -> {
-            one.tickCount = 11;
             husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
             near(t, 200 - husk.getHealth(), 26, "the first shot again after half a second");
             t.succeed();
         });
     }
 
-    /** The pellets of one shell all count on what they hit, while splash of them all hurts a bystander once. */
+    /** The pellets of one shell all count on what they hit, and so does the splash of each on a bystander. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void volleysSplashBystandersOnce(GameTestHelper t) {
+    public static void everyPelletAndItsSplashCount(GameTestHelper t) {
         FakePlayer p = player(t, "marlin");
         var husk = big(t, 1);
         var bystander = big(t, 5);
@@ -220,7 +217,7 @@ public final class ElementGameTests {
             t.assertTrue(before - husk.getHealth() >= first * 0.5, "pellet " + i + " hurts");
             bystander.hurt(from(t, ScorchedGunsCompat.BULLET, pellet, p), 6);
         }
-        near(t, 200 - bystander.getHealth(), 6, "splash of four pellets on a bystander");
+        near(t, 200 - bystander.getHealth(), 24, "splash of four pellets on a bystander");
         t.succeed();
     }
 

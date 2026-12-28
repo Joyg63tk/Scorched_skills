@@ -71,16 +71,13 @@ public final class ImmuneFrames {
 
     private record Hit(long time, float damage) {}
 
-    /** The bullets that one player fired in one tick, such as the pellets of a shell. */
-    private record Volley(int shooter, long fired) {}
-
-    /** Of a volley, another shot or a status, on one target. */
+    /** Of a shot, by its entity id, or a status, on one target. */
     private record Key(Object cause, int target) {}
 
     /**
      * Hits of the last half second. Scorched Guns counts on the frames to keep a blast from adding to the direct hit that set
-     * it off, the splash or arcs of a volley from adding up on bystanders, and a grenade from hurting each tick that it touches
-     * something. High levels of Poison and Wither count on them too. So each of these keeps frames of its own.
+     * it off, and a grenade from hurting each tick that it touches something. High levels of Poison and Wither count on them too.
+     * So each of these keeps frames of its own. Splash and arcs of several shots at once do add up: that is what they are for.
      */
     private static final Map<Key, Hit> LAST_HITS = new HashMap<>();
     private static long cleaned;
@@ -92,16 +89,14 @@ public final class ImmuneFrames {
     }
 
     private static Key key(Entity shot, Entity target) {
-        Object cause = shot instanceof ProjectileEntity bullet
-                ? new Volley(bullet.getShooterId(), shot.level().getGameTime() - shot.tickCount) : (Object) shot.getId();
-        return new Key(cause, target.getId());
+        return new Key(shot.getId(), target.getId());
     }
 
     private static boolean isOver(Hit hit, long now) {
         return now - hit.time() >= FRAMES - 10 || now < hit.time();
     }
 
-    /** What the same volley, shot or status dealt to this target in the last half second, or 0. */
+    /** What the same shot or status dealt to this target in the last half second, or 0. */
     public static float lastHit(DamageSource source, LivingEntity target) {
         Key key = key(source, target);
         Hit hit = key == null ? null : LAST_HITS.get(key);

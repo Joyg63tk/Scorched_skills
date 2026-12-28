@@ -134,8 +134,8 @@ several players on one target all count in full. Turn it off with the server con
 `scorched_skills:ignores_immune_frames` adds more damage types. Gas, acid, kegs, melee attacks and everything
 that mobs shoot keep the frames.
 
-Each volley or grenade still has frames of its own on each target: a blast adds nothing to the direct hit that set it off unless it is stronger,
-splash and arcs of one volley hurt a bystander once, while every pellet that hits counts, and a grenade doesn't hurt with every tick that it touches something. Poison, Wither and extra damage from affixes keep their own time too.
+Each bullet, rocket or grenade still has frames of its own on each target: a blast adds nothing to the direct hit that set it off unless it is stronger,
+and a grenade doesn't hurt with every tick that it touches something. Poison, Wither and extra damage from affixes keep their own time too.
 
 ## Soul Core
 
