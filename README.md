@@ -186,7 +186,8 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   falls back to plain heat when there is too little. A redstone signal stops it.
 - **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
 - **Arcane Leylines** run through geodes of **Crystallized Arcana** and amethyst in the Overworld. Most are underground and closed on all
-  sides, and a very few lie open on the surface. A whole leyline holds 320 buckets (320,000 mB) and never refills.
+  sides, and a very few lie open on the surface. A whole leyline holds 7,776 buckets (7,776,000 mB) and
+  never refills. That runs a full boiler on nine Combusters without superheat for 24 hours.
   Only a powered Arcana Extractor gets them out. Its blocks are as hard as bedrock until they run dry, and breaking one gives nothing.
   Crystallized Arcana breaks into 1 to 4 Arcana Gems, up to one more per level of Fortune. With Silk Touch it drops itself.
 - **Leyline Compass.** A block with a needle that points to the nearest full leyline, also on a moving vehicle. The sides
