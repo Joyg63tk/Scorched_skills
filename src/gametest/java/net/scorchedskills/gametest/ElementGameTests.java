@@ -359,6 +359,11 @@ public final class ElementGameTests {
         t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, rifle), husk).equals(Set.of(Element.LACERATION)), "Barbed Rounds make them tear");
         FakePlayer p = player(t, "laser_musket");
         t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk).isEmpty(), "lasers have no element");
+        FakePlayer torch = player(t, "laser_musket");
+        learn(torch, "demolition", "cutting_torch", 1);
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, torch), husk).equals(Set.of(Element.PLASMA)), "Cutting Torch makes them melt");
+        learn(torch, "engineering", "plasma_burn", 1);
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, torch), husk).equals(Set.of(Element.PLASMA, Element.FIRE)), "and Soulfire Plasma applies to them");
         learn(p, "engineering", "cold_chamber", 1);
         t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk).equals(Set.of(Element.COLD)), "Cold Chamber makes them cold");
         t.succeed();

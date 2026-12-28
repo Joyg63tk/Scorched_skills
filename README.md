@@ -97,7 +97,7 @@ Damage of an element leaves a status once it is a large enough share of the targ
 | Holy | Glowing, 8 s | healing potions thrown at the undead | syringes (Crusader) |
 | Toxic | Poison, 6 s | bee stings | gas grenades, needles, frog darts, sulfur gas, Vicious Acid |
 | Laceration | Lacerated (bleeding), 5 s | tridents | shotgun shells, grapeshot, buckshot, shatter rounds, needles, frog darts, rifles and snipers with *Barbed Rounds* |
-| Plasma | Meltdown, 6 s | none | plasma guns and plasma cells (Raygun) |
+| Plasma | Meltdown, 6 s | none | plasma guns and plasma cells (Raygun), lasers with *Cutting Torch* |
 | Lightning | a lightning strike | lightning from mobs or players (natural bolts call no strike) | shock weapons, shock cells |
 | Magic | Wither, 6 s | potions, evoker fangs, guardians, dragon breath, wither skulls, sonic booms | sculk cells |
 
