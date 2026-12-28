@@ -602,6 +602,22 @@ public final class ElementGameTests {
         t.succeedWhen(() -> t.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the husk attacks again"));
     }
 
+    /** Many mobs of Scorched Guns shoot outside of their AI, and slimes hurt by touch. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void staggeredMobsNeitherShootNorHurtByTouch(GameTestHelper t) {
+        var slime = still(t, EntityType.SLIME, 2);
+        var cow = still(t, EntityType.COW, 5);
+        for (boolean staggered : new boolean[]{false, true}) {
+            if (staggered) slime.addEffect(new net.minecraft.world.effect.MobEffectInstance(StatusEffects.CONCUSSED, 40));
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(t.getLevel(), slime, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            t.assertTrue(t.getLevel().addFreshEntity(arrow) != staggered, "shots of " + (staggered ? "a staggered" : "an ordinary") + " mob");
+            arrow.discard();
+            cow.invulnerableTime = 0;
+            t.assertTrue(cow.hurt(slime.damageSources().mobAttack(slime), 1) != staggered, "damage by " + (staggered ? "a staggered" : "an ordinary") + " mob");
+        }
+        t.succeed();
+    }
+
     /** A creeper that is about to blow up stops when an explosion staggers it. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void concussionPutsOutCreepers(GameTestHelper t) {

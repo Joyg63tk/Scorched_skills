@@ -1,20 +1,25 @@
 package net.scorchedskills.element;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
 import org.jetbrains.annotations.Nullable;
 
@@ -139,6 +144,21 @@ public final class StatusBuildup {
         if (target.level() instanceof ServerLevel level) {
             level.sendParticles(element.particle(), target.getX(), target.getY(0.6), target.getZ(), 16, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.05);
         }
+    }
+
+    /** Many mobs of Scorched Guns time their shots outside of their AI, so a stagger has to take the shot itself. */
+    @SubscribeEvent
+    public static void onShot(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide || event.loadedFromDisk()) return;
+        Entity shooter = event.getEntity() instanceof Projectile projectile ? projectile.getOwner() : ScorchedGunsCompat.shooterOf(event.getEntity());
+        if (shooter instanceof LivingEntity living && StatusEffects.isStaggered(living)) event.setCanceled(true);
+    }
+
+    /** Nor do staggered mobs hurt anyone with their body, as slimes would. One that was already bound to blow up still does. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onMelee(LivingIncomingDamageEvent event) {
+        if (!event.getEntity().level().isClientSide && event.getSource().getDirectEntity() instanceof LivingEntity attacker
+                && !event.getSource().is(DamageTypeTags.IS_EXPLOSION) && StatusEffects.isStaggered(attacker)) event.setCanceled(true);
     }
 
     private static boolean dealingBurn;
