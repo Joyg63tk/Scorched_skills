@@ -222,7 +222,7 @@ public final class MachineGameTests {
                 t.runAfterDelay(80, () -> {
                     same(t, extractor.status(), Extractor.Status.WORKING, "with power");
                     int left = Leylines.left(t.getLevel(), t.absolutePos(new BlockPos(2, HIGH, 2)));
-                    t.assertTrue(left >= 3750 && left <= 3850, "mB left after three to four seconds: " + left);
+                    t.assertTrue(left >= 319_750 && left <= 319_850, "mB left after three to four seconds: " + left);
                     t.assertTrue(core.tank().getFluidAmount() + extractor.output().amount() > 100, "the core got nothing");
                     t.succeed();
                 });

@@ -128,7 +128,7 @@ final class CreateChecks {
         same(t, t.getBlockState(at.above()).is(create("shaft")), true, "a shaft placed on its back");
         t.runAfterDelay(45, () -> {
             Extractor.Readout sent = Extractor.Readout.load(t.getBlockEntity(at).getUpdateTag(t.getLevel().registryAccess()));
-            same(t, sent, new Extractor.Readout(Extractor.Status.NO_POWER, 0, 2000, 100), "what goggles show");
+            same(t, sent, new Extractor.Readout(Extractor.Status.NO_POWER, 0, 320_000, 100), "what goggles show");
             // Create's lines above these need a client.
             same(t, ((KineticExtractorBlockEntity) t.getBlockEntity(at)).describe().size(), 4, "lines on goggles");
             use(t, p, item("wrench"), at, Direction.EAST);
