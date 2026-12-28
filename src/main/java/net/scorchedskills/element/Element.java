@@ -5,6 +5,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
@@ -61,6 +62,11 @@ public enum Element {
         this.amplifier = amplifier;
         this.particle = particle;
         this.tag = TagKey.create(Registries.DAMAGE_TYPE, ScorchedSkills.id("element/" + id));
+    }
+
+    /** The damage type of the attribute that adds this element's damage to hits. Fire and cold have none here. */
+    ResourceKey<DamageType> addedType() {
+        return ResourceKey.create(Registries.DAMAGE_TYPE, ScorchedSkills.id(id));
     }
 
     /** Also the keyword of this element. */

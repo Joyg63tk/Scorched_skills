@@ -60,6 +60,7 @@ public final class ApotheosisCompat {
         categories.register(modBus);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_ability"), GunAbilityAffix.CODEC);
+            AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_damage"), GunDamageAffix.CODEC);
             ScorchedGunsCompat.showLessSpreadAsGood();
         }));
         NeoForge.EVENT_BUS.addListener(ApotheosisCompat::beforeHit);

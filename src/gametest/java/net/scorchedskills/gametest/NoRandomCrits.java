@@ -9,7 +9,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.scorchedskills.ScorchedSkills;
 
-/** With Apothic Attributes, players crit at random, which changes the damage that the tests measure. */
+/** With Apothic Attributes, players and mobs crit at random, which changes the damage that the tests measure. */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class NoRandomCrits {
     private NoRandomCrits() {}
@@ -17,6 +17,8 @@ public final class NoRandomCrits {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onAttributes(EntityAttributeModificationEvent event) {
         BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.fromNamespaceAndPath("apothic_attributes", "crit_chance"))
-                .ifPresent(crit -> event.add(EntityType.PLAYER, crit, 0));
+                .ifPresent(crit -> event.getTypes().forEach(type -> {
+                    if (type == EntityType.PLAYER || event.has(type, crit)) event.add(type, crit, 0);
+                }));
     }
 }

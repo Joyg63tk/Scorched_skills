@@ -112,6 +112,11 @@ public final class ScorchedGunsCompat {
         return type == null ? Gun.WeaponType.special.id() : type.id();
     }
 
+    /** Whether this gun fires one beam that hurts several times a second for as long as the trigger is held. */
+    public static boolean isContinuousBeam(ItemStack stack) {
+        return stack.getItem() instanceof GunItem item && item.getGun().getGeneral().getFireMode() == top.ribs.scguns.common.FireMode.BEAM;
+    }
+
     public static int magazineSize(ItemStack stack) {
         return stack.getItem() instanceof GunItem item ? GunModifierHelper.getModifiedAmmoCapacity(stack, item.getModifiedGun(stack)) : 0;
     }

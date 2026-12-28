@@ -75,11 +75,15 @@ affixes, can be reforged and salvaged, and take gems.
   | Flamethrower | armor, armor shred, shorter burning |
   | Shock, plasma, laser, special | critical hits, fire rate or armor pierce |
 
-- **Elements and more.** Fire, cold or holy damage (only one of them), protection pierce and shred, damage by the target's current health
+- **Elements and more.** Fire, cold, holy, toxic, laceration, plasma, lightning or magic damage (only one of them), protection pierce and shred, damage by the target's current health
   (magnum, sniper, heavy), life steal (SMG, shotgun) and more experience (pistol,
   magnum, rifle). Apothic Attributes only uses elemental damage, current health damage and life steal for melee; this mod
-  applies them to gun hits. Fire and cold damage count with every shot (once for all pellets of a shell),
+  applies them to gun hits. Elemental damage counts with every shot (once for all pellets of a shell),
   current health damage at most twice a second per target.
+- **Fast and slow guns.** Elemental damage is multiplied by gun type, so that slow guns gain about as much per second as fast ones: SMG and
+  flamethrower x0.5, LMG x0.6, pistol, rifle, shock and plasma x1, magnum and laser x1.25, heavy and special x1.5, shotgun x1.75, sniper x2.5.
+  Lasers with a continuous beam, such as the Shard Culler, only get x0.375 (`continuous_beams`).
+  The multipliers are in `categories` of each affix of type `scorched_skills:gun_damage`.
 - **Hits.** Apotheosis affixes and gems that act on hits also work with bullets and beams, once per target and shot.
 - **Data.** Affixes are in `data/scorched_skills/affixes`, gem bonuses in `extra_gem_bonuses` and guns that drop in
   `affix_loot_entries`. A data pack can replace any of them.
@@ -120,6 +124,8 @@ Damage of an element leaves a status once it is a large enough share of the targ
   `scorched_skills:holy_damage`, gun and melee hits deal that much extra (once for all pellets of a shell). Hits on allies then do no
   harm and heal them by it at most twice a second, and bullets fly on. Allies are your team, your pets, villagers and golems, and all players while neither is on a
   team (`holyHealsPlayers`).
+- **Added damage.** `scorched_skills:toxic_damage`, `laceration_damage`, `plasma_damage`, `lightning_damage` and `magic_damage` add damage of
+  their element to gun and melee hits in the same way, and fill its bar.
 - **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_`, `laceration_`, `plasma_`, `lightning_` and `magic_` ones for a single
   one. A threshold of 0.8 needs 20% less damage. Potency makes a status last longer, with one more level for each extra 100%; for fire it raises the burn's damage.
 - **Data.** Damage types belong to an element through the tags `scorched_skills:element/<element>`. Types in `scorched_skills:no_buildup` never

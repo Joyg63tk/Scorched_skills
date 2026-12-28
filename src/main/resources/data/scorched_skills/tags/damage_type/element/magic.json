@@ -1,5 +1,6 @@
 {
   "values": [
+    "scorched_skills:magic",
     "#neoforge:is_magic",
     "minecraft:sonic_boom"
   ]

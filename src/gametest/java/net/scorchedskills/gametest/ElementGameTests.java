@@ -619,6 +619,37 @@ public final class ElementGameTests {
         });
     }
 
+    /** Each added damage hurts with a hit and leaves the status of its element. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void addedDamageLeavesItsStatus(GameTestHelper t) {
+        java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> statuses = java.util.Map.of("toxic", MobEffects.POISON,
+                "laceration", StatusEffects.LACERATED, "plasma", StatusEffects.MELTDOWN, "magic", MobEffects.WITHER);
+        java.util.Map<String, LivingEntity> cows = new java.util.HashMap<>();
+        java.util.Map<String, Float> before = new java.util.HashMap<>();
+        int x = 1;
+        for (String element : java.util.List.of("toxic", "laceration", "plasma", "magic", "lightning")) {
+            FakePlayer p = player(t, "defender_pistol");
+            p.getAttribute(BuiltInRegistries.ATTRIBUTE.getHolder(ScorchedSkills.id(element + "_damage")).orElseThrow()).setBaseValue(4);
+            var cow = still(t, EntityType.COW, x++);
+            cow.hurt(source(t, ScorchedGunsCompat.BULLET, p), 1);
+            cows.put(element, cow);
+            before.put(element, cow.getHealth());
+        }
+        t.runAfterDelay(3, () -> {
+            cows.forEach((element, cow) -> {
+                float dealt = before.get(element) - cow.getHealth();
+                // The full lightning bar calls down a strike on top.
+                if (element.equals("lightning")) t.assertTrue(dealt > 5.5, "lightning damage and its strike, not " + dealt);
+                else {
+                    // Wither may have hurt once already.
+                    t.assertTrue(dealt >= 3.99 && dealt < 5.5, "added " + element + " damage of 4, not " + dealt);
+                    t.assertTrue(cow.hasEffect(statuses.get(element)), element + " damage leaves its status");
+                }
+            });
+            t.succeed();
+        });
+    }
+
     /** Bullets are asked before they hit, because players who can't hurt each other would never be reached. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void holyBulletsPassThroughAllies(GameTestHelper t) {

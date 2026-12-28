@@ -1,0 +1,58 @@
+{
+  "type": "scorched_skills:gun_damage",
+  "definition": {
+    "affix_type": "stat",
+    "exclusive_set": [
+      "scorched_skills:gun/attribute/incendiary",
+      "scorched_skills:gun/attribute/cryogenic",
+      "scorched_skills:gun/attribute/hallowed",
+      "scorched_skills:gun/attribute/envenomed",
+      "scorched_skills:gun/attribute/serrated",
+      "scorched_skills:gun/attribute/ionized",
+      "scorched_skills:gun/attribute/galvanic"
+    ],
+    "weights": {
+      "weight": 15,
+      "quality": 0.1
+    }
+  },
+  "attribute": "scorched_skills:magic_damage",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.5,
+      "max": 1,
+      "step": 0.25
+    },
+    "apotheosis:uncommon": {
+      "min": 1,
+      "max": 2,
+      "step": 0.25
+    },
+    "apotheosis:rare": {
+      "min": 1.5,
+      "max": 3,
+      "step": 0.25
+    },
+    "apotheosis:epic": {
+      "min": 2.5,
+      "max": 4.5,
+      "step": 0.25
+    },
+    "apotheosis:mythic": {
+      "min": 4,
+      "max": 7,
+      "step": 0.25
+    }
+  },
+  "categories": {
+    "scorched_skills:pistol": 1,
+    "scorched_skills:magnum": 1.25,
+    "scorched_skills:lmg": 0.6,
+    "scorched_skills:shotgun": 1.75,
+    "scorched_skills:sniper": 2.5,
+    "scorched_skills:shock": 1,
+    "scorched_skills:laser": 1.25,
+    "scorched_skills:special": 1.5
+  },
+  "continuous_beams": 0.3
+}

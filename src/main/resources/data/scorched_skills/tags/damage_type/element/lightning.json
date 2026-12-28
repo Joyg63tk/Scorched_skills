@@ -1,5 +1,6 @@
 {
   "values": [
+    "scorched_skills:lightning",
     "#minecraft:is_lightning",
     "scorched_skills:lightning_strike"
   ]
