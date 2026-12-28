@@ -75,7 +75,7 @@ affixes, can be reforged and salvaged, and take gems.
   | Flamethrower | armor, armor shred, shorter burning |
   | Shock, plasma, laser, special | critical hits, fire rate or armor pierce |
 
-- **Elements and more.** Fire, cold, holy, toxic, laceration, plasma, lightning or magic damage (only one of them), protection pierce and shred, damage by the target's current health
+- **Elements and more.** Fire, cold, holy, toxic, laceration, plasma, lightning, concussion or magic damage (only one of them), protection pierce and shred, damage by the target's current health
   (magnum, sniper, heavy), life steal (SMG, shotgun) and more experience (pistol,
   magnum, rifle). Apothic Attributes only uses elemental damage, current health damage and life steal for melee; this mod
   applies them to gun hits. Elemental damage counts with every shot (once for all pellets of a shell),
@@ -104,6 +104,7 @@ Damage of an element leaves a status once it is a large enough share of the targ
 | Laceration | Lacerated (bleeding), 5 s | tridents | shotgun shells, grapeshot, buckshot, shatter rounds, needles, frog darts, rifles and snipers with *Barbed Rounds* |
 | Plasma | Meltdown, 6 s | none | plasma guns and plasma cells (Raygun), lasers with *Cutting Torch* |
 | Lightning | a lightning strike | lightning from mobs or players (natural bolts call no strike) | shock weapons, shock cells |
+| Concussion | Concussed (stagger), 2 s | explosions, from creepers and TNT too | explosive ammo and grenades, explosions of talents |
 | Magic | Wither, 6 s | potions, evoker fangs, guardians, dragon breath, wither skulls, sonic booms | sculk cells |
 
 - **Buildup** (all but fire, like PoE 2's Freeze Buildup). Hits fill a bar, which is full at 25% of the target's max health. Then the
@@ -116,6 +117,9 @@ Damage of an element leaves a status once it is a large enough share of the targ
   `scorched_skills:cannot_bleed` holds skeletons, golems, machines and others without blood.
 - **Meltdown.** The target loses half its armor and armor toughness and takes 15% more damage from everything, both per level. With *Cascade Failure*
   (attribute `meltdown_radius`) your other enemies within 4 blocks of it melt too.
+- **Concussion.** Mobs can neither move nor attack, and lose the shot or fuse they had started. Players and the entity tag
+  `scorched_skills:resists_stagger` (bosses, wardens, elder guardians) are 40% slower instead. All of them deal 25% less damage. The bar does not fill
+  during a concussion, and your own explosions never concuss you. Potency only makes it last longer. An explosion keeps its other elements, such as fire.
 - **Lightning strike.** A full lightning bar calls down a bolt on the target. It deals half the damage of the hit that filled the bar, at least 5,
   to the target and to your enemies within 3 blocks, and sets them on fire as a fire hit of that damage would. It spares you, your allies and
   blocks, never fills a bar itself, and strikes under a roof too. A shot that fills several bars in one group calls one bolt. Lightning potency raises its damage, fire potency its burn.
@@ -124,9 +128,9 @@ Damage of an element leaves a status once it is a large enough share of the targ
   `scorched_skills:holy_damage`, gun and melee hits deal that much extra (once for all pellets of a shell). Hits on allies then do no
   harm and heal them by it at most twice a second, and bullets fly on. Allies are your team, your pets, villagers and golems, and all players while neither is on a
   team (`holyHealsPlayers`).
-- **Added damage.** `scorched_skills:toxic_damage`, `laceration_damage`, `plasma_damage`, `lightning_damage` and `magic_damage` add damage of
+- **Added damage.** `scorched_skills:toxic_damage`, `laceration_damage`, `plasma_damage`, `lightning_damage`, `concussion_damage` and `magic_damage` add damage of
   their element to gun and melee hits in the same way, and fill its bar.
-- **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_`, `laceration_`, `plasma_`, `lightning_` and `magic_` ones for a single
+- **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_`, `laceration_`, `plasma_`, `lightning_`, `concussion_` and `magic_` ones for a single
   one. A threshold of 0.8 needs 20% less damage. Potency makes a status last longer, with one more level for each extra 100%; for fire it raises the burn's damage.
 - **Data.** Damage types belong to an element through the tags `scorched_skills:element/<element>`. Types in `scorched_skills:no_buildup` never
   count, such as the damage of burning, poison and wither themselves. The entity tag `scorched_skills:holy_heals` holds the villagers and golems.

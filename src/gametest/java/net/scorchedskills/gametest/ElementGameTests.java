@@ -550,6 +550,86 @@ public final class ElementGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void explosionsConcuss(GameTestHelper t) {
+        FakePlayer p = player(t, "marlin");
+        DamageSource blast = source(t, DamageTypes.PLAYER_EXPLOSION, p), shot = source(t, ScorchedGunsCompat.BULLET, p);
+        var husk = big(t, 2);
+        hit(husk, blast, 40);
+        t.assertFalse(husk.hasEffect(StatusEffects.CONCUSSED), "a fifth of its health is too little");
+        hit(husk, blast, 15);
+        var concussed = husk.getEffect(StatusEffects.CONCUSSED);
+        t.assertTrue(concussed != null && concussed.getDuration() == 40, "a full bar concusses for 2 seconds: " + concussed);
+        hit(husk, blast, 30);
+        near(t, Buildup.get(husk).fill(husk, Element.CONCUSSION), 0, "nothing builds up during a concussion");
+
+        // It deals less damage, and takes more with the talent.
+        var other = big(t, 4);
+        hit(other, source(t, DamageTypes.MOB_ATTACK, husk), 8);
+        near(t, 200 - other.getHealth(), 6, "damage by a concussed mob");
+        learn(p, "demolition", "down_for_the_count", 1);
+        float before = husk.getHealth();
+        hit(husk, shot, 10);
+        near(t, before - husk.getHealth(), 12, "damage to a concussed target");
+        learn(p, "demolition", "shell_shock", 3);
+        hit(other, blast, 36);
+        t.assertTrue(other.hasEffect(StatusEffects.CONCUSSED), "Shell Shock needs less damage");
+        near(t, Math.round(other.getEffect(StatusEffects.CONCUSSED).getDuration() / 2.0), 29, "and makes it last longer");
+
+        t.assertTrue(Element.of(blast, p).isEmpty(), "nobody concusses themselves");
+        t.assertTrue(Element.of(source(t, DamageTypes.EXPLOSION, null), husk).equals(Set.of(Element.CONCUSSION)), "explosions of nobody count");
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, player(t, "rocket_rifle")), husk).contains(Element.CONCUSSION), "and so do rockets that hit");
+        t.succeed();
+    }
+
+    /** A staggered mob neither walks nor bites, and does both again afterwards. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void concussedMobsDoNothing(GameTestHelper t) {
+        var golem = t.spawn(EntityType.IRON_GOLEM, 4, 2, 3);
+        golem.setNoAi(true);
+        var husk = t.spawn(EntityType.HUSK, 3, 2, 3);
+        husk.addEffect(new net.minecraft.world.effect.MobEffectInstance(StatusEffects.CONCUSSED, 40));
+        husk.setTarget(golem);
+        Vec3 at = husk.position();
+        t.assertTrue(StatusEffects.isStaggered(husk), "a husk is staggered");
+        var warden = t.spawn(EntityType.WARDEN, 5, 2, 5);
+        warden.addEffect(new net.minecraft.world.effect.MobEffectInstance(StatusEffects.CONCUSSED, 40));
+        t.assertTrue(warden.hasEffect(StatusEffects.CONCUSSED) && !StatusEffects.isStaggered(warden), "a warden is only slowed");
+        warden.discard();
+        t.runAfterDelay(35, () -> {
+            near(t, golem.getHealth(), golem.getMaxHealth(), "health of the husk's target");
+            t.assertTrue(husk.position().subtract(at).horizontalDistance() < 0.3, "the husk stays where it is");
+        });
+        t.succeedWhen(() -> t.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the husk attacks again"));
+    }
+
+    /** Many mobs of Scorched Guns shoot outside of their AI, and slimes hurt by touch. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void staggeredMobsNeitherShootNorHurtByTouch(GameTestHelper t) {
+        var slime = still(t, EntityType.SLIME, 2);
+        var cow = still(t, EntityType.COW, 5);
+        for (boolean staggered : new boolean[]{false, true}) {
+            if (staggered) slime.addEffect(new net.minecraft.world.effect.MobEffectInstance(StatusEffects.CONCUSSED, 40));
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(t.getLevel(), slime, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            t.assertTrue(t.getLevel().addFreshEntity(arrow) != staggered, "shots of " + (staggered ? "a staggered" : "an ordinary") + " mob");
+            arrow.discard();
+            cow.invulnerableTime = 0;
+            t.assertTrue(cow.hurt(slime.damageSources().mobAttack(slime), 1) != staggered, "damage by " + (staggered ? "a staggered" : "an ordinary") + " mob");
+        }
+        t.succeed();
+    }
+
+    /** A creeper that is about to blow up stops when an explosion staggers it. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void concussionPutsOutCreepers(GameTestHelper t) {
+        var creeper = t.spawn(EntityType.CREEPER, 3, 2, 3);
+        creeper.setSwellDir(1);
+        hit(creeper, source(t, DamageTypes.PLAYER_EXPLOSION, player(t, "marlin")), 8);
+        t.assertTrue(creeper.hasEffect(StatusEffects.CONCUSSED), "the creeper is concussed");
+        near(t, creeper.getSwellDir(), -1, "the direction of its fuse");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void gunsAndPotionsHaveTheRightElement(GameTestHelper t) {
         var husk = still(t, EntityType.HUSK, 3);
         for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "crusader", Element.HOLY, "arc_worker", Element.LIGHTNING, "plasgun", Element.PLASMA, "raygun", Element.PLASMA).entrySet()) {
@@ -623,14 +703,17 @@ public final class ElementGameTests {
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void addedDamageLeavesItsStatus(GameTestHelper t) {
         java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> statuses = java.util.Map.of("toxic", MobEffects.POISON,
-                "laceration", StatusEffects.LACERATED, "plasma", StatusEffects.MELTDOWN, "magic", MobEffects.WITHER);
+                "laceration", StatusEffects.LACERATED, "plasma", StatusEffects.MELTDOWN, "concussion", StatusEffects.CONCUSSED, "magic", MobEffects.WITHER);
         java.util.Map<String, LivingEntity> cows = new java.util.HashMap<>();
         java.util.Map<String, Float> before = new java.util.HashMap<>();
-        int x = 1;
-        for (String element : java.util.List.of("toxic", "laceration", "plasma", "magic", "lightning")) {
+        int x = 0;
+        for (String element : java.util.List.of("toxic", "laceration", "plasma", "concussion", "magic", "lightning")) {
             FakePlayer p = player(t, "defender_pistol");
             p.getAttribute(BuiltInRegistries.ATTRIBUTE.getHolder(ScorchedSkills.id(element + "_damage")).orElseThrow()).setBaseValue(4);
-            var cow = still(t, EntityType.COW, x++);
+            // Two rows, so that all have room.
+            var cow = t.spawn(EntityType.COW, 1 + x % 3 * 2, 2, 2 + x / 3 * 2);
+            cow.setNoAi(true);
+            x++;
             cow.hurt(source(t, ScorchedGunsCompat.BULLET, p), 1);
             cows.put(element, cow);
             before.put(element, cow.getHealth());

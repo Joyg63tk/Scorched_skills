@@ -32,6 +32,7 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue BLEED_SHARE;
     public static final ModConfigSpec.DoubleValue BLEED_MOVING;
     public static final ModConfigSpec.DoubleValue MELTDOWN_DAMAGE;
+    public static final ModConfigSpec.DoubleValue CONCUSSION_WEAKENS;
     public static final ModConfigSpec.DoubleValue STRIKE_SHARE;
     public static final ModConfigSpec.DoubleValue STRIKE_MIN_DAMAGE;
     public static final ModConfigSpec.DoubleValue STRIKE_RADIUS;
@@ -112,10 +113,12 @@ public final class SkillsConfig {
         seconds(b, Element.MAGIC, "witherSeconds", "Seconds of Wither from magic damage.", 6);
         seconds(b, Element.LACERATION, "bleedSeconds", "Seconds of bleeding from lacerating damage.", 5);
         seconds(b, Element.PLASMA, "meltdownSeconds", "Seconds of Meltdown from plasma damage.", 6);
+        seconds(b, Element.CONCUSSION, "concussionSeconds", "Seconds of concussion from explosions. Mobs can do nothing meanwhile; bosses and players are slowed.", 2);
         BURN_SHARE = b.comment("Damage per second of burning, as a share of the fire hit that ignited (0.2 = 20%). Never below 1, the damage of ordinary fire.").defineInRange("burnShare", 0.2, 0.0, 10.0);
         BLEED_SHARE = b.comment("Damage per second of bleeding, as a share of all the damage that filled the bar (0.05 = 5%). Never below 1.").defineInRange("bleedShare", 0.05, 0.0, 10.0);
         BLEED_MOVING = b.comment("What that damage is multiplied by while the target moves.").defineInRange("bleedMovingMultiplier", 2.0, 1.0, 100.0);
         MELTDOWN_DAMAGE = b.comment("How much more damage a melting target takes from everything, per level of Meltdown (0.15 = 15%). It also loses half its armor per level.").defineInRange("meltdownExtraDamage", 0.15, 0.0, 10.0);
+        CONCUSSION_WEAKENS = b.comment("How much less damage a concussed creature deals (0.25 = 25%).").defineInRange("concussionWeakens", 0.25, 0.0, 1.0);
         STRIKE_SHARE = b.comment("Damage of the strike that lightning damage calls down, as a share of the hit that called it (0.5 = 50%).").defineInRange("strikeShare", 0.5, 0.0, 10.0);
         STRIKE_MIN_DAMAGE = b.comment("The least damage a strike deals. 5 is what a lightning bolt deals. With 0 here and in strikeShare there are no strikes.").defineInRange("strikeMinDamage", 5.0, 0.0, 1000.0);
         STRIKE_RADIUS = b.comment("Enemies within this many blocks of the target are struck too (0 = only the target).").defineInRange("strikeRadius", 3.0, 0.0, 32.0);

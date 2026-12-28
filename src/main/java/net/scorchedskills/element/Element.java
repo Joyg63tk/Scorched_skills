@@ -44,6 +44,7 @@ public enum Element {
     LACERATION("laceration", StatusEffects.LACERATED, 0, new DustParticleOptions(new Vector3f(0.55f, 0.02f, 0.04f), 1)),
     PLASMA("plasma", StatusEffects.MELTDOWN, 0, ParticleTypes.LAVA),
     LIGHTNING("lightning", null, 0, ParticleTypes.ELECTRIC_SPARK),
+    CONCUSSION("concussion", StatusEffects.CONCUSSED, 0, ParticleTypes.CRIT),
     MAGIC("magic", MobEffects.WITHER, 0, ParticleTypes.WITCH);
 
     /** Damage that never adds to a status, such as the damage the statuses themselves deal. */
@@ -113,7 +114,11 @@ public enum Element {
         }
         Element own = ofType(source);
         if (own != null) return EnumSet.of(own);
-        return named(gunKeywords(source, target));
+        Set<String> keywords = gunKeywords(source, target);
+        Set<Element> found = named(keywords);
+        // Every explosion shakes its victims, whatever else it does to them. Those who blow themselves up on purpose expected it.
+        if (source.getEntity() != target && (source.is(DamageTypeTags.IS_EXPLOSION) || keywords.contains("explosive"))) found.add(CONCUSSION);
+        return found;
     }
 
     private static Set<String> gunKeywords(DamageSource source, LivingEntity target) {

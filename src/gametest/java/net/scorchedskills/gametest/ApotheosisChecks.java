@@ -119,7 +119,7 @@ final class ApotheosisChecks {
             if (!lang.has("affix." + id) || !lang.has("affix." + id + ".suffix")) problems.add(id + " has no name");
         }
         for (ResourceLocation id : AffixLootRegistry.INSTANCE.getKeys()) if (id.getNamespace().equals(ScorchedSkills.MODID)) loot++;
-        if (affixes != 44) problems.add(affixes + " affixes loaded, not 44");
+        if (affixes != 45) problems.add(affixes + " affixes loaded, not 45");
         if (loot != 40) problems.add(loot + " guns in the loot, not 40");
         for (String type : ApotheosisCompat.TYPES) {
             if (!lang.has("loot_category.scorched_skills." + type) || !lang.has("loot_category.scorched_skills." + type + ".plural")) problems.add(type + " has no name");

@@ -157,6 +157,19 @@
       "effects": [
         { "type": "grant_keywords", "grant": ["plasma"], "when": ["laser"] }
       ]
+    },
+    {
+      "id": "shell_shock", "icon": "minecraft:bell", "x": 5, "y": 3, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:concussion_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:concussion_potency", "value": 0.15, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "down_for_the_count", "icon": "minecraft:mace", "x": 2, "y": 4, "max_rank": 1, "cost": 2,
+      "effects": [
+        { "type": "damage_percent", "value": 0.2, "when": ["target_concussed"] }
+      ]
     }
   ]
 }

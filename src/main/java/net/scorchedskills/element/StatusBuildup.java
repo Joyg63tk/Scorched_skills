@@ -1,6 +1,7 @@
 package net.scorchedskills.element;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -11,10 +12,12 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,9 +65,11 @@ public final class StatusBuildup {
             lacerate(target, attacker, buildup, share, damage, potency);
             return;
         }
+        // Nothing builds up during a concussion: explosives would never let a mob act again.
+        if (element == Element.CONCUSSION && target.hasEffect(StatusEffects.CONCUSSED)) return;
         int ticks = (int) (20 * SkillsConfig.STATUS_SECONDS.get(element).get() * potency);
-        // Every 100% more potency is one more level.
-        int amplifier = element.amplifier() + Math.max(0, (int) Math.floor(potency + 1e-6) - 1);
+        // Every 100% more potency is one more level. A concussion only lasts longer.
+        int amplifier = element == Element.CONCUSSION ? 0 : element.amplifier() + Math.max(0, (int) Math.floor(potency + 1e-6) - 1);
         MobEffectInstance status = new MobEffectInstance(element.effect(), ticks, amplifier);
         if (ticks <= 0 || !target.canBeAffected(status)) return;
         if (fill(buildup, target, element, share, damage) <= 0) return;
@@ -72,6 +77,7 @@ public final class StatusBuildup {
             Triggers.markAppliedBy(target, element.effect().getRegisteredName(), player);
             if (element == Element.PLASMA) spreadMeltdown(target, player, status);
         }
+        if (element == Element.CONCUSSION) StatusEffects.interrupt(target);
         show(target, element);
     }
 
@@ -136,6 +142,20 @@ public final class StatusBuildup {
         if (target.level() instanceof ServerLevel level) {
             level.sendParticles(element.particle(), target.getX(), target.getY(0.6), target.getZ(), 16, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.05);
         }
+    }
+
+    /** Many mobs of Scorched Guns time their shots outside of their AI, so a stagger has to take the shot itself. */
+    @SubscribeEvent
+    public static void onShot(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide || event.loadedFromDisk()) return;
+        if (ScorchedGunsCompat.shooterOf(event.getEntity()) instanceof LivingEntity living && StatusEffects.isStaggered(living)) event.setCanceled(true);
+    }
+
+    /** Nor do staggered mobs hurt anyone with their body, as slimes would. One that was already bound to blow up still does. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onMelee(LivingIncomingDamageEvent event) {
+        if (!event.getEntity().level().isClientSide && event.getSource().getDirectEntity() instanceof LivingEntity attacker
+                && !event.getSource().is(DamageTypeTags.IS_EXPLOSION) && StatusEffects.isStaggered(attacker)) event.setCanceled(true);
     }
 
     private static boolean dealingBurn;
