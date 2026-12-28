@@ -40,7 +40,8 @@ public enum Element {
     FIRE("fire", null, 0, ParticleTypes.FLAME),
     HOLY("holy", MobEffects.GLOWING, 0, ParticleTypes.END_ROD),
     TOXIC("toxic", MobEffects.POISON, 0, ParticleTypes.ITEM_SLIME),
-    LACERATION("laceration", LaceratedEffect.LACERATED, 0, new DustParticleOptions(new Vector3f(0.55f, 0.02f, 0.04f), 1)),
+    LACERATION("laceration", StatusEffects.LACERATED, 0, new DustParticleOptions(new Vector3f(0.55f, 0.02f, 0.04f), 1)),
+    PLASMA("plasma", StatusEffects.MELTDOWN, 0, ParticleTypes.LAVA),
     LIGHTNING("lightning", null, 0, ParticleTypes.ELECTRIC_SPARK),
     MAGIC("magic", MobEffects.WITHER, 0, ParticleTypes.WITCH);
 

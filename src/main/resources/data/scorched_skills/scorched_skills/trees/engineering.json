@@ -215,6 +215,19 @@
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:strike_buildup_share", "value": 0.5, "operation": "add_value" }
       ]
+    },
+    {
+      "id": "thin_shielding", "icon": "minecraft:lava_bucket", "x": 0, "y": 3, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:plasma_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:plasma_potency", "value": 0.15, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "cascade_failure", "icon": "minecraft:magma_block", "x": 3, "y": 4, "max_rank": 1, "cost": 2,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:meltdown_radius", "value": 4.0, "operation": "add_value" }
+      ]
     }
   ]
 }

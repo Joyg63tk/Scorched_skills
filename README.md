@@ -97,6 +97,7 @@ Damage of an element leaves a status once it is a large enough share of the targ
 | Holy | Glowing, 8 s | healing potions thrown at the undead | syringes (Crusader) |
 | Toxic | Poison, 6 s | bee stings | gas grenades, needles, frog darts, sulfur gas, Vicious Acid |
 | Laceration | Lacerated (bleeding), 5 s | tridents | shotgun shells, grapeshot, buckshot, shatter rounds, needles, frog darts, rifles and snipers with *Barbed Rounds* |
+| Plasma | Meltdown, 6 s | none | plasma guns and plasma cells (Raygun) |
 | Lightning | a lightning strike | lightning from mobs or players (natural bolts call no strike) | shock weapons, shock cells |
 | Magic | Wither, 6 s | potions, evoker fangs, guardians, dragon breath, wither skulls, sonic booms | sculk cells |
 
@@ -108,6 +109,8 @@ Damage of an element leaves a status once it is a large enough share of the targ
 - **Bleeding.** Each second it deals 5% of all the damage that filled the bar, at least 1, and twice that while the target moves. It ignores armor.
   A lower threshold does not weaken it. With *Bled Dry* (attribute `bleed_while_still`) targets always bleed as if they moved. The entity tag
   `scorched_skills:cannot_bleed` holds skeletons, golems, machines and others without blood.
+- **Meltdown.** The target loses half its armor and armor toughness and takes 15% more damage from everything, both per level. With *Cascade Failure*
+  (attribute `meltdown_radius`) your other enemies within 4 blocks of it melt too.
 - **Lightning strike.** A full lightning bar calls down a bolt on the target. It deals half the damage of the hit that filled the bar, at least 5,
   to the target and to your enemies within 3 blocks, and sets them on fire as a fire hit of that damage would. It spares you, your allies and
   blocks, never fills a bar itself, and strikes under a roof too. A shot that fills several bars in one group calls one bolt. Lightning potency raises its damage, fire potency its burn.
@@ -116,7 +119,7 @@ Damage of an element leaves a status once it is a large enough share of the targ
   `scorched_skills:holy_damage`, gun and melee hits deal that much extra, at most twice a second per target. Hits on allies then do no
   harm and heal them by it, and bullets fly on. Allies are your team, your pets, villagers and golems, and all players while neither is on a
   team (`holyHealsPlayers`).
-- **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_`, `laceration_`, `lightning_` and `magic_` ones for a single
+- **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_`, `laceration_`, `plasma_`, `lightning_` and `magic_` ones for a single
   one. A threshold of 0.8 needs 20% less damage. Potency makes a status last longer, with one more level for each extra 100%; for fire it raises the burn's damage.
 - **Data.** Damage types belong to an element through the tags `scorched_skills:element/<element>`. Types in `scorched_skills:no_buildup` never
   count, such as the damage of burning, poison and wither themselves. The entity tag `scorched_skills:holy_heals` holds the villagers and golems.

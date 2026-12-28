@@ -29,7 +29,7 @@ import net.scorchedskills.element.Buildup;
 import net.scorchedskills.element.Element;
 import net.scorchedskills.element.ElementAttributes;
 import net.scorchedskills.element.HolyDamage;
-import net.scorchedskills.element.LaceratedEffect;
+import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.gadget.StrikeBolt;
 import net.scorchedskills.player.PlayerSkills;
@@ -289,8 +289,8 @@ public final class ElementGameTests {
             hit(moving, tear, 6);
         }
         hit(skeleton, tear, 10);
-        t.assertTrue(still.hasEffect(LaceratedEffect.LACERATED) && moving.hasEffect(LaceratedEffect.LACERATED), "both husks bleed");
-        t.assertFalse(skeleton.hasEffect(LaceratedEffect.LACERATED), "a skeleton does not");
+        t.assertTrue(still.hasEffect(StatusEffects.LACERATED) && moving.hasEffect(StatusEffects.LACERATED), "both husks bleed");
+        t.assertFalse(skeleton.hasEffect(StatusEffects.LACERATED), "a skeleton does not");
         near(t, still.getHealth(), 140, "before the first second");
         // The ninth hit fills the bar at 54 damage.
         t.runAfterDelay(10, () -> moving.setPos(moving.position().add(0, 0, -1)));
@@ -316,9 +316,37 @@ public final class ElementGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void plasmaMeltsArmorAndRaisesDamage(GameTestHelper t) {
+        FakePlayer p = player(t, "plasgun");
+        var husk = big(t, 2);
+        var near = big(t, 4);
+        var armor = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        DamageSource plasma = source(t, ScorchedGunsCompat.BULLET, p);
+        hit(husk, plasma, 60);
+        var melting = husk.getEffect(StatusEffects.MELTDOWN);
+        t.assertTrue(melting != null && melting.getDuration() == 120 && melting.getAmplifier() == 0, "a full bar melts for 6 seconds: " + melting);
+        t.assertFalse(near.hasEffect(StatusEffects.MELTDOWN), "only the target without Cascade Failure");
+        husk.getAttribute(armor).setBaseValue(10);
+        near(t, husk.getAttributeValue(armor), 5, "half the armor");
+        husk.getAttribute(armor).setBaseValue(0);
+        float before = husk.getHealth();
+        hit(husk, source(t, DamageTypes.GENERIC, null), 10);
+        near(t, before - husk.getHealth(), 11.5, "damage from anything");
+
+        learn(p, "engineering", "cascade_failure", 1);
+        learn(p, "engineering", "thin_shielding", 3);
+        var third = big(t, 3);
+        hit(third, plasma, 36);
+        t.assertTrue(third.hasEffect(StatusEffects.MELTDOWN), "Thin Shielding needs less damage");
+        t.assertTrue(near.hasEffect(StatusEffects.MELTDOWN), "Cascade Failure melts enemies beside it");
+        near(t, Math.round(third.getEffect(StatusEffects.MELTDOWN).getDuration() / 10.0), 17, "and Thin Shielding makes it last longer");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void gunsAndPotionsHaveTheRightElement(GameTestHelper t) {
         var husk = still(t, EntityType.HUSK, 3);
-        for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "crusader", Element.HOLY, "arc_worker", Element.LIGHTNING).entrySet()) {
+        for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "crusader", Element.HOLY, "arc_worker", Element.LIGHTNING, "plasgun", Element.PLASMA, "raygun", Element.PLASMA).entrySet()) {
             FakePlayer p = player(t, c.getKey());
             Set<Element> got = Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk);
             t.assertTrue(got.equals(Set.of(c.getValue())), c.getKey() + " is " + got);

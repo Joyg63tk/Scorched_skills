@@ -25,6 +25,7 @@ import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.network.ModNetwork;
@@ -64,6 +65,8 @@ public final class CombatEvents {
             applyOffense(event, attacker, target, source);
         }
         applyVulnerability(event, target);
+        double melting = StatusEffects.meltdownMultiplier(target);
+        if (melting > 1) event.setAmount(event.getAmount() * (float) melting);
         double marked = Marks.bonus(target);
         if (marked > 0) event.setAmount(event.getAmount() * (float) (1.0 + marked));
         // /kill deals the most damage there is. More than that is infinite and would leave the target with broken health.

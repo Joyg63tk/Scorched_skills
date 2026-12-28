@@ -15,7 +15,7 @@
     "scguns:rocket": ["explosive"],
     "scguns:microjet": ["explosive"],
     "scguns:shatter_round": ["explosive", "laceration"],
-    "scguns:energy_cell": ["energy"],
+    "scguns:energy_cell": ["energy", "plasma"],
     "scguns:energy_core": ["energy"],
     "scguns:shock_cell": ["energy", "shock", "lightning"],
     "scguns:sculk_cell": ["energy", "sculk", "magic"],
