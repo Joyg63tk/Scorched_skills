@@ -171,7 +171,7 @@ public final class ElementGameTests {
         var near = unarmored(t, EntityType.HUSK, 3);
         var blaze = unarmored(t, EntityType.BLAZE, 4);
         var cow = still(t, EntityType.COW, 3);
-        Wolf pet = still(t, EntityType.WOLF, 1);
+        Wolf pet = still(t, EntityType.WOLF, 3);
         pet.tame(p);
         float cowHealth = cow.getHealth(), petHealth = pet.getHealth();
         hit(husk, source(t, DamageTypes.LIGHTNING_BOLT, p), 12);
