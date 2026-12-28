@@ -1,6 +1,7 @@
 {
   "values": [
     "scorched_skills:holy",
+    "scorched_skills:bleed",
     "scorched_skills:lightning_strike"
   ]
 }

@@ -29,6 +29,7 @@ import net.scorchedskills.element.Buildup;
 import net.scorchedskills.element.Element;
 import net.scorchedskills.element.ElementAttributes;
 import net.scorchedskills.element.HolyDamage;
+import net.scorchedskills.element.LaceratedEffect;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.gadget.StrikeBolt;
 import net.scorchedskills.player.PlayerSkills;
@@ -269,14 +270,65 @@ public final class ElementGameTests {
         });
     }
 
+    private static net.minecraft.world.entity.monster.Husk big(GameTestHelper t, int x) {
+        var husk = unarmored(t, EntityType.HUSK, x);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        husk.setHealth(200);
+        return husk;
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void lacerationBleedsMoreWhileMoving(GameTestHelper t) {
+        FakePlayer p = player(t, "boomstick");
+        var still = big(t, 2);
+        var moving = big(t, 3);
+        var skeleton = unarmored(t, EntityType.SKELETON, 4);
+        DamageSource tear = source(t, DamageTypes.TRIDENT, p);
+        for (int i = 0; i < 10; i++) {
+            hit(still, tear, 6);
+            hit(moving, tear, 6);
+        }
+        hit(skeleton, tear, 10);
+        t.assertTrue(still.hasEffect(LaceratedEffect.LACERATED) && moving.hasEffect(LaceratedEffect.LACERATED), "both husks bleed");
+        t.assertFalse(skeleton.hasEffect(LaceratedEffect.LACERATED), "a skeleton does not");
+        near(t, still.getHealth(), 140, "before the first second");
+        // The ninth hit fills the bar at 54 damage.
+        t.runAfterDelay(10, () -> moving.setPos(moving.position().add(0, 0, -1)));
+        t.runAfterDelay(25, () -> {
+            near(t, still.getHealth(), 140 - 2.7, "a second of bleeding while still");
+            near(t, moving.getHealth(), 140 - 5.4, "a second of bleeding while moving");
+            near(t, Buildup.get(still).fill(still, Element.LACERATION), 6 / 50.0 / 2, "the bar, which only the last hit filled");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void bleedingTalentsAddUp(GameTestHelper t) {
+        FakePlayer p = player(t, "boomstick");
+        learn(p, "assault", "rusty_shot", 3);
+        learn(p, "assault", "bled_dry", 1);
+        var husk = big(t, 3);
+        for (int i = 0; i < 4; i++) hit(husk, source(t, DamageTypes.TRIDENT, p), 10);
+        t.runAfterDelay(25, () -> {
+            near(t, husk.getHealth(), 160 - 40 / 0.7 * 0.05 * 1.45 * 2, "a second of bleeding with both talents");
+            t.succeed();
+        });
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void gunsAndPotionsHaveTheRightElement(GameTestHelper t) {
         var husk = still(t, EntityType.HUSK, 3);
-        for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "nailer", Element.TOXIC, "crusader", Element.HOLY, "arc_worker", Element.LIGHTNING).entrySet()) {
+        for (var c : java.util.Map.of("spitfire", Element.FIRE, "whispers", Element.MAGIC, "crusader", Element.HOLY, "arc_worker", Element.LIGHTNING).entrySet()) {
             FakePlayer p = player(t, c.getKey());
             Set<Element> got = Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk);
             t.assertTrue(got.equals(Set.of(c.getValue())), c.getKey() + " is " + got);
         }
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, player(t, "nailer")), husk).equals(Set.of(Element.TOXIC, Element.LACERATION)), "needles are toxic and tear");
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, player(t, "boomstick")), husk).equals(Set.of(Element.LACERATION)), "shells tear");
+        FakePlayer rifle = player(t, "marlin");
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, rifle), husk).isEmpty(), "rifles have no element");
+        learn(rifle, "precision", "barbed_rounds", 1);
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, rifle), husk).equals(Set.of(Element.LACERATION)), "Barbed Rounds make them tear");
         FakePlayer p = player(t, "laser_musket");
         t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk).isEmpty(), "lasers have no element");
         learn(p, "engineering", "cold_chamber", 1);

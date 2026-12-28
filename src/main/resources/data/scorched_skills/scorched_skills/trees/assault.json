@@ -204,6 +204,19 @@
       "effects": [
         { "type": "wall", "value": 0.15, "duration": 200 }
       ]
+    },
+    {
+      "id": "rusty_shot", "icon": "minecraft:raw_iron", "x": 2, "y": 0, "max_rank": 3,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:laceration_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:laceration_potency", "value": 0.15, "operation": "add_multiplied_base" }
+      ]
+    },
+    {
+      "id": "bled_dry", "icon": "minecraft:redstone", "x": 1, "y": 4, "max_rank": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:bleed_while_still", "value": 1.0, "operation": "add_value" }
+      ]
     }
   ]
 }

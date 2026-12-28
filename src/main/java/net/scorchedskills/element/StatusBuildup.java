@@ -56,6 +56,10 @@ public final class StatusBuildup {
             show(target, element);
             return;
         }
+        if (element == Element.LACERATION) {
+            lacerate(target, attacker, buildup, share, damage, potency);
+            return;
+        }
         int ticks = (int) (20 * SkillsConfig.STATUS_SECONDS.get(element).get() * potency);
         // Every 100% more potency is one more level.
         int amplifier = element.amplifier() + Math.max(0, (int) Math.floor(potency + 1e-6) - 1);
@@ -66,6 +70,24 @@ public final class StatusBuildup {
             Triggers.markAppliedBy(target, element.effect().getRegisteredName(), player);
         }
         show(target, element);
+    }
+
+    private static void lacerate(LivingEntity target, @Nullable LivingEntity attacker, Buildup buildup, double share, float damage, double potency) {
+        // As with fire, the 19 put the first damage a second from now.
+        int ticks = (int) (20 * SkillsConfig.STATUS_SECONDS.get(Element.LACERATION).get()) + 19;
+        MobEffectInstance status = new MobEffectInstance(LaceratedEffect.LACERATED, ticks);
+        if (ticks < 20 || target.getType().is(LaceratedEffect.CANNOT_BLEED) || !target.canBeAffected(status)) return;
+        double dealt = fill(buildup, target, Element.LACERATION, share, damage);
+        if (dealt <= 0) return;
+        // From the whole bar, because the pellets that fill it are weak by themselves. A lower threshold must not weaken it.
+        double still = Math.max(1, dealt / ElementAttributes.threshold(attacker, Element.LACERATION) * SkillsConfig.BLEED_SHARE.get()) * potency;
+        double moving = still * SkillsConfig.BLEED_MOVING.get();
+        still += (moving - still) * ElementAttributes.bleedWhileStill(attacker);
+        if (!buildup.bleed(target, (float) still, (float) moving, ticks)) return;
+        if (target.addEffect(status, attacker) && attacker instanceof Player player && player != target) {
+            Triggers.markAppliedBy(target, LaceratedEffect.LACERATED.getRegisteredName(), player);
+        }
+        show(target, Element.LACERATION);
     }
 
     private static double fill(Buildup buildup, LivingEntity target, Element element, double share, float damage) {

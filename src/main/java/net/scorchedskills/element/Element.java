@@ -1,6 +1,7 @@
 package net.scorchedskills.element;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -22,6 +23,7 @@ import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillTrees;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -38,6 +40,7 @@ public enum Element {
     FIRE("fire", null, 0, ParticleTypes.FLAME),
     HOLY("holy", MobEffects.GLOWING, 0, ParticleTypes.END_ROD),
     TOXIC("toxic", MobEffects.POISON, 0, ParticleTypes.ITEM_SLIME),
+    LACERATION("laceration", LaceratedEffect.LACERATED, 0, new DustParticleOptions(new Vector3f(0.55f, 0.02f, 0.04f), 1)),
     LIGHTNING("lightning", null, 0, ParticleTypes.ELECTRIC_SPARK),
     MAGIC("magic", MobEffects.WITHER, 0, ParticleTypes.WITCH);
 
