@@ -4,7 +4,9 @@
     "particle": "scorched_skills:block/arcana_dyno_side",
     "side": "scorched_skills:block/arcana_dyno_side_on",
     "front": "scorched_skills:block/arcana_dyno_front",
-    "back": "scorched_skills:block/arcana_dyno_back"
+    "back": "scorched_skills:block/arcana_dyno_back_on",
+    "side_glow": "scorched_skills:block/arcana_dyno_side_glow",
+    "back_glow": "scorched_skills:block/arcana_dyno_back_glow"
   },
   "elements": [
     {
@@ -41,6 +43,40 @@
     },
     {
       "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#side_glow"
+        },
+        "west": {
+          "texture": "#side_glow"
+        },
+        "up": {
+          "texture": "#side_glow"
+        },
+        "down": {
+          "texture": "#side_glow"
+        },
+        "south": {
+          "texture": "#back_glow"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
         3,
         3,
         2
@@ -68,5 +104,6 @@
         }
       }
     }
-  ]
+  ],
+  "render_type": "minecraft:cutout"
 }

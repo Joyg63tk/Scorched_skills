@@ -1,13 +1,17 @@
 {
   "multipart": [
     {
+      "when": {
+        "lit": "false"
+      },
       "apply": {
         "model": "scorched_skills:block/arcana_pipe_core"
       }
     },
     {
       "when": {
-        "north": "true"
+        "north": "true",
+        "lit": "false"
       },
       "apply": {
         "model": "scorched_skills:block/arcana_pipe_arm"
@@ -15,7 +19,8 @@
     },
     {
       "when": {
-        "south": "true"
+        "south": "true",
+        "lit": "false"
       },
       "apply": {
         "model": "scorched_skills:block/arcana_pipe_arm",
@@ -24,7 +29,8 @@
     },
     {
       "when": {
-        "west": "true"
+        "west": "true",
+        "lit": "false"
       },
       "apply": {
         "model": "scorched_skills:block/arcana_pipe_arm",
@@ -33,7 +39,8 @@
     },
     {
       "when": {
-        "east": "true"
+        "east": "true",
+        "lit": "false"
       },
       "apply": {
         "model": "scorched_skills:block/arcana_pipe_arm",
@@ -42,7 +49,8 @@
     },
     {
       "when": {
-        "up": "true"
+        "up": "true",
+        "lit": "false"
       },
       "apply": {
         "model": "scorched_skills:block/arcana_pipe_arm",
@@ -51,10 +59,78 @@
     },
     {
       "when": {
-        "down": "true"
+        "down": "true",
+        "lit": "false"
       },
       "apply": {
         "model": "scorched_skills:block/arcana_pipe_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_pipe_core_on"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_pipe_arm_on"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_pipe_arm_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_pipe_arm_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_pipe_arm_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_pipe_arm_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_pipe_arm_on",
         "x": 90
       }
     }

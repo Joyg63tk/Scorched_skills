@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.MapColor;
@@ -31,6 +32,7 @@ import net.scorchedskills.item.ModItems;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 
 /** Arcana Pipes, the Soul Collector, leylines, their compass and the Arcana Extractor. The Arcana Dyno and Combuster are in CreateContent. */
 public final class MachineContent {
@@ -43,7 +45,7 @@ public final class MachineContent {
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, ScorchedSkills.MODID);
 
     public static final DeferredBlock<ArcanaPipeBlock> ARCANA_PIPE = BLOCKS.register("arcana_pipe",
-            () -> new ArcanaPipeBlock(machine().strength(1.5f, 6f).noOcclusion().lightLevel(s -> 4)));
+            () -> pipe(machine().strength(1.5f, 6f).noOcclusion().lightLevel(litLevel(7))));
     public static final DeferredBlock<SoulCollectorBlock> SOUL_COLLECTOR = BLOCKS.register("soul_collector",
             () -> new SoulCollectorBlock(machine().lightLevel(s -> 6)));
     /** This strength is for one that has run dry. */
@@ -54,7 +56,7 @@ public final class MachineContent {
     public static final DeferredBlock<Block> CRYSTALLIZED_ARCANA = BLOCKS.registerSimpleBlock("crystallized_arcana", BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PURPLE).strength(1.5f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 5));
     public static final DeferredBlock<Block> EXTRACTOR = BLOCKS.register("arcana_extractor",
-            () -> CREATE ? CreateContent.extractor(machine().noOcclusion()) : new ExtractorBlock(machine().noOcclusion()));
+            () -> extractor(machine().noOcclusion().lightLevel(litLevel(7))));
     public static final DeferredBlock<LeylineCompassBlock> LEYLINE_COMPASS = BLOCKS.register("leyline_compass",
             () -> new LeylineCompassBlock(machine().noOcclusion().lightLevel(s -> 6)));
 
@@ -83,6 +85,20 @@ public final class MachineContent {
             () -> new BuriedLeylineFeature(NoneFeatureConfiguration.CODEC));
 
     private MachineContent() {}
+
+    /** With Create, casings go on it. */
+    private static ArcanaPipeBlock pipe(BlockBehaviour.Properties properties) {
+        return CREATE ? CreateContent.pipe(properties) : new ArcanaPipeBlock(properties);
+    }
+
+    private static Block extractor(BlockBehaviour.Properties properties) {
+        return CREATE ? CreateContent.extractor(properties) : new ExtractorBlock(properties);
+    }
+
+    /** This much light while the block is LIT. */
+    private static ToIntFunction<BlockState> litLevel(int light) {
+        return state -> state.getValue(BlockStateProperties.LIT) ? light : 0;
+    }
 
     private static BlockEntity extractorEntity(BlockPos pos, BlockState state) {
         return CREATE ? CreateContent.extractorEntity(pos, state) : new ExtractorBlockEntity(pos, state);

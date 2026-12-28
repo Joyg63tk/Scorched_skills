@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.machine.ArcanaPort;
 
 /** Turns live Arcana into heat for what is on top of it, in place of a Blaze Burner. A redstone signal stops it. */
@@ -55,7 +56,7 @@ public class ArcanaCombusterBlock extends Block implements IBE<ArcanaCombusterBl
         HeatLevel heat = state.getValue(HEAT);
         if (heat == HeatLevel.NONE) return;
         double x = pos.getX() + 0.5, y = pos.getY() + 0.8, z = pos.getZ() + 0.5;
-        level.addParticle(heat == HeatLevel.SEETHING ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.WITCH,
+        level.addParticle(heat == HeatLevel.SEETHING ? ParticleTypes.SOUL_FIRE_FLAME : ArcanaParticles.MOTE.get(),
                 x + (random.nextDouble() - 0.5) * 0.6, y, z + (random.nextDouble() - 0.5) * 0.6, 0, 0.02, 0);
         if (random.nextInt(12) == 0) {
             level.playLocalSound(x, y, z, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.6f, heat == HeatLevel.SEETHING ? 1.4f : 1f, false);

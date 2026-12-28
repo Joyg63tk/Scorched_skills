@@ -70,7 +70,7 @@ public final class SoulCoreContent {
 
     public static final DeferredBlock<SoulCoreBlock> SOUL_CORE = BLOCKS.register("soul_core",
             () -> new SoulCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(5f, 1200f)
-                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(SoulCoreBlock.LIT) ? 12 : 0)));
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(SoulCoreBlock.LIT) ? 12 : 0).noOcclusion()));
     public static final DeferredItem<BlockItem> SOUL_CORE_ITEM = ModItems.ITEMS.register("soul_core",
             () -> new BlockItem(SOUL_CORE.get(), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Supplier<BlockEntityType<SoulCoreBlockEntity>> SOUL_CORE_ENTITY = BLOCK_ENTITIES.register("soul_core",

@@ -83,6 +83,12 @@ neoForge {
             gameDirectory = project.file('run/demo')
             systemProperty 'scorched_skills.demo', 'arcana'
         }
+        // Pictures of the machines at night, idle and running, and closes: gradlew runMachinesDemo
+        machinesDemo {
+            client()
+            gameDirectory = project.file('run/demo')
+            systemProperty 'scorched_skills.demo', 'machines'
+        }
         server {
             server()
             gameDirectory = project.file('run')

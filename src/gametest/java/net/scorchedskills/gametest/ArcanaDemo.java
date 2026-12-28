@@ -63,7 +63,7 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT)
 public final class ArcanaDemo {
-    private static final boolean ON = "arcana".equals(System.getProperty("scorched_skills.demo"));
+    private static final boolean ON = "arcana".equals(System.getProperty("scorched_skills.demo")), MACHINES = "machines".equals(System.getProperty("scorched_skills.demo"));
 
     private record Step(int delay, Runnable run) {}
 
@@ -77,7 +77,7 @@ public final class ArcanaDemo {
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Pre event) {
-        if (!ON) return;
+        if (!ON && !MACHINES) return;
         Minecraft mc = Minecraft.getInstance();
         if (!started) {
             if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
@@ -109,6 +109,10 @@ public final class ArcanaDemo {
     }
 
     private static void plan() {
+        if (MACHINES) {
+            machines();
+            return;
+        }
         String[][] skills = {{"precision", "ace_in_the_hole"}, {"assault", "overdrive"}, {"demolition", "backblast"}, {"engineering", "field_fabricator"}};
         then(30, () -> server(p -> {
             for (int i = 0; i < skills.length; i++) {
@@ -304,6 +308,66 @@ public final class ArcanaDemo {
             for (int i = 1; i <= 2; i++) p.level().setBlockAndUpdate(at.relative(right, i), Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at.relative(right, i)));
         }));
         then(60, () -> picture("machines"));
+        finish();
+    }
+
+    /** The machines at night, idle and then running, from close by. Only runs under: gradlew runMachinesDemo */
+    private static void machines() {
+        SoulCoreBlockEntity[] core = new SoulCoreBlockEntity[1];
+        BlockPos[] at = new BlockPos[1];
+        then(30, () -> {
+            resize(1920, 1080, 2);
+            Minecraft.getInstance().options.hideGui = true;
+            server(p -> {
+                p.serverLevel().setDayTime(18000);
+                p.setGameMode(GameType.SPECTATOR);
+                p.connection.teleport(p.getX(), p.getY() + 1, p.getZ(), 180, 12);
+                BlockPos c = at[0] = p.blockPosition().north(4).above();
+                for (int x = -5; x <= 5; x++) for (int y = -3; y <= 3; y++) for (int z = -2; z <= 2; z++) p.level().setBlockAndUpdate(c.offset(x, y, z), Blocks.AIR.defaultBlockState());
+                for (int x = -5; x <= 5; x++) for (int z = -2; z <= 1; z++) p.level().setBlockAndUpdate(c.offset(x, -3, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                p.level().setBlockAndUpdate(c.offset(-3, -2, 0), MachineContent.LEYLINE.get().defaultBlockState());
+                p.level().setBlockAndUpdate(c.offset(-3, 0, 0), MachineGameTests.facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+                p.level().setBlockAndUpdate(c.offset(4, -1, 0), MachineContent.SOUL_COLLECTOR.get().defaultBlockState());
+                p.level().setBlockAndUpdate(c, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                core[0] = (SoulCoreBlockEntity) p.level().getBlockEntity(c);
+                for (int x : new int[]{-2, -1, 1, 2}) pipe(p, c.offset(x, 0, 0));
+                if (!MachineContent.CREATE) return;
+                p.level().setBlockAndUpdate(c.offset(3, 0, 0), MachineGameTests.facing(BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_dyno")), Direction.EAST));
+                p.level().setBlockAndUpdate(c.offset(1, 1, 0), BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_combuster")).defaultBlockState());
+            });
+        });
+        then(60, () -> {
+            picture("machines_idle");
+            server(p -> core[0].items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 32)));
+        });
+        for (int i = 1; i <= 3; i++) {
+            String name = "machines_running_" + i;
+            then(i == 1 ? 60 : 9, () -> picture(name));
+        }
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 0.5, at[0].getY() - 0.6, at[0].getZ() + 2.6, 180, 15)));
+        then(20, () -> picture("core_close"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 1.5, at[0].getY() - 1.3, at[0].getZ() + 2.4, 140, 15)));
+        then(20, () -> picture("extractor_close"));
+        if (MachineContent.CREATE) {
+            // Encased pipes, one of them with an open end, in a wall of casings.
+            then(1, () -> server(p -> {
+                Block casing = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "copper_casing"));
+                Block encased = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("encased_arcana_pipe"));
+                for (int x = 1; x <= 2; x++) p.level().setBlockAndUpdate(at[0].offset(x, 0, 0), encased.withPropertiesOf(p.level().getBlockState(at[0].offset(x, 0, 0))));
+                p.level().setBlockAndUpdate(at[0].offset(2, 0, 0), p.level().getBlockState(at[0].offset(2, 0, 0)).setValue(BlockStateProperties.SOUTH, true));
+                for (int x = 1; x <= 2; x++) p.level().setBlockAndUpdate(at[0].offset(x, -1, 0), casing.defaultBlockState());
+                p.connection.teleport(at[0].getX() + 2.2, at[0].getY() - 0.9, at[0].getZ() + 3.4, 180, 15);
+            }));
+            then(30, () -> picture("encased_pipes"));
+        }
+        finish();
+    }
+
+    private static void pipe(ServerPlayer p, BlockPos at) {
+        p.level().setBlockAndUpdate(at, Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at));
+    }
+
+    private static void finish() {
         then(20, () -> {
             ScorchedSkills.LOGGER.info("DEMO RESULT: {}", FAILURES.isEmpty() ? "PASS" : "FAIL " + FAILURES);
             Minecraft.getInstance().stop();

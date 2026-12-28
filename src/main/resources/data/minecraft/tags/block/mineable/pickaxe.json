@@ -14,6 +14,10 @@
     {
       "id": "scorched_skills:arcana_combuster",
       "required": false
+    },
+    {
+      "id": "scorched_skills:encased_arcana_pipe",
+      "required": false
     }
   ]
 }

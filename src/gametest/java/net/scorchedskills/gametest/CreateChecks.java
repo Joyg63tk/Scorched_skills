@@ -33,6 +33,7 @@ import net.scorchedskills.core.CoreState;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
 
@@ -102,6 +103,7 @@ final class CreateChecks {
         t.runAfterDelay(100, () -> {
             near(t, speed(t, at), 64, "speed of the extractor");
             same(t, extractor.status(), Extractor.Status.WORKING, "the extractor");
+            same(t, t.getBlockState(at).getValue(Extractor.LIT), true, "it glows");
             t.assertTrue(extractor.output().amount() >= 150 && extractor.output().amount() <= 250, "mB after about four seconds: " + extractor.output().amount());
             t.succeed();
         });
@@ -163,6 +165,42 @@ final class CreateChecks {
             p.discard();
             t.succeed();
         });
+    }
+
+    /** A casing on a pipe keeps its connections and closes the other sides, and a wrench takes it off again. */
+    static void casingsGoOnPipes(GameTestHelper t) {
+        BlockPos dyno = new BlockPos(2, HIGH, 2), pipe = dyno.west();
+        t.setBlock(dyno, facing(CreateContent.ARCANA_DYNO.get(), Direction.EAST));
+        t.setBlock(pipe, MachineContent.ARCANA_PIPE.get());
+        core(t, pipe.west(), 5);
+        ServerPlayer p = player(t);
+        p.setPos(t.absoluteVec(Vec3.atCenterOf(pipe.above(3))));
+        t.startSequence()
+                .thenExecuteAfter(15, () -> {
+                    same(t, t.getBlockState(dyno).getValue(ArcanaDynoBlock.LIT), true, "the Dyno runs on a pipe");
+                    use(t, p, item("copper_casing"), pipe, Direction.UP);
+                    BlockState state = t.getBlockState(pipe);
+                    same(t, state.is(CreateContent.ENCASED_ARCANA_PIPE.get()), true, "a casing encases the pipe");
+                    same(t, state.getValue(ArcanaPipeBlock.WEST) && state.getValue(ArcanaPipeBlock.EAST) && !state.getValue(ArcanaPipeBlock.UP), true, "it keeps its connections");
+                    same(t, t.getBlockState(pipe.above()).isAir(), true, "no casing was placed next to it");
+                    t.setBlock(pipe.above(), MachineContent.ARCANA_PIPE.get());
+                })
+                .thenExecuteAfter(25, () -> {
+                    same(t, t.getBlockState(dyno).getValue(ArcanaDynoBlock.LIT), true, "the Dyno runs on an encased pipe");
+                    same(t, t.getBlockState(pipe).getValue(ArcanaPipeBlock.LIT), true, "the encased pipe glows");
+                    same(t, t.getBlockState(pipe.above()).getValue(ArcanaPipeBlock.DOWN), false, "a pipe does not connect to a closed side");
+                    same(t, t.getBlockState(pipe.above()).getValue(ArcanaPipeBlock.LIT), false, "and gets no power from it");
+                    List<ItemStack> drops = Block.getDrops(t.getBlockState(pipe), t.getLevel(), t.absolutePos(pipe), null);
+                    same(t, drops.size() == 1 && drops.getFirst().is(MachineContent.ARCANA_PIPE_ITEM.get()), true, "it drops a pipe: " + drops);
+                    use(t, p, item("wrench"), pipe, Direction.SOUTH);
+                    same(t, t.getBlockState(pipe).is(MachineContent.ARCANA_PIPE.get()), true, "a wrench takes the casing off");
+                    same(t, t.getBlockState(pipe).getValue(ArcanaPipeBlock.UP), true, "then it connects to the pipe above");
+                })
+                .thenExecuteAfter(5, () -> {
+                    same(t, t.getBlockState(pipe.above()).getValue(ArcanaPipeBlock.LIT), true, "which now has power");
+                    p.discard();
+                })
+                .thenSucceed();
     }
 
     static void pressMakesGems(GameTestHelper t) {

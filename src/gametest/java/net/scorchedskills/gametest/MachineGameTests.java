@@ -104,6 +104,46 @@ public final class MachineGameTests {
         t.succeed();
     }
 
+    private static void lit(GameTestHelper t, BlockPos pipe, boolean lit, String when) {
+        same(t, t.getBlockState(pipe).getValue(ArcanaPipeBlock.LIT), lit, "glow " + when);
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 100)
+    public static void pipesGlowWhilePowered(GameTestHelper t) {
+        BlockPos at = new BlockPos(0, HIGH, 0);
+        for (int i = 1; i <= 5; i++) t.setBlock(at.east(i), MachineContent.ARCANA_PIPE.get());
+        SoulCoreBlockEntity core = core(t, at, 0);
+        t.startSequence()
+                .thenExecuteAfter(5, () -> lit(t, at.east(5), false, "without fuel"))
+                .thenExecute(() -> core.items().setStackInSlot(SoulCoreBlockEntity.FUEL, gems(1)))
+                .thenExecuteAfter(5, () -> {
+                    lit(t, at.east(1), true, "next to a working core");
+                    lit(t, at.east(5), true, "at the far end");
+                    t.setBlock(at.east(3), Blocks.AIR);
+                })
+                .thenExecuteAfter(5, () -> {
+                    lit(t, at.east(2), true, "on the core's side of a cut");
+                    lit(t, at.east(4), false, "behind the cut");
+                    lit(t, at.east(5), false, "at the end behind the cut");
+                    t.setBlock(at.east(3), MachineContent.ARCANA_PIPE.get());
+                })
+                .thenExecuteAfter(5, () -> {
+                    lit(t, at.east(5), true, "after mending it");
+                    core.draw(1000, false);
+                })
+                .thenExecuteAfter(5, () -> {
+                    lit(t, at.east(1), false, "once the fuel is gone");
+                    lit(t, at.east(5), false, "at the far end once the fuel is gone");
+                    core(t, at.east(5).above(), 1);
+                })
+                .thenExecuteAfter(5, () -> {
+                    lit(t, at.east(1), true, "from a second core");
+                    t.setBlock(at.east(5).above(), Blocks.AIR);
+                })
+                .thenExecuteAfter(5, () -> lit(t, at.east(1), false, "after removing that core"))
+                .thenSucceed();
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 60)
     public static void collectorTurnsDeathsIntoLiquid(GameTestHelper t) {
         BlockPos at = new BlockPos(2, HIGH, 2);

@@ -44,6 +44,11 @@ public final class CreateGameTests {
         withCreate(t, () -> CreateChecks.gogglesAndWrenchesWorkOnMachines(t));
     }
 
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void casingsGoOnPipes(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.casingsGoOnPipes(t));
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 600)
     public static void pressMakesGems(GameTestHelper t) {
         withCreate(t, () -> CreateChecks.pressMakesGems(t));

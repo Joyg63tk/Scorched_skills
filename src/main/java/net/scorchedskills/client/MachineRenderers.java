@@ -1,0 +1,128 @@
+package net.scorchedskills.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.core.SoulCoreBlock;
+import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.machine.Extractor;
+import net.scorchedskills.machine.MachineContent;
+
+/** Draws the parts of the Soul Core and the Arcana Extractor that move. The rest of them are normal block models. */
+public final class MachineRenderers {
+    private static final ModelResourceLocation ORB = model("soul_core_orb"), ORB_ON = model("soul_core_orb_on"),
+            CLAW = model("arcana_extractor_claw"), RING = model("arcana_extractor_ring"),
+            CRYSTAL = model("arcana_extractor_crystal"), CRYSTAL_ON = model("arcana_extractor_crystal_on");
+    /** From the inside out. */
+    private static final ModelResourceLocation[] CORE_RINGS = {model("soul_core_ring_1"), model("soul_core_ring_2"), model("soul_core_ring_3")};
+
+    private MachineRenderers() {}
+
+    private static ModelResourceLocation model(String name) {
+        return ModelResourceLocation.standalone(ScorchedSkills.id("block/" + name));
+    }
+
+    static void registerModels(ModelEvent.RegisterAdditional event) {
+        for (ModelResourceLocation model : new ModelResourceLocation[]{ORB, ORB_ON, CLAW, RING, CRYSTAL, CRYSTAL_ON}) event.register(model);
+        for (ModelResourceLocation model : CORE_RINGS) event.register(model);
+    }
+
+    static void register(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(SoulCoreContent.SOUL_CORE_ENTITY.get(), context -> new Core());
+        // With Create the Extractor also has a shaft, see CreateClient.
+        if (!MachineContent.CREATE) event.registerBlockEntityRenderer(MachineContent.EXTRACTOR_ENTITY.get(), context -> new PlainExtractor());
+    }
+
+    /** Draws a model around the middle of the block. Glowing ones are flat and bright, the others are lit like the world around them. */
+    private static void draw(ModelResourceLocation model, PoseStack pose, MultiBufferSource buffers, int light, boolean glows) {
+        pose.pushPose();
+        pose.translate(-0.5, -0.5, -0.5);
+        Minecraft mc = Minecraft.getInstance();
+        mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(glows ? RenderType.cutout() : Sheets.cutoutBlockSheet()),
+                null, mc.getModelManager().getModel(model), 1f, 1f, 1f, glows ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY);
+        pose.popPose();
+    }
+
+    /** A sphere with rings that turn around it, each its own way. */
+    private static final class Core implements BlockEntityRenderer<SoulCoreBlockEntity> {
+        @Override
+        public void render(SoulCoreBlockEntity core, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (!(core.getBlockState().getBlock() instanceof SoulCoreBlock block)) return;
+            boolean on = core.getBlockState().getValue(SoulCoreBlock.LIT);
+            float turn = core.spin().angle(partialTick);
+            pose.pushPose();
+            pose.translate(0.5, 0.5, 0.5);
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotation(turn * 0.25f));
+            draw(on ? ORB_ON : ORB, pose, buffers, light, on);
+            pose.popPose();
+            for (int i = 0; i < Math.min(block.rings(), CORE_RINGS.length); i++) {
+                pose.pushPose();
+                // Each ring lies on its side at another angle and tumbles around that line.
+                pose.mulPose(Axis.YP.rotation(i * Mth.PI / 3 + turn * (i % 2 == 0 ? 0.5f : -0.35f)));
+                pose.mulPose(Axis.XP.rotation(Mth.PI / 5 + i * Mth.PI / 2 + turn * (i % 2 == 0 ? 1f : -0.75f)));
+                draw(CORE_RINGS[i], pose, buffers, light, false);
+                pose.popPose();
+            }
+            pose.popPose();
+        }
+    }
+
+    /** The Extractor's claw and ring turn against each other, and its crystal reaches out toward the leyline and back. */
+    public static void extractor(Extractor extractor, BlockState state, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        boolean on = state.getValue(Extractor.LIT);
+        float turn = extractor.spin().angle(partialTick);
+        pose.pushPose();
+        pose.translate(0.5, 0.5, 0.5);
+        Direction facing = state.getValue(BlockStateProperties.FACING);
+        // The models face north. This turns up, where Minecraft's own rotation starts, to north first.
+        pose.mulPose(facing.getRotation());
+        pose.mulPose(Axis.XP.rotation(Mth.HALF_PI));
+        pose.pushPose();
+        pose.mulPose(Axis.ZP.rotation(turn));
+        draw(CLAW, pose, buffers, light, false);
+        pose.popPose();
+        pose.pushPose();
+        pose.mulPose(Axis.ZP.rotation(turn * -0.5f));
+        draw(RING, pose, buffers, light, false);
+        pose.popPose();
+        pose.translate(0, 0, -0.09 * (1 - Mth.cos(turn * 1.5f)));
+        pose.mulPose(Axis.ZP.rotation(turn * 0.25f));
+        draw(on ? CRYSTAL_ON : CRYSTAL, pose, buffers, light, on);
+        pose.popPose();
+    }
+
+    /** What it covers, with the claw. */
+    public static AABB extractorBounds(BlockEntity entity) {
+        return new AABB(entity.getBlockPos()).inflate(0.5);
+    }
+
+    private static final class PlainExtractor implements BlockEntityRenderer<BlockEntity> {
+        @Override
+        public void render(BlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (entity instanceof Extractor.Holder h) extractor(h.extractor(), entity.getBlockState(), partialTick, pose, buffers, light);
+        }
+
+        @Override
+        public AABB getRenderBoundingBox(BlockEntity entity) {
+            return extractorBounds(entity);
+        }
+    }
+}

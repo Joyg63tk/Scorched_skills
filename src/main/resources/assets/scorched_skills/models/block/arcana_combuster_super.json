@@ -7,7 +7,9 @@
     "bottom": "scorched_skills:block/soul_core_bottom",
     "post": "scorched_skills:block/soul_core_bottom",
     "top": "scorched_skills:block/arcana_combuster_top_super",
-    "flame": "scorched_skills:block/arcana_combuster_flame_super"
+    "flame": "scorched_skills:block/arcana_combuster_flame_super",
+    "side_glow": "scorched_skills:block/arcana_combuster_side_super_glow",
+    "top_glow": "scorched_skills:block/arcana_combuster_top_super_glow"
   },
   "elements": [
     {
@@ -45,6 +47,44 @@
         "up": {
           "texture": "#top"
         }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side_glow",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#side_glow",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#side_glow",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side_glow",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#top_glow"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
       }
     },
     {
@@ -207,7 +247,11 @@
         "axis": "y",
         "angle": 45
       },
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
     },
     {
       "from": [
@@ -249,7 +293,11 @@
         "axis": "y",
         "angle": 45
       },
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
     }
   ]
 }
