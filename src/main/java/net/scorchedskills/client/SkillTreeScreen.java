@@ -461,7 +461,8 @@ public class SkillTreeScreen extends Screen {
                 int color = lit ? 0xFF000000 | tree.color() : 0xFF444444;
                 int px = nodeX(column, parent) + nodeSize / 2, py = nodeY(parent) + nodeSize / 2;
                 int cx = nodeX(column, node) + nodeSize / 2, cy = nodeY(node) + nodeSize / 2;
-                int midY = (py + cy) / 2;
+                // Close above the talent it leads to, clear of the rank numbers of the row before.
+                int midY = nodeY(node) - (nodeSize >= 16 ? 5 : 3);
                 vLine(g, px, py, midY, color);
                 hLine(g, px, cx, midY, color);
                 vLine(g, cx, midY, cy, color);
