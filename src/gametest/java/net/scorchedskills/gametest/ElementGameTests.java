@@ -142,6 +142,27 @@ public final class ElementGameTests {
         });
     }
 
+    /** Every hit ignites again, which must not put off the damage of the fire that is already burning. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void fastFireHitsLetTheBurnHurt(GameTestHelper t) {
+        var husk = big(t, 3);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        husk.setHealth(1000);
+        DamageSource fire = source(t, DamageTypes.IN_FIRE, null);
+        // Certain to burn from the 13th hit on, which is at tick 36.
+        for (int i = 0; i < 30; i++) {
+            t.runAfterDelay(1 + 3 * i, () -> {
+                hit(husk, fire, 20);
+                husk.invulnerableTime = 0; // as guns do
+            });
+        }
+        t.runAfterDelay(90, () -> {
+            float burned = 1000 - husk.getHealth() - 30 * 20;
+            t.assertTrue(burned >= 2 * 4, "at least two seconds of burning at 4 damage, not " + burned);
+            t.succeed();
+        });
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void talentsLowerThresholdsAndRaisePotency(GameTestHelper t) {
         FakePlayer p = player(t, "defender_pistol");
