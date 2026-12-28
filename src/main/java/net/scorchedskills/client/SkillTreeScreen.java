@@ -477,6 +477,14 @@ public class SkillTreeScreen extends Screen {
         g.fill(x - 1, Math.min(y1, y2) - 1, x + 1, Math.max(y1, y2) + 1, color);
     }
 
+    /** Text with a dark edge all around, so it can be read on a bright frame. */
+    private void outlined(GuiGraphics g, String text, int x, int y, int color) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) g.drawString(font, text, x + dx, y + dy, 0xFF000000, false);
+        }
+        g.drawString(font, text, x, y, color, false);
+    }
+
     /** A filled square with its corners cut off by this many pixels (0 = a plain square). */
     private static void octagon(GuiGraphics g, int x, int y, int size, int cut, int color) {
         for (int i = 0; i < cut; i++) {
@@ -530,15 +538,12 @@ public class SkillTreeScreen extends Screen {
         }
         String label = rank + "/" + node.maxRank();
         if (size >= 16) {
-            // On a dark plate, or the numbers get lost on a bright frame.
-            g.fill(x + size - font.width(label) - 1, y + size - 7, x + size + 1, y + size + 2, 0xD0000000);
-            g.drawString(font, label, x + size - font.width(label), y + size - 6, rank > 0 ? 0xFFFFFFFF : 0xFF999999);
+            outlined(g, label, x + size - font.width(label), y + size - 6, rank > 0 ? 0xFFFFFFFF : 0xFFBBBBBB);
         } else {
             g.pose().pushPose();
             g.pose().translate(x + size + 1, y + size - 3, 0);
             g.pose().scale(0.5f, 0.5f, 1);
-            g.fill(-font.width(label) - 1, -1, 1, 8, 0xD0000000);
-            g.drawString(font, label, -font.width(label), 0, rank > 0 ? 0xFFFFFFFF : 0xFF999999);
+            outlined(g, label, -font.width(label), 0, rank > 0 ? 0xFFFFFFFF : 0xFFBBBBBB);
             g.pose().popPose();
         }
         g.pose().popPose();
