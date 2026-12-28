@@ -96,6 +96,7 @@ Damage of an element leaves a status once it is a large enough share of the targ
 | Fire | burning, 4 s | fire, lava, fireballs | flamethrowers, blaze fuel, blaze rods, fire grenades, anything with the `fire` keyword |
 | Holy | Glowing, 8 s | healing potions thrown at the undead | syringes (Crusader) |
 | Toxic | Poison, 6 s | bee stings | gas grenades, needles, frog darts, sulfur gas, Vicious Acid |
+| Lightning | a lightning strike | lightning from mobs or players (natural bolts call no strike) | shock weapons, shock cells |
 | Magic | Wither, 6 s | potions, evoker fangs, guardians, dragon breath, wither skulls, sonic booms | sculk cells |
 
 - **Buildup** (all but fire, like PoE 2's Freeze Buildup). Hits fill a bar, which is full at 25% of the target's max health. Then the
@@ -103,11 +104,14 @@ Damage of an element leaves a status once it is a large enough share of the targ
   normal. A bar holds for 8 seconds after the last hit and then loses 5% per second (players: 2 seconds, then 50%).
 - **Flammability** (fire). Each fire hit adds a chance to ignite, which is 100% at 25% of the target's max health. Chances add up, count for the
   hit that brings them, and each lasts 8 seconds (players: 4). The burn deals 20% of the hit's damage per second, at least 1; only the strongest counts.
+- **Lightning strike.** A full lightning bar calls down a bolt on the target. It deals half the damage of the hit that filled the bar, at least 5,
+  to the target and to your enemies within 3 blocks, and sets them on fire as a fire hit of that damage would. It spares you, your allies and
+  blocks, never fills a bar itself, and strikes under a roof too. Lightning potency raises its damage, fire potency its burn.
 - **Holy damage** always crits against the undead (x1.5, or your critical damage with Apothic Attributes) and heals allies. With the attribute
   `scorched_skills:holy_damage`, gun and melee hits deal that much extra, at most twice a second per target. Hits on allies then do no
   harm and heal them by it, and bullets fly on. Allies are your team, your pets, villagers and golems, and all players while neither is on a
   team (`holyHealsPlayers`).
-- **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_` and `magic_` ones for a single
+- **Attributes.** `status_threshold` and `status_potency` count for every status; `cold_`, `fire_`, `holy_`, `toxic_`, `lightning_` and `magic_` ones for a single
   one. A threshold of 0.8 needs 20% less damage. Potency makes a status last longer, with one more level for each extra 100%; for fire it raises the burn's damage.
 - **Data.** Damage types belong to an element through the tags `scorched_skills:element/<element>`. Types in `scorched_skills:no_buildup` never
   count, such as the damage of burning, poison and wither themselves. The entity tag `scorched_skills:holy_heals` holds the villagers and golems.

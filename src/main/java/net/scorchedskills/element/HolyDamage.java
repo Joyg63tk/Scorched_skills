@@ -162,14 +162,19 @@ public final class HolyDamage {
     private static void deal(Hit hit) {
         LivingEntity target = hit.target();
         if (target.isRemoved() || target.isDeadOrDying() || !Buildup.get(target).holyReady(target)) return;
-        // The extra damage neither waits for the hit's invulnerability nor changes it.
+        hurtBesides(target, new DamageSource(target.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(HOLY),
+                hit.direct(), hit.attacker()), hit.damage());
+    }
+
+    /** Extra damage that neither waits for the invulnerability after an ordinary hit nor changes it. Returns whether it hurt. */
+    static boolean hurtBesides(LivingEntity target, DamageSource source, float damage) {
         LivingEntityAccessor access = (LivingEntityAccessor) target;
         int invulnerable = target.invulnerableTime;
         float lastHurt = access.scorched_skills$getLastHurt();
         target.invulnerableTime = 0;
-        target.hurt(new DamageSource(target.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(HOLY),
-                hit.direct(), hit.attacker()), hit.damage());
+        boolean hurt = target.hurt(source, damage);
         target.invulnerableTime = invulnerable;
         access.scorched_skills$setLastHurt(lastHurt);
+        return hurt;
     }
 }

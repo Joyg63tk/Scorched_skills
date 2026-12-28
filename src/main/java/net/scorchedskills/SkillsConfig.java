@@ -27,6 +27,9 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue STATUS_RESISTANCE_SECONDS;
     public static final Map<Element, ModConfigSpec.DoubleValue> STATUS_SECONDS = new EnumMap<>(Element.class);
     public static final ModConfigSpec.DoubleValue BURN_SHARE;
+    public static final ModConfigSpec.DoubleValue STRIKE_SHARE;
+    public static final ModConfigSpec.DoubleValue STRIKE_MIN_DAMAGE;
+    public static final ModConfigSpec.DoubleValue STRIKE_RADIUS;
     public static final ModConfigSpec.BooleanValue STATUS_ON_PLAYERS;
     public static final ModConfigSpec.DoubleValue HOLY_CRIT;
     public static final ModConfigSpec.BooleanValue HOLY_HEALS_PLAYERS;
@@ -102,6 +105,9 @@ public final class SkillsConfig {
         seconds(b, Element.TOXIC, "poisonSeconds", "Seconds of Poison from toxic damage.", 6);
         seconds(b, Element.MAGIC, "witherSeconds", "Seconds of Wither from magic damage.", 6);
         BURN_SHARE = b.comment("Damage per second of burning, as a share of the fire hit that ignited (0.2 = 20%). Never below 1, the damage of ordinary fire.").defineInRange("burnShare", 0.2, 0.0, 10.0);
+        STRIKE_SHARE = b.comment("Damage of the strike that lightning damage calls down, as a share of the hit that called it (0.5 = 50%).").defineInRange("strikeShare", 0.5, 0.0, 10.0);
+        STRIKE_MIN_DAMAGE = b.comment("The least damage a strike deals. 5 is what a lightning bolt deals. With 0 here and in strikeShare there are no strikes.").defineInRange("strikeMinDamage", 5.0, 0.0, 1000.0);
+        STRIKE_RADIUS = b.comment("Enemies within this many blocks of the target are struck too (0 = only the target).").defineInRange("strikeRadius", 3.0, 0.0, 32.0);
         STATUS_ON_PLAYERS = b.comment("Whether damage to players leaves statuses too.").define("affectsPlayers", true);
         HOLY_CRIT = b.comment("What holy damage to the undead is multiplied by. With Apothic Attributes, the attacker's critical damage counts if it is higher.").defineInRange("holyCritMultiplier", 1.5, 1.0, 100.0);
         HOLY_HEALS_PLAYERS = b.comment("Whether holy hits heal other players when neither is on a team. Turn it off for PvP. Players on teams heal only their own team.").define("holyHealsPlayers", true);

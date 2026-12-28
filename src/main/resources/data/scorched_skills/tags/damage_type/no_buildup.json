@@ -3,6 +3,7 @@
     "minecraft:on_fire",
     "minecraft:wither",
     "minecraft:thorns",
+    "scorched_skills:lightning_strike",
     "#neoforge:is_poison"
   ]
 }

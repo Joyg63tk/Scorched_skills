@@ -10,11 +10,13 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LightningBoltRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -49,6 +51,22 @@ final class GadgetRenderers {
         event.registerEntityRenderer(Gadgets.BOILER_PLATE.get(), Plate::new);
         event.registerEntityRenderer(Gadgets.SATCHEL_CHARGE.get(), Satchel::new);
         event.registerEntityRenderer(Gadgets.TIN_DOUBLE.get(), Copy::new);
+        event.registerEntityRenderer(Gadgets.STRIKE_BOLT.get(), Bolt::new);
+    }
+
+    /** The game's own lightning, but thinner. */
+    private static final class Bolt extends LightningBoltRenderer {
+        Bolt(EntityRendererProvider.Context context) {
+            super(context);
+        }
+
+        @Override
+        public void render(LightningBolt bolt, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+            pose.pushPose();
+            pose.scale(0.4f, 1f, 0.4f);
+            super.render(bolt, yaw, partialTick, pose, buffers, light);
+            pose.popPose();
+        }
     }
 
     private abstract static class GadgetRenderer<T extends Gadget> extends EntityRenderer<T> {

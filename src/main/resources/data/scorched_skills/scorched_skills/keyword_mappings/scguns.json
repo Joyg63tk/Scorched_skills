@@ -3,7 +3,7 @@
     "flamethrower": ["fire"],
     "plasma": ["energy"],
     "laser": ["energy"],
-    "shock": ["energy", "shock"]
+    "shock": ["energy", "shock", "lightning"]
   },
   "items": {
     "scguns:blaze_fuel": ["fire"],
@@ -17,7 +17,7 @@
     "scguns:shatter_round": ["explosive"],
     "scguns:energy_cell": ["energy"],
     "scguns:energy_core": ["energy"],
-    "scguns:shock_cell": ["energy", "shock"],
+    "scguns:shock_cell": ["energy", "shock", "lightning"],
     "scguns:sculk_cell": ["energy", "sculk", "magic"],
     "scguns:shotgun_shell": ["shell"],
     "scguns:bearpack_shell": ["shell"],

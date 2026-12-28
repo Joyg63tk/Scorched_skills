@@ -12,7 +12,7 @@ import net.scorchedskills.ScorchedSkills;
 
 import java.util.function.Supplier;
 
-/** What active talents set down in the world. */
+/** What active talents set down in the world, and the flash of a lightning strike. */
 public final class Gadgets {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ScorchedSkills.MODID);
 
@@ -20,6 +20,7 @@ public final class Gadgets {
     public static final Supplier<EntityType<BoilerPlate>> BOILER_PLATE = register("boiler_plate", BoilerPlate::new, 3f, 2.25f);
     public static final Supplier<EntityType<SatchelCharge>> SATCHEL_CHARGE = register("satchel_charge", SatchelCharge::new, 0.5f, 0.5f);
     public static final Supplier<EntityType<TinDouble>> TIN_DOUBLE = register("tin_double", TinDouble::new, 0.6f, 1.8f);
+    public static final Supplier<EntityType<StrikeBolt>> STRIKE_BOLT = register("strike_bolt", StrikeBolt::new, 0f, 0f);
 
     private Gadgets() {}
 

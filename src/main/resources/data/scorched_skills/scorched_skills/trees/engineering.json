@@ -202,6 +202,13 @@
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:status_potency", "value": 0.5, "operation": "add_multiplied_base" }
       ]
+    },
+    {
+      "id": "storm_front", "icon": "minecraft:trident", "x": 3, "y": 4, "max_rank": 3, "cost": 1,
+      "effects": [
+        { "type": "attribute", "attribute": "scorched_skills:lightning_threshold", "value": -0.1, "operation": "add_multiplied_base" },
+        { "type": "attribute", "attribute": "scorched_skills:lightning_potency", "value": 0.15, "operation": "add_multiplied_base" }
+      ]
     }
   ]
 }
