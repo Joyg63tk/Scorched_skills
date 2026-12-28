@@ -151,6 +151,12 @@
         { "type": "attribute", "attribute": "scorched_skills:toxic_threshold", "value": -0.1, "operation": "add_multiplied_base" },
         { "type": "attribute", "attribute": "scorched_skills:toxic_potency", "value": 0.15, "operation": "add_multiplied_base" }
       ]
+    },
+    {
+      "id": "cutting_torch", "icon": "scguns:laser_musket", "x": 4, "y": 0, "max_rank": 1, "cost": 2,
+      "effects": [
+        { "type": "grant_keywords", "grant": ["plasma"], "when": ["laser"] }
+      ]
     }
   ]
 }

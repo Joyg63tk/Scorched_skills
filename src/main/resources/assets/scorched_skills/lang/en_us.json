@@ -778,7 +778,7 @@
   "skill.scorched_skills.demolition.bad_air.desc": "Your {toxic|toxic} hits need 10% less damage per rank to poison, and the poison is 15% stronger per rank.",
   "skill.scorched_skills.demolition.bad_air.lore": "The canary quit first.",
   "skill.scorched_skills.engineering.silver_bullets.name": "Silver Bullets",
-  "skill.scorched_skills.engineering.silver_bullets.desc": "Hits with any {gun|gun} deal 1 extra {holy|holy} damage per rank, at most twice a second. Shots at allies heal them instead.",
+  "skill.scorched_skills.engineering.silver_bullets.desc": "Hits with any {gun|gun} deal 1 extra {holy|holy} damage per rank. Shots at allies heal them instead.",
   "skill.scorched_skills.engineering.silver_bullets.lore": "Melted down from a chapel bell. It still rings when it lands.",
   "skill.scorched_skills.engineering.primer.name": "Hair Primer",
   "skill.scorched_skills.engineering.primer.desc": "Every {status|status} needs 5% less damage per rank.",
@@ -812,5 +812,8 @@
   "skill.scorched_skills.engineering.thin_shielding.lore": "The lead plates were heavy, so somebody left them out.",
   "skill.scorched_skills.engineering.cascade_failure.name": "Cascade Failure",
   "skill.scorched_skills.engineering.cascade_failure.desc": "When your {plasma|plasma} hits melt a target, enemies within 4 blocks of it melt too.",
-  "skill.scorched_skills.engineering.cascade_failure.lore": "One seal goes, and the rest remember how."
+  "skill.scorched_skills.engineering.cascade_failure.lore": "One seal goes, and the rest remember how.",
+  "skill.scorched_skills.demolition.cutting_torch.name": "Cutting Torch",
+  "skill.scorched_skills.demolition.cutting_torch.desc": "{laser|Laser} hits count as {plasma|plasma}: they melt targets, and {plasma|plasma} skills apply to them.",
+  "skill.scorched_skills.demolition.cutting_torch.lore": "A laser is only a torch with better manners."
 }

@@ -39,12 +39,13 @@ public final class Buildup {
     private final List<Chance> flammability = new ArrayList<>();
     private float burnDamage;
     private long burnsUntil;
+    private long lastBurn = Long.MIN_VALUE / 2;
     /** Damage per second of a bleed while standing still and while moving, and where its target was a second ago. */
     private float bleedStill, bleedMoving;
     private long bleedsUntil;
     private double bledX, bledZ;
-    /** When holy damage last hurt or healed this creature. */
-    private long lastHoly = Long.MIN_VALUE / 2;
+    /** When holy damage last healed this creature. */
+    private long lastHeal = Long.MIN_VALUE / 2;
 
     /** How full a bar is now, 0 to 1. */
     public double fill(LivingEntity target, Element element) {
@@ -102,6 +103,14 @@ public final class Buildup {
         return true;
     }
 
+    /** Whether a second has passed since the burn last hurt. Flamethrowers restart the fire so often that it would hurt with every hit. */
+    boolean burnReady(LivingEntity target) {
+        long now = target.level().getGameTime();
+        if (now - lastBurn < 20) return false;
+        lastBurn = now;
+        return true;
+    }
+
     /** Damage per second of the burn a fire hit left, or 0. */
     public float burnDamage(LivingEntity target) {
         return target.isOnFire() && target.level().getGameTime() <= burnsUntil ? burnDamage : 0;
@@ -128,11 +137,11 @@ public final class Buildup {
         return dx * dx + dz * dz >= BLEED_MOVE * BLEED_MOVE ? bleedMoving : bleedStill;
     }
 
-    /** Whether holy damage may count now: at most twice a second, so that fast guns gain no more from it. */
-    boolean holyReady(LivingEntity target) {
+    /** Whether a holy hit may heal now: at most twice a second, so that fast guns heal no more. */
+    boolean healReady(LivingEntity target) {
         long now = target.level().getGameTime();
-        if (now - lastHoly < 10) return false;
-        lastHoly = now;
+        if (now - lastHeal < 10) return false;
+        lastHeal = now;
         return true;
     }
 

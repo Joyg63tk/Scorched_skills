@@ -1,15 +1,19 @@
 package net.scorchedskills.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.dualwield.DualWield;
+import net.scorchedskills.event.ImmuneFrames;
 import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.FreeRounds;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -42,6 +46,12 @@ public abstract class ServerPlayHandlerMixin {
             target = "Lnet/minecraft/nbt/CompoundTag;getBoolean(Ljava/lang/String;)Z"))
     private static boolean scorched_skills$freeRound(boolean ignoresAmmo, @Local(argsOnly = true) ServerPlayer player) {
         return ignoresAmmo || FreeRounds.covers(player, player.getMainHandItem());
+    }
+
+    /** Beams end their target's immune frames after each hit, as bullets do (see ProjectileFramesMixin). */
+    @WrapWithCondition(method = "handleBeamEffects", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;invulnerableTime:I", opcode = Opcodes.PUTFIELD))
+    private static boolean scorched_skills$keepFrames(Entity target, int frames) {
+        return ImmuneFrames.endFor(null, null, target);
     }
 
     /** The roll for a casing to collect, which never succeeds for a free round or one from Arcana. */

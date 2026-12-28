@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.ArcanaEvents;
+import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.skill.SkillEffect;
 import org.jetbrains.annotations.Nullable;
 
@@ -125,10 +126,7 @@ public final class Movement {
         }
         for (LivingEntity victim : Triggers.enemiesNear(player, player.position(), charge.reach, null)) {
             if (!charge.hit.add(victim.getId())) continue;
-            Triggers.asSecondary(() -> {
-                victim.invulnerableTime = 0;
-                victim.hurt(player.damageSources().playerAttack(player), charge.damage);
-            });
+            Triggers.asSecondary(() -> HolyDamage.hurtBesides(victim, player.damageSources().playerAttack(player), charge.damage));
             // Off to the side it already stands on, out of the way.
             Vec3 to = victim.position().subtract(player.position());
             double side = charge.ahead.x * to.z - charge.ahead.z * to.x >= 0 ? 1 : -1;

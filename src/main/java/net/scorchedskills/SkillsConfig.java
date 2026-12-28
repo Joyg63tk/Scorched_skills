@@ -22,6 +22,8 @@ public final class SkillsConfig {
     public static final ModConfigSpec.IntValue MAX_ENCHANT_OVER_LIMIT;
     public static final ModConfigSpec.DoubleValue MAX_FIRE_RATE_BONUS;
 
+    public static final ModConfigSpec.BooleanValue GUNS_IGNORE_IMMUNE_FRAMES;
+
     public static final ModConfigSpec.DoubleValue STATUS_HEALTH_SHARE;
     public static final ModConfigSpec.DoubleValue STATUS_RESISTANCE;
     public static final ModConfigSpec.DoubleValue STATUS_RESISTANCE_SECONDS;
@@ -96,6 +98,7 @@ public final class SkillsConfig {
         MAX_LIFESTEAL = b.comment("Cap on total lifesteal from skills (0.25 = 25% of damage dealt).").defineInRange("maxLifesteal", 0.25, 0.0, 1.0);
         MAX_ENCHANT_OVER_LIMIT = b.comment("How many levels past an enchantment's normal maximum talents can raise it.").defineInRange("maxEnchantOverLimit", 2, 0, 100);
         MAX_FIRE_RATE_BONUS = b.comment("Cap on the fire rate bonus from skills (1.0 = twice as fast). Guns never fire faster than once per tick.").defineInRange("maxFireRateBonus", 1.0, 0.0, 10.0);
+        GUNS_IGNORE_IMMUNE_FRAMES = b.comment("Whether damage of Scorched Guns and of this mod ignores the half second in which Minecraft protects a creature after a hit. Other damage keeps it. Turn it off if another mod already removes it.").define("gunsIgnoreImmuneFrames", true);
         b.pop();
 
         b.push("status");

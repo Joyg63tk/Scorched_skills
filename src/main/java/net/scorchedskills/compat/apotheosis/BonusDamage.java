@@ -10,6 +10,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.event.Triggers;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,8 +19,8 @@ import java.util.List;
 
 /**
  * Fire damage, cold damage, current health damage and life steal for gun hits. Apothic Attributes only
- * applies these to melee attacks. As there, each kind of damage hurts the same target at most twice a second,
- * so fast guns gain no more from it than slow ones.
+ * applies these to melee attacks, where each kind of damage hurts the same target at most twice a second. Here
+ * that limit is only kept for current health damage, of which fast guns would deal too much.
  */
 final class BonusDamage {
     /** Dealt at the end of the tick: a kill inside the hit that caused it would make the target die twice. */
@@ -53,10 +54,10 @@ final class BonusDamage {
         if (target.isRemoved()) return;
         AuxDmgTracker.executeWith(target, tracker -> {
             hurt(tracker, hit, ALObjects.DamageTypes.CURRENT_HP_DAMAGE, hit.health() * target.getHealth());
-            // Whether the target burns or slows down is up to StatusBuildup, as with any fire or cold damage.
-            hurt(tracker, hit, ALObjects.DamageTypes.FIRE_DAMAGE, hit.fire());
-            hurt(tracker, hit, ALObjects.DamageTypes.COLD_DAMAGE, hit.cold());
         });
+        // Whether the target burns or slows down is up to StatusBuildup, as with any fire or cold damage.
+        hurt(hit, ALObjects.DamageTypes.FIRE_DAMAGE, hit.fire());
+        hurt(hit, ALObjects.DamageTypes.COLD_DAMAGE, hit.cold());
     }
 
     /** AuxDmgTracker.attackWith scales damage by the player's melee charge, which means nothing for a gun. */
@@ -64,9 +65,17 @@ final class BonusDamage {
         LivingEntity target = hit.target();
         if (damage <= 0.001f || target.isDeadOrDying()) return;
         tracker.setup(target, type);
-        // The bullet stays the direct cause, so that this is neither taken for a melee attack nor loses the gun behind a kill.
-        var source = new DamageSource(target.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type),
+        if (target.hurt(source(hit, type), damage)) tracker.record(target, type);
+    }
+
+    /** Dealt with every shot. */
+    private static void hurt(Hit hit, ResourceKey<DamageType> type, float damage) {
+        if (damage > 0.001f && !hit.target().isDeadOrDying()) HolyDamage.hurtBesides(hit.target(), source(hit, type), damage);
+    }
+
+    /** The bullet stays the direct cause, so that this is neither taken for a melee attack nor loses the gun behind a kill. */
+    private static DamageSource source(Hit hit, ResourceKey<DamageType> type) {
+        return new DamageSource(hit.target().level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type),
                 hit.bullet(), hit.shooter());
-        if (target.hurt(source, damage)) tracker.record(target, type);
     }
 }

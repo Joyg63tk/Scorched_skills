@@ -1,10 +1,12 @@
 package net.scorchedskills.element;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -115,8 +117,19 @@ public final class StatusBuildup {
         // Fire hurts whenever its remaining ticks are a multiple of 20: this puts the first time a second from now.
         int ticks = (int) (20 * seconds) + 19;
         if (seconds <= 0 || !buildup.burn(target, burn, ticks)) return;
-        target.igniteForTicks(ticks);
+        keepBurning(target, ticks);
         show(target, Element.FIRE);
+    }
+
+    /** Longer fire that still hurts at the same moment of each second, so that fast guns do not put its damage off forever. */
+    private static void keepBurning(LivingEntity target, int ticks) {
+        int left = target.getRemainingFireTicks();
+        if (left <= 0) {
+            target.igniteForTicks(ticks);
+            return;
+        }
+        int full = Mth.ceil(ticks * target.getAttributeValue(Attributes.BURNING_TIME));
+        if (left < full) target.setRemainingFireTicks(full - (full - left) % 20);
     }
 
     private static void show(LivingEntity target, Element element) {
@@ -125,12 +138,26 @@ public final class StatusBuildup {
         }
     }
 
-    /** Burning hurts as much as the hit that caused it says. */
+    private static boolean dealingBurn;
+
+    /**
+     * Burning hurts as much as the hit that caused it says, once a second. It leaves the invulnerability after
+     * hits alone; otherwise each burn would take its damage off the next shot of a fast gun.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBurn(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || !event.getSource().is(DamageTypes.ON_FIRE)) return;
-        float burn = Buildup.get(target).burnDamage(target);
-        if (burn > 0) event.setAmount(burn);
+        if (target.level().isClientSide || !event.getSource().is(DamageTypes.ON_FIRE) || dealingBurn) return;
+        Buildup buildup = Buildup.get(target);
+        float burn = buildup.burnDamage(target);
+        if (burn <= 0) return;
+        event.setCanceled(true);
+        if (!buildup.burnReady(target)) return;
+        dealingBurn = true;
+        try {
+            HolyDamage.hurtBesides(target, event.getSource(), burn);
+        } finally {
+            dealingBurn = false;
+        }
     }
 }

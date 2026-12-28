@@ -241,12 +241,22 @@ final class ApotheosisChecks {
         victim.hurt(shot(thief), 10f);
         near(t, thief.getHealth() - 5, (before - victim.getHealth()) * 0.1, "life stolen");
 
+        float[] bigLeft = {0};
+        // Fast guns: fire and cold count with every shot, current health damage twice a second.
+        t.runAfterDelay(1, () -> {
+            burned.hurt(shot(fire), 1f);
+            big.invulnerableTime = 0;
+            big.hurt(shot(giant), 1f);
+            bigLeft[0] = big.getHealth();
+        });
         t.runAfterDelay(2, () -> {
-            near(t, burnedHealth - burned.getHealth(), 7, "fire damage of a blast of three pellets");
+            float lost = burnedHealth - burned.getHealth();
+            t.assertTrue(lost > 14.5 && lost <= 15, "7 fire damage for three pellets, 7 for a second shot right after and up to 1 of that shot, not " + lost);
             t.assertTrue(burned.getRemainingFireTicks() > 0, "the target burns");
             near(t, frozenHealth - frozen.getHealth(), 7, "cold damage");
             t.assertTrue(frozen.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the target is slowed");
             t.assertTrue(bigHealth - big.getHealth() > 0.5f, "damage by current health");
+            near(t, bigLeft[0] - big.getHealth(), 0, "current health damage of a second shot right after");
             t.succeed();
         });
     }

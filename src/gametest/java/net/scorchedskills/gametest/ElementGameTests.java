@@ -138,6 +138,212 @@ public final class ElementGameTests {
         float before = husk.getHealth();
         t.runAfterDelay(25, () -> {
             near(t, before - husk.getHealth(), 3.2, "the first second of burning");
+            husk.hurt(source(t, DamageTypes.GENERIC, null), 5);
+            near(t, before - husk.getHealth(), 8.2, "a hit right after it, which must not lose the burn's damage");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void gunDamageIgnoresImmuneFrames(GameTestHelper t) {
+        var husk = big(t, 3);
+        DamageSource melee = source(t, DamageTypes.GENERIC, null);
+        DamageSource first = source(t, ScorchedGunsCompat.BULLET, player(t, "marlin")), second = source(t, ScorchedGunsCompat.BULLET, player(t, "marlin"));
+        husk.hurt(melee, 10);
+        husk.hurt(first, 6);
+        husk.hurt(second, 6);
+        near(t, 200 - husk.getHealth(), 22, "a blow and the shots of two players in one tick");
+        husk.hurt(melee, 10);
+        near(t, 200 - husk.getHealth(), 22, "the frames of the first blow still stop a second one");
+
+        var cow = still(t, EntityType.COW, 1);
+        cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        cow.setHealth(200);
+        cow.hurt(first, 6);
+        cow.hurt(melee, 5);
+        near(t, 200 - cow.getHealth(), 11, "shots start no frames for others");
+        t.succeed();
+    }
+
+    private static ProjectileEntity bullet(GameTestHelper t, FakePlayer p) {
+        ItemStack gun = p.getMainHandItem();
+        var item = (top.ribs.scguns.item.GunItem) gun.getItem();
+        var stats = item.getModifiedGun(gun);
+        return top.ribs.scguns.common.ProjectileManager.getInstance().getFactory(BuiltInRegistries.ITEM.getKey(stats.getProjectile().getItem()))
+                .create(t.getLevel(), p, gun, item, stats);
+    }
+
+    private static DamageSource from(GameTestHelper t, ResourceKey<DamageType> type, Entity direct, @Nullable Entity attacker) {
+        return new DamageSource(t.getLevel().registryAccess().holderOrThrow(type), direct, attacker);
+    }
+
+    /** Rockets count on the frames to keep their blast from adding to the hit. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void aShotHurtsOncePerHalfSecond(GameTestHelper t) {
+        FakePlayer p = player(t, "marlin");
+        var husk = big(t, 3);
+        ProjectileEntity one = bullet(t, p), other = bullet(t, p);
+        husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
+        husk.hurt(from(t, DamageTypes.PLAYER_EXPLOSION, one, p), 5);
+        near(t, 200 - husk.getHealth(), 8, "a hit and its weaker blast");
+        husk.hurt(from(t, DamageTypes.PLAYER_EXPLOSION, one, p), 10);
+        near(t, 200 - husk.getHealth(), 10, "a hit and its stronger blast");
+        husk.hurt(from(t, ScorchedGunsCompat.BULLET, other, p), 8);
+        near(t, 200 - husk.getHealth(), 18, "another shot");
+        t.runAfterDelay(8, () -> {
+            husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
+            near(t, 200 - husk.getHealth(), 18, "the first shot again within half a second");
+        });
+        t.runAfterDelay(11, () -> {
+            husk.hurt(from(t, ScorchedGunsCompat.BULLET, one, p), 8);
+            near(t, 200 - husk.getHealth(), 26, "the first shot again after half a second");
+            t.succeed();
+        });
+    }
+
+    /** The pellets of one shell all count on what they hit, and so does the splash of each on a bystander. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void everyPelletAndItsSplashCount(GameTestHelper t) {
+        FakePlayer p = player(t, "marlin");
+        var husk = big(t, 1);
+        var bystander = big(t, 5);
+        Vec3 at = husk.position().add(0, 0.5, 0);
+        float first = 0;
+        for (int i = 0; i < 4; i++) {
+            ProjectileEntity pellet = bullet(t, p);
+            float before = husk.getHealth();
+            pellet.onHit(new top.ribs.scguns.util.math.ExtendedEntityRayTraceResult(new ProjectileEntity.EntityResult(husk, at, false)), p.getEyePosition(), at);
+            if (i == 0) first = before - husk.getHealth();
+            t.assertTrue(before - husk.getHealth() >= first * 0.5, "pellet " + i + " hurts");
+            bystander.hurt(from(t, ScorchedGunsCompat.BULLET, pellet, p), 6);
+        }
+        near(t, 200 - bystander.getHealth(), 24, "splash of four pellets on a bystander");
+        t.succeed();
+    }
+
+    /** The Blunderer fires five bolts of 7 and counts on the frames. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void shotsOfMobsKeepTheFrames(GameTestHelper t) {
+        var shooter = still(t, EntityType.HUSK, 1);
+        var target = big(t, 5);
+        for (int i = 0; i < 5; i++) {
+            var bolt = new top.ribs.scguns.entity.projectile.BrassBoltEntity(t.getLevel(), shooter);
+            target.hurt(from(t, DamageTypes.ARROW, bolt, shooter), 7);
+        }
+        near(t, 200 - target.getHealth(), 7, "five bolts at once");
+        t.succeed();
+    }
+
+    /** The Gyrojet Pistol's hit and mini explosion, through Scorched Guns' own code. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void microjetBlastsDoNotAddToTheirHit(GameTestHelper t) {
+        FakePlayer p = player(t, "gyrojet_pistol");
+        ProjectileEntity jet = bullet(t, p);
+        t.assertTrue(jet instanceof top.ribs.scguns.entity.projectile.MicroJetEntity, "the pistol fires microjets");
+        var husk = big(t, 3);
+        Vec3 at = husk.position().add(0, 0.5, 0);
+        jet.setPos(at);
+        husk.hurt(source(t, DamageTypes.GENERIC, null), 10);
+        float before = husk.getHealth(), hit = jet.getDamage();
+        jet.onHit(new top.ribs.scguns.util.math.ExtendedEntityRayTraceResult(new ProjectileEntity.EntityResult(husk, at, false)), p.getEyePosition(), at);
+        float dealt = before - husk.getHealth();
+        ProjectileEntity other = bullet(t, p);
+        other.setPos(at);
+        before = husk.getHealth();
+        top.ribs.scguns.entity.projectile.MicroJetEntity.createMiniExplosion(other, 1);
+        float blast = before - husk.getHealth();
+        t.assertTrue(blast > 0, "the blast hurts by itself");
+        near(t, dealt, Math.max(hit, blast), "damage of a hit of " + hit + " with a blast of " + blast);
+        t.succeed();
+    }
+
+    /** Each nail counts, and none of them ends the frames of other damage. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void nailBombsLeaveFramesForOtherDamage(GameTestHelper t) {
+        var husk = big(t, 3);
+        DamageSource blow = source(t, DamageTypes.GENERIC, null);
+        husk.hurt(blow, 10);
+        var bomb = new top.ribs.scguns.entity.throwable.ThrowableNailBombEntity(t.getLevel(), player(t, "marlin"), 20);
+        bomb.setPos(husk.position().add(0.5, 1, 0));
+        for (int i = 0; i < 3; i++) top.ribs.scguns.entity.throwable.ThrowableNailBombEntity.createShrapnelExplosion(bomb, 6, false);
+        float after = husk.getHealth();
+        t.assertTrue(after <= 190 - 2 * 8, "several nails hurt, not " + (190 - after));
+        husk.hurt(blow, 10);
+        near(t, husk.getHealth(), after, "health after a second blow, which the frames still stop");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void talentsAndPoisonKeepTheirTime(GameTestHelper t) {
+        FakePlayer p = player(t, "marlin");
+        var husk = big(t, 3);
+        DamageSource blow = source(t, DamageTypes.GENERIC, null);
+        husk.hurt(blow, 10);
+        net.scorchedskills.event.Triggers.secondaryHit(p, husk, 5, true);
+        husk.hurt(blow, 10);
+        near(t, 200 - husk.getHealth(), 15, "a blow, a talent's blast and a second blow that the frames stop");
+
+        // High levels wither every few ticks and count on the frames to space it out.
+        net.scorchedskills.event.Triggers.markAppliedBy(husk, MobEffects.WITHER.getRegisteredName(), p);
+        DamageSource wither = source(t, DamageTypes.WITHER, null);
+        husk.hurt(wither, 1);
+        near(t, 200 - husk.getHealth(), 16, "withering during the frames of the blow");
+        husk.hurt(wither, 1);
+        near(t, 200 - husk.getHealth(), 16, "withering again at once");
+        t.runAfterDelay(11, () -> {
+            husk.hurt(wither, 1);
+            near(t, 200 - husk.getHealth(), 17, "withering half a second later");
+            t.succeed();
+        });
+    }
+
+    /** Scorched Guns ends the frames itself after a bullet's hit. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void bulletsLeaveFramesForOtherDamage(GameTestHelper t) {
+        FakePlayer p = player(t, "marlin");
+        ProjectileEntity bullet = bullet(t, p);
+        var husk = big(t, 3);
+        DamageSource blow = source(t, DamageTypes.GENERIC, null);
+        husk.hurt(blow, 10);
+        Vec3 at = husk.position().add(0, 0.5, 0);
+        bullet.onHit(new top.ribs.scguns.util.math.ExtendedEntityRayTraceResult(new ProjectileEntity.EntityResult(husk, at, false)), p.getEyePosition(), at);
+        float after = husk.getHealth();
+        t.assertTrue(after < 190, "the bullet hurts during the frames");
+        husk.hurt(blow, 10);
+        near(t, husk.getHealth(), after, "health after a second blow, which the frames still stop");
+        t.succeed();
+    }
+
+    /** Flamethrowers set the fire back to a full 100 ticks with every hit, and fire hurts at each multiple of 20. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void burnsHurtOnceASecond(GameTestHelper t) {
+        var husk = big(t, 3);
+        hit(husk, source(t, DamageTypes.IN_FIRE, null), 60);
+        for (int i = 1; i <= 20; i++) t.runAfterDelay(3 * i, () -> husk.setRemainingFireTicks(100));
+        t.runAfterDelay(62, () -> {
+            float burned = 140 - husk.getHealth();
+            t.assertTrue(burned >= 2 * 12 && burned <= 4 * 12, "2 to 4 seconds of burning at 12 damage, not " + burned);
+            t.succeed();
+        });
+    }
+
+    /** Every hit ignites again, which must not put off the damage of the fire that is already burning. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void fastFireHitsLetTheBurnHurt(GameTestHelper t) {
+        var husk = big(t, 3);
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        husk.setHealth(1000);
+        DamageSource fire = source(t, DamageTypes.IN_FIRE, null);
+        // Certain to burn from the 13th hit on, which is at tick 36.
+        for (int i = 0; i < 30; i++) {
+            t.runAfterDelay(1 + 3 * i, () -> {
+                hit(husk, fire, 20);
+                husk.invulnerableTime = 0; // as guns do
+            });
+        }
+        t.runAfterDelay(90, () -> {
+            float burned = 1000 - husk.getHealth() - 30 * 20;
+            t.assertTrue(burned >= 2 * 4, "at least two seconds of burning at 4 damage, not " + burned);
             t.succeed();
         });
     }
@@ -359,6 +565,11 @@ public final class ElementGameTests {
         t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, rifle), husk).equals(Set.of(Element.LACERATION)), "Barbed Rounds make them tear");
         FakePlayer p = player(t, "laser_musket");
         t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk).isEmpty(), "lasers have no element");
+        FakePlayer torch = player(t, "laser_musket");
+        learn(torch, "demolition", "cutting_torch", 1);
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, torch), husk).equals(Set.of(Element.PLASMA)), "Cutting Torch makes them melt");
+        learn(torch, "engineering", "plasma_burn", 1);
+        t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, torch), husk).equals(Set.of(Element.PLASMA, Element.FIRE)), "and Soulfire Plasma applies to them");
         learn(p, "engineering", "cold_chamber", 1);
         t.assertTrue(Element.of(source(t, ScorchedGunsCompat.BULLET, p), husk).equals(Set.of(Element.COLD)), "Cold Chamber makes them cold");
         t.succeed();
@@ -396,8 +607,14 @@ public final class ElementGameTests {
         var husk = still(t, EntityType.HUSK, 4);
         hit(husk, shot, 1);
         float before = husk.getHealth();
+        float[] secondShot = {0};
+        t.runAfterDelay(1, () -> {
+            float now = husk.getHealth();
+            hit(husk, shot, 1);
+            secondShot[0] = now - husk.getHealth();
+        });
         t.runAfterDelay(2, () -> {
-            near(t, before - husk.getHealth(), 4.5, "extra holy damage to the undead");
+            near(t, before - husk.getHealth() - secondShot[0], 9, "extra holy damage to the undead by two shots right after each other");
             t.succeed();
         });
     }
