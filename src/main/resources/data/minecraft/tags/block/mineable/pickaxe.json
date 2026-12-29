@@ -41,6 +41,9 @@
     "scorched_skills:arcanojet_refinery",
     "scorched_skills:arcanojet_refinery_part",
     "scorched_skills:lift_keel",
-    "scorched_skills:hover_skid"
+    "scorched_skills:hover_skid",
+    "scorched_skills:barrier_projector",
+    "scorched_skills:interceptor",
+    "scorched_skills:veil_projector"
   ]
 }

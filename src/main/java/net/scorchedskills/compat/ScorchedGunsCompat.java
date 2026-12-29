@@ -41,7 +41,14 @@ import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.common.ReloadType;
 import top.ribs.scguns.common.network.ServerPlayHandler;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
+import top.ribs.scguns.Config;
+import top.ribs.scguns.compat.SableBlockInteraction;
+import top.ribs.scguns.entity.monster.ScampRocketEntity;
+import top.ribs.scguns.event.GunFireEvent;
 import top.ribs.scguns.event.GunProjectileHitEvent;
+import top.ribs.scguns.util.GunEnchantmentHelper;
+import net.scorchedskills.core.CoreShield;
+import net.scorchedskills.defense.Barriers;
 import top.ribs.scguns.init.ModEffects;
 import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
@@ -52,6 +59,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 
 /** Every reference to Scorched Guns classes lives here. */
 public final class ScorchedGunsCompat {
@@ -81,6 +89,40 @@ public final class ScorchedGunsCompat {
         NeoForge.EVENT_BUS.addListener(GunProjectileHitEvent.class, event -> {
             if (event.getRayTrace() instanceof EntityHitResult hit && listener.test(event.getProjectile(), hit.getEntity())) event.setCanceled(true);
         });
+    }
+
+    /** Whether this is a bullet, rocket or grenade of Scorched Guns. */
+    public static boolean isShot(Entity entity) {
+        return entity instanceof ProjectileEntity || entity instanceof ScampRocketEntity;
+    }
+
+    public static float shotDamage(Entity shot) {
+        return shot instanceof ProjectileEntity bullet ? bullet.getDamage() : shot instanceof ScampRocketEntity rocket ? (float) rocket.getDamage() : -1f;
+    }
+
+    /** Told about every shot a player fires on the server, beams too. */
+    public static void onFire(Consumer<Player> listener) {
+        NeoForge.EVENT_BUS.addListener(GunFireEvent.Post.class, event -> {
+            if (!event.isClient()) listener.accept(event.getEntity());
+        });
+    }
+
+    /** A beam's damage each time it hits, worked out as Scorched Guns does for creatures. */
+    private static float beamDamage(ServerPlayer player, Gun gun, double multiplier) {
+        ItemStack weapon = player.getMainHandItem();
+        float damage = GunModifierHelper.getModifiedDamage(weapon, gun, gun.getProjectile().getDamage());
+        damage = GunEnchantmentHelper.getAcceleratorDamage(weapon, damage);
+        damage = GunEnchantmentHelper.getHeavyShotDamage(weapon, damage);
+        damage = GunEnchantmentHelper.getHotBarrelDamage(player, weapon, damage);
+        return (float) (damage * multiplier * Config.COMMON.gameplay.globalDamageMultiplier.get() * player.getAttributeValue(SCAttributes.BULLET_DAMAGE_MULTIPLIER));
+    }
+
+    /** Scorched Guns only hurts creatures with beams. This lets them hurt barriers and Soul Cores. */
+    public static void beamHit(ServerPlayer player, HitResult result, Gun gun, double multiplier) {
+        if (result instanceof Barriers.BeamStop stop) stop.crossing().absorb(beamDamage(player, gun, 1));
+        else if (result instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            CoreShield.hullHit(player.level(), SableBlockInteraction.blockPosFor(hit), null, player, beamDamage(player, gun, multiplier));
+        }
     }
 
     /** The gun a projectile was fired from, or empty if it is not one of Scorched Guns'. */

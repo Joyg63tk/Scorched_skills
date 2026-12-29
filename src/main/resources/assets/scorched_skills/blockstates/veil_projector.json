@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "scorched_skills:block/veil_projector"
+    },
+    "lit=true": {
+      "model": "scorched_skills:block/veil_projector_on"
+    }
+  }
+}

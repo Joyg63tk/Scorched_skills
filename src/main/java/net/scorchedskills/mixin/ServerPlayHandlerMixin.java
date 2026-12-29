@@ -4,11 +4,16 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.defense.Barriers;
 import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.event.ImmuneFrames;
 import net.scorchedskills.gun.ArcanaRounds;
@@ -18,6 +23,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import top.ribs.scguns.common.Gun;
 import top.ribs.scguns.common.ShootTracker;
 import top.ribs.scguns.common.network.ServerPlayHandler;
 import top.ribs.scguns.network.message.C2SMessageShoot;
@@ -52,6 +58,22 @@ public abstract class ServerPlayHandlerMixin {
     @WrapWithCondition(method = "handleBeamEffects", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;invulnerableTime:I", opcode = Opcodes.PUTFIELD))
     private static boolean scorched_skills$keepFrames(Entity target, int frames) {
         return ImmuneFrames.endFor(null, null, target);
+    }
+
+    /** Beams end at the walls of Barrier Projectors. */
+    @WrapOperation(method = "handleBeamWeapon", at = @At(value = "INVOKE",
+            target = "Ltop/ribs/scguns/common/BeamHandlerCommon$BeamMiningManager;getBeamHitResult(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/Entity;D)Lnet/minecraft/world/phys/HitResult;"))
+    private static HitResult scorched_skills$stopAtBarriers(Level level, Vec3 from, Vec3 to, Entity shooter, double reach, Operation<HitResult> original) {
+        Barriers.Crossing wall = Barriers.between(level, from, to);
+        if (wall == null) return original.call(level, from, to, shooter, reach);
+        HitResult before = original.call(level, from, wall.at(), shooter, from.distanceTo(wall.at()));
+        return before.getType() == HitResult.Type.MISS ? new Barriers.BeamStop(wall) : before;
+    }
+
+    /** Beams have no hit event. This is where they deal their damage, as often as the gun does. */
+    @Inject(method = "handleBeamEffects", at = @At("HEAD"))
+    private static void scorched_skills$beamHitsBlocks(ServerPlayer player, HitResult result, Gun gun, double multiplier, CallbackInfo ci) {
+        ScorchedGunsCompat.beamHit(player, result, gun, multiplier);
     }
 
     /** The roll for a casing to collect, which never succeeds for a free round or one from Arcana. */

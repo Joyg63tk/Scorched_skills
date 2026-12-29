@@ -39,20 +39,31 @@ public final class ArcanaInput {
 
     /** Takes this much from the working cores that pass, or nothing at all if together they can give less. */
     public boolean drawAll(Level level, BlockPos machine, float amount, int ticks, Predicate<SoulCoreBlockEntity> from) {
-        List<SoulCoreBlockEntity> usable = new ArrayList<>();
-        float there = 0f;
-        for (SoulCoreBlockEntity core : cores(level, machine)) {
-            if (!core.isWorking() || !from.test(core)) continue;
-            usable.add(core);
-            there += core.supply(machine, amount, ticks, true);
-        }
-        if (usable.isEmpty() || there < amount * ENOUGH) return false;
+        List<SoulCoreBlockEntity> usable = usable(level, machine, from);
+        if (!isEnough(usable, machine, amount, ticks)) return false;
         float drawn = 0f;
         for (SoulCoreBlockEntity core : usable) {
             if (drawn >= amount) break;
             drawn += core.supply(machine, amount - drawn, ticks, false);
         }
         return true;
+    }
+
+    /** Whether the working cores could give this much, without taking it. */
+    public boolean canDraw(Level level, BlockPos machine, float amount, int ticks) {
+        return isEnough(usable(level, machine, core -> true), machine, amount, ticks);
+    }
+
+    private List<SoulCoreBlockEntity> usable(Level level, BlockPos machine, Predicate<SoulCoreBlockEntity> from) {
+        List<SoulCoreBlockEntity> usable = new ArrayList<>();
+        for (SoulCoreBlockEntity core : cores(level, machine)) if (core.isWorking() && from.test(core)) usable.add(core);
+        return usable;
+    }
+
+    private static boolean isEnough(List<SoulCoreBlockEntity> usable, BlockPos machine, float amount, int ticks) {
+        float there = 0f;
+        for (SoulCoreBlockEntity core : usable) there += core.supply(machine, amount, ticks, true);
+        return !usable.isEmpty() && there >= amount * ENOUGH;
     }
 
     private List<SoulCoreBlockEntity> cores(Level level, BlockPos machine) {
