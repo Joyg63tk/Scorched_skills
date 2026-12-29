@@ -7,10 +7,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
-import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class KineticExtractorBlockEntity extends KineticBlockEntity implements Extractor.Holder {
@@ -27,6 +27,17 @@ public class KineticExtractorBlockEntity extends KineticBlockEntity implements E
     @Override
     public Extractor extractor() {
         return extractor;
+    }
+
+    /** A rig puts the stress of all the Extractors it stands for on its shaft. */
+    @Override
+    public float calculateStressApplied() {
+        return lastStressApplied = super.calculateStressApplied() * extractor.size();
+    }
+
+    @Override
+    public void resized() {
+        if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
     }
 
     @Override
@@ -53,11 +64,14 @@ public class KineticExtractorBlockEntity extends KineticBlockEntity implements E
     /** The addon's own lines, below Create's about stress. */
     public List<Component> describe() {
         boolean working = readout.status() == Extractor.Status.WORKING;
-        return List.of(
+        List<Component> lines = new ArrayList<>(List.of(
                 Component.translatable("gui.scorched_skills.extractor." + readout.key()).withStyle(working ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD),
-                Component.translatable("gui.scorched_skills.extractor.tank", readout.tank(), extractor.output().getTankCapacity(0)).withStyle(ChatFormatting.GRAY),
+                Component.translatable("gui.scorched_skills.extractor.tank", readout.tank(), extractor.tankCapacity()).withStyle(ChatFormatting.GRAY),
                 Component.translatable("gui.scorched_skills.extractor.leyline", readout.leyline()).withStyle(ChatFormatting.GRAY),
-                Component.translatable("gui.scorched_skills.machine_health", readout.health(), SkillsConfig.EXTRACTOR_HEALTH.get().intValue()).withStyle(ChatFormatting.GRAY));
+                Component.translatable("gui.scorched_skills.machine_health", readout.health(), (int) extractor.maxHealth()).withStyle(ChatFormatting.GRAY)));
+        Component frame = extractor.describeFrame();
+        if (frame != null) lines.add(frame.copy().withStyle(extractor.isRig() ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY));
+        return lines;
     }
 
     @Override

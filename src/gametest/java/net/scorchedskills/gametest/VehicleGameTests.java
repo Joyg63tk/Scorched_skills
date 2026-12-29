@@ -86,11 +86,16 @@ public final class VehicleGameTests {
             t.succeed();
             return;
         }
-        BlockPos floor = site(t);
         // Sable puts away vehicles in chunks that do not tick yet.
+        onSite(t, floor -> build(t, floor, hull, fuel, test));
+    }
+
+    /** Far from all other tests, so that a frenzy does not reach their mobs either. */
+    static void onSite(GameTestHelper t, Consumer<BlockPos> test) {
+        BlockPos floor = site(t);
         t.startSequence()
-                .thenWaitUntil(() -> t.assertTrue(t.getLevel().isPositionEntityTicking(t.absolutePos(floor)), "the vehicle's chunk does not tick"))
-                .thenExecute(() -> build(t, floor, hull, fuel, test));
+                .thenWaitUntil(() -> t.assertTrue(t.getLevel().isPositionEntityTicking(t.absolutePos(floor)), "the test's chunk does not tick"))
+                .thenExecute(() -> test.accept(floor));
     }
 
     private static void build(GameTestHelper t, BlockPos floor, Block hull, int fuel, Consumer<Vehicle> test) {
@@ -272,6 +277,49 @@ public final class VehicleGameTests {
                 t.succeed();
             });
         });
+    }
+
+    /** Assembled as a whole, with a core on its back, it stays a rig and works. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 400)
+    public static void rigsWorkOnVehicles(GameTestHelper t) {
+        if (!ModList.get().isLoaded("sable")) {
+            ScorchedSkills.LOGGER.warn("Sable is not installed: vehicle test skipped");
+            t.succeed();
+            return;
+        }
+        BlockPos floor = site(t), at = floor.offset(3, 2, 3);
+        UUID[] id = new UUID[1];
+        t.startSequence()
+                .thenWaitUntil(() -> t.assertTrue(t.getLevel().isPositionEntityTicking(t.absolutePos(floor)), "the vehicle's chunk does not tick"))
+                .thenExecute(() -> {
+                    for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(7, 0, 7))) t.setBlock(p, Blocks.OBSIDIAN);
+                    for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -2, -1), at.offset(1, -2, 1))) t.setBlock(p, MachineContent.LEYLINE.get());
+                    MachineGameTests.rig(t, at, Direction.DOWN);
+                    id[0] = MachineGameTests.core(t, at.above(), 5).coreId();
+                })
+                .thenIdle(25)
+                .thenExecute(() -> {
+                    t.assertTrue(t.getBlockState(at).getValue(Extractor.FORMED), "no rig before assembly");
+                    BlockPos a = t.absolutePos(at.offset(-1, -1, -1)), b = t.absolutePos(at.offset(1, 1, 1));
+                    var server = t.getLevel().getServer();
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(t.getLevel()).withPermission(4),
+                            "sable assemble area %d %d %d %d %d %d".formatted(a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ()));
+                })
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    SoulCoreBlockEntity core = CoreShield.byId(id[0]);
+                    t.assertTrue(core != null && Vehicles.at(t.getLevel(), core.getBlockPos()) != null, "the core is not on a vehicle");
+                    BlockPos middle = core.getBlockPos().below();
+                    Extractor rig = Extractor.at(t.getLevel(), middle);
+                    t.assertTrue(rig != null && rig.isRig(), "not a rig on the vehicle: " + t.getLevel().getBlockState(middle));
+                    int parts = 0;
+                    for (BlockPos p : BlockPos.betweenClosed(middle.offset(-1, -1, -1), middle.offset(1, 1, 1))) if (t.getLevel().getBlockState(p).is(MachineContent.RIG_PART)) parts++;
+                    same(t, parts, 24, "parts on the vehicle");
+                    same(t, rig.status(), Extractor.Status.WORKING, "the rig on the vehicle");
+                    Vec3 center = Vehicles.toWorld(t.getLevel(), Vec3.atCenterOf(middle));
+                    same(t, t.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(center, center).inflate(6)).size(), 0, "stacks dropped by assembling");
+                })
+                .thenSucceed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)

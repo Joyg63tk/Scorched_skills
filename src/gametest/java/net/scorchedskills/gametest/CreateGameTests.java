@@ -34,6 +34,11 @@ public final class CreateGameTests {
         withCreate(t, () -> CreateChecks.rotationDrivesTheExtractor(t));
     }
 
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 400)
+    public static void rotationDrivesARig(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.rotationDrivesARig(t));
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
     public static void extractorLeavesClicksToCreate(GameTestHelper t) {
         withCreate(t, () -> CreateChecks.extractorLeavesClicksToCreate(t));

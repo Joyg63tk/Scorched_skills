@@ -27,6 +27,7 @@ import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import net.scorchedskills.material.MagitekContent;
 
@@ -68,6 +69,10 @@ public final class CreateContent {
 
     public static Block extractor(BlockBehaviour.Properties properties) {
         return new KineticExtractorBlock(properties);
+    }
+
+    public static RigPartBlock rigPart(BlockBehaviour.Properties properties) {
+        return new Goggles.RigPart(properties);
     }
 
     public static BlockEntity extractorEntity(BlockPos pos, BlockState state) {

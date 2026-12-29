@@ -7,6 +7,7 @@ import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -347,5 +348,37 @@ final class CreateChecks {
         int mb = 0;
         for (int i = 0; i < tank.getTanks(); i++) if (tank.getFluidInTank(i).is(SoulCoreContent.LIQUID_ARCANA.get())) mb += tank.getFluidInTank(i).getAmount();
         return mb;
+    }
+
+    /** A rig is as heavy as four Extractors, so one Dyno only just turns it, and goggles read it off its frame. */
+    static void rotationDrivesARig(GameTestHelper t) {
+        VehicleGameTests.onSite(t, floor -> turnRig(t, floor.offset(2, 3, 2)));
+    }
+
+    private static void turnRig(GameTestHelper t, BlockPos at) {
+        t.setBlock(at.below(2), MachineContent.LEYLINE.get());
+        Extractor rig = MachineGameTests.rig(t, at, Direction.DOWN);
+        // It is turning when its frame joins, as when a player builds one around a running Extractor.
+        t.setBlock(at.above(), shaft(Direction.Axis.Y));
+        t.setBlock(at.above(2), facing(CreateContent.ARCANA_DYNO.get(), Direction.DOWN));
+        core(t, at.above(3), 1);
+        t.runAfterDelay(100, () -> {
+            KineticExtractorBlockEntity entity = (KineticExtractorBlockEntity) t.getBlockEntity(at);
+            same(t, rig.isRig(), true, "a rig");
+            near(t, speed(t, at), 64, "its speed");
+            near(t, entity.calculateStressApplied() * 64, 2048, "its stress");
+            near(t, entity.getOrCreateNetwork().calculateStress(), 2048, "stress of everything on the shaft");
+            same(t, rig.status(), Extractor.Status.WORKING, "the rig");
+            t.assertTrue(rig.output().amount() >= 600 && rig.output().amount() <= 1000, "mB after about four seconds: " + rig.output().amount());
+            same(t, entity.describe().size(), 5, "lines on goggles");
+            BlockPos corner = t.absolutePos(at.offset(1, 1, 1));
+            BlockState part = t.getLevel().getBlockState(corner);
+            same(t, ((IProxyHoveringInformation) part.getBlock()).getInformationSource(t.getLevel(), corner, part), t.absolutePos(at), "what goggles read at a corner");
+            t.setBlock(at.offset(1, 1, 1), Blocks.AIR);
+            t.runAfterDelay(15, () -> {
+                near(t, entity.getOrCreateNetwork().calculateStress(), 512, "stress once it came apart");
+                t.succeed();
+            });
+        });
     }
 }

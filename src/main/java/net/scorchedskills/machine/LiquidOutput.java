@@ -28,12 +28,16 @@ public final class LiquidOutput implements IFluidHandler {
         };
     }
 
+    public void resize(int buckets) {
+        tank.setCapacity(buckets * FluidType.BUCKET_VOLUME);
+    }
+
     public int amount() {
         return tank.getFluidAmount();
     }
 
     public int room() {
-        return tank.getCapacity() - tank.getFluidAmount();
+        return Math.max(0, tank.getCapacity() - tank.getFluidAmount());
     }
 
     /** Adds what the machine made, as far as it fits. */

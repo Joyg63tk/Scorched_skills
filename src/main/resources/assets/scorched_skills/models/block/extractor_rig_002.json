@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "scorched_skills:block/soul_iron_casing", "frame": "scorched_skills:block/soul_core_frame", "gilding": "scorched_skills:block/arcana_gilding", "casing": "scorched_skills:block/soul_iron_casing"},
+  "elements": [
+    {"from": [0, 0, 7], "to": [9, 9, 16], "faces": {"north": {"uv": [7, 7, 16, 16], "texture": "#gilding"}, "south": {"uv": [0, 7, 9, 16], "texture": "#gilding"}, "east": {"uv": [0, 7, 9, 16], "texture": "#gilding"}, "west": {"uv": [7, 7, 16, 16], "texture": "#gilding"}, "up": {"uv": [0, 7, 9, 16], "texture": "#gilding"}, "down": {"uv": [0, 0, 9, 9], "texture": "#gilding"}}},
+    {"from": [9, 0, 10], "to": [16, 6, 16], "faces": {"north": {"uv": [0, 10, 7, 16], "texture": "#frame"}, "south": {"uv": [9, 10, 16, 16], "texture": "#frame"}, "east": {"uv": [0, 10, 6, 16], "texture": "#frame"}, "west": {"uv": [10, 10, 16, 16], "texture": "#frame"}, "up": {"uv": [9, 10, 16, 16], "texture": "#frame"}, "down": {"uv": [9, 0, 16, 6], "texture": "#frame"}}},
+    {"from": [0, 9, 10], "to": [6, 16, 16], "faces": {"north": {"uv": [10, 0, 16, 7], "texture": "#frame"}, "south": {"uv": [0, 0, 6, 7], "texture": "#frame"}, "east": {"uv": [0, 0, 6, 7], "texture": "#frame"}, "west": {"uv": [10, 0, 16, 7], "texture": "#frame"}, "up": {"uv": [0, 10, 6, 16], "texture": "#frame"}, "down": {"uv": [0, 0, 6, 6], "texture": "#frame"}}},
+    {"from": [0, 0, 0], "to": [6, 6, 7], "faces": {"north": {"uv": [10, 10, 16, 16], "texture": "#frame"}, "south": {"uv": [0, 10, 6, 16], "texture": "#frame"}, "east": {"uv": [9, 10, 16, 16], "texture": "#frame"}, "west": {"uv": [0, 10, 7, 16], "texture": "#frame"}, "up": {"uv": [0, 0, 6, 7], "texture": "#frame"}, "down": {"uv": [0, 9, 6, 16], "texture": "#frame"}}}
+  ]
+}

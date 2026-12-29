@@ -1,0 +1,4 @@
+{
+  "parent": "scorched_skills:block/extractor_rig_lance",
+  "textures": {"particle": "scorched_skills:block/arcana_crystal_on", "crystal": "scorched_skills:block/arcana_crystal_on"}
+}

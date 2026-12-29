@@ -1,11 +1,14 @@
 package net.scorchedskills.compat.create;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
+import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 
 import java.util.List;
@@ -50,6 +53,18 @@ public final class Goggles {
         @Override
         public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
             return show(tooltip, List.of(report()));
+        }
+    }
+
+    /** Goggles read every part of a rig's frame off its Extractor. */
+    static class RigPart extends RigPartBlock implements IProxyHoveringInformation {
+        RigPart(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+            return RigPartBlock.middle(state, pos);
         }
     }
 }
