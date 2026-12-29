@@ -27,12 +27,16 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.ArcanaPort;
 
-/** Three of these in a row make a Lift Keel, which holds a vehicle at its height. Live Arcana passes through all of them. */
+/**
+ * Three or more of these in a row make a Lift Keel, which brings a vehicle to the height that a redstone signal sets. Live
+ * Arcana passes through all of them.
+ */
 public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
     public static final MapCodec<KeelBlock> CODEC = simpleCodec(KeelBlock::new);
 
@@ -51,12 +55,16 @@ public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
         }
     }
 
-    /** Where the front is. A signal there raises the vehicle, one at the back lowers it. */
+    /** Blocks in the shortest keel. */
+    public static final int MIN_LENGTH = 3;
+    /** Where the front is. The block there does the work for all of them. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
     /** While a working Soul Core is connected. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape ALONG_X = box(0, 2, 2, 16, 16, 14), ALONG_Z = box(2, 2, 0, 14, 16, 16);
+    /** With the ports for pipes at its sides. */
+    private static final VoxelShape ALONG_X = Shapes.or(box(0, 2, 2, 16, 16, 14), box(4.5, 4.5, 0, 11.5, 15.6, 16)),
+            ALONG_Z = Shapes.or(box(2, 2, 0, 14, 16, 16), box(0, 4.5, 4.5, 16, 15.6, 11.5));
 
     public KeelBlock(Properties properties) {
         super(properties);
@@ -128,6 +136,17 @@ public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return createTickerHelper(type, LiftContent.KEEL_ENTITY.get(), (l, pos, s, keel) -> keel.tick(l));
+    }
+
+    /** Blocks from the front of a keel to its back, both included. */
+    public static int length(BlockGetter level, BlockPos front, BlockState frontState) {
+        Direction back = frontState.getValue(FACING).getOpposite();
+        for (int i = 1; i < KeelBlockEntity.MAX_LENGTH; i++) {
+            BlockState state = level.getBlockState(front.relative(back, i));
+            if (!(state.getBlock() instanceof KeelBlock) || state.getValue(PART) == Part.FRONT) return i;
+            if (state.getValue(PART) == Part.BACK) return i + 1;
+        }
+        return KeelBlockEntity.MAX_LENGTH;
     }
 
     /** Motes that fall from the coil. */

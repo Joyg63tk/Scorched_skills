@@ -37,8 +37,8 @@ public final class SablePhysics {
     private static final double RESPONSE = 0.2;
     /** Force beyond what holds the most weight a lift can carry, to speed up and to catch a fall. Too heavy a vehicle gets none. */
     private static final double KEEL_SPARE = 1.25, SKID_SPARE = 2.5;
-    /** Blocks the vehicle can lag behind the height a keel aims for. */
-    private static final double MAX_LAG = 2;
+    /** Speed at which a keel closes in on its height, per block it is away from it. */
+    private static final double KEEL_GRIP = 1;
     private static final double SINK_SPEED = 1;
     /** How strongly a keel levels its vehicle, and how strongly it slows its tumbling. */
     private static final double LEVELING = 4, STEADYING = 3;
@@ -97,34 +97,22 @@ public final class SablePhysics {
         }
     }
 
-    /** All keels of a vehicle work as one. They push at its center of mass, so where they are does not matter. */
+    /** All keels of a vehicle work as one: what they carry and the heights they reach add up. They push at its center of mass, so where they are does not matter. */
     private static void hold(Body body, List<KeelBlockEntity> keels, double seconds) {
-        double maxSpeed = SkillsConfig.KEEL_SPEED.get(), capacity = 0, target = 0, command = 0;
-        int aiming = 0;
-        boolean holding = false, climbing = false;
+        double maxSpeed = SkillsConfig.KEEL_SPEED.get(), capacity = 0, height = 0, target = KeelBlockEntity.seaLevel(body.vehicle.getLevel());
+        int holding = 0;
         for (KeelBlockEntity keel : keels) {
             capacity += keel.capacity();
-            command += keel.command();
-            holding |= keel.isHolding();
-            climbing |= keel.isClimbing();
-            if (Double.isNaN(keel.target())) continue;
-            target += keel.target();
-            aiming++;
+            if (!keel.isHolding()) continue;
+            target += keel.rise();
+            height += Vehicles.toWorld(body.vehicle.getLevel(), keel.center()).y;
+            holding++;
         }
-        double wanted = -SINK_SPEED;
-        if (holding) {
-            double climb = Mth.clamp(command, -1, 1) * maxSpeed;
-            target = aiming == 0 ? body.center.y : target / aiming;
-            // Only gravity slows a climb, so it ends where the vehicle comes to rest and not where the signal stopped.
-            if (climbing && climb <= 0 && body.speed.y > 0) target = body.center.y + body.speed.y * body.speed.y / (2 * Math.max(body.gravity, 0.1));
-            target = Mth.clamp(target + climb * seconds, body.center.y - MAX_LAG, body.center.y + MAX_LAG);
-            for (KeelBlockEntity keel : keels) keel.setTarget(target, climb > 0);
-            wanted = Mth.clamp((target - body.center.y) * 1.5 + climb, -maxSpeed - 1, maxSpeed + 1);
-        }
+        double wanted = holding == 0 ? -SINK_SPEED : Mth.clamp((target - height / holding) * KEEL_GRIP, -maxSpeed, maxSpeed);
         double weight = body.mass.getMass();
         double force = Mth.clamp(weight * ((wanted - body.speed.y) / RESPONSE + body.gravity), 0, capacity * body.gravity * (weight > capacity ? 1 : KEEL_SPARE));
         double sideways = Math.hypot(body.speed.x, body.speed.z);
-        double drag = holding && sideways > 1.0e-4 ? weight * Math.min(1, capacity / weight) * (KEEL_DRAG + Math.min(1, KEEL_BRAKE / sideways)) : 0;
+        double drag = holding > 0 && sideways > 1.0e-4 ? weight * Math.min(1, capacity / weight) * (KEEL_DRAG + Math.min(1, KEEL_BRAKE / sideways)) : 0;
         Vector3d impulse = body.toVehicle(new Vector3d(-body.speed.x * drag, force, -body.speed.z * drag).mul(seconds));
         // Turns the vehicle's own up toward the world's. Turning around the world's up is left to its rudders.
         Vector3d up = body.toVehicle(new Vector3d(0, 1, 0)), turning = body.toVehicle(body.turning);

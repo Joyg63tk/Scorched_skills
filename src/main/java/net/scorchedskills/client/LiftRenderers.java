@@ -8,6 +8,7 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.scorchedskills.lift.KeelBlock;
@@ -25,9 +26,10 @@ import static net.scorchedskills.client.MachineRenderers.model;
 final class LiftRenderers {
     private static final ModelResourceLocation KEEL_RING = model("lift_keel_ring"), KEEL_RING_ON = model("lift_keel_ring_on"),
             SKID_RING = model("hover_skid_ring"), SKID_EMITTER = model("hover_skid_emitter"), SKID_EMITTER_ON = model("hover_skid_emitter_on");
-    private static final int KEEL_RINGS = 4;
-    /** In blocks: how far the rings of a keel slide, from inside one end to inside the other. */
-    private static final float KEEL_TRACK = 38 / 16f;
+    /** Rings per block of a keel. */
+    private static final float KEEL_RINGS = 4 / 3f;
+    /** In blocks: how much shorter the way of the rings is than the keel. They start and end inside its ends. */
+    private static final float KEEL_ENDS = 10 / 16f;
 
     private LiftRenderers() {}
 
@@ -44,16 +46,18 @@ final class LiftRenderers {
     private static final class Keel implements BlockEntityRenderer<KeelBlockEntity> {
         @Override
         public void render(KeelBlockEntity keel, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-            if (keel.getBlockState().getValue(KeelBlock.PART) != KeelBlock.Part.MIDDLE) return;
+            if (keel.getLevel() == null || keel.getBlockState().getValue(KeelBlock.PART) != KeelBlock.Part.FRONT) return;
             Direction facing = keel.getBlockState().getValue(KeelBlock.FACING);
-            float along = keel.spin().angle(partialTick) * 0.5f / Mth.TWO_PI;
+            int length = KeelBlock.length(keel.getLevel(), keel.getBlockPos(), keel.getBlockState()), rings = Math.round(length * KEEL_RINGS);
+            float track = length - KEEL_ENDS, along = keel.spin().angle(partialTick) * 2 / rings / Mth.TWO_PI;
             pose.pushPose();
             pose.translate(0.5, 0.5, 0.5);
             // The models face north.
             pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
-            for (int i = 0; i < KEEL_RINGS; i++) {
+            pose.translate(0, 0, (length - 1) / 2f);
+            for (int i = 0; i < rings; i++) {
                 pose.pushPose();
-                pose.translate(0, 0, (0.5f - Mth.frac(along + (i + 0.5f) / KEEL_RINGS)) * KEEL_TRACK);
+                pose.translate(0, 0, (0.5f - Mth.frac(along + (i + 0.5f) / rings)) * track);
                 draw(keel.getBlockState().getValue(KeelBlock.LIT) ? KEEL_RING_ON : KEEL_RING, pose, buffers, light, false);
                 pose.popPose();
             }
@@ -62,7 +66,9 @@ final class LiftRenderers {
 
         @Override
         public AABB getRenderBoundingBox(KeelBlockEntity keel) {
-            return new AABB(keel.getBlockPos()).inflate(1, 0, 1);
+            int length = keel.getLevel() == null ? 1 : KeelBlock.length(keel.getLevel(), keel.getBlockPos(), keel.getBlockState());
+            Direction back = keel.getBlockState().getValue(KeelBlock.FACING).getOpposite();
+            return new AABB(keel.getBlockPos()).expandTowards(Vec3.atLowerCornerOf(back.getNormal()).scale(length - 1));
         }
     }
 

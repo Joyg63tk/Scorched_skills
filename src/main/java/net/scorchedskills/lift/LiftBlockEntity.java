@@ -36,7 +36,7 @@ public abstract class LiftBlockEntity extends BlockEntity {
     /** A multiple of WORK_TICKS. */
     private static final int SYNC_TICKS = 20;
 
-    public enum Status { WORKING, SINKING, NO_GROUND, TOO_HEAVY, NO_ARCANA, STOPPED, NO_VEHICLE, INCOMPLETE }
+    public enum Status { WORKING, SINKING, NO_GROUND, TOO_HEAVY, NO_ARCANA, NO_SIGNAL, NO_VEHICLE, INCOMPLETE }
 
     /** Lifts that tick, on the server. */
     private static final Set<LiftBlockEntity> LIFTS = new HashSet<>();
@@ -106,13 +106,20 @@ public abstract class LiftBlockEntity extends BlockEntity {
     protected float share(Level level) {
         float weight = VehiclePhysics.weight(level, worldPosition);
         if (weight <= 0) return 0f;
-        UUID vehicle = Vehicles.at(level, worldPosition);
         int sharing = 0;
-        for (LiftBlockEntity lift : LIFTS) {
-            if (lift == this || lift.getClass() == getClass() && lift.level == level && lift.isInUse() && vehicle != null
-                    && vehicle.equals(Vehicles.at(level, lift.worldPosition))) sharing++;
-        }
+        for (LiftBlockEntity lift : aboard(level)) if (lift == this || lift.isInUse()) sharing++;
         return weight / Math.max(1, sharing);
+    }
+
+    /** Itself and the others of its kind on the same vehicle. */
+    protected List<LiftBlockEntity> aboard(Level level) {
+        List<LiftBlockEntity> found = new ArrayList<>(List.of(this));
+        UUID vehicle = Vehicles.at(level, worldPosition);
+        if (vehicle == null) return found;
+        for (LiftBlockEntity lift : LIFTS) {
+            if (lift != this && lift.getClass() == getClass() && lift.level == level && vehicle.equals(Vehicles.at(level, lift.worldPosition))) found.add(lift);
+        }
+        return found;
     }
 
     /** The lifts in this level that push now. */
