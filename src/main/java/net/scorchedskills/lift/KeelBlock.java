@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.machine.ArcanaGlow;
@@ -61,7 +62,9 @@ public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
     /** While a working Soul Core is connected. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape ALONG_X = box(0, 2, 2, 16, 16, 14), ALONG_Z = box(2, 2, 0, 14, 16, 16);
+    /** With the ports for pipes at its sides. */
+    private static final VoxelShape ALONG_X = Shapes.or(box(0, 2, 2, 16, 16, 14), box(4.5, 4.5, 0, 11.5, 15.6, 16)),
+            ALONG_Z = Shapes.or(box(2, 2, 0, 14, 16, 16), box(0, 4.5, 4.5, 16, 15.6, 11.5));
 
     public KeelBlock(Properties properties) {
         super(properties);
