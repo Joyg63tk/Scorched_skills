@@ -18,8 +18,9 @@ final class LiftScenes {
     static void keel(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "lift_keel", "Lifting a vehicle with a Lift Keel", 7);
         BlockPos front = s.at(2, 2, 3), middle = s.at(3, 2, 3), back = s.at(4, 2, 3);
-        Selection keel = util.select().fromTo(front, back), ship = util.select().fromTo(1, 2, 2, 5, 4, 5), switches = util.select().fromTo(3, 2, 2, 3, 3, 2).add(util.select().position(1, 2, 3)).add(util.select().position(5, 2, 3));
-        BlockPos up = s.at(1, 2, 3), off = off, down = s.at(5, 2, 3);
+        Selection keel = util.select().fromTo(front, back), ship = util.select().fromTo(1, 2, 2, 5, 4, 5);
+        BlockPos up = s.at(1, 2, 3), off = s.at(3, 2, 2), down = s.at(5, 2, 3);
+        Selection switches = util.select().fromTo(off, off.above()).add(s.only(up)).add(s.only(down));
         // It needs room to rise.
         s.scene.scaleSceneView(0.85f);
         s.scene.setSceneOffsetY(-1);
