@@ -1,19 +1,71 @@
 {
-  "variants": {
-    "blaze=none": {
-      "model": "scorched_skills:block/arcana_combuster"
-    },
-    "blaze=smouldering": {
-      "model": "scorched_skills:block/arcana_combuster_on"
-    },
-    "blaze=fading": {
-      "model": "scorched_skills:block/arcana_combuster_on"
-    },
-    "blaze=kindled": {
-      "model": "scorched_skills:block/arcana_combuster_on"
-    },
-    "blaze=seething": {
-      "model": "scorched_skills:block/arcana_combuster_super"
-    }
-  }
+  "multipart": [
+    {"when": {"north": "false", "east": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_corner"}},
+    {"when": {"east": "false", "south": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_corner", "y": 90}},
+    {"when": {"south": "false", "west": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_corner", "y": 180}},
+    {"when": {"west": "false", "north": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_corner", "y": 270}},
+    {"when": {"blaze": "none"}, "apply": {"model": "scorched_skills:block/arcana_combuster"}},
+    {"when": {"blaze": "none", "north": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side"}},
+    {"when": {"blaze": "none", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined"}},
+    {"when": {"blaze": "none", "north": "false", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge"}},
+    {"when": {"blaze": "none", "north": "true", "east": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored"}},
+    {"when": {"blaze": "none", "north": "true", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner"}},
+    {"when": {"blaze": "none", "east": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side", "y": 90}},
+    {"when": {"blaze": "none", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined", "y": 90}},
+    {"when": {"blaze": "none", "east": "false", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge", "y": 90}},
+    {"when": {"blaze": "none", "east": "true", "south": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored", "y": 90}},
+    {"when": {"blaze": "none", "east": "true", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner", "y": 90}},
+    {"when": {"blaze": "none", "south": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side", "y": 180}},
+    {"when": {"blaze": "none", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined", "y": 180}},
+    {"when": {"blaze": "none", "south": "false", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge", "y": 180}},
+    {"when": {"blaze": "none", "south": "true", "west": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored", "y": 180}},
+    {"when": {"blaze": "none", "south": "true", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner", "y": 180}},
+    {"when": {"blaze": "none", "west": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side", "y": 270}},
+    {"when": {"blaze": "none", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined", "y": 270}},
+    {"when": {"blaze": "none", "west": "false", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge", "y": 270}},
+    {"when": {"blaze": "none", "west": "true", "north": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored", "y": 270}},
+    {"when": {"blaze": "none", "west": "true", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner", "y": 270}},
+    {"when": {"blaze": "smouldering|fading|kindled"}, "apply": {"model": "scorched_skills:block/arcana_combuster_on"}},
+    {"when": {"blaze": "smouldering|fading|kindled", "north": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side_on"}},
+    {"when": {"blaze": "smouldering|fading|kindled", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined_on"}},
+    {"when": {"blaze": "smouldering|fading|kindled", "north": "false", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_on"}},
+    {"when": {"blaze": "smouldering|fading|kindled", "north": "true", "east": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored_on"}},
+    {"when": {"blaze": "smouldering|fading|kindled", "north": "true", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner_on"}},
+    {"when": {"blaze": "smouldering|fading|kindled", "east": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side_on", "y": 90}},
+    {"when": {"blaze": "smouldering|fading|kindled", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined_on", "y": 90}},
+    {"when": {"blaze": "smouldering|fading|kindled", "east": "false", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_on", "y": 90}},
+    {"when": {"blaze": "smouldering|fading|kindled", "east": "true", "south": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored_on", "y": 90}},
+    {"when": {"blaze": "smouldering|fading|kindled", "east": "true", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner_on", "y": 90}},
+    {"when": {"blaze": "smouldering|fading|kindled", "south": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side_on", "y": 180}},
+    {"when": {"blaze": "smouldering|fading|kindled", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined_on", "y": 180}},
+    {"when": {"blaze": "smouldering|fading|kindled", "south": "false", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_on", "y": 180}},
+    {"when": {"blaze": "smouldering|fading|kindled", "south": "true", "west": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored_on", "y": 180}},
+    {"when": {"blaze": "smouldering|fading|kindled", "south": "true", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner_on", "y": 180}},
+    {"when": {"blaze": "smouldering|fading|kindled", "west": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side_on", "y": 270}},
+    {"when": {"blaze": "smouldering|fading|kindled", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined_on", "y": 270}},
+    {"when": {"blaze": "smouldering|fading|kindled", "west": "false", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_on", "y": 270}},
+    {"when": {"blaze": "smouldering|fading|kindled", "west": "true", "north": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored_on", "y": 270}},
+    {"when": {"blaze": "smouldering|fading|kindled", "west": "true", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner_on", "y": 270}},
+    {"when": {"blaze": "seething"}, "apply": {"model": "scorched_skills:block/arcana_combuster_super"}},
+    {"when": {"blaze": "seething", "north": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side_super"}},
+    {"when": {"blaze": "seething", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined_super"}},
+    {"when": {"blaze": "seething", "north": "false", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_super"}},
+    {"when": {"blaze": "seething", "north": "true", "east": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored_super"}},
+    {"when": {"blaze": "seething", "north": "true", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner_super"}},
+    {"when": {"blaze": "seething", "east": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side_super", "y": 90}},
+    {"when": {"blaze": "seething", "east": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined_super", "y": 90}},
+    {"when": {"blaze": "seething", "east": "false", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_super", "y": 90}},
+    {"when": {"blaze": "seething", "east": "true", "south": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored_super", "y": 90}},
+    {"when": {"blaze": "seething", "east": "true", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner_super", "y": 90}},
+    {"when": {"blaze": "seething", "south": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side_super", "y": 180}},
+    {"when": {"blaze": "seething", "south": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined_super", "y": 180}},
+    {"when": {"blaze": "seething", "south": "false", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_super", "y": 180}},
+    {"when": {"blaze": "seething", "south": "true", "west": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored_super", "y": 180}},
+    {"when": {"blaze": "seething", "south": "true", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner_super", "y": 180}},
+    {"when": {"blaze": "seething", "west": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_side_super", "y": 270}},
+    {"when": {"blaze": "seething", "west": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_joined_super", "y": 270}},
+    {"when": {"blaze": "seething", "west": "false", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_super", "y": 270}},
+    {"when": {"blaze": "seething", "west": "true", "north": "false"}, "apply": {"model": "scorched_skills:block/arcana_combuster_edge_mirrored_super", "y": 270}},
+    {"when": {"blaze": "seething", "west": "true", "north": "true"}, "apply": {"model": "scorched_skills:block/arcana_combuster_inner_super", "y": 270}}
+  ]
 }

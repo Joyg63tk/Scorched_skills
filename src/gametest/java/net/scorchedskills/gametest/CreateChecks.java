@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -382,6 +383,37 @@ final class CreateChecks {
                     near(t, speed(t, shaft), 0, "shaft without power");
                 })
                 .thenSucceed();
+    }
+
+    /** Nine under one boiler look like one bed, one next to them under another tank does not belong to it, and each still burns on its own. */
+    static void combustersJoinUnderABoiler(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH, 2), other = at.east(2);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 0, 1))) {
+            t.setBlock(p, CreateContent.ARCANA_COMBUSTER.get());
+            t.setBlock(p.above(), create("fluid_tank"));
+        }
+        t.setBlock(other, CreateContent.ARCANA_COMBUSTER.get());
+        core(t, other.east(), 5);
+        t.runAfterDelay(40, () -> {
+            for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 0, 1))) {
+                BlockState state = t.getBlockState(p);
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockPos next = p.relative(side);
+                    boolean inside = Math.abs(next.getX() - at.getX()) <= 1 && Math.abs(next.getZ() - at.getZ()) <= 1;
+                    same(t, state.getValue(ArcanaCombusterBlock.JOINED.get(side)), inside, "joined to the " + side + " at " + p.subtract(at));
+                    for (Rotation r : Rotation.values()) same(t, state.rotate(r).getValue(ArcanaCombusterBlock.JOINED.get(r.rotate(side))), inside, "joined after " + r);
+                }
+                same(t, state.getValue(ArcanaCombusterBlock.HEAT), HeatLevel.NONE, "heat without power of its own");
+            }
+            same(t, t.getBlockState(other).getValue(ArcanaCombusterBlock.JOINED.get(Direction.WEST)), false, "one without a boiler joined");
+            same(t, t.getBlockState(other).getValue(ArcanaCombusterBlock.HEAT), HeatLevel.KINDLED, "heat of the one with power");
+            t.setBlock(at.north(), Blocks.AIR);
+            t.runAfterDelay(15, () -> {
+                same(t, t.getBlockState(at).getValue(ArcanaCombusterBlock.JOINED.get(Direction.NORTH)), false, "joined to a gap");
+                same(t, t.getBlockState(at).getValue(ArcanaCombusterBlock.JOINED.get(Direction.SOUTH)), true, "joined to the one that is left");
+                t.succeed();
+            });
+        });
     }
 
     static void mixerMeltsGems(GameTestHelper t) {

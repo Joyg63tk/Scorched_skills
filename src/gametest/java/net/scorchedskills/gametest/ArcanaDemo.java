@@ -527,6 +527,49 @@ public final class ArcanaDemo {
                 p.connection.teleport(c.getX() - 1.6, c.getY() - 2.2, c.getZ() + 2.4, 215, 18);
             }));
             then(20, () -> picture("turbine_back"));
+            // A Combuster under a basin next to nine under a boiler, cold, then burning, then with superheat.
+            then(1, () -> server(p -> {
+                BlockPos c = at[0].offset(0, 1, 12);
+                for (BlockPos b : BlockPos.betweenClosed(c.offset(-5, -3, -4), c.offset(5, 5, 6))) p.level().setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+                Block combuster = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_combuster")), tank = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "fluid_tank"));
+                p.level().setBlockAndUpdate(c.offset(-3, -2, 1), combuster.defaultBlockState());
+                p.level().setBlockAndUpdate(c.offset(-3, -1, 1), BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "basin")).defaultBlockState());
+                for (BlockPos b : BlockPos.betweenClosed(c.offset(0, -2, -1), c.offset(2, -2, 1))) {
+                    p.level().setBlockAndUpdate(b, combuster.defaultBlockState());
+                    p.level().setBlockAndUpdate(b.above(), tank.defaultBlockState());
+                }
+                p.connection.teleport(c.getX() - 1.3, c.getY() - 1.9, c.getZ() + 4.6, 207, 22);
+            }));
+            then(40, () -> {
+                picture("combusters_idle");
+                server(p -> {
+                    BlockPos c = at[0].offset(0, 1, 12);
+                    p.level().setBlockAndUpdate(c.offset(-3, -3, 1), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                    for (BlockPos b : BlockPos.betweenClosed(c.offset(0, -3, -1), c.offset(2, -3, 1))) p.level().setBlockAndUpdate(b, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                    for (BlockPos b : BlockPos.betweenClosed(c.offset(-3, -3, -1), c.offset(2, -3, 1))) {
+                        if (p.level().getBlockEntity(b) instanceof SoulCoreBlockEntity soul) soul.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                    }
+                });
+            });
+            for (int i = 1; i <= 2; i++) {
+                String name = "combusters_burning_" + i;
+                then(i == 1 ? 60 : 9, () -> picture(name));
+            }
+            // Superheat from close by, and then what is left without the tanks: single Combusters.
+            then(1, () -> server(p -> {
+                BlockPos c = at[0].offset(0, 1, 12);
+                for (BlockPos b : BlockPos.betweenClosed(c.offset(-3, -3, -1), c.offset(2, -3, 1))) {
+                    if (p.level().getBlockEntity(b) instanceof SoulCoreBlockEntity soul) soul.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.SUPERHEAT_UPGRADE.get()));
+                }
+                p.connection.teleport(c.getX() + 3.6, c.getY() - 2.6, c.getZ() + 3.2, 135, 12);
+            }));
+            then(40, () -> picture("combusters_superheat"));
+            then(1, () -> server(p -> {
+                BlockPos c = at[0].offset(0, 1, 12);
+                for (BlockPos b : BlockPos.betweenClosed(c.offset(-3, -1, -1), c.offset(2, -1, 1))) p.level().setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+                p.connection.teleport(c.getX() - 0.5, c.getY() - 0.4, c.getZ() + 4.2, 195, 38);
+            }));
+            then(40, () -> picture("combusters_apart"));
         }
         // The fuel machines: a Refiner next to a Refinery, first with blocks missing, then at work.
         then(1, () -> server(p -> {

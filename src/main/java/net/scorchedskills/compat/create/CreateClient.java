@@ -1,6 +1,7 @@
 package net.scorchedskills.compat.create;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
@@ -31,6 +32,7 @@ public final class CreateClient {
     @SuppressWarnings("unchecked")
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(CreateContent.ARCANA_DYNO_ENTITY.get(), DynoRenderer::new);
+        event.registerBlockEntityRenderer(CreateContent.ARCANA_COMBUSTER_ENTITY.get(), context -> CreateClient::burner);
         event.registerBlockEntityRenderer((BlockEntityType<KineticExtractorBlockEntity>) (BlockEntityType<?>) MachineContent.EXTRACTOR_ENTITY.get(),
                 ExtractorRenderer::new);
     }
@@ -71,6 +73,11 @@ public final class CreateClient {
     }
 
     /** Its shaft and its rotor. In a turbine the rotors meet. */
+    private static void burner(ArcanaCombusterBlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        HeatLevel heat = entity.getBlockState().getValue(ArcanaCombusterBlock.HEAT);
+        MachineRenderers.burner(heat != HeatLevel.NONE, heat == HeatLevel.SEETHING, entity.spin().angle(partialTick), pose, buffers, light);
+    }
+
     private static final class DynoRenderer extends Shaft<ArcanaDynoBlockEntity> {
         DynoRenderer(BlockEntityRendererProvider.Context context) {
             super(context, false);

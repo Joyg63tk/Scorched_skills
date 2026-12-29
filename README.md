@@ -206,7 +206,8 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   for its own 0.5 Arcana per second. Power at any of them feeds all of them, and a redstone signal at any of them stops all of them.
 - **Arcana Combuster** (needs Create). Turns live Arcana into heat for a boiler or basin on top of it, or for a fan that blasts through
   it, like a Blaze Burner. It uses 1 Arcana per second. A core with a Superheat Upgrade makes it superheat for 3 per second, and it
-  falls back to plain heat when there is too little. A redstone signal stops it.
+  falls back to plain heat when there is too little. A redstone signal stops it. Combusters under the same boiler look like one bed of coals. Each still
+  needs its own power and adds its own heat.
 - **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
 - **Soul Pylons.** Four pylons around a Collector, at the corners of a 5x5 area, widen its reach to 16 blocks (`pylonRadius` in the config). Each is a
   Soul Iron Lamp on top of a Soul Iron Casing that stands level with the Collector. They join by themselves once all four are there. Hold a casing or
