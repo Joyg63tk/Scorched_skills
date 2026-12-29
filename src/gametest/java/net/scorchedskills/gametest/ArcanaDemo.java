@@ -805,9 +805,14 @@ public final class ArcanaDemo {
                 level.setBlockAndUpdate(c.offset(to[0], -1, to[1]), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
                 ((SoulCoreBlockEntity) level.getBlockEntity(c.offset(to[0], -1, to[1]))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 64));
             }
-            p.connection.teleport(c.getX() + 7.5, c.getY() + 3, c.getZ() + 6.5, 135, 20);
+            p.connection.teleport(c.getX() + 7.5, c.getY() + 3, c.getZ() + 6.5, 135, 12);
+            // Their undersides, high above.
+            Block[] weapons = {WeaponContent.REPEATER.get(), WeaponContent.FIRE_CONTROL.get(), WeaponContent.MORTAR.get(), WeaponContent.LANCE.get()};
+            for (int i = 0; i < weapons.length; i++) level.setBlockAndUpdate(c.offset(i * 2 - 3, 14, 0), weapons[i].defaultBlockState());
         }));
         then(100, () -> picture("weapons"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 0.5, at[0].getY() + 69, at[0].getZ() + 3.5, 180, -48)));
+        then(20, () -> picture("weapons_from_below"));
         int[][] close = {{-1, 1, 3, 155, 15}, {8, 1, 1, 110, 10}, {-3, 2, 2, 135, 25}, {2, 1, -4, 50, 15}};
         String[] names = {"soul_repeater_close", "arcana_lance_close", "gravity_mortar_close", "fire_control_close"};
         for (int i = 0; i < close.length; i++) {

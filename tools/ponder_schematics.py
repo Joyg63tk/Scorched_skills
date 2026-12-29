@@ -206,17 +206,19 @@ def fire_control():
 
 def soul_repeater():
     s = Scene(7)
-    s.fill([2], range(1, 4), [2, 3], "soul_iron_casing")
+    # Seen from the northwest, so the wall is behind the others.
+    s.fill([2, 3], range(1, 4), [4], "soul_iron_casing")
     # From the core down to one, and to the back of the other.
-    s.encased(2, 3, 3, "up", "north", "down")
-    s.encased(2, 3, 2, "south", "east")
-    s.encased(2, 2, 3, "up", "down")
-    s.encased(2, 1, 3, "up", "east")
-    s.encased(3, 1, 3, "west", "up")
-    s.put(3, 2, 3, "soul_repeater", facing="up", front="east", lit=False)
-    s.put(3, 3, 2, "soul_repeater", facing="east", front="east", lit=False)
-    s.put(2, 4, 3, "soul_core", lit=True)
-    s.lever(3, 1, 4, face="wall", facing="south")
+    s.encased(3, 3, 4, "up", "north", "west")
+    s.encased(2, 3, 4, "east", "down")
+    s.encased(2, 2, 4, "up", "down")
+    s.encased(2, 1, 4, "up", "north")
+    s.encased(2, 1, 3, "south", "north")
+    s.encased(2, 1, 2, "south", "up")
+    s.put(2, 2, 2, "soul_repeater", facing="up", front="east", lit=False)
+    s.put(3, 3, 3, "soul_repeater", facing="north", front="east", lit=False)
+    s.put(3, 4, 4, "soul_core", lit=True)
+    s.lever(2, 1, 1, face="wall", facing="north")
     s.save("soul_repeater")
 
 
@@ -226,8 +228,8 @@ def arcana_lance():
     for x in range(5):
         s.put(x, 2, 4, "arcana_lance", facing="east", part="none", lit=False)
     s.put(0, 1, 4, "soul_core", lit=True)
-    s.put(2, 1, 5, "soul_iron_casing")
-    s.lever(2, 2, 5)
+    s.put(2, 1, 3, "soul_iron_casing")
+    s.lever(2, 2, 3)
     s.save("arcana_lance")
 
 

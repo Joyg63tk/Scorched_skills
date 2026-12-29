@@ -101,19 +101,19 @@ final class WeaponScenes {
 
     static void repeater(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "soul_repeater", "Firing soul bolts with a Soul Repeater", 7);
-        BlockPos floor = s.at(3, 2, 3), wall = s.at(3, 3, 2), core = s.at(2, 4, 3), lever = s.at(3, 1, 4);
-        s.show(util.select().fromTo(2, 1, 2, 2, 3, 3).add(util.select().position(3, 1, 3)), Direction.UP);
+        BlockPos floor = s.at(2, 2, 2), wall = s.at(3, 3, 3), core = s.at(3, 4, 4), lever = s.at(2, 1, 1);
+        s.show(util.select().fromTo(2, 1, 4, 3, 3, 4).add(util.select().fromTo(2, 1, 2, 2, 1, 3)), Direction.UP);
         s.show(floor);
-        s.show(s.only(wall), Direction.WEST);
+        s.show(s.only(wall), Direction.SOUTH);
         s.show(core);
         s.lit(s.only(floor).add(s.only(wall)), true);
         for (BlockPos weapon : new BlockPos[]{floor, wall}) status(s, weapon, Status.READY);
         s.motes(s.only(core), 600);
         s.say(70, util.vector().topOf(floor), "Soul Repeaters can be mounted on floors, walls and ceilings");
-        s.show(s.only(lever), Direction.NORTH);
+        s.show(s.only(lever), Direction.SOUTH);
         s.scene.world().toggleRedstonePower(s.only(lever));
         s.scene.effects().indicateRedstone(lever);
-        Vec3 ahead = util.vector().of(7, 2.7, 3.5);
+        Vec3 ahead = util.vector().of(7, 2.7, 2.5);
         volley(s, ahead, floor);
         volley(s, ahead, floor);
         s.say(70, util.vector().centerOf(lever), "Without a gunner, a redstone signal makes one fire straight ahead");
@@ -131,9 +131,9 @@ final class WeaponScenes {
     static void lance(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "arcana_lance", "Piercing armor with an Arcana Lance", 9);
         s.scene.scaleSceneView(0.8f);
-        BlockPos breech = s.at(0, 2, 4), muzzle = s.at(4, 2, 4), core = s.at(0, 1, 4), lever = s.at(2, 2, 5);
+        BlockPos breech = s.at(0, 2, 4), muzzle = s.at(4, 2, 4), core = s.at(0, 1, 4), lever = s.at(2, 2, 3);
         Selection row = util.select().fromTo(breech, muzzle);
-        s.show(util.select().fromTo(1, 1, 4, 4, 1, 5), Direction.UP);
+        s.show(util.select().fromTo(1, 1, 3, 4, 1, 4), Direction.UP);
         LanceBlock.Part[] parts = {LanceBlock.Part.BREECH, LanceBlock.Part.COIL_1, LanceBlock.Part.COIL_2, LanceBlock.Part.COIL_3, LanceBlock.Part.MUZZLE};
         for (int i = 0; i < parts.length; i++) s.show(breech.east(i));
         for (int i = 0; i < parts.length; i++) {
