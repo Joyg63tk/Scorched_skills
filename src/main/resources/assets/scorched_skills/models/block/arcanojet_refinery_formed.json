@@ -5,9 +5,9 @@
     "dark": "scorched_skills:block/soul_core_frame",
     "gild": "scorched_skills:block/arcana_gilding",
     "plate": "scorched_skills:block/soul_iron_panel",
+    "port_dark": "scorched_skills:block/soul_core_frame",
     "port_gild": "scorched_skills:block/arcana_gilding",
-    "port_crystal": "scorched_skills:block/arcana_crystal",
-    "port_dark": "scorched_skills:block/soul_core_frame"
+    "port_crystal": "scorched_skills:block/arcana_crystal"
   },
   "elements": [
     {"from": [0, 0, 0], "to": [16, 5, 16], "faces": {"down": {"uv": [0, 0, 16, 16], "texture": "#plate"}, "up": {"uv": [0, 0, 16, 16], "texture": "#plate"}}},

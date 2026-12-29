@@ -283,7 +283,8 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   any machine with Create's wrench.
 - **Turning machines.** A click with a wrench turns machines that have a direction, a quarter around the side that was clicked. A joined Barrier Projector
   turns around its own line, a joined mortar turns as one, and a joined lance swaps its ends. On a Lift Keel it only turns the block that was clicked.
-- **Ports.** Glowing ports show where pipes for live or liquid Arcana meet a machine. A Soul Repeater and a mortar have none in front of their barrels.
+- **Ports.** Glowing ports show where pipes for live or liquid Arcana meet a machine. Weapons and the Fire Control only have one,
+  under their base. For an Arcana Lance that points up or down, it is at the back.
 - **Ponder.** With Create, hold W over any of these blocks to watch how it is built and used. They are also listed under Arcana Machines in
   Create's ponder index.
 - **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.

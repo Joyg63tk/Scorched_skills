@@ -37,12 +37,8 @@ public class FireControlBlock extends BaseEntityBlock implements ArcanaPort, Tur
     /** While it has power. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** The seat, and the sight in front of it, by the way it faces: south, west, north, east. */
-    private static final VoxelShape[] SHAPES = {station(box(1, 0, 1, 15, 8, 15), box(4, 8, 12, 12, 15, 16)), station(box(1, 0, 1, 15, 8, 15), box(0, 8, 4, 4, 15, 12)),
-            station(box(1, 0, 1, 15, 8, 15), box(4, 8, 0, 12, 15, 4)), station(box(1, 0, 1, 15, 8, 15), box(12, 8, 4, 16, 15, 12))};
-
-    private static VoxelShape station(VoxelShape seat, VoxelShape sight) {
-        return Shapes.or(seat, sight, ArcanaPort.portsAround(Direction.Axis.Y));
-    }
+    private static final VoxelShape[] SHAPES = {Shapes.or(box(1, 0, 1, 15, 8, 15), box(4, 8, 12, 12, 15, 16)), Shapes.or(box(1, 0, 1, 15, 8, 15), box(0, 8, 4, 4, 15, 12)),
+            Shapes.or(box(1, 0, 1, 15, 8, 15), box(4, 8, 0, 12, 15, 4)), Shapes.or(box(1, 0, 1, 15, 8, 15), box(12, 8, 4, 16, 15, 12))};
 
     public FireControlBlock(Properties properties) {
         super(properties);
@@ -91,7 +87,7 @@ public class FireControlBlock extends BaseEntityBlock implements ArcanaPort, Tur
 
     @Override
     public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != Direction.UP;
+        return side == Direction.DOWN;
     }
 
     @Override

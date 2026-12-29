@@ -8,9 +8,9 @@
     "ember": "scorched_skills:block/arcana_ember_super",
     "crystal": "scorched_skills:block/arcana_crystal_super",
     "flame": "scorched_skills:block/arcana_combuster_flame_super",
+    "port_dark": "scorched_skills:block/soul_core_frame",
     "port_gild": "scorched_skills:block/arcana_gilding",
-    "port_crystal": "scorched_skills:block/arcana_crystal_on",
-    "port_dark": "scorched_skills:block/soul_core_frame"
+    "port_crystal": "scorched_skills:block/arcana_crystal_on"
   },
   "elements": [
     {"from": [3, 0.6, 3], "to": [13, 3, 13], "faces": {"north": {"uv": [3, 13, 13, 15.4], "texture": "#frame"}, "south": {"uv": [3, 13, 13, 15.4], "texture": "#frame"}, "east": {"uv": [3, 13, 13, 15.4], "texture": "#frame"}, "west": {"uv": [3, 13, 13, 15.4], "texture": "#frame"}, "up": {"uv": [3, 3, 13, 13], "texture": "#frame"}, "down": {"uv": [3, 3, 13, 13], "texture": "#frame"}}},

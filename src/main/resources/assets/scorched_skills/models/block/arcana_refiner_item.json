@@ -7,10 +7,10 @@
     "glass": "scorched_skills:block/fuel_glass",
     "off": "scorched_skills:block/arcana_crystal",
     "plate": "scorched_skills:block/soul_iron_panel",
-    "port_gild": "scorched_skills:block/arcana_gilding",
-    "port_crystal": "scorched_skills:block/arcana_crystal",
     "port_dark": "scorched_skills:block/soul_core_frame",
-    "port_plate": "scorched_skills:block/soul_iron_panel"
+    "port_plate": "scorched_skills:block/soul_iron_panel",
+    "port_gild": "scorched_skills:block/arcana_gilding",
+    "port_crystal": "scorched_skills:block/arcana_crystal"
   },
   "display": {
     "gui": {

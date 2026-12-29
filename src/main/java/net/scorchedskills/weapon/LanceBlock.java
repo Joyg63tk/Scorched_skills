@@ -55,8 +55,8 @@ public class LanceBlock extends WeaponBlock implements Turnable {
     /** Where it shoots. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
-    private static final VoxelShape[] SHAPES = {Shapes.or(box(1, 0, 1, 15, 16, 15), ArcanaPort.portsAround(Direction.Axis.Y)),
-            Shapes.or(box(1, 1, 0, 15, 15, 16), ArcanaPort.portsAround(Direction.Axis.Z)), Shapes.or(box(0, 1, 1, 16, 15, 15), ArcanaPort.portsAround(Direction.Axis.X))};
+    private static final VoxelShape[] SHAPES = {box(1, 0, 1, 15, 16, 15), Shapes.or(box(1, 1, 0, 15, 15, 16), ArcanaPort.ports(Direction.DOWN)),
+            Shapes.or(box(0, 1, 1, 16, 15, 15), ArcanaPort.ports(Direction.DOWN))};
 
     public LanceBlock(Properties properties) {
         super(properties);
@@ -113,9 +113,14 @@ public class LanceBlock extends WeaponBlock implements Turnable {
         return true;
     }
 
+    /** Only underneath, which is the back of one that stands upright, and to the blocks it is joined to. */
     @Override
     public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != state.getValue(FACING) || state.getValue(PART) != Part.MUZZLE;
+        Direction facing = state.getValue(FACING);
+        Part part = state.getValue(PART);
+        if (side == facing) return part != Part.NONE && part != Part.MUZZLE;
+        if (side == facing.getOpposite() && part != Part.NONE && part != Part.BREECH) return true;
+        return side == (facing.getAxis().isVertical() ? facing.getOpposite() : Direction.DOWN);
     }
 
     @Override

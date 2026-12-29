@@ -31,6 +31,10 @@ class Scene:
     def pipe(self, x, y, z, *sides):
         self.put(x, y, z, "arcana_pipe", lit=False, **{s: s in sides for s in SIDES})
 
+    def encased(self, x, y, z, *sides):
+        """A powered pipe in a casing, which can carry blocks and levers."""
+        self.put(x, y, z, "soul_iron_encased_arcana_pipe", lit=True, **{s: s in sides for s in SIDES})
+
     def tank(self, x, y, z):
         self.put(x, y, z, "create:fluid_tank", top=True, bottom=True, shape="window")
 
@@ -189,10 +193,13 @@ def interceptor():
 
 def fire_control():
     s = Scene(7)
-    s.put(1, 1, 3, "fire_control", facing="east", lit=False)
-    s.put(1, 1, 4, "soul_core", lit=True)
-    for z in (2, 4):
-        s.put(3, 1, z, "soul_iron_casing")
+    s.put(1, 2, 3, "fire_control", facing="east", lit=False)
+    s.put(1, 1, 3, "soul_core", lit=True)
+    # Weapons take Arcana from below.
+    s.encased(2, 1, 3, "west", "east")
+    s.encased(3, 1, 3, "west", "north", "south")
+    for z, side in (2, "south"), (4, "north"):
+        s.encased(3, 1, z, side, "up")
         s.put(3, 2, z, "soul_repeater", facing="up", front="east", lit=False)
     s.save("fire_control")
 
@@ -200,7 +207,12 @@ def fire_control():
 def soul_repeater():
     s = Scene(7)
     s.fill([2], range(1, 4), [2, 3], "soul_iron_casing")
-    s.put(3, 1, 3, "soul_iron_casing")
+    # From the core down to one, and to the back of the other.
+    s.encased(2, 3, 3, "up", "north", "down")
+    s.encased(2, 3, 2, "south", "east")
+    s.encased(2, 2, 3, "up", "down")
+    s.encased(2, 1, 3, "up", "east")
+    s.encased(3, 1, 3, "west", "up")
     s.put(3, 2, 3, "soul_repeater", facing="up", front="east", lit=False)
     s.put(3, 3, 2, "soul_repeater", facing="east", front="east", lit=False)
     s.put(2, 4, 3, "soul_core", lit=True)
@@ -210,11 +222,10 @@ def soul_repeater():
 
 def arcana_lance():
     s = Scene(9)
-    s.fill([0, 4], [1], [4], "soul_iron_casing")
+    s.put(4, 1, 4, "soul_iron_casing")
     for x in range(5):
         s.put(x, 2, 4, "arcana_lance", facing="east", part="none", lit=False)
-    s.put(0, 2, 5, "soul_core", lit=True)
-    s.put(0, 1, 5, "soul_iron_casing")
+    s.put(0, 1, 4, "soul_core", lit=True)
     s.put(2, 1, 5, "soul_iron_casing")
     s.lever(2, 2, 5)
     s.save("arcana_lance")
@@ -222,9 +233,11 @@ def arcana_lance():
 
 def gravity_mortar():
     s = Scene(9)
-    s.fill([0, 1], [1], [4, 5], "gravity_mortar", facing="east", part="none", lit=False)
-    s.put(0, 1, 6, "soul_core", lit=True)
-    s.lever(1, 1, 6)
+    s.fill([0, 1], [1], [4, 5], "soul_iron_casing")
+    s.put(1, 1, 6, "soul_iron_casing")
+    s.fill([0, 1], [2], [4, 5], "gravity_mortar", facing="east", part="none", lit=False)
+    s.put(0, 1, 5, "soul_core", lit=True)
+    s.lever(1, 2, 6)
     s.fill([4], [1, 2], range(3, 7), "soul_iron_casing")
     s.save("gravity_mortar")
 

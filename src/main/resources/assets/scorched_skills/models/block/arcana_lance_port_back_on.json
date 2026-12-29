@@ -1,0 +1,14 @@
+{
+  "textures": {
+    "particle": "scorched_skills:block/soul_iron_panel",
+    "port_crystal": "scorched_skills:block/arcana_crystal_on",
+    "port_gild": "scorched_skills:block/arcana_gilding"
+  },
+  "elements": [
+    {"from": [4.5, 10.5, 15], "to": [11.5, 11.5, 16.03], "faces": {"north": {"uv": [4.5, 4.5, 11.5, 5.5], "texture": "#port_gild"}, "south": {"uv": [4.5, 4.5, 11.5, 5.5], "texture": "#port_gild"}, "west": {"uv": [14.97, 4.5, 16.0, 5.5], "texture": "#port_gild"}, "east": {"uv": [14.97, 4.5, 16.0, 5.5], "texture": "#port_gild"}, "down": {"uv": [4.5, 14.97, 11.5, 16.0], "texture": "#port_gild"}, "up": {"uv": [4.5, 14.97, 11.5, 16.0], "texture": "#port_gild"}}},
+    {"from": [4.5, 4.5, 15], "to": [11.5, 5.5, 16.03], "faces": {"north": {"uv": [4.5, 10.5, 11.5, 11.5], "texture": "#port_gild"}, "south": {"uv": [4.5, 10.5, 11.5, 11.5], "texture": "#port_gild"}, "west": {"uv": [14.97, 10.5, 16.0, 11.5], "texture": "#port_gild"}, "east": {"uv": [14.97, 10.5, 16.0, 11.5], "texture": "#port_gild"}, "down": {"uv": [4.5, 14.97, 11.5, 16.0], "texture": "#port_gild"}, "up": {"uv": [4.5, 14.97, 11.5, 16.0], "texture": "#port_gild"}}},
+    {"from": [10.5, 5.5, 15], "to": [11.5, 10.5, 16.03], "faces": {"north": {"uv": [4.5, 5.5, 5.5, 10.5], "texture": "#port_gild"}, "south": {"uv": [10.5, 5.5, 11.5, 10.5], "texture": "#port_gild"}, "west": {"uv": [14.97, 5.5, 16.0, 10.5], "texture": "#port_gild"}, "east": {"uv": [14.97, 5.5, 16.0, 10.5], "texture": "#port_gild"}, "down": {"uv": [10.5, 14.97, 11.5, 16.0], "texture": "#port_gild"}, "up": {"uv": [10.5, 14.97, 11.5, 16.0], "texture": "#port_gild"}}},
+    {"from": [4.5, 5.5, 15], "to": [5.5, 10.5, 16.03], "faces": {"north": {"uv": [10.5, 5.5, 11.5, 10.5], "texture": "#port_gild"}, "south": {"uv": [4.5, 5.5, 5.5, 10.5], "texture": "#port_gild"}, "west": {"uv": [14.97, 5.5, 16.0, 10.5], "texture": "#port_gild"}, "east": {"uv": [14.97, 5.5, 16.0, 10.5], "texture": "#port_gild"}, "down": {"uv": [4.5, 14.97, 5.5, 16.0], "texture": "#port_gild"}, "up": {"uv": [4.5, 14.97, 5.5, 16.0], "texture": "#port_gild"}}},
+    {"from": [6.5, 6.5, 15.4], "to": [9.5, 9.5, 16.01], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15}, "faces": {"north": {"uv": [6.5, 6.5, 9.5, 9.5], "texture": "#port_crystal"}, "south": {"uv": [6.5, 6.5, 9.5, 9.5], "texture": "#port_crystal"}, "west": {"uv": [15.39, 6.5, 16.0, 9.5], "texture": "#port_crystal"}, "east": {"uv": [15.39, 6.5, 16.0, 9.5], "texture": "#port_crystal"}, "down": {"uv": [6.5, 15.39, 9.5, 16.0], "texture": "#port_crystal"}, "up": {"uv": [6.5, 15.39, 9.5, 16.0], "texture": "#port_crystal"}}}
+  ]
+}

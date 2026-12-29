@@ -672,7 +672,7 @@ public final class ArcanaDemo {
     /** Every kind of machine with a pipe at a side, from close by, so that the ports can be seen to meet the pipes. */
     private static void ports(BlockPos[] at) {
         Block[] machines = {SoulCoreContent.SOUL_CORE_MARK_3.get(), MachineContent.EXTRACTOR.get(), DefenseContent.VEIL.get(), DefenseContent.INTERCEPTOR.get(), DefenseContent.BARRIER.get(),
-                WeaponContent.REPEATER.get(), WeaponContent.LANCE.get(), WeaponContent.MORTAR.get(), WeaponContent.FIRE_CONTROL.get(), FuelContent.REFINER.get(), LiftContent.SKID.get(), LiftContent.KEEL.get()};
+                FuelContent.REFINER.get(), LiftContent.SKID.get(), LiftContent.KEEL.get()};
         then(1, () -> server(p -> {
             BlockPos c = at[0].above(80);
             p.serverLevel().setDayTime(6000);
@@ -800,9 +800,10 @@ public final class ArcanaDemo {
             for (int i = 0; i < 5; i++) level.setBlockAndUpdate(c.offset(5, 0, -i), WeaponContent.LANCE.get().defaultBlockState().setValue(LanceBlock.FACING, Direction.SOUTH));
             for (BlockPos to : BlockPos.betweenClosed(c.offset(-7, 0, -2), c.offset(-6, 0, -1))) level.setBlockAndUpdate(to, WeaponContent.MORTAR.get().defaultBlockState().setValue(MortarBlock.FACING, Direction.SOUTH));
             level.setBlockAndUpdate(c.offset(0, 0, -2), WeaponContent.FIRE_CONTROL.get().defaultBlockState().setValue(FireControlBlock.FACING, Direction.SOUTH));
-            for (int[] to : new int[][]{{-2, -1}, {2, -1}, {5, -5}, {-6, -3}, {0, -3}}) {
-                level.setBlockAndUpdate(c.offset(to[0], 0, to[1]), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
-                ((SoulCoreBlockEntity) level.getBlockEntity(c.offset(to[0], 0, to[1]))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 64));
+            for (int[] to : new int[][]{{-2, 0}, {2, 0}, {5, -4}, {-6, -2}, {0, -2}}) {
+                // In the floor, since weapons take Arcana from below.
+                level.setBlockAndUpdate(c.offset(to[0], -1, to[1]), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                ((SoulCoreBlockEntity) level.getBlockEntity(c.offset(to[0], -1, to[1]))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 64));
             }
             p.connection.teleport(c.getX() + 7.5, c.getY() + 3, c.getZ() + 6.5, 135, 20);
         }));
@@ -818,7 +819,7 @@ public final class ArcanaDemo {
         // From the side, all of them on a signal.
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 8.5, at[0].getY() + 64, at[0].getZ() + 9.5, 125, 20)));
         then(20, () -> server(p -> {
-            for (int[] to : new int[][]{{-2, -1, 0}, {2, -1, 0}, {5, -1, -2}, {-6, -1, -1}}) p.level().setBlockAndUpdate(at[0].offset(to[0], 60 + to[1], to[2]), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            for (int[] to : new int[][]{{-2, 0, -1}, {2, 0, -1}, {5, -1, -2}, {-6, -1, -1}}) p.level().setBlockAndUpdate(at[0].offset(to[0], 60 + to[1], to[2]), Blocks.REDSTONE_BLOCK.defaultBlockState());
         }));
         then(5, () -> picture("weapons_firing"));
         then(35, () -> picture("arcana_lance_charging"));

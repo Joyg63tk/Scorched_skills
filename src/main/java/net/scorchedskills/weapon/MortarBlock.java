@@ -99,7 +99,7 @@ public class MortarBlock extends WeaponBlock implements Turnable {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(PART, mirror == Mirror.NONE ? state.getValue(PART) : Part.NONE);
     }
 
-    /** Not under its barrel. */
+    /** Only underneath, and to the blocks it is joined to. */
     /** All four blocks of a whole one, which join anew at once. */
     @Override
     public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
@@ -115,8 +115,11 @@ public class MortarBlock extends WeaponBlock implements Turnable {
 
     @Override
     public boolean hasArcanaPort(BlockState state, Direction side) {
+        if (side.getAxis().isVertical()) return side == Direction.DOWN;
         Part part = state.getValue(PART);
-        return side != Direction.UP && (side != state.getValue(FACING) || part != Part.NONE && !part.isFront());
+        if (part == Part.NONE) return false;
+        Direction front = state.getValue(FACING);
+        return side == (part.isFront() ? front.getOpposite() : front) || side == (part.isRight() ? front.getCounterClockWise() : front.getClockWise());
     }
 
     @Override
