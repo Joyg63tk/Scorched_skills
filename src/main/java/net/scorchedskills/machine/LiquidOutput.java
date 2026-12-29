@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -12,14 +13,22 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.scorchedskills.core.SoulCoreContent;
 
+import java.util.function.Supplier;
+
 /**
- * The tank of a machine that makes liquid Arcana. Pipes and buckets can only take from it. It also fills Soul Cores
- * and tanks that touch the machine by itself.
+ * The tank of a machine that makes liquid Arcana, or a fuel from it. Pipes and buckets can only take from it. It also
+ * fills Soul Cores and tanks that touch the machine by itself.
  */
 public final class LiquidOutput implements IFluidHandler {
     private final FluidTank tank;
+    private final Supplier<? extends Fluid> product;
 
     public LiquidOutput(int buckets, Runnable onChange) {
+        this(buckets, onChange, SoulCoreContent.LIQUID_ARCANA);
+    }
+
+    public LiquidOutput(int buckets, Runnable onChange, Supplier<? extends Fluid> product) {
+        this.product = product;
         tank = new FluidTank(buckets * FluidType.BUCKET_VOLUME) {
             @Override
             protected void onContentsChanged() {
@@ -42,10 +51,10 @@ public final class LiquidOutput implements IFluidHandler {
 
     /** Adds what the machine made, as far as it fits. */
     public void make(int mb) {
-        if (mb > 0) tank.fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), mb), FluidAction.EXECUTE);
+        if (mb > 0) tank.fill(new FluidStack(product.get(), mb), FluidAction.EXECUTE);
     }
 
-    /** Fills whatever takes liquid Arcana next to the machine. */
+    /** Fills whatever takes its liquid next to this block of the machine. */
     public void push(Level level, BlockPos pos) {
         for (Direction d : Direction.values()) {
             if (tank.isEmpty()) return;

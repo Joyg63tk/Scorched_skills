@@ -1,0 +1,7 @@
+{
+  "fluid": "scorched_skills:arcanojet",
+  "thrust_multiplier": 1.25,
+  "consumption_multiplier": 0.8,
+  "particle": "plume",
+  "use_fluid_color": true
+}

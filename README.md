@@ -224,8 +224,25 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   comes apart into the same blocks when one of them is broken.
 - **Leyline frenzy.** While an extractor works, monsters within 24 blocks, flying ones too, move faster and attack it. It breaks after 100 damage, and
   the liquid in it is lost. On a vehicle with a working core, the core takes the damage.
-- **Reading machines.** With Create, its goggles show what the Soul Core, Extractor, Collector and Compass are doing, and right clicks stay
-  free for wrenches and for placing shafts and blocks. Without Create, use the last three with empty hands. A sneaking player can pick up
+- **Arcana Refiner.** Two blocks tall. Turns 2 live Arcana per second into 20 mB of **Arcanojet**, a fuel for the thrusters of
+  [Create Propulsion: Simulated](https://modrinth.com/mod/create-propulsion-simulated). Pipes go to its lower half.
+- **Arcanojet Refinery.** Turns 40 mB of Arcanojet and 8 live Arcana per second into 30 mB of **superheat Arcanojet**. That is more than a
+  Mark I core and a pair of Refiners can share, so plan for a Mark II or a second core. The Refinery block goes in the middle of the bottom of a
+  3x3 structure, 4 high, and joins the blocks around it by itself once they are all there. Look at it to see small copies of the missing ones.
+  From the bottom up:
+
+  | Layer | Corners | Sides | Middle |
+  | --- | --- | --- | --- |
+  | 1 | Soul Iron Casing | Soul Iron Casing | Arcanojet Refinery |
+  | 2 and 3 | Arcana Glass | Soul Iron Grate | Conduit Plate |
+  | 4 | Soul Iron Casing | Soul Iron Grate | Soul Iron Casing |
+
+  Pipes with live Arcana go to the bottom layer, and liquids go in and out anywhere. Both machines fill tanks, thrusters and each other when
+  they touch, and stop on a redstone signal. Without Create Propulsion they still work, but nothing burns the fuel.
+- **Fuels in a thruster.** Arcanojet gives 125% thrust and burns 16 mB per second in a single thruster at full throttle, superheat Arcanojet
+  230% and 12 mB. A data pack can change that in `data/scorched_skills/thruster_fuels`.
+- **Reading machines.** With Create, its goggles show what the Soul Core, Extractor, Collector, Compass, Refiner and Refinery are doing, and right clicks stay
+  free for wrenches and for placing shafts and blocks. Without Create, use all but the core with empty hands. A sneaking player can pick up
   any machine with Create's wrench.
 - **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.
   A superheated mixer melts a block of Crystallized Arcana into 9,000 mB.

@@ -24,6 +24,10 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.fuel.RefinerBlock;
+import net.scorchedskills.fuel.RefinerBlockEntity;
+import net.scorchedskills.fuel.RefineryBlockEntity;
+import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.MachineContent;
@@ -89,6 +93,22 @@ public final class CreateContent {
 
     public static LeylineCompassBlockEntity compassEntity(BlockPos pos, BlockState state) {
         return new Goggles.Compass(pos, state);
+    }
+
+    public static RefinerBlock refiner(BlockBehaviour.Properties properties) {
+        return new Goggles.TallRefiner(properties);
+    }
+
+    public static RefineryPartBlock refineryPart(BlockBehaviour.Properties properties) {
+        return new Goggles.RefineryPart(properties);
+    }
+
+    public static RefinerBlockEntity refinerEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Refiner(pos, state);
+    }
+
+    public static RefineryBlockEntity refineryEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Refinery(pos, state);
     }
 
     /** Create counts stress per RPM. It may ask before a world, and with it the config, is loaded. */

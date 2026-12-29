@@ -169,6 +169,30 @@ final class CreateChecks {
         });
     }
 
+    /** From every block of a machine, not only the one that knows. */
+    static void gogglesReadFuelMachines(GameTestHelper t) {
+        BlockPos refiner = new BlockPos(2, HIGH, 7), refinery = new BlockPos(3, HIGH, 3), part = refinery.offset(1, 3, 1);
+        FuelGameTests.refiner(t, refiner);
+        FuelGameTests.refinery(t, refinery);
+        t.runAfterDelay(15, () -> {
+            for (BlockPos at : List.of(refiner.above(), part)) {
+                BlockState state = t.getBlockState(at);
+                t.assertTrue(state.getBlock() instanceof IProxyHoveringInformation, "goggles find nothing at " + state);
+                BlockPos source = ((IProxyHoveringInformation) state.getBlock()).getInformationSource(t.getLevel(), t.absolutePos(at), state);
+                same(t, source, t.absolutePos(at == part ? refinery : refiner), "where goggles look");
+            }
+            same(t, goggleLines(t, refiner), 2, "lines for the Refiner");
+            same(t, goggleLines(t, refinery), 3, "lines for the Refinery");
+            ServerPlayer p = player(t);
+            p.setPos(t.absoluteVec(Vec3.atCenterOf(refiner.above(3))));
+            p.setShiftKeyDown(true);
+            use(t, p, item("wrench"), refiner.above(), Direction.NORTH);
+            same(t, t.getBlockState(refiner).isAir() && t.getBlockState(refiner.above()).isAir(), true, "a wrench picks up both halves");
+            p.discard();
+            t.succeed();
+        });
+    }
+
     /** A casing on a pipe keeps its connections and closes the other sides, and a wrench takes it off again. */
     static void casingsGoOnPipes(GameTestHelper t) {
         BlockPos dyno = new BlockPos(2, HIGH, 2), pipe = dyno.west();

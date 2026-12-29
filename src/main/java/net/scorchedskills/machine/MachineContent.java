@@ -105,7 +105,7 @@ public final class MachineContent {
     }
 
     /** This much light while the block is LIT. */
-    private static ToIntFunction<BlockState> litLevel(int light) {
+    public static ToIntFunction<BlockState> litLevel(int light) {
         return state -> state.getValue(BlockStateProperties.LIT) ? light : 0;
     }
 
@@ -125,7 +125,7 @@ public final class MachineContent {
      * Whether using a machine should show what it is doing. With Create its goggles do that. Without it, only empty
      * hands ask, so that items keep their own use, such as placing a block against the machine.
      */
-    static boolean readsByHand(Player player) {
+    public static boolean readsByHand(Player player) {
         return !CREATE && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
     }
 

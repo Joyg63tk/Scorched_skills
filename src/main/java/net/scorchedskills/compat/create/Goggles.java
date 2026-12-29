@@ -7,6 +7,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.fuel.RefinerBlock;
+import net.scorchedskills.fuel.RefinerBlockEntity;
+import net.scorchedskills.fuel.RefineryBlockEntity;
+import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
@@ -53,6 +57,52 @@ public final class Goggles {
         @Override
         public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
             return show(tooltip, List.of(report()));
+        }
+    }
+
+    static class Refiner extends RefinerBlockEntity implements IHaveGoggleInformation {
+        Refiner(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    static class Refinery extends RefineryBlockEntity implements IHaveGoggleInformation {
+        Refinery(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    /** Goggles read the upper half off the lower one. */
+    static class TallRefiner extends RefinerBlock implements IProxyHoveringInformation {
+        TallRefiner(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+            return RefinerBlock.lower(state, pos);
+        }
+    }
+
+    /** Goggles read every part of a Refinery off its middle. */
+    static class RefineryPart extends RefineryPartBlock implements IProxyHoveringInformation {
+        RefineryPart(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+            return RefineryPartBlock.middle(state, pos);
         }
     }
 

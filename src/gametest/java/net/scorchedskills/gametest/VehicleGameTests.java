@@ -71,7 +71,7 @@ public final class VehicleGameTests {
      * A corner for a floor in the air, a new one for each test. Tests run up to 15 million blocks from the center of
      * the world, where Sable's physics is too imprecise and vehicles fall through the floor, so these are close to it.
      */
-    private static BlockPos site(GameTestHelper t) {
+    static BlockPos site(GameTestHelper t) {
         BlockPos corner = new BlockPos(16 * SITES_X + 64 * sites++ + 4, -20, 16 * SITES_Z + 4);
         ChunkPos chunk = new ChunkPos(corner);
         // A chunk only ticks once the ones around it are there.

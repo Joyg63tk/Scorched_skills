@@ -1,0 +1,7 @@
+{
+  "fluid": "scorched_skills:superheat_arcanojet",
+  "thrust_multiplier": 2.3,
+  "consumption_multiplier": 0.6,
+  "particle": "plasma",
+  "use_fluid_color": true
+}
