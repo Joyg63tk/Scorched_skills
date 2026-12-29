@@ -38,6 +38,8 @@
     "scorched_skills:warplate_slab",
     "scorched_skills:arcana_refiner",
     "scorched_skills:arcanojet_refinery",
-    "scorched_skills:arcanojet_refinery_part"
+    "scorched_skills:arcanojet_refinery_part",
+    "scorched_skills:lift_keel",
+    "scorched_skills:hover_skid"
   ]
 }

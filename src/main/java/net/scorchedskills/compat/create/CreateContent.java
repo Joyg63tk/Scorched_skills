@@ -28,6 +28,8 @@ import net.scorchedskills.fuel.RefinerBlock;
 import net.scorchedskills.fuel.RefinerBlockEntity;
 import net.scorchedskills.fuel.RefineryBlockEntity;
 import net.scorchedskills.fuel.RefineryPartBlock;
+import net.scorchedskills.lift.KeelBlockEntity;
+import net.scorchedskills.lift.SkidBlockEntity;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.MachineContent;
@@ -104,6 +106,14 @@ public final class CreateContent {
 
     public static RefineryBlockEntity refineryEntity(BlockPos pos, BlockState state) {
         return new Goggles.Refinery(pos, state);
+    }
+
+    public static KeelBlockEntity keelEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Keel(pos, state);
+    }
+
+    public static SkidBlockEntity skidEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Skid(pos, state);
     }
 
     /** Create counts stress per RPM. It may ask before a world, and with it the config, is loaded. */

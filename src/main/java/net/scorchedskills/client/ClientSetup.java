@@ -101,6 +101,7 @@ public final class ClientSetup {
             GadgetRenderers.register(event);
             MachineRenderers.register(event);
             FuelRenderers.register(event);
+            LiftRenderers.register(event);
             event.registerBlockEntityRenderer(MachineContent.LEYLINE_COMPASS_ENTITY.get(), LeylineCompassRenderer::new);
             if (MachineContent.CREATE) CreateClient.registerRenderers(event);
         }
@@ -112,6 +113,7 @@ public final class ClientSetup {
             GadgetRenderers.registerModels(event);
             MachineRenderers.registerModels(event);
             FuelRenderers.registerModels(event);
+            LiftRenderers.registerModels(event);
         }
 
         @SubscribeEvent

@@ -33,6 +33,7 @@ import net.scorchedskills.compat.create.KineticExtractorBlockEntity;
 import net.scorchedskills.core.CoreState;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.lift.LiftContent;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
@@ -148,6 +149,9 @@ final class CreateChecks {
         BlockPos collector = at.east(2), compass = at.south(2);
         t.setBlock(collector, MachineContent.SOUL_COLLECTOR.get());
         t.setBlock(compass, MachineContent.LEYLINE_COMPASS.get());
+        BlockPos keel = at.north(3), skid = at.west(3);
+        t.setBlock(keel, LiftContent.KEEL.get());
+        t.setBlock(skid, LiftContent.SKID.get());
         core.damage(20);
         ServerPlayer p = player(t);
         p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above(3))));
@@ -155,6 +159,8 @@ final class CreateChecks {
             same(t, goggleLines(t, at), 5, "lines for the core");
             same(t, goggleLines(t, collector), 1, "lines for the collector");
             same(t, goggleLines(t, compass), 1, "lines for the compass");
+            same(t, goggleLines(t, keel), 1, "lines for a loose keel block");
+            same(t, goggleLines(t, skid), 2, "lines for a skid on the ground");
             use(t, p, item("shaft"), at, Direction.UP);
             same(t, t.getBlockState(at.above()).is(create("shaft")), true, "a shaft placed on the core");
             p.setShiftKeyDown(true);

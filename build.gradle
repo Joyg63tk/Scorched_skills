@@ -132,6 +132,8 @@ dependencies {
     jarJar(api("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:[${sable_companion_version},)")) {
         version { prefer sable_companion_version }
     }
+    // Lift Keels and Hover Skids push Sable's vehicles, which its companion library can't. Compiled against only, never bundled.
+    compileOnly("maven.modrinth:sable:${sable_modrinth_version}") { transitive = false }
     // The Arcana Dyno is a Create block. Compiled against only: without Create it is left out of the game.
     compileOnly("com.simibubi.create:create-1.21.1:${create_version}:slim") { transitive = false }
     compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc1.21.1") { transitive = false }

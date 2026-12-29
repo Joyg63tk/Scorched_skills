@@ -20,6 +20,7 @@ import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.fuel.FuelContent;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.lift.LiftContent;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
@@ -43,6 +44,7 @@ public class ScorchedSkills {
         Gadgets.register(modBus);
         MagitekContent.register(modBus);
         FuelContent.register(modBus);
+        LiftContent.register(modBus);
         MachineContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);
