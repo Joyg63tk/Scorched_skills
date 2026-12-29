@@ -29,6 +29,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.machine.Extractor;
+import net.scorchedskills.lift.LiftBlockEntity;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,6 +66,7 @@ public final class CoreShield {
     public static void onServerStopped(ServerStoppedEvent event) {
         CORES.clear();
         SoulCollectorBlockEntity.forgetAll();
+        LiftBlockEntity.forgetAll();
     }
 
     /** The core that shields this vehicle: a working one, if there is any. */

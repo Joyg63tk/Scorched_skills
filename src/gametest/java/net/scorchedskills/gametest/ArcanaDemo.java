@@ -55,6 +55,8 @@ import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.fuel.RefineryShape;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.lift.LiftContent;
+import net.neoforged.fml.ModList;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.RigPartBlock;
@@ -526,7 +528,53 @@ public final class ArcanaDemo {
             p.connection.teleport(at[0].getX() + 3.5, at[0].getY() + 8.6, at[0].getZ() + 3.2, 180, 10);
         }));
         then(30, () -> picture("refiner_close"));
+        if (ModList.get().isLoaded("sable")) lifts(at);
         finish();
+    }
+
+    /** A ship on a Lift Keel and a sled on Hover Skids, both in the air. */
+    private static void lifts(BlockPos[] at) {
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].above(20);
+            p.serverLevel().setDayTime(6000);
+            for (int x = -8; x <= 8; x++) for (int z = -5; z <= 5; z++) p.level().setBlockAndUpdate(c.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            for (BlockPos pos : BlockPos.betweenClosed(c.offset(-6, 1, -1), c.offset(-2, 1, 1))) p.level().setBlockAndUpdate(pos, Blocks.SPRUCE_PLANKS.defaultBlockState());
+            for (int x = -5; x <= -3; x++) p.level().setBlockAndUpdate(c.offset(x, 0, 0), LiftContent.KEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+            for (BlockPos pos : BlockPos.betweenClosed(c.offset(2, 1, -1), c.offset(5, 1, 1))) p.level().setBlockAndUpdate(pos, MagitekContent.CONDUIT_PLATE.get().defaultBlockState());
+            for (int x : new int[]{2, 5}) for (int z : new int[]{-1, 1}) p.level().setBlockAndUpdate(c.offset(x, 0, z), LiftContent.SKID.get().defaultBlockState());
+            for (BlockPos to : new BlockPos[]{c.offset(-4, 1, 0), c.offset(3, 2, 0)}) {
+                p.level().setBlockAndUpdate(to, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 32));
+            }
+            p.connection.teleport(c.getX() + 0.5, c.getY() + 1.5, c.getZ() + 8.5, 180, 10);
+        }));
+        then(20, () -> server(p -> {
+            BlockPos c = at[0].above(20);
+            for (BlockPos[] ship : new BlockPos[][]{{c.offset(-6, 0, -1), c.offset(-2, 1, 1)}, {c.offset(2, 0, -1), c.offset(5, 2, 1)}}) {
+                p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), "sable assemble area %d %d %d %d %d %d".formatted(
+                        ship[0].getX(), ship[0].getY(), ship[0].getZ(), ship[1].getX(), ship[1].getY(), ship[1].getZ()));
+            }
+        }));
+        // Out from under the keel, so that it can be seen to hold its ship up.
+        then(20, () -> server(p -> {
+            for (int x = -8; x <= -1; x++) for (int z = -5; z <= 5; z++) p.level().setBlockAndUpdate(at[0].offset(x, 19, z), Blocks.AIR.defaultBlockState());
+        }));
+        for (int i = 1; i <= 2; i++) {
+            String name = "lifts_" + i;
+            then(i == 1 ? 80 : 9, () -> picture(name));
+        }
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 1.5, at[0].getY() + 17.5, at[0].getZ() + 3.5, 140, 0)));
+        for (int i = 1; i <= 3; i++) {
+            String name = "lift_keel_close" + (i == 1 ? "" : "_" + i);
+            then(i == 1 ? 20 : 7, () -> picture(name));
+        }
+        // Its ends: up in front, down at the back.
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 0.6, at[0].getY() + 18.9, at[0].getZ() + 0.5, 90, 0)));
+        then(20, () -> picture("lift_keel_front"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 6.4, at[0].getY() + 18.9, at[0].getZ() + 0.5, -90, 0)));
+        then(20, () -> picture("lift_keel_back"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 1.5, at[0].getY() + 19.2, at[0].getZ() + 3.8, 215, 0)));
+        then(20, () -> picture("hover_skid_close"));
     }
 
     private static void pipe(ServerPlayer p, BlockPos at) {

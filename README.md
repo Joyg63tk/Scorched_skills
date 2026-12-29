@@ -243,6 +243,12 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   they touch, and stop on a redstone signal. Without Create Propulsion they still work, but nothing burns the fuel.
 - **Fuels in a thruster.** Arcanojet gives 125% thrust and burns 16 mB per second in a single thruster at full throttle, superheat Arcanojet
   230% and 12 mB. A data pack can change that in `data/scorched_skills/thruster_fuels`.
+- **Lift Keel** (needs [Sable](https://modrinth.com/mod/sable), which Create: Aeronautics brings along). Three in a row join by themselves and hold a
+  vehicle at its height, with no balloon to shoot at. They also level it and stop it from drifting. A keel uses 1 Arcana per second for every 50 weight and carries up to 300, where most
+  blocks weigh 1. Several keels share the weight. A redstone signal at the end with the up arrow raises the vehicle, one at the other end
+  lowers it, and one in the middle switches the keel off. Without power the vehicle sinks slowly for 5 seconds, then falls.
+- **Hover Skid** (needs Sable). Floats a vehicle 2 blocks above land or water for 0.5 Arcana per second and carries up to 60 weight. Put
+  several under a vehicle, spread out. A redstone signal sets the height, from 1 to 4 blocks. Skids lose their grip over deep drops, so they can't fly.
 - **Reading machines.** With Create, its goggles show what the Soul Core, Extractor, Collector, Compass, Refiner and Refinery are doing, and right clicks stay
   free for wrenches and for placing shafts and blocks. Without Create, use all but the core with empty hands. A sneaking player can pick up
   any machine with Create's wrench.

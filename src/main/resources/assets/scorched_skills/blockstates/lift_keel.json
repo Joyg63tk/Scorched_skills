@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,lit=false,part=none": {
+      "model": "scorched_skills:block/lift_keel_none"
+    },
+    "facing=north,lit=false,part=front": {
+      "model": "scorched_skills:block/lift_keel_front"
+    },
+    "facing=north,lit=false,part=middle": {
+      "model": "scorched_skills:block/lift_keel_middle"
+    },
+    "facing=north,lit=false,part=back": {
+      "model": "scorched_skills:block/lift_keel_back"
+    },
+    "facing=north,lit=true,part=none": {
+      "model": "scorched_skills:block/lift_keel_none_on"
+    },
+    "facing=north,lit=true,part=front": {
+      "model": "scorched_skills:block/lift_keel_front_on"
+    },
+    "facing=north,lit=true,part=middle": {
+      "model": "scorched_skills:block/lift_keel_middle_on"
+    },
+    "facing=north,lit=true,part=back": {
+      "model": "scorched_skills:block/lift_keel_back_on"
+    },
+    "facing=east,lit=false,part=none": {
+      "model": "scorched_skills:block/lift_keel_none",
+      "y": 90
+    },
+    "facing=east,lit=false,part=front": {
+      "model": "scorched_skills:block/lift_keel_front",
+      "y": 90
+    },
+    "facing=east,lit=false,part=middle": {
+      "model": "scorched_skills:block/lift_keel_middle",
+      "y": 90
+    },
+    "facing=east,lit=false,part=back": {
+      "model": "scorched_skills:block/lift_keel_back",
+      "y": 90
+    },
+    "facing=east,lit=true,part=none": {
+      "model": "scorched_skills:block/lift_keel_none_on",
+      "y": 90
+    },
+    "facing=east,lit=true,part=front": {
+      "model": "scorched_skills:block/lift_keel_front_on",
+      "y": 90
+    },
+    "facing=east,lit=true,part=middle": {
+      "model": "scorched_skills:block/lift_keel_middle_on",
+      "y": 90
+    },
+    "facing=east,lit=true,part=back": {
+      "model": "scorched_skills:block/lift_keel_back_on",
+      "y": 90
+    },
+    "facing=south,lit=false,part=none": {
+      "model": "scorched_skills:block/lift_keel_none",
+      "y": 180
+    },
+    "facing=south,lit=false,part=front": {
+      "model": "scorched_skills:block/lift_keel_front",
+      "y": 180
+    },
+    "facing=south,lit=false,part=middle": {
+      "model": "scorched_skills:block/lift_keel_middle",
+      "y": 180
+    },
+    "facing=south,lit=false,part=back": {
+      "model": "scorched_skills:block/lift_keel_back",
+      "y": 180
+    },
+    "facing=south,lit=true,part=none": {
+      "model": "scorched_skills:block/lift_keel_none_on",
+      "y": 180
+    },
+    "facing=south,lit=true,part=front": {
+      "model": "scorched_skills:block/lift_keel_front_on",
+      "y": 180
+    },
+    "facing=south,lit=true,part=middle": {
+      "model": "scorched_skills:block/lift_keel_middle_on",
+      "y": 180
+    },
+    "facing=south,lit=true,part=back": {
+      "model": "scorched_skills:block/lift_keel_back_on",
+      "y": 180
+    },
+    "facing=west,lit=false,part=none": {
+      "model": "scorched_skills:block/lift_keel_none",
+      "y": 270
+    },
+    "facing=west,lit=false,part=front": {
+      "model": "scorched_skills:block/lift_keel_front",
+      "y": 270
+    },
+    "facing=west,lit=false,part=middle": {
+      "model": "scorched_skills:block/lift_keel_middle",
+      "y": 270
+    },
+    "facing=west,lit=false,part=back": {
+      "model": "scorched_skills:block/lift_keel_back",
+      "y": 270
+    },
+    "facing=west,lit=true,part=none": {
+      "model": "scorched_skills:block/lift_keel_none_on",
+      "y": 270
+    },
+    "facing=west,lit=true,part=front": {
+      "model": "scorched_skills:block/lift_keel_front_on",
+      "y": 270
+    },
+    "facing=west,lit=true,part=middle": {
+      "model": "scorched_skills:block/lift_keel_middle_on",
+      "y": 270
+    },
+    "facing=west,lit=true,part=back": {
+      "model": "scorched_skills:block/lift_keel_back_on",
+      "y": 270
+    }
+  }
+}
