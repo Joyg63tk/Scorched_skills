@@ -618,7 +618,7 @@
   "block.scorched_skills.arcana_combuster": "Combustor de Arcana",
   "block.scorched_skills.arcana_combuster.desc": "Convierte Arcana viva en calor para una caldera o cuenco encima. Una señal de redstone lo detiene.",
   "block.scorched_skills.arcana_extractor": "Extractor de Arcana",
-  "block.scorched_skills.arcana_extractor.desc": "Extrae Arcana líquida de una línea ley frente a su taladro. Funciona con Arcana viva, o con rotación si tienes Create. En un armazón de 20 %s y 4 %s se convierte en una plataforma que trabaja como cuatro.",
+  "block.scorched_skills.arcana_extractor.desc": "Extrae Arcana líquida de una línea ley frente a su taladro. Funciona con Arcana viva, o con rotación si tienes Create. En un armazón de 20 revestimientos y 4 rejillas de hierro de alma se convierte en una plataforma que trabaja como cuatro.",
   "block.scorched_skills.extractor_rig_frame": "Armazón de plataforma extractora",
   "block.scorched_skills.soul_collector": "Colector de Almas",
   "block.scorched_skills.soul_collector.desc": "Convierte las muertes cercanas en Arcana líquida",
