@@ -111,18 +111,20 @@ final class DefenseRenderers {
             int color = FastColor.ARGB32.lerp(Mth.clamp(health, 0, 1), PALE, TEAL);
             long now = barrier.getLevel().getGameTime();
             float half = (float) BarrierBlockEntity.HALF, step = half * 2 / SQUARES;
-            int[] alpha = new int[(SQUARES + 1) * (SQUARES + 1)];
+            int[] colors = new int[(SQUARES + 1) * (SQUARES + 1)];
             for (int i = 0; i <= SQUARES; i++) for (int j = 0; j <= SQUARES; j++) {
                 float x = i * step - half, y = j * step - half, edge = Math.max(Math.abs(x), Math.abs(y)) / half;
-                float strength = 0.3f + 0.35f * edge * edge * edge * edge;
+                float strength = 0.3f + 0.35f * edge * edge * edge * edge, ring = 0;
                 for (BarrierBlockEntity.Ripple ripple : barrier.ripples()) {
                     if (ripple == null) continue;
                     float age = now - ripple.start() + partialTick;
                     if (age < 0 || age > BarrierBlockEntity.RIPPLE_TICKS) continue;
                     float off = (Mth.sqrt(Mth.square(x - ripple.across()) + Mth.square(y - ripple.up())) - age * 0.3f) / 0.7f;
-                    strength += (1 - age / BarrierBlockEntity.RIPPLE_TICKS) * (float) Math.exp(-off * off);
+                    ring += (1 - age / BarrierBlockEntity.RIPPLE_TICKS) * (float) Math.exp(-off * off);
                 }
-                alpha[i * (SQUARES + 1) + j] = (int) (255 * Math.min(1, strength));
+                // Rings are white, so that they stand out from the wall in front of a bright sky too.
+                int rgb = FastColor.ARGB32.lerp(Math.min(1, ring * 1.5f), color, 0xFFFFFF);
+                colors[i * (SQUARES + 1) + j] = (int) (255 * Math.min(1, strength + ring)) << 24 | rgb & 0xFFFFFF;
             }
             PoseStack.Pose at = pose.last();
             for (int i = 0; i < SQUARES; i++) for (int j = 0; j < SQUARES; j++) {
@@ -130,7 +132,7 @@ final class DefenseRenderers {
                     int a = i + (corner == 1 || corner == 2 ? 1 : 0), b = j + (corner >= 2 ? 1 : 0);
                     float x = a * step - half, y = b * step - half;
                     out.addVertex(at, x * size, y * size, (float) -BarrierBlockEntity.DISTANCE)
-                            .setColor(color >> 16 & 255, color >> 8 & 255, color & 255, alpha[a * (SQUARES + 1) + b])
+                            .setColor(colors[a * (SQUARES + 1) + b])
                             .setUv(x / 2, -y / 2).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(at, 0, 0, -1);
                 }
             }
@@ -186,7 +188,7 @@ final class DefenseRenderers {
                 float x = strip == 0 ? WIDTH * side : 0, y = strip == 0 ? 0 : WIDTH * side;
                 for (int i = 0; i < 4; i++) {
                     float across = i == 0 || i == 3 ? -1 : 1, z = i < 2 ? -0.4f : -length;
-                    out.addVertex(at, x * across, y * across, z).setColor(0.35f, 0.95f, 0.88f, strength);
+                    out.addVertex(at, x * across, y * across, z).setColor(0.1f, 0.8f, 0.7f, strength);
                 }
             }
         }
