@@ -133,7 +133,7 @@ final class MachineScenes {
         die(s, EntityType.ZOMBIE, util.vector().topOf(0, 0, 1), collector);
         s.fill(tank, SoulCoreContent.LIQUID_ARCANA.get(), 400, 4);
         s.say(70, util.vector().blockSurface(tank, Direction.NORTH), "They fill tanks and Soul Cores that touch them. Pipes and buckets can empty them too");
-        die(s, EntityType.SPIDER, util.vector().topOf(1, 0, 0), collector);
+        die(s, EntityType.CREEPER, util.vector().topOf(1, 0, 0), collector);
         s.fill(tank, SoulCoreContent.LIQUID_ARCANA.get(), 500, 4);
         s.say(70, util.vector().topOf(collector), "The more health a creature had, the more Arcana it leaves");
         s.say(60, util.vector().topOf(collector), "Creatures from spawners give less");
