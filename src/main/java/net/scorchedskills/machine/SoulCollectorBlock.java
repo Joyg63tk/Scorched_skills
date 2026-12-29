@@ -61,7 +61,8 @@ public class SoulCollectorBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, MachineContent.SOUL_COLLECTOR_ENTITY.get(), SoulCollectorBlockEntity::serverTick);
+        if (level.isClientSide) return (l, pos, s, entity) -> drift(l, pos, s);
+        return createTickerHelper(type, MachineContent.SOUL_COLLECTOR_ENTITY.get(), SoulCollectorBlockEntity::serverTick);
     }
 
     /** Pylons stand too far away to notice by themselves that it is gone. */
@@ -71,20 +72,23 @@ public class SoulCollectorBlock extends BaseEntityBlock {
         if (state.getValue(FORMED) && !newState.is(this)) PylonBlock.around(pos).keySet().forEach(at -> level.scheduleTick(at, MachineContent.PYLON.get(), 1));
     }
 
-    /** Motes that sink into its top. With pylons, more drift in from them and from one to the next. */
+    /** Motes that sink into its top. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         double x = (random.nextDouble() - 0.5) * 1.4, z = (random.nextDouble() - 0.5) * 1.4;
         ArcanaParticles.mote(level, pos.getX() + 0.5 + x, pos.getY() + 1.7, pos.getZ() + 0.5 + z, -x * 0.04, -0.03, -z * 0.04);
-        if (!state.getValue(FORMED)) return;
-        for (int i = 0; i < 4; i++) {
-            int side = random.nextInt(4);
-            Vec3 from = pylonTop(pos, side), to = random.nextBoolean() ? pylonTop(pos, side + 1) : Vec3.atCenterOf(pos).add(0, 0.2, 0);
-            // About what a mote travels in its life, as a multiple of its first speed.
-            Vec3 speed = to.subtract(from).scale(1 / 20.0);
-            from = from.offsetRandom(random, 0.3f);
-            ArcanaParticles.mote(level, from.x, from.y, from.z, speed.x, speed.y, speed.z);
-        }
+    }
+
+    /** Souls that stream from pylon to pylon, and some of them into the Collector. */
+    private static void drift(Level level, BlockPos pos, BlockState state) {
+        if (!state.getValue(FORMED) || level.getGameTime() % 2 != 0) return;
+        RandomSource random = level.random;
+        int corner = random.nextInt(4);
+        Vec3 from = pylonTop(pos, corner), to = random.nextInt(3) > 0 ? pylonTop(pos, corner + 1) : Vec3.atCenterOf(pos).add(0, 0.2, 0);
+        // About what a mote travels in its life, as a multiple of its first speed.
+        Vec3 speed = to.subtract(from).scale(1 / 20.0);
+        from = from.offsetRandom(random, 0.3f);
+        ArcanaParticles.mote(level, from.x, from.y, from.z, speed.x, speed.y, speed.z);
     }
 
     /** The crystal on one of the pylons, counted around the Collector. */
