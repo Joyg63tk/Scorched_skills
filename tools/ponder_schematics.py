@@ -187,6 +187,48 @@ def interceptor():
     s.save("interceptor")
 
 
+def fire_control():
+    s = Scene(7)
+    s.put(1, 1, 3, "fire_control", facing="east", lit=False)
+    s.put(1, 1, 4, "soul_core", lit=True)
+    for z in (2, 4):
+        s.put(3, 1, z, "soul_iron_casing")
+        s.put(3, 2, z, "soul_repeater", facing="up", front="east", lit=False)
+    s.save("fire_control")
+
+
+def soul_repeater():
+    s = Scene(7)
+    s.fill([2], range(1, 4), [2, 3], "soul_iron_casing")
+    s.put(3, 1, 3, "soul_iron_casing")
+    s.put(3, 2, 3, "soul_repeater", facing="up", front="east", lit=False)
+    s.put(3, 3, 2, "soul_repeater", facing="east", front="east", lit=False)
+    s.put(2, 4, 3, "soul_core", lit=True)
+    s.lever(3, 1, 4, face="wall", facing="south")
+    s.save("soul_repeater")
+
+
+def arcana_lance():
+    s = Scene(9)
+    s.fill([0, 4], [1], [4], "soul_iron_casing")
+    for x in range(5):
+        s.put(x, 2, 4, "arcana_lance", facing="east", part="none", lit=False)
+    s.put(0, 2, 5, "soul_core", lit=True)
+    s.put(0, 1, 5, "soul_iron_casing")
+    s.put(2, 1, 5, "soul_iron_casing")
+    s.lever(2, 2, 5)
+    s.save("arcana_lance")
+
+
+def gravity_mortar():
+    s = Scene(9)
+    s.fill([0, 1], [1], [4, 5], "gravity_mortar", facing="east", part="none", lit=False)
+    s.put(0, 1, 6, "soul_core", lit=True)
+    s.lever(1, 1, 6)
+    s.fill([4], [1, 2], range(3, 7), "soul_iron_casing")
+    s.save("gravity_mortar")
+
+
 def veil_projector():
     s = Scene(7)
     for x, part in ((2, "front"), (3, "middle"), (4, "back")):
@@ -312,5 +354,6 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for build in (soul_core, soul_core_vehicle, arcana_pipe, arcana_dyno, dyno_turbine, arcana_combuster, combuster_bed, soul_collector, collector_pylons,
                   arcana_extractor, extractor_rig, leyline_compass, arcana_refiner, arcanojet_refinery, lift_keel, hover_skid,
-                  barrier_projector, interceptor, veil_projector):
+                  barrier_projector, interceptor, veil_projector,
+                  fire_control, soul_repeater, arcana_lance, gravity_mortar):
         build()

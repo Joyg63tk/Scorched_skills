@@ -19,6 +19,10 @@ import net.scorchedskills.lift.SkidBlockEntity;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
+import net.scorchedskills.weapon.FireControlBlockEntity;
+import net.scorchedskills.weapon.LanceBlockEntity;
+import net.scorchedskills.weapon.MortarBlockEntity;
+import net.scorchedskills.weapon.RepeaterBlockEntity;
 
 import java.util.List;
 
@@ -169,6 +173,50 @@ public final class Goggles {
 
     static class Veil extends VeilBlockEntity implements IHaveGoggleInformation {
         Veil(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    static class Repeater extends RepeaterBlockEntity implements IHaveGoggleInformation {
+        Repeater(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    static class Lance extends LanceBlockEntity implements IHaveGoggleInformation {
+        Lance(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    static class Mortar extends MortarBlockEntity implements IHaveGoggleInformation {
+        Mortar(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    static class FireControl extends FireControlBlockEntity implements IHaveGoggleInformation {
+        FireControl(BlockPos pos, BlockState state) {
             super(pos, state);
         }
 

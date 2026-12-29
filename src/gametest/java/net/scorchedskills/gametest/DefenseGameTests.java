@@ -30,7 +30,7 @@ import net.scorchedskills.defense.BarrierBlock;
 import net.scorchedskills.defense.BarrierBlock.Part;
 import net.scorchedskills.defense.BarrierBlockEntity;
 import net.scorchedskills.defense.Barriers;
-import net.scorchedskills.defense.DefenseBlockEntity.Status;
+import net.scorchedskills.machine.DeviceBlockEntity.Status;
 import net.scorchedskills.defense.DefenseContent;
 import net.scorchedskills.defense.InterceptorBlock;
 import net.scorchedskills.defense.InterceptorBlockEntity;

@@ -20,6 +20,7 @@ import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTree;
 import net.scorchedskills.skill.SkillTrees;
+import net.scorchedskills.weapon.GunnerSeat;
 
 import java.util.Map;
 
@@ -27,7 +28,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("7");
+        PayloadRegistrar r = event.registrar("8");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
@@ -54,6 +55,9 @@ public final class ModNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> handleReset(ctx)));
         r.playToServer(Payloads.SelectHand.TYPE, Payloads.SelectHand.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) DualWield.selectHand(player, p.offHand());
+        }));
+        r.playToServer(Payloads.GunnerFire.TYPE, Payloads.GunnerFire.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player().getVehicle() instanceof GunnerSeat seat) seat.setFiring(p.firing());
         }));
         r.playToServer(Payloads.ReloadOffHand.TYPE, Payloads.ReloadOffHand.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) OffHandReload.start(player);
@@ -123,6 +127,10 @@ public final class ModNetwork {
 
     public static void sendAssignSkill(int slot, String skill) {
         PacketDistributor.sendToServer(new Payloads.AssignSkill(slot, skill));
+    }
+
+    public static void sendGunnerFire(boolean firing) {
+        PacketDistributor.sendToServer(new Payloads.GunnerFire(firing));
     }
 
     public static void sendToggleFireMode() {

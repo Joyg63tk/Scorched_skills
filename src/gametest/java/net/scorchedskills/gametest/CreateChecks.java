@@ -41,6 +41,7 @@ import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.weapon.WeaponContent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -202,6 +203,11 @@ final class CreateChecks {
         t.setBlock(barrier, DefenseContent.BARRIER.get());
         t.setBlock(interceptor, DefenseContent.INTERCEPTOR.get());
         t.setBlock(veil, DefenseContent.VEIL.get());
+        BlockPos station = at.offset(0, 0, 4), repeater = at.offset(-3, 0, 3), lance = at.offset(4, 0, 0), mortar = at.offset(-4, 0, -1);
+        t.setBlock(station, WeaponContent.FIRE_CONTROL.get());
+        t.setBlock(repeater, WeaponContent.REPEATER.get());
+        t.setBlock(lance, WeaponContent.LANCE.get());
+        t.setBlock(mortar, WeaponContent.MORTAR.get());
         core.damage(20);
         ServerPlayer p = player(t);
         p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above(3))));
@@ -211,7 +217,8 @@ final class CreateChecks {
             same(t, goggleLines(t, compass), 1, "lines for the compass");
             same(t, goggleLines(t, keel), 1, "lines for a loose keel block");
             same(t, goggleLines(t, skid), 2, "lines for a skid on the ground");
-            for (BlockPos pos : List.of(barrier, interceptor, veil)) same(t, goggleLines(t, pos), 1, "lines for " + t.getBlockState(pos));
+            for (BlockPos pos : List.of(barrier, interceptor, veil, repeater, lance, mortar)) same(t, goggleLines(t, pos), 1, "lines for " + t.getBlockState(pos));
+            same(t, goggleLines(t, station), 2, "lines for a Fire Control");
             use(t, p, item("shaft"), at, Direction.UP);
             same(t, t.getBlockState(at.above()).is(create("shaft")), true, "a shaft placed on the core");
             p.setShiftKeyDown(true);

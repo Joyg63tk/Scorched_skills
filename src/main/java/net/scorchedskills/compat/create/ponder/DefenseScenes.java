@@ -16,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.defense.BarrierBlock;
 import net.scorchedskills.defense.BarrierBlockEntity;
-import net.scorchedskills.defense.DefenseBlockEntity;
-import net.scorchedskills.defense.DefenseBlockEntity.Status;
+import net.scorchedskills.machine.DeviceBlockEntity;
+import net.scorchedskills.machine.DeviceBlockEntity.Status;
 import net.scorchedskills.defense.InterceptorBlockEntity;
 
 /** What keeps shots and monsters away. */
@@ -25,7 +25,7 @@ final class DefenseScenes {
     private DefenseScenes() {}
 
     private static void status(Stage s, BlockPos pos, Status status) {
-        s.scene.world().modifyBlockEntityNBT(s.only(pos), DefenseBlockEntity.class, tag -> tag.putInt("status", status.ordinal()));
+        s.scene.world().modifyBlockEntityNBT(s.only(pos), DeviceBlockEntity.class, tag -> tag.putInt("status", status.ordinal()));
     }
 
     static void barrier(SceneBuilder builder, SceneBuildingUtil util) {

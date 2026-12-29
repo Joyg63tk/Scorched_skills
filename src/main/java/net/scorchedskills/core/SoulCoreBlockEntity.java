@@ -36,6 +36,7 @@ import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.machine.Spin;
 import net.scorchedskills.network.ModNetwork;
 import org.jetbrains.annotations.Nullable;
@@ -270,10 +271,10 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
      * Gives a machine what it needs to run for this many ticks, as far as this core has fuel and output to spare. Asking
      * again in time keeps the machine's share for it.
      */
-    public float supply(BlockPos machine, float amount, int ticks, boolean simulate) {
+    public float supply(BlockPos machine, float amount, int ticks, PowerPriority priority, boolean simulate) {
         long now = level.getGameTime();
-        float given = draw(Math.min(amount, machines.roomFor(machine, tier().output(), ownUse, now) * ticks / 20f), simulate);
-        if (!simulate) machines.claim(machine, given, ticks, now);
+        float given = draw(Math.min(amount, machines.roomFor(machine, priority, tier().output(), ownUse, now) * ticks / 20f), simulate);
+        if (!simulate) machines.claim(machine, priority, given, ticks, now);
         return given;
     }
 

@@ -98,6 +98,16 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Client to server: someone at a Fire Control pressed or let go of the trigger. */
+    public record GunnerFire(boolean firing) implements CustomPacketPayload {
+        public static final Type<GunnerFire> TYPE = new Type<>(ScorchedSkills.id("gunner_fire"));
+        public static final StreamCodec<ByteBuf, GunnerFire> STREAM_CODEC =
+                ByteBufCodecs.BOOL.map(GunnerFire::new, GunnerFire::firing);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: refund all points (costs vanilla XP levels per config). */
     public record Reset() implements CustomPacketPayload {
         public static final Type<Reset> TYPE = new Type<>(ScorchedSkills.id("reset"));

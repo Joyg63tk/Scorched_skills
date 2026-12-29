@@ -67,6 +67,7 @@
     {
       "id": "scguns:scamp_rocket",
       "required": false
-    }
+    },
+    "scorched_skills:mortar_shell"
   ]
 }

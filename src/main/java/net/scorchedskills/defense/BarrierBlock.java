@@ -29,6 +29,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.DeviceBlockEntity;
 
 /** Three of these side by side make a Barrier Projector, which holds up a wall that stops shots from in front. */
 public class BarrierBlock extends BaseEntityBlock implements ArcanaPort {
@@ -148,6 +149,6 @@ public class BarrierBlock extends BaseEntityBlock implements ArcanaPort {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return DefenseBlockEntity.read(level, pos, player);
+        return DeviceBlockEntity.read(level, pos, player);
     }
 }

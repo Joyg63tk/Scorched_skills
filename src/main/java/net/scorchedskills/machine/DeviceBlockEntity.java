@@ -1,4 +1,4 @@
-package net.scorchedskills.defense;
+package net.scorchedskills.machine;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -13,28 +13,26 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.scorchedskills.machine.ArcanaInput;
-import net.scorchedskills.machine.MachineContent;
-import net.scorchedskills.machine.Spin;
 
 import java.util.List;
 import java.util.Locale;
 
-/** What the Barrier Projector, the Interceptor and the Veil Projector share: power, a status, and telling clients about both. */
-public abstract class DefenseBlockEntity extends BlockEntity {
+/** What defenses, mounted weapons and the Fire Control share: power, a status, and telling clients about both. */
+public abstract class DeviceBlockEntity extends BlockEntity {
     protected static final int WORK_TICKS = 10;
 
-    public enum Status { WORKING, RECHARGING, READY, BROKEN, REVEALED, NO_ARCANA, STOPPED, NO_VEHICLE, INCOMPLETE }
+    public enum Status { WORKING, RECHARGING, READY, BROKEN, REVEALED, NO_ARCANA, STOPPED, NO_VEHICLE, INCOMPLETE, CHARGING, FIRING }
 
-    protected final ArcanaInput power = new ArcanaInput();
+    protected final ArcanaInput power;
     private final Spin spin = new Spin();
     private long clock;
     protected Status status = Status.NO_ARCANA;
     /** What clients were told last. */
     private int sent;
 
-    protected DefenseBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+    protected DeviceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, PowerPriority priority) {
         super(type, pos, state);
+        power = new ArcanaInput(priority);
     }
 
     public Status status() {
@@ -43,7 +41,7 @@ public abstract class DefenseBlockEntity extends BlockEntity {
 
     /** Whether it does its job now, or could at any moment. */
     public boolean isOn() {
-        return status == Status.WORKING || status == Status.RECHARGING || status == Status.READY;
+        return status == Status.WORKING || status == Status.RECHARGING || status == Status.READY || status == Status.CHARGING || status == Status.FIRING;
     }
 
     public Spin spin() {
@@ -55,11 +53,16 @@ public abstract class DefenseBlockEntity extends BlockEntity {
         return clock;
     }
 
+    /** Whether its moving parts turn. */
+    protected boolean isTurning() {
+        return isOn();
+    }
+
     protected abstract void serverTick(Level level);
 
     protected void clientTick(Level level) {
         clock++;
-        spin.tick(isOn());
+        spin.tick(isTurning());
     }
 
     /** A number that changes with everything clients are told, apart from the status. */
@@ -86,9 +89,9 @@ public abstract class DefenseBlockEntity extends BlockEntity {
     }
 
     /** Tells a player who uses it with empty hands, for games without Create and its goggles. */
-    static InteractionResult read(Level level, BlockPos pos, Player player) {
+    public static InteractionResult read(Level level, BlockPos pos, Player player) {
         if (!MachineContent.readsByHand(player)) return InteractionResult.PASS;
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof DefenseBlockEntity block) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof DeviceBlockEntity block) {
             MutableComponent all = Component.empty();
             List<Component> lines = block.describe();
             for (int i = 0; i < lines.size(); i++) all.append(i == 0 ? "" : " | ").append(lines.get(i));

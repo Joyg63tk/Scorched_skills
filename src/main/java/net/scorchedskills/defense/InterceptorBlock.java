@@ -28,6 +28,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.DeviceBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 /** A tracking head on a mount, on any side of a block. It shoots down rockets, grenades and fireballs. */
@@ -106,6 +107,6 @@ public class InterceptorBlock extends BaseEntityBlock implements ArcanaPort {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return DefenseBlockEntity.read(level, pos, player);
+        return DeviceBlockEntity.read(level, pos, player);
     }
 }

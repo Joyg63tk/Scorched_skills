@@ -35,6 +35,7 @@ import net.scorchedskills.core.SoulCoreBlockEntity.Status;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.core.SoulLinkItem;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.material.MagitekContent;
 
@@ -338,7 +339,7 @@ public final class SoulCoreGameTests {
             t.setBlock(AT, block);
             SoulCoreBlockEntity core = t.getBlockEntity(AT);
             core.items().setStackInSlot(FUEL, gems(5));
-            near(t, core.supply(AT, 1000, 20, true), expected[i][0], "Arcana in a second from " + block);
+            near(t, core.supply(AT, 1000, 20, PowerPriority.MACHINES, true), expected[i][0], "Arcana in a second from " + block);
             near(t, core.maxHealth(), expected[i][1], "health of " + block);
             t.assertTrue(HullDamage.hardness(t.getLevel(), t.absolutePos(AT)) > 0, "hardness of " + block);
             i++;

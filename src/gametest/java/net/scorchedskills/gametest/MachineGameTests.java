@@ -40,6 +40,7 @@ import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.machine.ArcanaInput;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
@@ -174,17 +175,17 @@ public final class MachineGameTests {
     public static void machinesShareWhatACoreGives(GameTestHelper t) {
         SoulCoreBlockEntity core = core(t, new BlockPos(0, HIGH, 0), 10);
         BlockPos a = new BlockPos(1, 0, 0), b = new BlockPos(2, 0, 0), c = new BlockPos(3, 0, 0);
-        near(t, core.supply(a, 3, 10, false), 3, "the first machine, 6 per second");
-        near(t, core.supply(b, 3, 10, false), 2, "the second gets the other 4 per second");
-        near(t, core.supply(c, 3, 10, false), 0, "nothing is left for a third");
+        near(t, core.supply(a, 3, 10, PowerPriority.MACHINES, false), 3, "the first machine, 6 per second");
+        near(t, core.supply(b, 3, 10, PowerPriority.MACHINES, false), 2, "the second gets the other 4 per second");
+        near(t, core.supply(c, 3, 10, PowerPriority.MACHINES, false), 0, "nothing is left for a third");
         near(t, core.load(), 10, "load");
-        near(t, core.supply(a, 5, 10, false), 3, "the first cannot take from the second");
-        near(t, core.supply(b, 1, 10, false), 1, "the second asks for less");
-        near(t, core.supply(c, 3, 10, true), 1, "that goes to the third");
+        near(t, core.supply(a, 5, 10, PowerPriority.MACHINES, false), 3, "the first cannot take from the second");
+        near(t, core.supply(b, 1, 10, PowerPriority.MACHINES, false), 1, "the second asks for less");
+        near(t, core.supply(c, 3, 10, PowerPriority.MACHINES, true), 1, "that goes to the third");
         near(t, core.draw(1000, true), 991, "Arcana left of ten gems");
         t.runAfterDelay(30, () -> {
             near(t, core.load(), 0, "load after all of them stopped");
-            near(t, core.supply(c, 9, 10, false), 5, "then the third gets it all");
+            near(t, core.supply(c, 9, 10, PowerPriority.MACHINES, false), 5, "then the third gets it all");
             t.succeed();
         });
     }

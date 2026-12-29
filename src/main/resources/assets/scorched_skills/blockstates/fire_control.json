@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,lit=false": {"model": "scorched_skills:block/fire_control"},
+    "facing=north,lit=true": {"model": "scorched_skills:block/fire_control_on"},
+    "facing=east,lit=false": {"model": "scorched_skills:block/fire_control", "y": 90},
+    "facing=east,lit=true": {"model": "scorched_skills:block/fire_control_on", "y": 90},
+    "facing=south,lit=false": {"model": "scorched_skills:block/fire_control", "y": 180},
+    "facing=south,lit=true": {"model": "scorched_skills:block/fire_control_on", "y": 180},
+    "facing=west,lit=false": {"model": "scorched_skills:block/fire_control", "y": 270},
+    "facing=west,lit=true": {"model": "scorched_skills:block/fire_control_on", "y": 270}
+  }
+}
