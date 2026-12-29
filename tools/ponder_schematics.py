@@ -326,11 +326,10 @@ def lift_keel():
     # On top of the deck, where the hull hides nothing.
     s = Scene(7)
     s.fill(range(1, 6), [2], range(2, 6), "warplate")
-    for x in (2, 3, 4):
+    # The last one is added later.
+    for x in (2, 3, 4, 5):
         s.put(x, 3, 3, "lift_keel", facing="west", part="none", lit=False)
-    # At both ends and beside the middle.
-    for x, z in ((1, 3), (3, 2), (5, 3)):
-        s.lever(x, 3, z)
+    s.put(3, 3, 2, "create:analog_lever", face="floor", facing="north")
     s.put(3, 3, 4, "soul_core", lit=True)
     s.fill(range(1, 6), [3], [5], "arcana_glass")
     s.save("lift_keel")

@@ -247,10 +247,12 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   they touch, and stop on a redstone signal. Without Create Propulsion they still work, but nothing burns the fuel.
 - **Fuels in a thruster.** Arcanojet gives 125% thrust and burns 16 mB per second in a single thruster at full throttle, superheat Arcanojet
   230% and 12 mB. A data pack can change that in `data/scorched_skills/thruster_fuels`.
-- **Lift Keel** (needs [Sable](https://modrinth.com/mod/sable), which Create: Aeronautics brings along). Three in a row join by themselves and hold a
-  vehicle at its height, with no balloon to shoot at. They also level it and stop it from drifting. A keel uses 1 Arcana per second for every 50 weight and carries up to 300, where most
-  blocks weigh 1. Several keels share the weight. A redstone signal at the end with the up arrow raises the vehicle, one at the other end
-  lowers it, and one in the middle switches the keel off. Without power the vehicle sinks slowly for 5 seconds, then falls.
+- **Lift Keel** (needs [Sable](https://modrinth.com/mod/sable), which Create: Aeronautics brings along). Three or more in a row join by themselves
+  and lift a vehicle, with no balloon to shoot at. They also level it and stop it from drifting. A redstone signal at any of the blocks sets the
+  height, like the output of a Hot Air Burner: with a full signal the vehicle rises 10 blocks above sea level for every keel block it has, which is
+  height 93 in the Overworld for three. Half the signal gives half of that. Every block carries 100 weight, where most blocks weigh 1. Several rows add up
+  in height and weight, each with its own signal. Three blocks use 1 Arcana per second for every 50 weight of the vehicle, and each further block adds a third
+  of that. Without a signal or power the vehicle sinks slowly for 5 seconds, then falls.
 - **Hover Skid** (needs Sable). Floats a vehicle 2 blocks above land or water for 0.5 Arcana per second and carries up to 60 weight. Put
   several under a vehicle, spread out. A redstone signal sets the height, from 1 to 4 blocks. Skids lose their grip over deep drops, so they can't fly.
 - **Barrier Projector.** Three side by side join by themselves and hold up a wall of 9 by 9 blocks, 2 blocks in front of them, the way you

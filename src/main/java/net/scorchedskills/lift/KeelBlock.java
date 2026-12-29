@@ -32,7 +32,10 @@ import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.ArcanaPort;
 
-/** Three of these in a row make a Lift Keel, which holds a vehicle at its height. Live Arcana passes through all of them. */
+/**
+ * Three or more of these in a row make a Lift Keel, which brings a vehicle to the height that a redstone signal sets. Live
+ * Arcana passes through all of them.
+ */
 public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
     public static final MapCodec<KeelBlock> CODEC = simpleCodec(KeelBlock::new);
 
@@ -51,7 +54,9 @@ public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
         }
     }
 
-    /** Where the front is. A signal there raises the vehicle, one at the back lowers it. */
+    /** Blocks in the shortest keel. */
+    public static final int MIN_LENGTH = 3;
+    /** Where the front is. The block there does the work for all of them. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
     /** While a working Soul Core is connected. */
@@ -128,6 +133,17 @@ public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return createTickerHelper(type, LiftContent.KEEL_ENTITY.get(), (l, pos, s, keel) -> keel.tick(l));
+    }
+
+    /** Blocks from the front of a keel to its back, both included. */
+    public static int length(BlockGetter level, BlockPos front, BlockState frontState) {
+        Direction back = frontState.getValue(FACING).getOpposite();
+        for (int i = 1; i < KeelBlockEntity.MAX_LENGTH; i++) {
+            BlockState state = level.getBlockState(front.relative(back, i));
+            if (!(state.getBlock() instanceof KeelBlock) || state.getValue(PART) == Part.FRONT) return i;
+            if (state.getValue(PART) == Part.BACK) return i + 1;
+        }
+        return KeelBlockEntity.MAX_LENGTH;
     }
 
     /** Motes that fall from the coil. */

@@ -2,11 +2,14 @@ package net.scorchedskills.gametest;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.client.CameraType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Mob;
+import net.scorchedskills.lift.KeelBlockEntity;
+import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.weapon.WeaponContent;
 import net.scorchedskills.weapon.RepeaterBlock;
 import net.scorchedskills.weapon.MortarBlock;
@@ -642,7 +645,10 @@ public final class ArcanaDemo {
             p.serverLevel().setDayTime(6000);
             for (int x = -8; x <= 8; x++) for (int z = -5; z <= 5; z++) p.level().setBlockAndUpdate(c.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
             for (BlockPos pos : BlockPos.betweenClosed(c.offset(-6, 1, -1), c.offset(-2, 1, 1))) p.level().setBlockAndUpdate(pos, Blocks.SPRUCE_PLANKS.defaultBlockState());
-            for (int x = -5; x <= -3; x++) p.level().setBlockAndUpdate(c.offset(x, 0, 0), LiftContent.KEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+            for (int x = -6; x <= -2; x++) p.level().setBlockAndUpdate(c.offset(x, 0, 0), LiftContent.KEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+            p.level().setBlockAndUpdate(c.offset(-4, 0, -1), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            // So that it stays where it is on a full signal.
+            SkillsConfig.KEEL_HEIGHT.set(Mth.clamp((c.getY() + 0.5 - KeelBlockEntity.seaLevel(p.level())) / 5, 0.1, 1000));
             for (BlockPos pos : BlockPos.betweenClosed(c.offset(2, 1, -1), c.offset(5, 1, 1))) p.level().setBlockAndUpdate(pos, MagitekContent.CONDUIT_PLATE.get().defaultBlockState());
             for (int x : new int[]{2, 5}) for (int z : new int[]{-1, 1}) p.level().setBlockAndUpdate(c.offset(x, 0, z), LiftContent.SKID.get().defaultBlockState());
             for (BlockPos to : new BlockPos[]{c.offset(-4, 1, 0), c.offset(3, 2, 0)}) {
@@ -671,13 +677,14 @@ public final class ArcanaDemo {
             String name = "lift_keel_close" + (i == 1 ? "" : "_" + i);
             then(i == 1 ? 20 : 7, () -> picture(name));
         }
-        // Its ends: up in front, down at the back.
-        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 0.6, at[0].getY() + 18.9, at[0].getZ() + 0.5, 90, 0)));
+        // Its two ends.
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 0.9, at[0].getY() + 18.9, at[0].getZ() + 0.5, 90, 0)));
         then(20, () -> picture("lift_keel_front"));
-        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 6.4, at[0].getY() + 18.9, at[0].getZ() + 0.5, -90, 0)));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 7.9, at[0].getY() + 18.9, at[0].getZ() + 0.5, -90, 0)));
         then(20, () -> picture("lift_keel_back"));
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 1.5, at[0].getY() + 19.2, at[0].getZ() + 3.8, 215, 0)));
         then(20, () -> picture("hover_skid_close"));
+        then(1, () -> server(p -> SkillsConfig.KEEL_HEIGHT.set(SkillsConfig.KEEL_HEIGHT.getDefault())));
     }
 
     /** A wall that is hit and breaks, an Interceptor that shoots, and a Veil Projector. */

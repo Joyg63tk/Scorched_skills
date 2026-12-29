@@ -86,6 +86,7 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue KEEL_WEIGHT_PER_ARCANA;
     public static final ModConfigSpec.DoubleValue KEEL_CAPACITY;
     public static final ModConfigSpec.DoubleValue KEEL_SPEED;
+    public static final ModConfigSpec.DoubleValue KEEL_HEIGHT;
     public static final ModConfigSpec.DoubleValue SKID_ARCANA;
     public static final ModConfigSpec.DoubleValue SKID_CAPACITY;
     public static final ModConfigSpec.DoubleValue SKID_HEIGHT;
@@ -220,9 +221,10 @@ public final class SkillsConfig {
         REFINERY_ARCANA = b.comment("Arcana per second a working Arcanojet Refinery uses.").defineInRange("refineryArcanaPerSecond", 8.0, 0.0, 1000.0);
         REFINERY_INTAKE = b.comment("Arcanojet (mB) an Arcanojet Refinery turns into superheat Arcanojet per second.").defineInRange("refineryIntake", 40.0, 2.0, 10000.0);
         REFINERY_RATE = b.comment("Superheat Arcanojet (mB) it makes from that.").defineInRange("refineryRate", 30.0, 2.0, 10000.0);
-        KEEL_WEIGHT_PER_ARCANA = b.comment("Weight a Lift Keel holds up for 1 Arcana per second. Most blocks weigh 1.").defineInRange("liftKeelWeightPerArcana", 50.0, 0.1, 1000000.0);
-        KEEL_CAPACITY = b.comment("The most weight one Lift Keel carries. Several on a vehicle share it.").defineInRange("liftKeelCapacity", 300.0, 1.0, 1000000.0);
-        KEEL_SPEED = b.comment("Blocks per second at which a Lift Keel raises and lowers its vehicle on a full redstone signal.").defineInRange("liftKeelSpeed", 4.0, 0.1, 20.0);
+        KEEL_WEIGHT_PER_ARCANA = b.comment("Weight a Lift Keel of three blocks holds up for 1 Arcana per second. Most blocks weigh 1. Each further keel block on the vehicle adds a third of the cost.").defineInRange("liftKeelWeightPerArcana", 50.0, 0.1, 1000000.0);
+        KEEL_CAPACITY = b.comment("The most weight each block of a Lift Keel carries. All on a vehicle share it.").defineInRange("liftKeelCapacityPerBlock", 100.0, 1.0, 1000000.0);
+        KEEL_SPEED = b.comment("The most blocks per second at which a Lift Keel raises and lowers its vehicle.").defineInRange("liftKeelSpeed", 4.0, 0.1, 20.0);
+        KEEL_HEIGHT = b.comment("Blocks above sea level that each Lift Keel block on a vehicle adds to the height it reaches with a full redstone signal.").defineInRange("liftKeelHeightPerBlock", 10.0, 0.1, 1000.0);
         SKID_ARCANA = b.comment("Arcana per second a Hover Skid uses.").defineInRange("hoverSkidArcanaPerSecond", 0.5, 0.0, 1000.0);
         SKID_CAPACITY = b.comment("The most weight one Hover Skid carries. Several on a vehicle share it.").defineInRange("hoverSkidCapacity", 60.0, 1.0, 1000000.0);
         SKID_HEIGHT = b.comment("Blocks above the ground at which a Hover Skid floats without a redstone signal. A signal sets 1 to 4 blocks.").defineInRange("hoverSkidHeight", 2.0, 1.0, 4.0);
