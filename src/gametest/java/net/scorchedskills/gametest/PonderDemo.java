@@ -39,9 +39,19 @@ final class PonderDemo {
 
     private static void play(PonderScene scene) {
         String name = scene.getId().getPath();
+        // Minecraft leaves out blocks that could not stay where a structure has them, such as a lever on nothing.
+        PonderGameTests.blocks(name).forEach((pos, state) -> {
+            if (!scene.getWorld().getBlockState(pos).is(state.getBlock())) ArcanaDemo.expect(name + " has " + state + " at " + pos.toShortString(), false);
+        });
         PonderUI[] ui = new PonderUI[1];
         ArcanaDemo.then(5, () -> Minecraft.getInstance().setScreen(ui[0] = new PonderUI(List.of(scene)) {}));
         for (int i = 0; i < scene.getKeyframeCount(); i++) {
+            // What happens just before the text, such as a death or an explosion.
+            for (int before : i == 0 ? new int[0] : new int[]{45, 5}) {
+                int text = i + 1, time = scene.getKeyframeTime(i) - before;
+                ArcanaDemo.then(1, () -> ui[0].seekToTime(time));
+                ArcanaDemo.then(5, () -> ArcanaDemo.picture("ponder/" + name + "_" + text + "_before_" + before));
+            }
             int text = i + 1, time = scene.getKeyframeTime(i) + LOOK_AFTER;
             ArcanaDemo.then(i == 0 ? 10 : 1, () -> ui[0].seekToTime(time));
             ArcanaDemo.then(5, () -> ArcanaDemo.picture("ponder/" + name + "_" + text));

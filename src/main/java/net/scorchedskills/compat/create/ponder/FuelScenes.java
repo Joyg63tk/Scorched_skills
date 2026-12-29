@@ -44,14 +44,14 @@ final class FuelScenes {
 
     static void refinery(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "arcanojet_refinery", "Building an Arcanojet Refinery", 7);
-        BlockPos middle = s.at(3, 1, 3), core = s.at(5, 1, 3), refiner = s.at(5, 1, 4), tank = s.at(1, 1, 3);
+        BlockPos middle = s.at(3, 1, 3), core = s.at(3, 1, 1), refiner = s.at(2, 1, 1), tank = s.at(1, 1, 3), lever = s.at(1, 1, 2);
         Selection whole = util.select().fromTo(2, 1, 2, 4, 4, 4), refiners = util.select().fromTo(refiner, refiner.above());
         s.show(middle);
         s.say(70, util.vector().topOf(middle), "Arcanojet Refineries turn Arcanojet into the stronger superheat Arcanojet");
         s.show(util.select().fromTo(2, 1, 2, 4, 1, 4).substract(s.only(middle)), Direction.UP);
         s.say(80, util.select().fromTo(2, 1, 2, 4, 1, 4), PonderPalette.GREEN, util.vector().blockSurface(s.at(2, 1, 2), Direction.WEST),
                 "Start with the Refinery block in the middle of a layer of Soul Iron Casings");
-        s.show(util.select().layers(2, 1).substract(refiners), Direction.DOWN);
+        s.show(util.select().fromTo(2, 2, 2, 4, 2, 4), Direction.DOWN);
         s.show(util.select().layers(3, 1), Direction.DOWN);
         s.say(90, util.select().fromTo(2, 2, 2, 4, 3, 4), PonderPalette.BLUE, util.vector().blockSurface(s.at(2, 3, 2), Direction.WEST),
                 "Then two layers with Arcana Glass at the corners, Soul Iron Grates at the sides and a Conduit Plate in the middle");
@@ -63,13 +63,13 @@ final class FuelScenes {
         s.scene.effects().indicateSuccess(s.at(3, 4, 3));
         s.scene.idle(15);
         s.say(70, util.vector().blockSurface(s.at(2, 3, 2), Direction.WEST), "It joins by itself. While blocks are missing, look at the Refinery block to see where they belong");
-        s.show(s.only(core), Direction.WEST);
-        s.show(refiners, Direction.WEST);
+        s.show(s.only(core), Direction.SOUTH);
+        s.show(refiners, Direction.SOUTH);
         s.lit(whole.copy().add(refiners), true);
         s.motes(s.only(middle).add(s.only(core)).add(refiners), 500);
         pour(s, middle, 1200, 5);
-        s.say(80, util.vector().topOf(core), "Live Arcana goes in at the bottom layer. It needs a lot, so use a Mark II core or several cores");
-        s.say(70, util.vector().topOf(refiner.above()), "Arcanojet goes in anywhere, from pipes or from Refiners that touch it");
+        s.say(80, util.vector().blockSurface(core, Direction.NORTH), "Live Arcana goes in at the bottom layer. It needs a lot, so use a Mark II core or several cores");
+        s.say(70, util.vector().blockSurface(refiner.above(), Direction.WEST), "Arcanojet goes in anywhere, from pipes or from Refiners that touch it");
         for (int i = 0; i < 5; i++) {
             s.scene.world().modifyBlockEntity(middle, RefineryBlockEntity.class, be -> be.output().make(1500));
             s.scene.idle(6);
@@ -77,7 +77,10 @@ final class FuelScenes {
         s.show(s.only(tank), Direction.EAST);
         s.fill(tank, FuelContent.SUPERHEAT_ARCANOJET.still().get(), 700, 6);
         s.say(70, util.vector().topOf(tank), "The superheat Arcanojet comes out anywhere too, into tanks, thrusters or pipes");
-        s.say(60, util.vector().blockSurface(s.at(2, 1, 2), Direction.WEST), "A redstone signal at the bottom layer stops it");
+        s.show(lever);
+        s.lever(lever);
+        s.lit(whole, false);
+        s.say(60, util.vector().blockSurface(lever, Direction.WEST), "A redstone signal at the bottom layer stops it");
         s.end();
     }
 

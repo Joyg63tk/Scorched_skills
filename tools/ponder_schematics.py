@@ -66,11 +66,11 @@ def payload(v):
 
 def soul_core():
     s = Scene(5)
-    s.put(3, 1, 2, "soul_core", lit=False)
-    s.put(3, 2, 2, "minecraft:hopper", facing="down", enabled=True)
+    s.put(1, 1, 2, "soul_core", lit=False)
+    s.put(1, 2, 2, "minecraft:hopper", facing="down", enabled=True)
     s.pipe(2, 1, 2, "east", "west")
-    s.put(1, 1, 2, "arcana_dyno", facing="west", part="single", lit=False)
-    s.put(0, 1, 2, "create:shaft", axis="x")
+    s.put(3, 1, 2, "arcana_dyno", facing="east", part="single", lit=False)
+    s.put(4, 1, 2, "create:shaft", axis="x")
     s.save("soul_core")
 
 
@@ -96,11 +96,11 @@ def arcana_pipe():
 
 def arcana_dyno():
     s = Scene(5)
-    s.put(4, 1, 2, "soul_core", lit=True)
-    s.put(3, 1, 2, "arcana_dyno", facing="west", part="single", lit=False)
+    s.put(0, 1, 2, "soul_core", lit=True)
+    s.put(1, 1, 2, "arcana_dyno", facing="east", part="single", lit=False)
     s.put(2, 1, 2, "create:shaft", axis="x")
-    s.put(1, 1, 2, "create:cogwheel", axis="x")
-    s.lever(3, 2, 2)
+    s.put(3, 1, 2, "create:cogwheel", axis="x")
+    s.lever(1, 2, 2)
     s.save("arcana_dyno")
 
 
@@ -117,7 +117,7 @@ def dyno_turbine():
 
 def arcana_combuster():
     s = Scene(5)
-    s.put(2, 1, 3, "soul_core", lit=True)
+    s.put(2, 1, 1, "soul_core", lit=True)
     s.put(2, 1, 2, "arcana_combuster", blaze="none")
     s.put(2, 2, 2, "create:basin", facing="down")
     s.put(2, 4, 2, "create:mechanical_mixer")
@@ -164,6 +164,8 @@ def extractor_rig():
     s.put(3, 4, 3, "arcana_extractor", facing="down", formed=False, lit=False)
     s.put(4, 2, 1, "soul_iron_casing")
     s.put(4, 3, 1, "soul_core", lit=True)
+    s.put(1, 2, 3, "soul_iron_casing")
+    s.tank(1, 3, 3)
     s.save("extractor_rig")
 
 
@@ -206,9 +208,10 @@ def arcanojet_refinery():
                 state = {"waterlogged": False} if name == "soul_iron_grate" else {"lit": False} if name == "conduit_plate" else {}
                 s.put(x + 2, y + 1, z + 2, name, **state)
     s.put(3, 1, 3, "arcanojet_refinery", formed=False, lit=False)
-    s.put(5, 1, 3, "soul_core_mark_2", lit=True)
-    refiner(s, 5, 1, 4)
+    s.put(3, 1, 1, "soul_core_mark_2", lit=True)
+    refiner(s, 2, 1, 1)
     s.tank(1, 1, 3)
+    s.lever(1, 1, 2)
     s.save("arcanojet_refinery")
 
 
@@ -216,10 +219,10 @@ def lift_keel():
     s = Scene(7)
     for x in (2, 3, 4):
         s.put(x, 2, 3, "lift_keel", facing="west", part="none", lit=False)
-        s.lever(x, 2, 2, "wall", "north")
+        s.lever(x, 2, 2, "ceiling")
     s.put(5, 2, 3, "soul_core", lit=True)
-    s.fill(range(1, 6), [3], range(3, 6), "warplate")
-    s.fill([5], [4], range(3, 6), "arcana_glass")
+    s.fill(range(1, 6), [3], range(2, 6), "warplate")
+    s.fill([5], [4], range(2, 6), "arcana_glass")
     s.save("lift_keel")
 
 

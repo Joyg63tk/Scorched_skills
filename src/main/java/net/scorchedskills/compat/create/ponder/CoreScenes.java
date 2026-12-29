@@ -27,8 +27,8 @@ final class CoreScenes {
 
     static void soulCore(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "soul_core", "Making live Arcana with a Soul Core", 5);
-        BlockPos core = s.at(3, 1, 2), hopper = s.at(3, 2, 2), pipe = s.at(2, 1, 2), dyno = s.at(1, 1, 2), shaft = s.at(0, 1, 2);
-        Vec3 front = util.vector().blockSurface(core, Direction.NORTH);
+        BlockPos core = s.at(1, 1, 2), hopper = s.at(1, 2, 2), pipe = s.at(2, 1, 2), dyno = s.at(3, 1, 2), shaft = s.at(4, 1, 2);
+        Vec3 front = util.vector().blockSurface(core, Direction.WEST);
         s.show(core);
         s.say(70, front, "Soul Cores turn fuel into live Arcana, the power that Arcana machines run on");
         s.click(util.vector().topOf(core), Pointing.DOWN, ModItems.ARCANA_GEM.get(), 50);
@@ -38,15 +38,15 @@ final class CoreScenes {
         s.click(util.vector().topOf(core), Pointing.DOWN, SoulCoreContent.LIQUID_ARCANA_BUCKET.get(), 50);
         s.say(60, front, "...or fill it with liquid Arcana, from a bucket or a pipe");
         s.show(hopper);
-        ElementLink<EntityElement> gem = s.scene.world().createItemEntity(util.vector().centerOf(s.at(3, 4, 2)), Vec3.ZERO, new ItemStack(ModItems.ARCANA_GEM.get()));
+        ElementLink<EntityElement> gem = s.scene.world().createItemEntity(util.vector().centerOf(hopper.above(2)), Vec3.ZERO, new ItemStack(ModItems.ARCANA_GEM.get()));
         s.scene.idle(12);
         s.remove(gem);
         s.say(50, util.vector().blockSurface(hopper, Direction.WEST), "Hoppers, chutes and funnels can feed it gems too");
-        s.show(util.select().fromTo(dyno, pipe), Direction.DOWN);
-        s.show(s.only(shaft), Direction.EAST);
-        s.lit(util.select().fromTo(dyno, pipe), true);
-        s.scene.world().setKineticSpeed(util.select().fromTo(shaft, dyno), 64);
-        s.motes(util.select().fromTo(dyno, pipe), 400);
+        s.show(util.select().fromTo(pipe, dyno), Direction.DOWN);
+        s.show(s.only(shaft), Direction.WEST);
+        s.lit(util.select().fromTo(pipe, dyno), true);
+        s.scene.world().setKineticSpeed(util.select().fromTo(dyno, shaft), 64);
+        s.motes(util.select().fromTo(pipe, dyno), 400);
         s.say(70, util.vector().blockSurface(pipe, Direction.NORTH), "Machines draw live Arcana when they touch the core, or through Arcana Pipes");
         s.say(70, front, "Live Arcana can't be stored, so a core in a base burns fuel only while a machine needs it");
         s.say(80, front, "Machines share the output of a core. When it can't feed all of them, the last ones to start get nothing");
@@ -64,7 +64,7 @@ final class CoreScenes {
         BlockPos core = s.at(3, 3, 3);
         ElementLink<WorldSectionElement> hull = s.scene.world().showIndependentSection(ship, Direction.DOWN);
         s.scene.world().moveSection(hull, new Vec3(0, 1, 0), 0);
-        s.motes(util.select().fromTo(2, 1, 3, 4, 1, 3), 400);
+        s.motes(hull, util.select().fromTo(2, 1, 3, 4, 1, 3).add(s.only(core)), 1100);
         s.scene.idle(20);
         Vec3 heart = util.vector().centerOf(core.above()), side = util.vector().blockSurface(s.at(3, 3, 2), Direction.NORTH);
         s.say(70, heart, "On a vehicle, a working Soul Core also shields the hull");
@@ -108,8 +108,8 @@ final class CoreScenes {
         s.lit(pipes, true);
         s.scene.world().modifyBlock(combuster, state -> state.setValue(ArcanaCombusterBlock.HEAT, HeatLevel.KINDLED), false);
         s.motes(pipes.copy().add(s.only(combuster)), 600);
-        s.say(70, util.vector().topOf(corner), "Arcana Pipes carry live Arcana from Soul Cores to machines");
-        s.say(60, util.vector().topOf(first), "They glow while a working core powers them");
+        s.say(70, util.vector().centerOf(corner), "Arcana Pipes carry live Arcana from Soul Cores to machines");
+        s.say(60, util.vector().centerOf(first), "They glow while a working core powers them");
         s.click(util.vector().topOf(first), Pointing.DOWN, Stage.create("copper_casing"), 40);
         s.scene.world().modifyBlock(first, state -> CreateContent.ENCASED_ARCANA_PIPE.get().withPropertiesOf(state), true);
         s.scene.idle(15);
@@ -122,7 +122,7 @@ final class CoreScenes {
         s.scene.world().restoreBlocks(s.only(first));
         s.lit(s.only(first), true);
         s.scene.idle(10);
-        s.say(50, util.vector().topOf(first), "A wrench takes the casing off again");
+        s.say(50, util.vector().centerOf(first), "A wrench takes the casing off again");
         s.scene.world().setBlock(last, Stage.lit(MagitekContent.CONDUIT_PLATE.get().defaultBlockState(), true), true);
         s.scene.idle(10);
         s.say(80, s.only(last), PonderPalette.MEDIUM, util.vector().topOf(last), "Conduit Plates carry live Arcana as well, and are solid blocks for hulls and walls");

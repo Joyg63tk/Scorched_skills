@@ -6,6 +6,7 @@ import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.element.ElementLink;
 import net.createmod.ponder.api.element.EntityElement;
+import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.level.PonderLevel;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.scorchedskills.arcana.ArcanaParticles;
 
 /** What the scenes have in common. Nothing in a ponder world connects, lights up or joins by itself, so scenes set all of that. */
 final class Stage {
@@ -101,8 +103,13 @@ final class Stage {
     }
 
     void lever(BlockPos pos) {
+        lever(pos, 0);
+    }
+
+    /** On a section that was raised by so many blocks. */
+    void lever(BlockPos pos, int raised) {
         scene.world().toggleRedstonePower(only(pos));
-        scene.effects().indicateRedstone(pos);
+        scene.effects().indicateRedstone(pos.above(raised));
     }
 
     /** Minecraft gives blocks their motes around the player only, so this does it for a scene. It does not hold the scene up. */
@@ -116,6 +123,23 @@ final class Stage {
                     if (level.random.nextInt(MOTES) != 0) return;
                     BlockState state = level.getBlockState(pos);
                     state.getBlock().animateTick(state, level, pos.immutable(), level.random);
+                });
+            }
+        });
+    }
+
+    /** The same for a section that moves, whose blocks are not where the scene's world has them. */
+    void motes(ElementLink<WorldSectionElement> section, Selection from, int ticks) {
+        scene.addInstruction(new TickingInstruction(false, ticks) {
+            @Override
+            public void tick(PonderScene scene) {
+                super.tick(scene);
+                PonderLevel level = scene.getWorld();
+                Vec3 moved = scene.resolve(section).getAnimatedOffset();
+                from.forEach(pos -> {
+                    if (level.random.nextInt(MOTES) != 0 || !level.getBlockState(pos).getOptionalValue(BlockStateProperties.LIT).orElse(false)) return;
+                    Vec3 at = Vec3.atCenterOf(pos).add(moved).offsetRandom(level.random, 1.3f);
+                    ArcanaParticles.mote(level, at.x, at.y, at.z, 0, 0.02, 0);
                 });
             }
         });

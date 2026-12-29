@@ -14,11 +14,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.compat.create.ArcanaCombusterBlock;
 import net.scorchedskills.compat.create.ArcanaDynoBlock;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.item.ModItems;
 
 /** Machines that run on live Arcana together with Create, and the Soul Collector. */
 final class MachineScenes {
@@ -28,19 +30,19 @@ final class MachineScenes {
 
     static void dyno(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "arcana_dyno", "Turning live Arcana into rotation", 5);
-        BlockPos core = s.at(4, 1, 2), dyno = s.at(3, 1, 2), lever = s.at(3, 2, 2);
+        BlockPos core = s.at(0, 1, 2), dyno = s.at(1, 1, 2), lever = s.at(1, 2, 2);
         Selection train = util.select().fromTo(1, 1, 2, 3, 1, 2);
         s.show(s.only(dyno), Direction.DOWN);
-        s.show(util.select().fromTo(1, 1, 2, 2, 1, 2), Direction.EAST);
+        s.show(util.select().fromTo(2, 1, 2, 3, 1, 2), Direction.WEST);
         s.say(60, util.vector().topOf(dyno), "Arcana Dynos turn live Arcana into rotation");
-        s.show(s.only(core), Direction.WEST);
+        s.show(s.only(core), Direction.EAST);
         s.motes(s.only(core), 400);
         s.lit(s.only(dyno), true);
         s.scene.world().setKineticSpeed(train, RPM);
-        s.scene.effects().rotationDirectionIndicator(s.at(1, 1, 2));
+        s.scene.effects().rotationDirectionIndicator(s.at(3, 1, 2));
         s.scene.idle(15);
-        s.say(70, util.vector().blockSurface(dyno, Direction.NORTH), "They need a Soul Core that touches them, or one at the other end of an Arcana Pipe");
-        s.say(70, util.vector().centerOf(1, 1, 2), "Their speed is always the same, however much stress there is, up to their limit");
+        s.say(70, util.vector().blockSurface(core, Direction.WEST), "They need a Soul Core that touches them, or one at the other end of an Arcana Pipe");
+        s.say(70, util.vector().topOf(dyno), "Their speed is always the same, however much stress there is, up to their limit");
         s.show(lever);
         s.lever(lever);
         s.lit(s.only(dyno), false);
@@ -89,27 +91,29 @@ final class MachineScenes {
 
     static void combuster(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "arcana_combuster", "Heating with live Arcana", 5);
-        BlockPos core = s.at(2, 1, 3), combuster = s.at(2, 1, 2), basin = s.at(2, 2, 2), mixer = s.at(2, 4, 2), lever = s.at(1, 1, 2);
+        BlockPos core = s.at(2, 1, 1), combuster = s.at(2, 1, 2), basin = s.at(2, 2, 2), mixer = s.at(2, 4, 2), lever = s.at(1, 1, 2);
         s.show(combuster);
-        s.show(s.only(core), Direction.NORTH);
+        s.show(s.only(core), Direction.SOUTH);
         s.motes(s.only(core).add(s.only(combuster)), 700);
         heat(s, combuster, HeatLevel.KINDLED);
-        s.say(70, util.vector().blockSurface(combuster, Direction.NORTH), "Arcana Combusters turn live Arcana into heat, like a Blaze Burner that needs no fuel items");
+        s.say(70, util.vector().blockSurface(combuster, Direction.WEST), "Arcana Combusters turn live Arcana into heat, like a Blaze Burner that needs no fuel items");
         s.show(basin);
         s.show(util.select().fromTo(3, 1, 2, 3, 4, 2).add(s.only(mixer)), Direction.DOWN);
         s.scene.world().setKineticSpeed(util.select().fromTo(3, 1, 2, 3, 4, 2), 32);
         s.scene.world().setKineticSpeed(s.only(mixer), -32);
         s.scene.idle(5);
+        s.scene.world().createItemOnBeltLike(basin, Direction.UP, new ItemStack(ModItems.ARCANA_GEM.get()));
         s.scene.world().modifyBlockEntity(mixer, MechanicalMixerBlockEntity.class, MechanicalMixerBlockEntity::startProcessingBasin);
         s.say(70, util.vector().blockSurface(basin, Direction.WEST), "They heat the basin or boiler above them, and fans that blow through them");
         s.click(util.vector().topOf(core), Pointing.DOWN, SoulCoreContent.SUPERHEAT_UPGRADE.get(), 50);
         heat(s, combuster, HeatLevel.SEETHING);
-        s.say(80, util.vector().blockSurface(combuster, Direction.NORTH), "With a Superheat Upgrade in the Soul Core they superheat, for more Arcana");
-        s.say(70, util.vector().blockSurface(combuster, Direction.NORTH), "If there is too little for that, they fall back to normal heat");
+        s.say(80, util.vector().blockSurface(combuster, Direction.WEST), "With a Superheat Upgrade in the Soul Core they superheat, for more Arcana");
+        heat(s, combuster, HeatLevel.KINDLED);
+        s.say(70, util.vector().blockSurface(combuster, Direction.WEST), "If there is too little for that, they fall back to normal heat");
         s.show(lever);
         s.lever(lever);
         heat(s, combuster, HeatLevel.NONE);
-        s.say(60, util.vector().blockSurface(combuster, Direction.NORTH), "A redstone signal puts them out");
+        s.say(60, util.vector().blockSurface(combuster, Direction.WEST), "A redstone signal puts them out");
         s.end();
     }
 

@@ -47,7 +47,7 @@ public final class PonderGameTests {
         }
     }
 
-    private static Map<BlockPos, BlockState> blocks(String name) {
+    static Map<BlockPos, BlockState> blocks(String name) {
         CompoundTag structure = structure(name);
         ListTag palette = structure.getList("palette", Tag.TAG_COMPOUND);
         Map<BlockPos, BlockState> blocks = new HashMap<>();
