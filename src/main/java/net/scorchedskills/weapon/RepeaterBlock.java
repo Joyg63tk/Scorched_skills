@@ -24,7 +24,7 @@ public class RepeaterBlock extends WeaponBlock {
     /** Away from what it is mounted on. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     /** Straight ahead for one on a floor or ceiling. One on a wall points away from the wall. */
-    public static final DirectionProperty FRONT = BlockStateProperties.HORIZONTAL_FACING;
+    public static final DirectionProperty FRONT = DirectionProperty.create("front", Direction.Plane.HORIZONTAL);
     private static final VoxelShape[] SHAPES = {
             Shapes.or(box(1, 12, 1, 15, 16, 15), box(4, 1, 4, 12, 12, 12)), Shapes.or(box(1, 0, 1, 15, 4, 15), box(4, 4, 4, 12, 15, 12)),
             Shapes.or(box(1, 1, 12, 15, 15, 16), box(4, 4, 1, 12, 12, 12)), Shapes.or(box(1, 1, 0, 15, 15, 4), box(4, 4, 4, 12, 12, 15)),

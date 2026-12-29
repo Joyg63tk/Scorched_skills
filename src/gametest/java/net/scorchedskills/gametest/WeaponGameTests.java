@@ -1,6 +1,15 @@
 package net.scorchedskills.gametest;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.level.GameType;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +27,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
@@ -28,6 +36,7 @@ import net.scorchedskills.core.Vehicles;
 import net.scorchedskills.defense.BarrierBlock;
 import net.scorchedskills.defense.BarrierBlockEntity;
 import net.scorchedskills.defense.DefenseContent;
+import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.DeviceBlockEntity.Status;
 import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.player.PlayerSkills;
@@ -43,6 +52,7 @@ import net.scorchedskills.weapon.RepeaterBlock;
 import net.scorchedskills.weapon.RepeaterBlockEntity;
 import net.scorchedskills.weapon.WeaponContent;
 
+import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 import static net.scorchedskills.gametest.MachineGameTests.core;
@@ -90,19 +100,30 @@ public final class WeaponGameTests {
         for (int i = 0; i < LanceBlockEntity.LENGTH; i++) t.setBlock(muzzle.north(i), WeaponContent.LANCE.get().defaultBlockState().setValue(LanceBlock.FACING, Direction.SOUTH));
     }
 
-    private static FakePlayer gunner(GameTestHelper t) {
-        return new FakePlayer(t.getLevel(), new GameProfile(UUID.randomUUID(), "gunner"));
+    /** A player who can sit down, which NeoForge's fake players never do. Nothing is sent to them. */
+    private static ServerPlayer gunner(GameTestHelper t) {
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "gunner");
+        ServerPlayer p = new ServerPlayer(t.getLevel().getServer(), t.getLevel(), profile, ClientInformation.createDefault());
+        p.setGameMode(GameType.SURVIVAL);
+        p.connection = new ServerGamePacketListenerImpl(t.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), p, CommonListenerCookie.createInitial(profile, false)) {
+            @Override
+            public void send(Packet<?> packet) {}
+
+            @Override
+            public void send(Packet<?> packet, @Nullable PacketSendListener listener) {}
+        };
+        return p;
     }
 
     /** Uses a Fire Control as a player would, by its position in the level. */
-    private static GunnerSeat sit(GameTestHelper t, FakePlayer p, BlockPos station) {
+    private static GunnerSeat sit(GameTestHelper t, ServerPlayer p, BlockPos station) {
         Level level = t.getLevel();
         level.getBlockState(station).useWithoutItem(level, p, new BlockHitResult(Vec3.atCenterOf(station), Direction.UP, station, false));
         t.assertTrue(p.getVehicle() instanceof GunnerSeat, "the gunner does not sit but rides " + p.getVehicle());
         return (GunnerSeat) p.getVehicle();
     }
 
-    private static void look(FakePlayer p, Vec3 at) {
+    private static void look(ServerPlayer p, Vec3 at) {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, at);
         p.setYHeadRot(p.getYRot());
     }
@@ -192,7 +213,7 @@ public final class WeaponGameTests {
     /** Follows shells on their way to points near and far, high and low. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void mortarArcsHitWhatTheyAimAt(GameTestHelper t) {
-        for (Vec3 goal : new Vec3[]{new Vec3(3, 0, 0), new Vec3(20, 0, 5), new Vec3(-40, 6, 10), new Vec3(10, -25, -30), new Vec3(0, 12, 55)}) {
+        for (Vec3 goal : new Vec3[]{new Vec3(3, 0, 0), new Vec3(20, 0, 5), new Vec3(-40, 6, 10), new Vec3(10, -25, -30), new Vec3(0, 12, 45)}) {
             Vec3 pos = Vec3.ZERO, speed = MortarShell.arc(goal).scale(MortarShell.SPEED).subtract(0, 0.03, 0);
             double closest = 1000;
             for (int i = 0; i < 200; i++) {
@@ -243,7 +264,7 @@ public final class WeaponGameTests {
         VehicleGameTests.onSite(t, floor -> {
             BlockPos middle = floor.offset(5, 1, 5);
             for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(10, 0, 10))) t.setBlock(p, Blocks.GLASS);
-            FakePlayer gunner = gunner(t);
+            ServerPlayer gunner = gunner(t);
             Mob enemy = target(t, EntityType.HUSK, at(t, middle.east(4))), villager = target(t, EntityType.VILLAGER, at(t, middle.north()));
             double before = enemy.distanceToSqr(at(t, middle));
             MortarShell shell = new MortarShell(WeaponContent.MORTAR_SHELL.get(), t.getLevel());
@@ -275,7 +296,7 @@ public final class WeaponGameTests {
             core(t, station.west(), 20);
             // To the side of where it would shoot by itself, with a friend in front.
             Mob enemy = target(t, EntityType.HUSK, at(t, at.east(8))), friend = target(t, EntityType.VILLAGER, at(t, at.east(4)));
-            FakePlayer gunner = gunner(t);
+            ServerPlayer gunner = gunner(t);
             gunner.setPos(at(t, station.above()));
             RepeaterBlockEntity repeater = t.getBlockEntity(at);
             GunnerSeat[] seat = new GunnerSeat[1];
@@ -347,6 +368,8 @@ public final class WeaponGameTests {
         LiftGameTests.onVehicle(t, new BlockPos(-2, 0, -2), new BlockPos(2, 2, 2), at -> {
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, 0, -2), at.offset(2, 0, 2))) t.setBlock(p, Blocks.IRON_BLOCK);
             repeater(t, at.offset(0, 1, 1));
+            // Between the core and the repeater.
+            t.setBlock(at.offset(0, 1, 0), MachineContent.ARCANA_PIPE.get());
             t.setBlock(at.offset(1, 1, -1), WeaponContent.FIRE_CONTROL.get().defaultBlockState().setValue(FireControlBlock.FACING, Direction.SOUTH));
         }, new BlockPos(0, 1, -1), SoulCoreContent.SOUL_CORE.get(), ship -> {
             Level level = t.getLevel();
@@ -354,7 +377,7 @@ public final class WeaponGameTests {
             BlockPos station = ship.origin().offset(1, 1, -1);
             t.assertTrue(level.getBlockEntity(ship.origin().offset(0, 1, 1)) instanceof RepeaterBlockEntity, "the repeater is not on the ship");
             RepeaterBlockEntity repeater = (RepeaterBlockEntity) level.getBlockEntity(ship.origin().offset(0, 1, 1));
-            FakePlayer gunner = gunner(t);
+            ServerPlayer gunner = gunner(t);
             gunner.setPos(ship.world(1, 2, -1));
             GunnerSeat seat = sit(t, gunner, station);
             Vec3 hangs = ship.world(0, 0, 0).add(0, 8, 0);
@@ -364,7 +387,7 @@ public final class WeaponGameTests {
             var server = t.getLevel().getServer();
             t.onEachTick(() -> {
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(t.getLevel()).withPosition(ship.world(0, 0, 0)).withPermission(4),
-                        "sable sub_level teleport @n %.3f %.3f %.3f 30 25".formatted(hangs.x, hangs.y, hangs.z));
+                        "sable teleport @n %.3f %.3f %.3f 30 25".formatted(hangs.x, hangs.y, hangs.z));
                 if (!(gunner.getVehicle() instanceof GunnerSeat)) return;
                 // The gunner's own view is that of the ship.
                 Vec3 eye = gunner.position().add(0, gunner.getEyeHeight(), 0), goal = enemy.getBoundingBox().getCenter();

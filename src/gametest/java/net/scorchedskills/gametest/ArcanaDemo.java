@@ -759,6 +759,9 @@ public final class ArcanaDemo {
         }
         // In the seat: the attack button is held, as if by the player.
         then(1, () -> server(p -> {
+            // Husks vanish on peaceful, and of a spectator only the head shows.
+            p.server.setDifficulty(Difficulty.EASY, true);
+            p.setGameMode(GameType.CREATIVE);
             BlockPos station = at[0].offset(0, 60, -2);
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             for (int x : new int[]{-3, 0, 3}) {
@@ -788,7 +791,11 @@ public final class ArcanaDemo {
         then(10, () -> picture("gunner_from_behind"));
         then(1, () -> {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
-            server(p -> p.stopRiding());
+            server(p -> {
+                p.stopRiding();
+                p.setGameMode(GameType.SPECTATOR);
+                p.server.setDifficulty(Difficulty.PEACEFUL, true);
+            });
         });
     }
 
