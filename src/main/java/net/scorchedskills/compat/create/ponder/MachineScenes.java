@@ -1,5 +1,6 @@
 package net.scorchedskills.compat.create.ponder;
 
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import net.createmod.catnip.math.Pointing;
@@ -15,6 +16,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.compat.create.ArcanaCombusterBlock;
@@ -117,6 +119,46 @@ final class MachineScenes {
         heat(s, combuster, HeatLevel.NONE);
         s.say(60, util.vector().blockSurface(combuster, Direction.WEST), "A redstone signal puts them out");
         s.end();
+    }
+
+    static void bed(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = new Stage(builder, util, "combuster_bed", "Heating a boiler with a bed of Combusters", 5);
+        // It is tall.
+        s.scene.scaleSceneView(0.7f);
+        s.scene.setSceneOffsetY(-2);
+        BlockPos core = s.at(0, 1, 2), lever = s.at(0, 2, 1), corner = s.at(1, 2, 1), boiler = s.at(1, 3, 1);
+        Selection plates = util.select().fromTo(1, 1, 1, 3, 1, 3), combusters = util.select().fromTo(1, 2, 1, 3, 2, 3), shafts = util.select().fromTo(1, 7, 2, 3, 7, 2);
+        s.show(plates, Direction.UP);
+        s.show(combusters, Direction.DOWN);
+        s.scene.idle(15);
+        s.show(util.select().fromTo(1, 3, 1, 3, 4, 3), Direction.DOWN);
+        for (int x = 1; x <= 3; x++) for (int z = 1; z <= 3; z++) {
+            boolean north = z > 1, south = z < 3, west = x > 1, east = x < 3;
+            s.scene.world().modifyBlock(s.at(x, 2, z), state -> state.setValue(PipeBlock.NORTH, north).setValue(PipeBlock.SOUTH, south)
+                    .setValue(PipeBlock.WEST, west).setValue(PipeBlock.EAST, east), false);
+        }
+        s.show(util.select().fromTo(2, 5, 2, 2, 5, 2).add(shafts), Direction.DOWN);
+        s.say(80, combusters, PonderPalette.GREEN, util.vector().blockSurface(s.at(1, 2, 3), Direction.WEST), "Arcana Combusters under the same boiler join into one bed of coals");
+        s.show(s.only(core), Direction.EAST);
+        s.lit(plates, true);
+        s.scene.world().modifyBlocks(combusters, state -> state.setValue(ArcanaCombusterBlock.HEAT, HeatLevel.KINDLED), false);
+        activeHeat(s, boiler, 9);
+        s.scene.world().setKineticSpeed(shafts, RPM);
+        s.motes(s.only(core).add(combusters), 500);
+        s.scene.idle(10);
+        s.say(80, util.vector().blockSurface(s.at(1, 1, 3), Direction.WEST), "Each one still needs its own live Arcana. A floor of Conduit Plates reaches them all");
+        s.say(80, util.vector().blockSurface(s.at(1, 4, 3), Direction.WEST), "Each one adds its own heat, so a bigger bed can drive more Steam Engines");
+        s.show(util.select().fromTo(lever.below(), lever), Direction.EAST);
+        s.lever(lever);
+        heat(s, corner, HeatLevel.NONE);
+        activeHeat(s, boiler, 8);
+        s.scene.idle(10);
+        s.say(80, util.vector().blockSurface(lever, Direction.WEST), "A redstone signal puts out only the Combusters that it reaches");
+        s.end();
+    }
+
+    private static void activeHeat(Stage s, BlockPos boiler, int heat) {
+        s.scene.world().modifyBlockEntityNBT(s.only(boiler), FluidTankBlockEntity.class, tag -> tag.getCompound("Boiler").putInt("ActiveHeat", heat));
     }
 
     private static void heat(Stage s, BlockPos combuster, HeatLevel heat) {
