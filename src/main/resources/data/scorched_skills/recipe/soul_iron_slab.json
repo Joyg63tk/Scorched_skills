@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "scorched_skills:soul_iron_panel"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:soul_iron_slab",
+    "count": 6
+  }
+}

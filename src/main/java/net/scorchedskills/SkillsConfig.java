@@ -4,6 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.scorchedskills.element.Element;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /** Per-world server settings: progression, respec and balance caps. */
@@ -47,7 +48,9 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue ARCANA_FEED_PER_DAMAGE;
     public static final ModConfigSpec.DoubleValue ARCANA_FEED_LESS_PER_LEVEL;
 
-    public static final ModConfigSpec.DoubleValue CORE_HEALTH;
+    public static final ModConfigSpec.DoubleValue CORE_HEALTH, CORE_HEALTH_2, CORE_HEALTH_3;
+    /** Arcana per second for each CoreTier. */
+    public static final List<ModConfigSpec.DoubleValue> CORE_OUTPUT;
     public static final ModConfigSpec.DoubleValue CORE_ARMOR_HEALTH;
     public static final ModConfigSpec.DoubleValue CORE_ARMOR;
     public static final ModConfigSpec.DoubleValue CORE_EFFICIENCY;
@@ -78,6 +81,7 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue COLLECTOR_SHARE;
     public static final ModConfigSpec.DoubleValue COLLECTOR_RADIUS;
     public static final ModConfigSpec.IntValue LEYLINE_CAPACITY;
+    public static final ModConfigSpec.IntValue LEYLINE_SHARD_EVERY;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -137,7 +141,13 @@ public final class SkillsConfig {
         b.pop();
 
         b.push("soul_core");
-        CORE_HEALTH = b.comment("Health of a Soul Core without upgrades.").defineInRange("health", 100.0, 1.0, 30000.0);
+        CORE_HEALTH = b.comment("Health of a Soul Core (Mark I) without upgrades.").defineInRange("health", 100.0, 1.0, 30000.0);
+        CORE_HEALTH_2 = b.comment("Health of a Soul Core Mark II without upgrades.").defineInRange("healthMark2", 250.0, 1.0, 30000.0);
+        CORE_HEALTH_3 = b.comment("Health of a Soul Core Mark III without upgrades.").defineInRange("healthMark3", 500.0, 1.0, 30000.0);
+        CORE_OUTPUT = List.of(
+                b.comment("Arcana per second a Soul Core (Mark I) can give to all its machines together (0 = no limit).").defineInRange("outputMark1", 10.0, 0.0, 3000.0),
+                b.comment("The same for a Mark II.").defineInRange("outputMark2", 20.0, 0.0, 3000.0),
+                b.comment("The same for a Mark III.").defineInRange("outputMark3", 40.0, 0.0, 3000.0));
         CORE_ARMOR_HEALTH = b.comment("Extra health from each Armor Upgrade.").defineInRange("healthPerArmorUpgrade", 50.0, 0.0, 5000.0);
         CORE_ARMOR = b.comment("Damage each Armor Upgrade takes off every hit.").defineInRange("armorPerArmorUpgrade", 1.0, 0.0, 1000.0);
         FUEL_EFFICIENCY = b.comment("Base efficiency of every Soul Core: multiplies the Arcana it gets from gems and liquid Arcana (2 = twice).").defineInRange("fuelEfficiency", 1.0, 0.01, 1000.0);
@@ -173,6 +183,7 @@ public final class SkillsConfig {
 
         b.push("leylines");
         LEYLINE_CAPACITY = b.comment("Liquid Arcana (mB) in a whole leyline, however long it is. The default runs 9 Combusters without superheat, a full boiler, for 24 hours. A leyline that was already tapped keeps what it has. How often leylines appear is set by the placed features scorched_skills:arcane_leyline (surface) and scorched_skills:buried_leyline in a data pack.").defineInRange("capacity", 7_776_000, 1, 1_000_000_000);
+        LEYLINE_SHARD_EVERY = b.comment("An Arcana Extractor gives a Leyline Shard each time it has drawn this much liquid Arcana, in mB (0 = never).").defineInRange("shardEvery", 90_000, 0, 1_000_000_000);
         b.pop();
 
         SPEC = b.build();

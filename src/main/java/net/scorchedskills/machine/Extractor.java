@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,12 +20,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.core.AttackTarget;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.Vehicles;
+import net.scorchedskills.material.MagitekContent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
@@ -58,6 +63,8 @@ public final class Extractor implements AttackTarget.Owner {
     private Status status = Status.NO_LEYLINE;
     /** What is left of work worth less than a whole mB. */
     private float rest;
+    /** mB drawn since the last Leyline Shard. */
+    private int towardShard;
     /** Damage taken by monsters. */
     private float wounds;
     private long lastStruck;
@@ -156,19 +163,44 @@ public final class Extractor implements AttackTarget.Owner {
         float pace = rpm / NORMAL_RPM;
         if (rpm <= 0) {
             float cost = SkillsConfig.EXTRACTOR_ARCANA.get().floatValue() * WORK_TICKS / 20f;
-            pace = cost <= 0 ? 1f : power.draw(level, pos, cost) / cost;
+            pace = cost <= 0 ? 1f : power.draw(level, pos, cost, WORK_TICKS) / cost;
         }
         if (pace <= 0) return Status.NO_POWER;
         rest += SkillsConfig.EXTRACTOR_RATE.get().floatValue() * WORK_TICKS / 20f * pace;
         int whole = (int) rest;
         rest -= whole;
-        output.make(Leylines.drain(level, leyline, Math.min(whole, output.room())));
+        int drawn = Leylines.drain(level, leyline, Math.min(whole, output.room()));
+        output.make(drawn);
+        shards(level, pos, state, drawn);
         if (level instanceof ServerLevel s) {
             Vec3 at = Vec3.atCenterOf(leyline);
             s.sendParticles(ParticleTypes.WITCH, at.x, at.y + 0.6, at.z, 4, 0.3, 0.1, 0.3, 0.02);
             if (level.getGameTime() % (WORK_TICKS * 4) == 0) level.playSound(null, leyline, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.3f, 0.6f);
         }
         return Status.WORKING;
+    }
+
+    /** Gives a Leyline Shard for every so much drawn: into a container that touches it, or else out of its back. */
+    private void shards(Level level, BlockPos pos, BlockState state, int drawn) {
+        int every = SkillsConfig.LEYLINE_SHARD_EVERY.get();
+        if (every <= 0) return;
+        towardShard += drawn;
+        entity.setChanged();
+        if (towardShard < every) return;
+        ItemStack made = new ItemStack(MagitekContent.LEYLINE_SHARD.get(), towardShard / every);
+        towardShard %= every;
+        for (Direction d : Direction.values()) {
+            if (made.isEmpty()) return;
+            BlockPos next = pos.relative(d);
+            IItemHandler to = level.isLoaded(next) ? level.getCapability(Capabilities.ItemHandler.BLOCK, next, d.getOpposite()) : null;
+            if (to != null) made = ItemHandlerHelper.insertItem(to, made, false);
+        }
+        if (made.isEmpty()) return;
+        Vec3 at = Vehicles.toWorld(level, Vec3.atCenterOf(pos.relative(state.getValue(BlockStateProperties.FACING).getOpposite())));
+        ItemEntity item = new ItemEntity(level, at.x, at.y, at.z, made, 0, 0, 0);
+        // Extractors run unattended for hours.
+        item.setUnlimitedLifetime();
+        level.addFreshEntity(item);
     }
 
     /** The first block in front of it, if that is a leyline. On a vehicle it looks out into the world. */
@@ -230,12 +262,14 @@ public final class Extractor implements AttackTarget.Owner {
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
         output.save(tag, registries);
         tag.putFloat("rest", rest);
+        tag.putInt("toward_shard", towardShard);
         tag.putFloat("wounds", wounds);
     }
 
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         output.load(tag, registries);
         rest = tag.getFloat("rest");
+        towardShard = tag.getInt("toward_shard");
         wounds = tag.getFloat("wounds");
     }
 }

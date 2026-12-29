@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SDS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    "D": {
+      "item": "scguns:diamond_steel_ingot"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:warplate",
+    "count": 8
+  }
+}

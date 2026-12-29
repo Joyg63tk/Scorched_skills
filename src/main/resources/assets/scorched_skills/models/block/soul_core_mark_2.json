@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "scorched_skills:block/soul_core_mark_2_top",
+    "bottom": "scorched_skills:block/soul_core_bottom",
+    "side": "scorched_skills:block/soul_core_mark_2_side"
+  }
+}

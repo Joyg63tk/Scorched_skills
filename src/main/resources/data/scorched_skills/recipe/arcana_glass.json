@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GLG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "scorched_skills:focus_lens"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:arcana_glass",
+    "count": 8
+  }
+}

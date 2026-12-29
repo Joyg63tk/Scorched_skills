@@ -1,5 +1,10 @@
 {
   "values": [
-    "scorched_skills:soul_core"
+    "scorched_skills:soul_core",
+    "scorched_skills:soul_core_mark_2",
+    "scorched_skills:soul_core_mark_3",
+    "scorched_skills:warplate",
+    "scorched_skills:warplate_stairs",
+    "scorched_skills:warplate_slab"
   ]
 }
