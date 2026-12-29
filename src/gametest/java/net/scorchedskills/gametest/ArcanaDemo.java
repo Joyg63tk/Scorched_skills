@@ -91,8 +91,11 @@ import org.lwjgl.glfw.GLFW;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Drives a real client: fills the skill slots, uses skills with key presses, checks the Arcana that comes back
@@ -102,6 +105,9 @@ import java.util.function.Consumer;
 public final class ArcanaDemo {
     private static final boolean ON = "arcana".equals(System.getProperty("scorched_skills.demo")), MACHINES = "machines".equals(System.getProperty("scorched_skills.demo")),
             PONDER = "ponder".equals(System.getProperty("scorched_skills.demo"));
+
+    /** The parts to play, from -Ponly=a,b. Empty for all of them. */
+    static final Set<String> ONLY = Arrays.stream(System.getProperty("scorched_skills.only", "").split(",")).filter(part -> !part.isBlank()).collect(Collectors.toUnmodifiableSet());
 
     private record Step(int delay, Runnable run) {}
 
@@ -387,6 +393,21 @@ public final class ArcanaDemo {
 
     /** The machines at night, idle and then running, from close by. Only runs under: gradlew runMachinesDemo */
     private static void machines() {
+        if (!ONLY.isEmpty()) {
+            BlockPos[] at = new BlockPos[1];
+            then(30, () -> {
+                resize(1920, 1080, 2);
+                Minecraft.getInstance().options.hideGui = true;
+                server(p -> {
+                    p.setGameMode(GameType.SPECTATOR);
+                    at[0] = p.blockPosition().north(4).above();
+                });
+            });
+            then(10, () -> {});
+            others(at);
+            finish();
+            return;
+        }
         SoulCoreBlockEntity[] core = new SoulCoreBlockEntity[1];
         BlockPos[] at = new BlockPos[1];
         then(30, () -> {
@@ -632,10 +653,47 @@ public final class ArcanaDemo {
             p.connection.teleport(at[0].getX() + 3.5, at[0].getY() + 8.6, at[0].getZ() + 3.2, 180, 10);
         }));
         then(30, () -> picture("refiner_close"));
-        if (ModList.get().isLoaded("sable")) lifts(at);
-        defense(at);
-        weapons(at);
+        others(at);
         finish();
+    }
+
+    /** The parts that need nothing from before them. Each has a name for -Ponly. */
+    private static void others(BlockPos[] at) {
+        if (ModList.get().isLoaded("sable") && plays("lifts")) lifts(at);
+        if (plays("defense")) defense(at);
+        if (plays("weapons")) weapons(at);
+        if (plays("ports")) ports(at);
+    }
+
+    private static boolean plays(String part) {
+        return ONLY.isEmpty() || ONLY.contains(part);
+    }
+
+    /** Every kind of machine with a pipe at a side, from close by, so that the ports can be seen to meet the pipes. */
+    private static void ports(BlockPos[] at) {
+        Block[] machines = {SoulCoreContent.SOUL_CORE_MARK_3.get(), MachineContent.EXTRACTOR.get(), DefenseContent.VEIL.get(), DefenseContent.INTERCEPTOR.get(), DefenseContent.BARRIER.get(),
+                WeaponContent.REPEATER.get(), WeaponContent.LANCE.get(), WeaponContent.MORTAR.get(), WeaponContent.FIRE_CONTROL.get(), FuelContent.REFINER.get(), LiftContent.SKID.get(), LiftContent.KEEL.get()};
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].above(80);
+            p.serverLevel().setDayTime(6000);
+            p.setGameMode(GameType.SPECTATOR);
+            for (int x = -2; x <= machines.length * 3; x++) for (int z = -4; z <= 4; z++) p.level().setBlockAndUpdate(c.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            for (int i = 0; i < machines.length; i++) {
+                BlockPos to = c.offset(i * 3, 0, 0);
+                p.level().setBlockAndUpdate(to, machines[i].defaultBlockState());
+                if (machines[i] == FuelContent.REFINER.get()) {
+                    p.level().setBlockAndUpdate(to.above(), machines[i].defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+                }
+                pipe(p, to.west());
+                p.level().setBlockAndUpdate(to.west(2), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to.west(2))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 8));
+            }
+        }));
+        for (int i = 0; i < machines.length; i += 2) {
+            int first = i;
+            then(i == 0 ? 60 : 1, () -> server(p -> p.connection.teleport(at[0].getX() + first * 3 + 1.4, at[0].getY() + 80.3, at[0].getZ() + 4.4, 180, 18)));
+            then(20, () -> picture("ports_" + (first / 2 + 1)));
+        }
     }
 
     /** A ship on a Lift Keel and a sled on Hover Skids, both in the air. */

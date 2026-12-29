@@ -107,6 +107,8 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', "minecraft,${mod_id}"
         }
         configureEach {
+            // Plays only some parts of a demo, by name: gradlew runPonderDemo -Ponly=lift_keel,hover_skid
+            if (project.hasProperty('only')) systemProperty 'scorched_skills.only', project.property('only')
             logLevel = org.slf4j.event.Level.INFO
         }
     }

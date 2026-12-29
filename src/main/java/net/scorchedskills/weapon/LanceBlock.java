@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -17,10 +18,13 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.Turnable;
 
 /** Five of these in a row make an Arcana Lance: a breech, three coils and a muzzle. */
-public class LanceBlock extends WeaponBlock {
+public class LanceBlock extends WeaponBlock implements Turnable {
     public static final MapCodec<LanceBlock> CODEC = simpleCodec(LanceBlock::new);
 
     /** In order, from the back. */
@@ -51,7 +55,8 @@ public class LanceBlock extends WeaponBlock {
     /** Where it shoots. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
-    private static final VoxelShape[] SHAPES = {box(1, 0, 1, 15, 16, 15), box(1, 1, 0, 15, 15, 16), box(0, 1, 1, 16, 15, 15)};
+    private static final VoxelShape[] SHAPES = {Shapes.or(box(1, 0, 1, 15, 16, 15), ArcanaPort.portsAround(Direction.Axis.Y)),
+            Shapes.or(box(1, 1, 0, 15, 15, 16), ArcanaPort.portsAround(Direction.Axis.Z)), Shapes.or(box(0, 1, 1, 16, 15, 15), ArcanaPort.portsAround(Direction.Axis.X))};
 
     public LanceBlock(Properties properties) {
         super(properties);
@@ -91,6 +96,21 @@ public class LanceBlock extends WeaponBlock {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+    }
+
+    /** A whole lance swaps its ends, the only way it can turn in place. */
+    @Override
+    public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
+        Direction facing = state.getValue(FACING);
+        if (state.getValue(PART) == Part.NONE) return level.setBlockAndUpdate(pos, state.setValue(FACING, Turnable.turned(facing, clicked)));
+        BlockPos breech = pos.relative(facing, Part.BREECH.place() - state.getValue(PART).place());
+        for (int i = 0; i < LanceBlockEntity.LENGTH; i++) {
+            BlockState there = level.getBlockState(breech.relative(facing, i));
+            if (there.is(this) && there.getValue(FACING) == facing) {
+                level.setBlockAndUpdate(breech.relative(facing, i), there.setValue(FACING, facing.getOpposite()).setValue(PART, Part.NONE));
+            }
+        }
+        return true;
     }
 
     @Override

@@ -27,17 +27,22 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.machine.ArcanaPort;
 import net.scorchedskills.machine.DeviceBlockEntity;
+import net.scorchedskills.machine.Turnable;
 
 /** A seat with a sight and two grips. Whoever sits on it aims and fires the weapons nearby. */
-public class FireControlBlock extends BaseEntityBlock implements ArcanaPort {
+public class FireControlBlock extends BaseEntityBlock implements ArcanaPort, Turnable {
     public static final MapCodec<FireControlBlock> CODEC = simpleCodec(FireControlBlock::new);
     /** Where the gunner looks at first. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** While it has power. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** The seat, and the sight in front of it, by the way it faces: south, west, north, east. */
-    private static final VoxelShape[] SHAPES = {Shapes.or(box(1, 0, 1, 15, 8, 15), box(4, 8, 12, 12, 15, 16)), Shapes.or(box(1, 0, 1, 15, 8, 15), box(0, 8, 4, 4, 15, 12)),
-            Shapes.or(box(1, 0, 1, 15, 8, 15), box(4, 8, 0, 12, 15, 4)), Shapes.or(box(1, 0, 1, 15, 8, 15), box(12, 8, 4, 16, 15, 12))};
+    private static final VoxelShape[] SHAPES = {station(box(1, 0, 1, 15, 8, 15), box(4, 8, 12, 12, 15, 16)), station(box(1, 0, 1, 15, 8, 15), box(0, 8, 4, 4, 15, 12)),
+            station(box(1, 0, 1, 15, 8, 15), box(4, 8, 0, 12, 15, 4)), station(box(1, 0, 1, 15, 8, 15), box(12, 8, 4, 16, 15, 12))};
+
+    private static VoxelShape station(VoxelShape seat, VoxelShape sight) {
+        return Shapes.or(seat, sight, ArcanaPort.portsAround(Direction.Axis.Y));
+    }
 
     public FireControlBlock(Properties properties) {
         super(properties);
@@ -77,6 +82,11 @@ public class FireControlBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+    }
+
+    @Override
+    public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
+        return level.setBlockAndUpdate(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()));
     }
 
     @Override

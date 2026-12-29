@@ -1,16 +1,308 @@
 {
-  "variants": {
-    "facing=up,lit=false": {"model": "scorched_skills:block/soul_repeater"},
-    "facing=up,lit=true": {"model": "scorched_skills:block/soul_repeater_on"},
-    "facing=down,lit=false": {"model": "scorched_skills:block/soul_repeater", "x": 180},
-    "facing=down,lit=true": {"model": "scorched_skills:block/soul_repeater_on", "x": 180},
-    "facing=north,lit=false": {"model": "scorched_skills:block/soul_repeater", "x": 90},
-    "facing=north,lit=true": {"model": "scorched_skills:block/soul_repeater_on", "x": 90},
-    "facing=east,lit=false": {"model": "scorched_skills:block/soul_repeater", "x": 90, "y": 90},
-    "facing=east,lit=true": {"model": "scorched_skills:block/soul_repeater_on", "x": 90, "y": 90},
-    "facing=south,lit=false": {"model": "scorched_skills:block/soul_repeater", "x": 90, "y": 180},
-    "facing=south,lit=true": {"model": "scorched_skills:block/soul_repeater_on", "x": 90, "y": 180},
-    "facing=west,lit=false": {"model": "scorched_skills:block/soul_repeater", "x": 90, "y": 270},
-    "facing=west,lit=true": {"model": "scorched_skills:block/soul_repeater_on", "x": 90, "y": 270}
-  }
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "front": "east|south|west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "front": "east|south|west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "front": "north|south|west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "front": "north|south|west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "front": "north|east|west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "front": "north|east|west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "front": "north|east|south",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "front": "north|east|south",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_on",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_on",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_on",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_on",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "front": "east|south|west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "front": "east|south|west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port_on",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "front": "north|south|west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "front": "north|south|west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port_on",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "front": "north|east|west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "front": "north|east|west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port_on",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "front": "north|east|south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "front": "north|east|south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_repeater_port_on",
+        "x": 180,
+        "y": 90
+      }
+    }
+  ]
 }

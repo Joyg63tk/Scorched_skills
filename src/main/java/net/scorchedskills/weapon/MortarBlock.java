@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -18,9 +19,12 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.scorchedskills.machine.Turnable;
+
+import java.util.List;
 
 /** Four of these in a square make a Gravity Mortar. */
-public class MortarBlock extends WeaponBlock {
+public class MortarBlock extends WeaponBlock implements Turnable {
     public static final MapCodec<MortarBlock> CODEC = simpleCodec(MortarBlock::new);
 
     public enum Part implements StringRepresentable {
@@ -95,9 +99,24 @@ public class MortarBlock extends WeaponBlock {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(PART, mirror == Mirror.NONE ? state.getValue(PART) : Part.NONE);
     }
 
+    /** Not under its barrel. */
+    /** All four blocks of a whole one, which join anew at once. */
+    @Override
+    public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
+        Direction facing = state.getValue(FACING);
+        BlockPos corner = corner(state, pos), right = corner.relative(facing.getClockWise());
+        List<BlockPos> blocks = state.getValue(PART) == Part.NONE ? List.of(pos) : List.of(corner, right, corner.relative(facing), right.relative(facing));
+        for (BlockPos at : blocks) {
+            BlockState there = level.getBlockState(at);
+            if (there.is(this) && there.getValue(FACING) == facing) level.setBlockAndUpdate(at, there.setValue(FACING, facing.getClockWise()).setValue(PART, Part.NONE));
+        }
+        return true;
+    }
+
     @Override
     public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != Direction.UP;
+        Part part = state.getValue(PART);
+        return side != Direction.UP && (side != state.getValue(FACING) || part != Part.NONE && !part.isFront());
     }
 
     @Override

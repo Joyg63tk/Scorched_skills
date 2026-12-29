@@ -55,6 +55,16 @@ public final class CreateGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void wrenchesTurnMachines(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.wrenchesTurnMachines(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
+    public static void wrenchesTurnJoinedMachines(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.wrenchesTurnJoinedMachines(t));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
     public static void gogglesReadFuelMachines(GameTestHelper t) {
         withCreate(t, () -> CreateChecks.gogglesReadFuelMachines(t));
     }

@@ -52,6 +52,7 @@ public final class MachineRenderers {
             PYLON_CRYSTAL = model("soul_pylon_crystal"), COLLECTOR_RING = model("soul_collector_ring"), RING_CRYSTALS = model("soul_collector_ring_crystals"),
             BURNER = model("arcana_combuster_burner"), JETS = model("arcana_combuster_jets"), JETS_ON = model("arcana_combuster_jets_on"), JETS_SUPER = model("arcana_combuster_jets_super");
     /** From the inside out. */
+    private static final float RING_SIZE = 0.87f;
     private static final ModelResourceLocation[] CORE_RINGS = {model("soul_core_ring_1"), model("soul_core_ring_2"), model("soul_core_ring_3")};
 
     private MachineRenderers() {}
@@ -106,6 +107,8 @@ public final class MachineRenderers {
                 // Each ring lies on its side at another angle and tumbles around that line.
                 pose.mulPose(Axis.YP.rotation(i * Mth.PI / 3 + turn * (i % 2 == 0 ? 0.5f : -0.35f)));
                 pose.mulPose(Axis.XP.rotation(Mth.PI / 5 + i * Mth.PI / 2 + turn * (i % 2 == 0 ? 1f : -0.75f)));
+                // Inside of the ports in the middle of each side.
+                pose.scale(RING_SIZE, RING_SIZE, RING_SIZE);
                 draw(CORE_RINGS[i], pose, buffers, light, false);
                 pose.popPose();
             }

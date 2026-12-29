@@ -23,6 +23,9 @@ final class PonderDemo {
     /** Scenes in which things are shot or die, which takes a closer look. */
     private static final Set<String> MOVING = Set.of("soul_collector", "soul_core_vehicle", "barrier_projector", "interceptor");
 
+    /** Only these, such as in: gradlew runPonderDemo -Ponly=lift_keel,hover_skid. All of them without it. */
+    private static final Set<String> ONLY = ArcanaDemo.ONLY;
+
     private PonderDemo() {}
 
     static void plan() {
@@ -35,9 +38,12 @@ final class PonderDemo {
         Set<ResourceLocation> seen = new HashSet<>();
         for (ResourceLocation item : BuiltInRegistries.ITEM.keySet()) {
             if (!item.getNamespace().equals(ScorchedSkills.MODID) || !PonderIndex.getSceneAccess().doScenesExistForId(item)) continue;
-            for (PonderScene scene : PonderIndex.getSceneAccess().compile(item)) if (seen.add(scene.getId())) play(scene);
+            for (PonderScene scene : PonderIndex.getSceneAccess().compile(item)) {
+                if ((ONLY.isEmpty() || ONLY.contains(scene.getId().getPath())) && seen.add(scene.getId())) play(scene);
+            }
         }
-        ArcanaDemo.then(1, () -> ArcanaDemo.expect("23 scenes, there are " + seen.size(), seen.size() == 23));
+        int count = ONLY.isEmpty() ? 23 : ONLY.size();
+        ArcanaDemo.then(1, () -> ArcanaDemo.expect(count + " scenes, there are " + seen.size(), seen.size() == count));
     }
 
     private static void play(PonderScene scene) {

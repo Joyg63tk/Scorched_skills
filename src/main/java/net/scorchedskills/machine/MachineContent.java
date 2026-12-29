@@ -23,6 +23,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -150,6 +151,7 @@ public final class MachineContent {
         FEATURES.register(modBus);
         modBus.addListener(MachineContent::addCapabilities);
         modBus.addListener(MachineContent::addToCreativeTabs);
+        NeoForge.EVENT_BUS.addListener(Turnable::onUse);
     }
 
     private static void addCapabilities(RegisterCapabilitiesEvent event) {
