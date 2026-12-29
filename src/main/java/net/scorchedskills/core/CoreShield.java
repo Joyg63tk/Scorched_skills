@@ -28,6 +28,8 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.defense.Barriers;
+import net.scorchedskills.defense.VeilBlockEntity;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.lift.LiftBlockEntity;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
@@ -67,6 +69,8 @@ public final class CoreShield {
         CORES.clear();
         SoulCollectorBlockEntity.forgetAll();
         LiftBlockEntity.forgetAll();
+        Barriers.forgetAll();
+        VeilBlockEntity.forgetAll();
     }
 
     /** The core that shields this vehicle: a working one, if there is any. */
@@ -89,11 +93,13 @@ public final class CoreShield {
     // Hits
 
     /** A shot hit this block. If it is part of a shielded vehicle, the core takes the damage. A bare extractor takes it itself. */
-    public static void hullHit(Level level, BlockPos pos, Entity projectile, @Nullable Entity shooter, float damage) {
+    public static void hullHit(Level level, BlockPos pos, @Nullable Entity projectile, @Nullable Entity shooter, float damage) {
         if (level.isClientSide) return;
         SoulCoreBlockEntity core = coreOn(level, Vehicles.at(level, pos));
         if (core != null) {
-            core.rememberHit(projectile.getId(), hit(core, shooter, damage, pos));
+            float taken = hit(core, shooter, damage, pos);
+            // Beams have no projectile, and no blast that would count twice.
+            if (projectile != null) core.rememberHit(projectile.getId(), taken);
         } else if (!(shooter instanceof Player)) {
             // Players who want an extractor gone can break it.
             Extractor extractor = Extractor.at(level, pos);
@@ -123,12 +129,15 @@ public final class CoreShield {
     public static void onProjectileImpact(ProjectileImpactEvent event) {
         if (!(event.getRayTraceResult() instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
         var projectile = event.getProjectile();
-        float damage;
-        if (projectile instanceof AbstractArrow arrow) damage = Mth.ceil(arrow.getDeltaMovement().length() * arrow.getBaseDamage());
-        else if (projectile instanceof SmallFireball) damage = 5f;
-        else if (projectile instanceof LargeFireball) damage = 6f;
-        else return;
-        hullHit(projectile.level(), hit.getBlockPos(), projectile, projectile.getOwner(), damage);
+        float damage = damageOf(projectile);
+        if (damage >= 0) hullHit(projectile.level(), hit.getBlockPos(), projectile, projectile.getOwner(), damage);
+    }
+
+    /** What an arrow or fireball deals, or -1 for anything else. */
+    public static float damageOf(Entity projectile) {
+        if (projectile instanceof AbstractArrow arrow) return Mth.ceil(arrow.getDeltaMovement().length() * arrow.getBaseDamage());
+        if (projectile instanceof SmallFireball) return 5f;
+        return projectile instanceof LargeFireball ? 6f : -1f;
     }
 
     // Explosions
@@ -160,7 +169,7 @@ public final class CoreShield {
 
         Vec3 local = Vehicles.toVehicle(level, core.getBlockPos(), center);
         Hull hull = Hull.around(level, vehicle, local, explosion.radius(), reach);
-        if (hull == null || !(reached || inTheOpen(level, vehicle, center, hull.nearest()))) return;
+        if (hull == null || Barriers.covers(explosion, Vehicles.toWorld(level, hull.nearest())) || !(reached || inTheOpen(level, vehicle, center, hull.nearest()))) return;
         Entity attacker = explosion.getIndirectSourceEntity();
         if (!canHurt(core, attacker)) return;
 

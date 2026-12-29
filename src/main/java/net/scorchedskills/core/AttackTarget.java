@@ -67,6 +67,12 @@ public class AttackTarget extends LivingEntity {
         return level.addFreshEntity(target) ? target : null;
     }
 
+    /** The machine it stands for. */
+    @Nullable
+    public Owner owner() {
+        return owner;
+    }
+
     /** Moves to where its owner appears in the world. */
     public void follow() {
         Vec3 at = Vehicles.toWorld(level(), Vec3.atCenterOf(owner.getBlockPos()));
