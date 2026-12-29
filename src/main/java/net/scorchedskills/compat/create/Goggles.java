@@ -45,7 +45,7 @@ public final class Goggles {
 
         @Override
         public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-            return show(tooltip, List.of(report()));
+            return show(tooltip, describe());
         }
     }
 

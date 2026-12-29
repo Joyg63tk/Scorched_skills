@@ -48,8 +48,10 @@ import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.LeylineIndex;
 import net.scorchedskills.machine.Leylines;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.PylonBlock;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.RigShape;
+import net.scorchedskills.machine.SoulCollectorBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import net.scorchedskills.material.MagitekContent;
 import org.joml.Vector3f;
@@ -590,6 +592,68 @@ public final class MachineGameTests {
             same(t, t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), MachineContent.CREATE, "recipe with Create only: " + name);
         }
         t.succeed();
+    }
+
+    private static int pylons(GameTestHelper t, BlockPos collector) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(collector.offset(-2, 0, -2), collector.offset(2, 1, 2))) if (t.getBlockState(p).is(MachineContent.PYLON)) n++;
+        return n;
+    }
+
+    private static int death(GameTestHelper t, SoulCollectorBlockEntity collector, BlockPos where) {
+        int before = collector.output().amount();
+        t.spawn(EntityType.ZOMBIE, where).hurt(t.getLevel().damageSources().genericKill(), 1000);
+        return collector.output().amount() - before;
+    }
+
+    /** They double its reach while all four stand, and are what they were before when one of them or the Collector is gone. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 400)
+    public static void pylonsWidenACollectorsReach(GameTestHelper t) {
+        VehicleGameTests.onSite(t, floor -> {
+            BlockPos at = floor.offset(3, 3, 3), lamp = at.offset(2, 1, -2), center = t.absolutePos(at);
+            t.setBlock(at, MachineContent.SOUL_COLLECTOR.get());
+            SoulCollectorBlockEntity collector = t.getBlockEntity(at);
+            PylonBlock.plan(center).forEach((pos, block) -> {
+                if (!pos.equals(t.absolutePos(lamp))) t.getLevel().setBlockAndUpdate(pos, block.defaultBlockState());
+            });
+            t.runAfterDelay(15, () -> {
+                same(t, pylons(t, at), 0, "blocks of pylons before the last lamp");
+                same(t, collector.describe().size(), 2, "lines about it while a lamp is missing");
+                same(t, death(t, collector, at.above(12)), 0, "mB from a death 12 blocks away without pylons");
+                t.setBlock(lamp, MagitekContent.SOUL_IRON_LAMP.get());
+            });
+            t.runAfterDelay(30, () -> {
+                same(t, pylons(t, at), 8, "blocks of pylons");
+                PylonBlock.plan(center).keySet().forEach(pos -> {
+                    BlockState part = t.getLevel().getBlockState(pos);
+                    same(t, PylonBlock.collector(part, pos), center, "the Collector of a pylon");
+                    BlockPos offset = pos.subtract(center);
+                    for (Rotation r : Rotation.values()) same(t, PylonBlock.collector(part.rotate(r), offset.rotate(r)), BlockPos.ZERO, "the Collector after " + r);
+                    same(t, PylonBlock.collector(part.mirror(Mirror.LEFT_RIGHT), new BlockPos(offset.getX(), offset.getY(), -offset.getZ())), BlockPos.ZERO, "the Collector in a mirror");
+                    same(t, PylonBlock.collector(part.mirror(Mirror.FRONT_BACK), new BlockPos(-offset.getX(), offset.getY(), offset.getZ())), BlockPos.ZERO, "the Collector in a mirror");
+                });
+                same(t, death(t, collector, at.above(12)), 40, "mB from a death 12 blocks away");
+                same(t, death(t, collector, at.above(18)), 0, "mB from a death 18 blocks away");
+                t.getLevel().destroyBlock(t.absolutePos(lamp), true);
+            });
+            t.runAfterDelay(45, () -> {
+                t.assertItemEntityPresent(MagitekContent.SOUL_IRON_LAMP.asItem(), lamp, 3);
+                same(t, pylons(t, at), 0, "blocks of pylons without one lamp");
+                same(t, t.getBlockState(at).getValue(SoulCollectorBlock.FORMED), false, "still has pylons");
+                t.assertBlockPresent(MagitekContent.SOUL_IRON_CASING.get(), lamp.below());
+                same(t, death(t, collector, at.above(12)), 0, "mB from a death 12 blocks away after that");
+                t.setBlock(lamp, MagitekContent.SOUL_IRON_LAMP.get());
+            });
+            t.runAfterDelay(60, () -> {
+                same(t, pylons(t, at), 8, "blocks of pylons once the lamp is back");
+                t.getLevel().destroyBlock(center, false);
+            });
+            t.runAfterDelay(65, () -> {
+                same(t, pylons(t, at), 0, "blocks of pylons without their Collector");
+                t.assertBlockPresent(MagitekContent.SOUL_IRON_LAMP.get(), lamp);
+                t.succeed();
+            });
+        });
     }
 
     /** An Extractor with all the blocks of its frame around it, which join within half a second. */

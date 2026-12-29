@@ -59,6 +59,9 @@ import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.RigShape;
+import net.scorchedskills.machine.SoulCollectorBlockEntity;
+import net.scorchedskills.machine.SoulCollectorBlock;
+import net.scorchedskills.machine.PylonBlock;
 import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -456,6 +459,37 @@ public final class ArcanaDemo {
             p.connection.teleport(c.getX() + 1.9, c.getY() - 3.2, c.getZ() + 3.2, 150, -12);
         }));
         then(20, () -> picture("rig_claw"));
+        // A Soul Collector: alone with a plan of its pylons, then with all four, and while something dies nearby.
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].offset(0, 1, 12);
+            for (BlockPos b : BlockPos.betweenClosed(c.offset(-5, -3, -4), c.offset(5, 5, 6))) p.level().setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+            BlockPos collector = c.below(3);
+            p.level().setBlockAndUpdate(collector, MachineContent.SOUL_COLLECTOR.get().defaultBlockState());
+            ((SoulCollectorBlockEntity) p.level().getBlockEntity(collector)).output().make(2500);
+            p.level().setBlockAndUpdate(collector.offset(-2, 0, -2), MagitekContent.SOUL_IRON_CASING.get().defaultBlockState());
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MagitekContent.SOUL_IRON_LAMP.asItem()));
+            // Close enough to look at the Collector.
+            p.connection.teleport(collector.getX() + 0.5, collector.getY() + 0.9, collector.getZ() + 4.2, 180, 28);
+        }));
+        then(40, () -> picture("collector_plan"));
+        then(1, () -> server(p -> {
+            BlockPos collector = at[0].offset(0, -2, 12);
+            PylonBlock.plan(collector).forEach((b, block) -> p.level().setBlockAndUpdate(b, block.defaultBlockState()));
+            p.setGameMode(GameType.SPECTATOR);
+            p.connection.teleport(collector.getX() + 3.6, collector.getY() + 1.2, collector.getZ() + 5, 145, 24);
+        }));
+        then(60, () -> {
+            picture("collector_pylons_1");
+            server(p -> {
+                BlockPos collector = at[0].offset(0, -2, 12);
+                expect("the pylons joined", p.level().getBlockState(collector).getValue(SoulCollectorBlock.FORMED));
+                p.connection.teleport(collector.getX() + 1.9, collector.getY() + 0.3, collector.getZ() + 2.1, 138, 32);
+            });
+        });
+        then(20, () -> picture("collector_close"));
         if (MachineContent.CREATE) {
             // A single Dyno next to a turbine of three, idle and then turning a shaft.
             then(1, () -> server(p -> {
