@@ -28,6 +28,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -47,6 +48,11 @@ import net.scorchedskills.client.SkillTreeScreen;
 import net.scorchedskills.client.SoulCoreScreen;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.fuel.FuelContent;
+import net.scorchedskills.fuel.RefinerBlockEntity;
+import net.scorchedskills.fuel.RefineryBlockEntity;
+import net.scorchedskills.fuel.RefineryPartBlock;
+import net.scorchedskills.fuel.RefineryShape;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.MachineContent;
@@ -405,6 +411,46 @@ public final class ArcanaDemo {
             p.connection.teleport(c.getX() + 0.5, c.getY() - 0.6, c.getZ() + 4, 180, 12);
         }));
         then(50, () -> picture("core_marks"));
+        // The fuel machines: a Refiner next to a Refinery, first with blocks missing, then at work.
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].above(9);
+            p.serverLevel().setDayTime(6000);
+            for (int x = -4; x <= 4; x++) for (int z = -3; z <= 3; z++) p.level().setBlockAndUpdate(c.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            p.level().setBlockAndUpdate(c.west(), FuelContent.REFINERY.get().defaultBlockState());
+            RefineryShape.forEach(c.west(), (pos, part) -> {
+                if (pos.getY() == c.getY() && pos.getZ() <= c.getZ()) p.level().setBlockAndUpdate(pos, RefineryPartBlock.original(part).defaultBlockState());
+            });
+            p.level().setBlockAndUpdate(c.east(3), FuelContent.REFINER.get().defaultBlockState());
+            p.level().setBlockAndUpdate(c.east(3).above(), FuelContent.REFINER.get().defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+            for (int x : new int[]{1, 2}) {
+                p.level().setBlockAndUpdate(c.east(x), SoulCoreContent.SOUL_CORE_MARK_2.get().defaultBlockState());
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(c.east(x))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 32));
+            }
+            // Close enough to look at the Refinery block, which shows what is missing. Spectators only see the first picture of it that way.
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.connection.teleport(c.getX() - 0.5, c.getY() - 0.3, c.getZ() + 3.2, 180, 18);
+        }));
+        then(30, () -> picture("refinery_plan"));
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].above(9);
+            RefineryShape.forEach(c.west(), (pos, part) -> p.level().setBlockAndUpdate(pos, RefineryPartBlock.original(part).defaultBlockState()));
+            ((RefineryBlockEntity) p.level().getBlockEntity(c.west())).tanks().fill(new FluidStack(FuelContent.ARCANOJET.still().get(), 12000), IFluidHandler.FluidAction.EXECUTE);
+            ((RefineryBlockEntity) p.level().getBlockEntity(c.west())).output().make(7000);
+            ((RefinerBlockEntity) p.level().getBlockEntity(c.east(3))).output().make(4500);
+            p.setGameMode(GameType.SPECTATOR);
+            p.connection.teleport(c.getX() + 3.5, c.getY() + 2, c.getZ() + 6.5, 150, 18);
+        }));
+        for (int i = 1; i <= 3; i++) {
+            String name = "refinery_running_" + i;
+            then(i == 1 ? 80 : 9, () -> picture(name));
+        }
+        then(1, () -> server(p -> {
+            p.serverLevel().setDayTime(18000);
+            p.connection.teleport(at[0].getX() + 3.5, at[0].getY() + 8.6, at[0].getZ() + 3.2, 180, 10);
+        }));
+        then(30, () -> picture("refiner_close"));
         finish();
     }
 

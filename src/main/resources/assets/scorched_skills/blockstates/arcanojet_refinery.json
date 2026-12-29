@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "scorched_skills:block/arcanojet_refinery"
+    },
+    "formed=true": {
+      "model": "scorched_skills:block/arcanojet_refinery_formed"
+    }
+  }
+}

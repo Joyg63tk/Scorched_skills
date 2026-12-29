@@ -1,0 +1,343 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "scorched_skills:block/fuel_glow",
+    "glow": "scorched_skills:block/fuel_glow"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        6.343
+      ],
+      "to": [
+        12,
+        16,
+        9.657
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            6.343,
+            0,
+            9.657,
+            16
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            6.343,
+            0,
+            9.657,
+            16
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4,
+            6.343,
+            12,
+            9.657
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4,
+            6.343,
+            12,
+            9.657
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        6.343,
+        0.04,
+        4
+      ],
+      "to": [
+        9.657,
+        15.96,
+        12
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.343,
+            0.04,
+            9.657,
+            15.96
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            6.343,
+            0.04,
+            9.657,
+            15.96
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4,
+            0.04,
+            12,
+            15.96
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4,
+            0.04,
+            12,
+            15.96
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            6.343,
+            4,
+            9.657,
+            12
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            6.343,
+            4,
+            9.657,
+            12
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.08,
+        6.343
+      ],
+      "to": [
+        12,
+        15.92,
+        9.657
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0.08,
+            12,
+            15.92
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4,
+            0.08,
+            12,
+            15.92
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            6.343,
+            0.08,
+            9.657,
+            15.92
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            6.343,
+            0.08,
+            9.657,
+            15.92
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4,
+            6.343,
+            12,
+            9.657
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4,
+            6.343,
+            12,
+            9.657
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        6.343,
+        0.12,
+        4
+      ],
+      "to": [
+        9.657,
+        15.88,
+        12
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.343,
+            0.12,
+            9.657,
+            15.88
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            6.343,
+            0.12,
+            9.657,
+            15.88
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4,
+            0.12,
+            12,
+            15.88
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4,
+            0.12,
+            12,
+            15.88
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            6.343,
+            4,
+            9.657,
+            12
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            6.343,
+            4,
+            9.657,
+            12
+          ],
+          "texture": "#glow",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

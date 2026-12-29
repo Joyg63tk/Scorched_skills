@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=lower,lit=false": {
+      "model": "scorched_skills:block/arcana_refiner_lower"
+    },
+    "half=lower,lit=true": {
+      "model": "scorched_skills:block/arcana_refiner_lower_on"
+    },
+    "half=upper,lit=false": {
+      "model": "scorched_skills:block/arcana_refiner_upper"
+    },
+    "half=upper,lit=true": {
+      "model": "scorched_skills:block/arcana_refiner_upper_on"
+    }
+  }
+}

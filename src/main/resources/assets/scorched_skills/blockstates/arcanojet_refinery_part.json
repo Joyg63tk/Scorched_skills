@@ -1,0 +1,268 @@
+{
+  "variants": {
+    "lit=false,x=0,y=0,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_0"
+    },
+    "lit=true,x=0,y=0,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_0"
+    },
+    "lit=false,x=0,y=0,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_0",
+      "y": 270
+    },
+    "lit=true,x=0,y=0,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_0_on",
+      "y": 270
+    },
+    "lit=false,x=0,y=0,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_0",
+      "y": 270
+    },
+    "lit=true,x=0,y=0,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_0",
+      "y": 270
+    },
+    "lit=false,x=0,y=1,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_1"
+    },
+    "lit=true,x=0,y=1,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_1"
+    },
+    "lit=false,x=0,y=1,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_1",
+      "y": 270
+    },
+    "lit=true,x=0,y=1,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_1",
+      "y": 270
+    },
+    "lit=false,x=0,y=1,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_1",
+      "y": 270
+    },
+    "lit=true,x=0,y=1,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_1",
+      "y": 270
+    },
+    "lit=false,x=0,y=2,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_2"
+    },
+    "lit=true,x=0,y=2,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_2"
+    },
+    "lit=false,x=0,y=2,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_2",
+      "y": 270
+    },
+    "lit=true,x=0,y=2,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_2",
+      "y": 270
+    },
+    "lit=false,x=0,y=2,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_2",
+      "y": 270
+    },
+    "lit=true,x=0,y=2,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_2",
+      "y": 270
+    },
+    "lit=false,x=0,y=3,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_3"
+    },
+    "lit=true,x=0,y=3,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_3"
+    },
+    "lit=false,x=0,y=3,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_3",
+      "y": 270
+    },
+    "lit=true,x=0,y=3,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_3",
+      "y": 270
+    },
+    "lit=false,x=0,y=3,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_3",
+      "y": 270
+    },
+    "lit=true,x=0,y=3,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_3",
+      "y": 270
+    },
+    "lit=false,x=1,y=0,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_0"
+    },
+    "lit=true,x=1,y=0,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_0_on"
+    },
+    "lit=false,x=1,y=0,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_formed"
+    },
+    "lit=true,x=1,y=0,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_formed"
+    },
+    "lit=false,x=1,y=0,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_0",
+      "y": 180
+    },
+    "lit=true,x=1,y=0,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_0_on",
+      "y": 180
+    },
+    "lit=false,x=1,y=1,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_1"
+    },
+    "lit=true,x=1,y=1,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_1"
+    },
+    "lit=false,x=1,y=1,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_middle_1"
+    },
+    "lit=true,x=1,y=1,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_middle_1"
+    },
+    "lit=false,x=1,y=1,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_1",
+      "y": 180
+    },
+    "lit=true,x=1,y=1,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_1",
+      "y": 180
+    },
+    "lit=false,x=1,y=2,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_2"
+    },
+    "lit=true,x=1,y=2,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_2"
+    },
+    "lit=false,x=1,y=2,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_middle_2"
+    },
+    "lit=true,x=1,y=2,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_middle_2"
+    },
+    "lit=false,x=1,y=2,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_2",
+      "y": 180
+    },
+    "lit=true,x=1,y=2,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_2",
+      "y": 180
+    },
+    "lit=false,x=1,y=3,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_3"
+    },
+    "lit=true,x=1,y=3,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_3"
+    },
+    "lit=false,x=1,y=3,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_middle_3"
+    },
+    "lit=true,x=1,y=3,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_middle_3"
+    },
+    "lit=false,x=1,y=3,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_3",
+      "y": 180
+    },
+    "lit=true,x=1,y=3,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_3",
+      "y": 180
+    },
+    "lit=false,x=2,y=0,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_0",
+      "y": 90
+    },
+    "lit=true,x=2,y=0,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_0",
+      "y": 90
+    },
+    "lit=false,x=2,y=0,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_0",
+      "y": 90
+    },
+    "lit=true,x=2,y=0,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_0_on",
+      "y": 90
+    },
+    "lit=false,x=2,y=0,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_0",
+      "y": 180
+    },
+    "lit=true,x=2,y=0,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_0",
+      "y": 180
+    },
+    "lit=false,x=2,y=1,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_1",
+      "y": 90
+    },
+    "lit=true,x=2,y=1,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_1",
+      "y": 90
+    },
+    "lit=false,x=2,y=1,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_1",
+      "y": 90
+    },
+    "lit=true,x=2,y=1,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_1",
+      "y": 90
+    },
+    "lit=false,x=2,y=1,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_1",
+      "y": 180
+    },
+    "lit=true,x=2,y=1,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_1",
+      "y": 180
+    },
+    "lit=false,x=2,y=2,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_2",
+      "y": 90
+    },
+    "lit=true,x=2,y=2,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_2",
+      "y": 90
+    },
+    "lit=false,x=2,y=2,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_2",
+      "y": 90
+    },
+    "lit=true,x=2,y=2,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_2",
+      "y": 90
+    },
+    "lit=false,x=2,y=2,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_2",
+      "y": 180
+    },
+    "lit=true,x=2,y=2,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_2",
+      "y": 180
+    },
+    "lit=false,x=2,y=3,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_3",
+      "y": 90
+    },
+    "lit=true,x=2,y=3,z=0": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_3",
+      "y": 90
+    },
+    "lit=false,x=2,y=3,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_3",
+      "y": 90
+    },
+    "lit=true,x=2,y=3,z=1": {
+      "model": "scorched_skills:block/arcanojet_refinery_side_3",
+      "y": 90
+    },
+    "lit=false,x=2,y=3,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_3",
+      "y": 180
+    },
+    "lit=true,x=2,y=3,z=2": {
+      "model": "scorched_skills:block/arcanojet_refinery_corner_3",
+      "y": 180
+    }
+  }
+}

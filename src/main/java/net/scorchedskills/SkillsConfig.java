@@ -77,6 +77,11 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue EXTRACTOR_STRESS;
     public static final ModConfigSpec.DoubleValue EXTRACTOR_ARCANA;
     public static final ModConfigSpec.DoubleValue EXTRACTOR_HEALTH;
+    public static final ModConfigSpec.DoubleValue REFINER_ARCANA;
+    public static final ModConfigSpec.DoubleValue REFINER_RATE;
+    public static final ModConfigSpec.DoubleValue REFINERY_ARCANA;
+    public static final ModConfigSpec.DoubleValue REFINERY_INTAKE;
+    public static final ModConfigSpec.DoubleValue REFINERY_RATE;
     public static final ModConfigSpec.DoubleValue FRENZY_RADIUS;
     public static final ModConfigSpec.DoubleValue COLLECTOR_SHARE;
     public static final ModConfigSpec.DoubleValue COLLECTOR_RADIUS;
@@ -179,6 +184,11 @@ public final class SkillsConfig {
         FRENZY_RADIUS = b.comment("Monsters within this many blocks of a working Extractor go into a frenzy and attack it (0 = never).").defineInRange("frenzyRadius", 24.0, 0.0, 128.0);
         COLLECTOR_SHARE = b.comment("Arcana a Soul Collector makes from a death, as a share of the dead's max health (0.2 = 20%). The limits in the arcana section count too.").defineInRange("collectorShare", 0.2, 0.0, 100.0);
         COLLECTOR_RADIUS = b.comment("How many blocks away a Soul Collector reaches.").defineInRange("collectorRadius", 8.0, 1.0, 64.0);
+        REFINER_ARCANA = b.comment("Arcana per second a working Arcana Refiner uses.").defineInRange("refinerArcanaPerSecond", 2.0, 0.0, 1000.0);
+        REFINER_RATE = b.comment("Arcanojet (mB) an Arcana Refiner makes per second. A single thruster of Create Propulsion burns 16 at full throttle.").defineInRange("refinerRate", 20.0, 2.0, 10000.0);
+        REFINERY_ARCANA = b.comment("Arcana per second a working Arcanojet Refinery uses.").defineInRange("refineryArcanaPerSecond", 8.0, 0.0, 1000.0);
+        REFINERY_INTAKE = b.comment("Arcanojet (mB) an Arcanojet Refinery turns into superheat Arcanojet per second.").defineInRange("refineryIntake", 40.0, 2.0, 10000.0);
+        REFINERY_RATE = b.comment("Superheat Arcanojet (mB) it makes from that.").defineInRange("refineryRate", 30.0, 2.0, 10000.0);
         b.pop();
 
         b.push("leylines");
