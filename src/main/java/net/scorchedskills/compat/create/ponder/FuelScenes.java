@@ -65,6 +65,7 @@ final class FuelScenes {
         s.say(70, util.vector().blockSurface(s.at(2, 3, 2), Direction.WEST), "It joins by itself. While blocks are missing, look at the Refinery block to see where they belong");
         s.show(s.only(core), Direction.SOUTH);
         s.show(refiners, Direction.SOUTH);
+        s.scene.world().modifyBlockEntity(refiner, RefinerBlockEntity.class, be -> be.output().make(5000));
         s.lit(whole.copy().add(refiners), true);
         s.motes(s.only(middle).add(s.only(core)).add(refiners), 500);
         pour(s, middle, 1200, 5);

@@ -112,7 +112,7 @@ final class CoreScenes {
         s.say(60, util.vector().centerOf(first), "They glow while a working core powers them");
         s.click(util.vector().topOf(first), Pointing.DOWN, Stage.create("copper_casing"), 40);
         s.scene.world().modifyBlock(first, state -> CreateContent.ENCASED_ARCANA_PIPE.get().withPropertiesOf(state), true);
-        s.scene.idle(15);
+        s.scene.idle(38);
         s.click(util.vector().topOf(corner), Pointing.DOWN, MagitekContent.SOUL_IRON_CASING.get(), 40);
         s.scene.world().modifyBlock(corner, state -> CreateContent.SOUL_IRON_ENCASED_ARCANA_PIPE.get().withPropertiesOf(state), true);
         s.scene.idle(10);

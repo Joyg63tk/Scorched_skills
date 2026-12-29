@@ -21,6 +21,8 @@ import net.scorchedskills.compat.create.ArcanaCombusterBlock;
 import net.scorchedskills.compat.create.ArcanaDynoBlock;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.PylonBlock;
+import net.scorchedskills.machine.SoulCollectorBlock;
 
 /** Machines that run on live Arcana together with Create, and the Soul Collector. */
 final class MachineScenes {
@@ -91,15 +93,15 @@ final class MachineScenes {
 
     static void combuster(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "arcana_combuster", "Heating with live Arcana", 5);
-        BlockPos core = s.at(2, 1, 1), combuster = s.at(2, 1, 2), basin = s.at(2, 2, 2), mixer = s.at(2, 4, 2), lever = s.at(1, 1, 2);
+        BlockPos core = s.at(3, 1, 2), combuster = s.at(2, 1, 2), basin = s.at(2, 2, 2), mixer = s.at(2, 4, 2), lever = s.at(1, 1, 2);
         s.show(combuster);
-        s.show(s.only(core), Direction.SOUTH);
+        s.show(s.only(core), Direction.WEST);
         s.motes(s.only(core).add(s.only(combuster)), 700);
         heat(s, combuster, HeatLevel.KINDLED);
         s.say(70, util.vector().blockSurface(combuster, Direction.WEST), "Arcana Combusters turn live Arcana into heat, like a Blaze Burner that needs no fuel items");
         s.show(basin);
-        s.show(util.select().fromTo(3, 1, 2, 3, 4, 2).add(s.only(mixer)), Direction.DOWN);
-        s.scene.world().setKineticSpeed(util.select().fromTo(3, 1, 2, 3, 4, 2), 32);
+        s.show(util.select().fromTo(2, 1, 3, 2, 4, 3).add(s.only(mixer)), Direction.DOWN);
+        s.scene.world().setKineticSpeed(util.select().fromTo(2, 1, 3, 2, 4, 3), 32);
         s.scene.world().setKineticSpeed(s.only(mixer), -32);
         s.scene.idle(5);
         s.scene.world().createItemOnBeltLike(basin, Direction.UP, new ItemStack(ModItems.ARCANA_GEM.get()));
@@ -135,6 +137,26 @@ final class MachineScenes {
         s.fill(tank, SoulCoreContent.LIQUID_ARCANA.get(), 500, 4);
         s.say(70, util.vector().topOf(collector), "The more health a creature had, the more Arcana it leaves");
         s.say(60, util.vector().topOf(collector), "Creatures from spawners give less");
+        s.end();
+    }
+
+    static void pylons(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = new Stage(builder, util, "collector_pylons", "Building Soul Pylons", 7);
+        BlockPos collector = s.at(3, 1, 3);
+        s.show(collector);
+        s.motes(s.only(collector), 500);
+        for (int x : new int[]{1, 5}) for (int z : new int[]{1, 5}) s.show(s.at(x, 1, z));
+        for (int x : new int[]{1, 5}) for (int z : new int[]{1, 5}) s.show(s.at(x, 2, z));
+        s.say(80, util.vector().blockSurface(s.at(1, 1, 5), Direction.WEST), "Four pylons widen the reach of a Soul Collector. Each is a Soul Iron Casing with a Soul Iron Lamp on top");
+        s.say(80, util.select().fromTo(1, 1, 1, 5, 1, 5), PonderPalette.GREEN, util.vector().topOf(1, 0, 3),
+                "They stand at the corners of a 5x5 area with the Collector in the middle, on the same level");
+        s.scene.world().modifyBlock(collector, state -> state.setValue(SoulCollectorBlock.FORMED, true), false);
+        PylonBlock.around(collector).forEach((pos, state) -> s.scene.world().setBlock(pos, state, false));
+        s.scene.effects().indicateSuccess(collector);
+        s.scene.idle(15);
+        s.say(70, util.vector().topOf(collector), "With the last block in place they join by themselves");
+        die(s, EntityType.ZOMBIE, util.vector().topOf(3, 0, 0), collector);
+        s.say(70, util.vector().topOf(collector), "Now it collects from deaths much farther away");
         s.end();
     }
 

@@ -21,6 +21,7 @@ import net.scorchedskills.fuel.FuelContent;
 import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.fuel.RefineryShape;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.PylonBlock;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.RigShape;
 
@@ -37,7 +38,8 @@ public final class PonderGameTests {
     private static final String TEMPLATE = "igloo/top";
     private static final String NS = "minecraft";
     private static final List<String> SCENES = List.of("soul_core", "soul_core_vehicle", "arcana_pipe", "arcana_dyno", "dyno_turbine", "arcana_combuster",
-            "soul_collector", "arcana_extractor", "extractor_rig", "leyline_compass", "arcana_refiner", "arcanojet_refinery", "lift_keel", "hover_skid");
+            "soul_collector", "collector_pylons", "arcana_extractor", "extractor_rig", "leyline_compass", "arcana_refiner", "arcanojet_refinery", "lift_keel", "hover_skid",
+            "barrier_projector", "interceptor", "veil_projector");
 
     private static CompoundTag structure(String name) {
         try (InputStream in = ScorchedSkills.class.getResourceAsStream("/assets/scorched_skills/ponder/" + name + ".nbt")) {
@@ -93,6 +95,10 @@ public final class PonderGameTests {
         RigShape.forEach(extractor, Direction.DOWN, (pos, part) -> check(problems, rig, pos, RigPartBlock.original(part)));
         check(problems, refinery, middle, FuelContent.REFINERY.get());
         RefineryShape.forEach(middle, (pos, part) -> check(problems, refinery, pos, RefineryPartBlock.original(part)));
+        Map<BlockPos, BlockState> pylons = blocks("collector_pylons");
+        BlockPos collector = new BlockPos(3, 1, 3);
+        check(problems, pylons, collector, MachineContent.SOUL_COLLECTOR.get());
+        PylonBlock.plan(collector).forEach((pos, wanted) -> check(problems, pylons, pos, wanted));
         t.assertTrue(problems.isEmpty(), String.join("; ", problems));
         t.succeed();
     }

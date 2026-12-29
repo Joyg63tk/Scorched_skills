@@ -50,7 +50,7 @@ public class PylonBlock extends Block {
     }
 
     /** Every place around a Collector that belongs to a pylon, with the half that stands there once all are complete. */
-    static Map<BlockPos, BlockState> around(BlockPos collector) {
+    public static Map<BlockPos, BlockState> around(BlockPos collector) {
         Map<BlockPos, BlockState> places = new LinkedHashMap<>();
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
             for (boolean east : new boolean[]{false, true}) {

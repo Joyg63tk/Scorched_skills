@@ -172,6 +172,25 @@ final class Stage {
         });
     }
 
+    /** Moves an entity in a straight line and waits until it is there. */
+    void fly(ElementLink<EntityElement> entity, Vec3 from, Vec3 to, int ticks) {
+        for (int i = 1; i <= ticks; i++) {
+            Vec3 at = from.lerp(to, (double) i / ticks);
+            scene.world().modifyEntity(entity, e -> e.setPos(at));
+            scene.idle(1);
+        }
+    }
+
+    /** Something that was shot. It only moves with fly. */
+    ElementLink<EntityElement> shot(EntityType<?> type, Vec3 at) {
+        return scene.world().createEntity(level -> {
+            Entity shot = type.create(level);
+            shot.setPos(at);
+            shot.setNoGravity(true);
+            return shot;
+        });
+    }
+
     void remove(ElementLink<EntityElement> entity) {
         scene.world().modifyEntity(entity, Entity::discard);
     }

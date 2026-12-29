@@ -34,7 +34,7 @@ final class PonderDemo {
             if (!item.getNamespace().equals(ScorchedSkills.MODID) || !PonderIndex.getSceneAccess().doScenesExistForId(item)) continue;
             for (PonderScene scene : PonderIndex.getSceneAccess().compile(item)) if (seen.add(scene.getId())) play(scene);
         }
-        ArcanaDemo.then(1, () -> ArcanaDemo.expect("14 scenes, there are " + seen.size(), seen.size() == 14));
+        ArcanaDemo.then(1, () -> ArcanaDemo.expect("18 scenes, there are " + seen.size(), seen.size() == 18));
     }
 
     private static void play(PonderScene scene) {
@@ -47,7 +47,7 @@ final class PonderDemo {
         ArcanaDemo.then(5, () -> Minecraft.getInstance().setScreen(ui[0] = new PonderUI(List.of(scene)) {}));
         for (int i = 0; i < scene.getKeyframeCount(); i++) {
             // What happens just before the text, such as a death or an explosion.
-            for (int before : i == 0 ? new int[0] : new int[]{45, 5}) {
+            for (int before : i == 0 ? new int[0] : new int[]{55, 5}) {
                 int text = i + 1, time = scene.getKeyframeTime(i) - before;
                 ArcanaDemo.then(1, () -> ui[0].seekToTime(time));
                 ArcanaDemo.then(5, () -> ArcanaDemo.picture("ponder/" + name + "_" + text + "_before_" + before));

@@ -12,6 +12,7 @@ import net.minecraft.world.level.ItemLike;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.compat.create.CreateContent;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.defense.DefenseContent;
 import net.scorchedskills.fuel.FuelContent;
 import net.scorchedskills.lift.LiftContent;
 import net.scorchedskills.lift.VehiclePhysics;
@@ -51,7 +52,8 @@ public final class ArcanaPonders implements PonderPlugin {
         scenes.forComponents(CreateContent.ARCANA_COMBUSTER.get())
                 .addStoryBoard("arcana_combuster", MachineScenes::combuster, ARCANA);
         scenes.forComponents(MachineContent.SOUL_COLLECTOR.get())
-                .addStoryBoard("soul_collector", MachineScenes::collector, ARCANA);
+                .addStoryBoard("soul_collector", MachineScenes::collector, ARCANA)
+                .addStoryBoard("collector_pylons", MachineScenes::pylons);
         scenes.forComponents(MachineContent.EXTRACTOR.get(), MachineContent.LEYLINE.get())
                 .addStoryBoard("arcana_extractor", LeylineScenes::extractor, ARCANA)
                 .addStoryBoard("extractor_rig", LeylineScenes::rig);
@@ -63,10 +65,13 @@ public final class ArcanaPonders implements PonderPlugin {
         scenes.forComponents(FuelContent.REFINERY.get())
                 .addStoryBoard("arcanojet_refinery", FuelScenes::refinery, ARCANA)
                 .addStoryBoard("arcana_refiner", FuelScenes::refiner);
+        scenes.forComponents(DefenseContent.BARRIER.get()).addStoryBoard("barrier_projector", DefenseScenes::barrier, ARCANA);
+        scenes.forComponents(DefenseContent.INTERCEPTOR.get()).addStoryBoard("interceptor", DefenseScenes::interceptor, ARCANA);
         // Nobody can craft or use these without Sable.
         if (!VehiclePhysics.SABLE) return;
         scenes.forComponents(LiftContent.KEEL.get()).addStoryBoard("lift_keel", LiftScenes::keel, ARCANA);
         scenes.forComponents(LiftContent.SKID.get()).addStoryBoard("hover_skid", LiftScenes::skid, ARCANA);
+        scenes.forComponents(DefenseContent.VEIL.get()).addStoryBoard("veil_projector", DefenseScenes::veil, ARCANA);
     }
 
     @Override
@@ -79,8 +84,9 @@ public final class ArcanaPonders implements PonderPlugin {
                 .add(MachineContent.ARCANA_PIPE.get()).add(MagitekContent.CONDUIT_PLATE.get())
                 .add(CreateContent.ARCANA_DYNO.get()).add(CreateContent.ARCANA_COMBUSTER.get())
                 .add(MachineContent.SOUL_COLLECTOR.get()).add(MachineContent.EXTRACTOR.get()).add(MachineContent.LEYLINE_COMPASS.get())
-                .add(FuelContent.REFINER.get()).add(FuelContent.REFINERY.get());
-        if (VehiclePhysics.SABLE) arcana.add(LiftContent.KEEL.get()).add(LiftContent.SKID.get());
+                .add(FuelContent.REFINER.get()).add(FuelContent.REFINERY.get())
+                .add(DefenseContent.BARRIER.get()).add(DefenseContent.INTERCEPTOR.get());
+        if (VehiclePhysics.SABLE) arcana.add(LiftContent.KEEL.get()).add(LiftContent.SKID.get()).add(DefenseContent.VEIL.get());
         tags.addToTag(AllCreatePonderTags.KINETIC_SOURCES).add(CreateContent.ARCANA_DYNO.get());
         tags.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(MachineContent.EXTRACTOR.get());
     }

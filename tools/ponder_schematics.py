@@ -117,12 +117,12 @@ def dyno_turbine():
 
 def arcana_combuster():
     s = Scene(5)
-    s.put(2, 1, 1, "soul_core", lit=True)
+    s.put(3, 1, 2, "soul_core", lit=True)
     s.put(2, 1, 2, "arcana_combuster", blaze="none")
     s.put(2, 2, 2, "create:basin", facing="down")
     s.put(2, 4, 2, "create:mechanical_mixer")
-    s.put(3, 4, 2, "create:cogwheel", axis="y")
-    s.fill([3], range(1, 4), [2], "create:shaft", axis="y")
+    s.put(2, 4, 3, "create:cogwheel", axis="y")
+    s.fill([2], range(1, 4), [3], "create:shaft", axis="y")
     s.lever(1, 1, 2)
     s.save("arcana_combuster")
 
@@ -132,6 +132,49 @@ def soul_collector():
     s.put(2, 1, 2, "soul_collector")
     s.tank(3, 1, 2)
     s.save("soul_collector")
+
+
+def collector_pylons():
+    s = Scene(7)
+    s.put(3, 1, 3, "soul_collector", formed=False)
+    for x in (1, 5):
+        for z in (1, 5):
+            s.put(x, 1, z, "soul_iron_casing")
+            s.put(x, 2, z, "soul_iron_lamp")
+    s.save("collector_pylons")
+
+
+def barrier_projector():
+    # High enough for its wall, which reaches 4 blocks down from the projector.
+    s = Scene(9)
+    s.fill(range(2, 7), range(1, 4), [5], "soul_iron_casing")
+    for x in (3, 4, 5):
+        s.put(x, 4, 5, "barrier_projector", facing="north", axis="x", part="none", lit=False)
+    s.put(6, 4, 5, "soul_core", lit=True)
+    s.lever(2, 4, 5)
+    s.save("barrier_projector")
+
+
+def interceptor():
+    s = Scene(7)
+    s.fill([3, 4], [1], [4], "soul_iron_casing")
+    s.put(3, 2, 4, "interceptor", facing="up", lit=False)
+    s.put(4, 2, 4, "soul_core", lit=True)
+    s.put(2, 1, 4, "soul_iron_casing")
+    s.lever(2, 2, 4)
+    s.save("interceptor")
+
+
+def veil_projector():
+    s = Scene(7)
+    for x, part in ((2, "front"), (3, "middle"), (4, "back")):
+        s.put(x, 1, 3, "lift_keel", facing="west", part=part, lit=True)
+    s.fill(range(1, 6), [2], range(2, 5), "warplate")
+    s.fill([5], [3], range(2, 5), "arcana_glass")
+    s.put(2, 3, 3, "veil_projector", lit=False)
+    s.put(3, 3, 3, "soul_core", lit=True)
+    s.lever(1, 3, 3)
+    s.save("veil_projector")
 
 
 def arcana_extractor():
@@ -219,10 +262,13 @@ def lift_keel():
     s = Scene(7)
     for x in (2, 3, 4):
         s.put(x, 2, 3, "lift_keel", facing="west", part="none", lit=False)
-        s.lever(x, 2, 2, "ceiling")
-    s.put(5, 2, 3, "soul_core", lit=True)
-    s.fill(range(1, 6), [3], range(2, 6), "warplate")
-    s.fill([5], [4], range(2, 6), "arcana_glass")
+    # At both ends and in front of the middle, each under a plate that holds it.
+    for x, z in ((1, 3), (3, 2), (5, 3)):
+        s.lever(x, 2, z, "ceiling")
+    s.fill(range(1, 6), [3], range(3, 6), "warplate")
+    s.put(3, 3, 2, "warplate")
+    s.put(4, 3, 3, "soul_core", lit=True)
+    s.fill([5], [4], range(3, 6), "arcana_glass")
     s.save("lift_keel")
 
 
@@ -242,6 +288,7 @@ def hover_skid():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for build in (soul_core, soul_core_vehicle, arcana_pipe, arcana_dyno, dyno_turbine, arcana_combuster, soul_collector, arcana_extractor,
-                  extractor_rig, leyline_compass, arcana_refiner, arcanojet_refinery, lift_keel, hover_skid):
+    for build in (soul_core, soul_core_vehicle, arcana_pipe, arcana_dyno, dyno_turbine, arcana_combuster, soul_collector, collector_pylons,
+                  arcana_extractor, extractor_rig, leyline_compass, arcana_refiner, arcanojet_refinery, lift_keel, hover_skid,
+                  barrier_projector, interceptor, veil_projector):
         build()
