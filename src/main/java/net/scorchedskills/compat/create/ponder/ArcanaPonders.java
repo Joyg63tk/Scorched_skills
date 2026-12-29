@@ -51,7 +51,8 @@ public final class ArcanaPonders implements PonderPlugin {
                 .addStoryBoard("arcana_dyno", MachineScenes::dyno, ARCANA, AllCreatePonderTags.KINETIC_SOURCES)
                 .addStoryBoard("dyno_turbine", MachineScenes::turbine);
         scenes.forComponents(CreateContent.ARCANA_COMBUSTER.get())
-                .addStoryBoard("arcana_combuster", MachineScenes::combuster, ARCANA);
+                .addStoryBoard("arcana_combuster", MachineScenes::combuster, ARCANA)
+                .addStoryBoard("combuster_bed", MachineScenes::bed);
         scenes.forComponents(MachineContent.SOUL_COLLECTOR.get())
                 .addStoryBoard("soul_collector", MachineScenes::collector, ARCANA)
                 .addStoryBoard("collector_pylons", MachineScenes::pylons);

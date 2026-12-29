@@ -37,7 +37,7 @@ import java.util.Map;
 public final class PonderGameTests {
     private static final String TEMPLATE = "igloo/top";
     private static final String NS = "minecraft";
-    private static final List<String> SCENES = List.of("soul_core", "soul_core_vehicle", "arcana_pipe", "arcana_dyno", "dyno_turbine", "arcana_combuster",
+    private static final List<String> SCENES = List.of("soul_core", "soul_core_vehicle", "arcana_pipe", "arcana_dyno", "dyno_turbine", "arcana_combuster", "combuster_bed",
             "soul_collector", "collector_pylons", "arcana_extractor", "extractor_rig", "leyline_compass", "arcana_refiner", "arcanojet_refinery", "lift_keel", "hover_skid",
             "barrier_projector", "interceptor", "veil_projector", "fire_control", "soul_repeater", "arcana_lance", "gravity_mortar");
 

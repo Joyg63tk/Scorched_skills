@@ -11,6 +11,8 @@ SIDES = ("north", "east", "south", "west", "up", "down")
 class Scene:
     def __init__(self, size):
         self.blocks = {}
+        # What block entities start with, by place.
+        self.data = {}
         for x in range(size):
             for z in range(size):
                 self.put(x, 0, z, "minecraft:snow_block" if (x + z) % 2 else "minecraft:white_concrete")
@@ -38,7 +40,7 @@ class Scene:
     def save(self, name):
         palette = sorted(set(self.blocks.values()))
         size = [max(p[i] for p in self.blocks) + 1 for i in range(3)]
-        blocks = [{"pos": list(p), "state": palette.index(b)} for p, b in sorted(self.blocks.items(), key=lambda e: (e[0][1], e[0]))]
+        blocks = [{"pos": list(p), "state": palette.index(b), **({"nbt": self.data[p]} if p in self.data else {})} for p, b in sorted(self.blocks.items(), key=lambda e: (e[0][1], e[0]))]
         root = {"DataVersion": 3955, "size": size, "entities": [], "blocks": blocks,
                 "palette": [{"Name": n, **({"Properties": dict(s)} if s else {})} for n, s in palette]}
         # No time stamp, so that an unchanged structure gives an unchanged file.
@@ -125,6 +127,26 @@ def arcana_combuster():
     s.fill([2], range(1, 4), [3], "create:shaft", axis="y")
     s.lever(1, 1, 2)
     s.save("arcana_combuster")
+
+
+def combuster_bed():
+    s = Scene(5)
+    s.put(0, 1, 2, "soul_core", lit=True)
+    s.fill(range(1, 4), [1], range(1, 4), "conduit_plate", lit=False)
+    s.fill(range(1, 4), [2], range(1, 4), "arcana_combuster", blaze="none")
+    s.put(0, 1, 1, "soul_iron_casing")
+    s.lever(0, 2, 1)
+    for x in range(1, 4):
+        for z in range(1, 4):
+            for y in (3, 4):
+                s.put(x, y, z, "create:fluid_tank", top=y == 4, bottom=y == 3, shape="plain")
+                # Tanks only find each other on a server, so the structure says which belong together.
+                s.data[x, y, z] = {"Controller": {"X": 1, "Y": 3, "Z": 1}}
+    s.data[1, 3, 1] = {"Size": 3, "Height": 2, "Window": 0, "Boiler": {"Engines": 1, "Supply": 1000, "ActiveHeat": 0}}
+    s.put(2, 5, 2, "create:steam_engine", face="floor", facing="north", waterlogged=False)
+    s.put(2, 7, 2, "create:powered_shaft", axis="x", waterlogged=False)
+    s.fill([1, 3], [7], [2], "create:shaft", axis="x")
+    s.save("combuster_bed")
 
 
 def soul_collector():
@@ -330,7 +352,7 @@ def hover_skid():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for build in (soul_core, soul_core_vehicle, arcana_pipe, arcana_dyno, dyno_turbine, arcana_combuster, soul_collector, collector_pylons,
+    for build in (soul_core, soul_core_vehicle, arcana_pipe, arcana_dyno, dyno_turbine, arcana_combuster, combuster_bed, soul_collector, collector_pylons,
                   arcana_extractor, extractor_rig, leyline_compass, arcana_refiner, arcanojet_refinery, lift_keel, hover_skid,
                   barrier_projector, interceptor, veil_projector,
                   fire_control, soul_repeater, arcana_lance, gravity_mortar):

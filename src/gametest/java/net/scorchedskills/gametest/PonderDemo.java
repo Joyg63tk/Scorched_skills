@@ -37,7 +37,7 @@ final class PonderDemo {
             if (!item.getNamespace().equals(ScorchedSkills.MODID) || !PonderIndex.getSceneAccess().doScenesExistForId(item)) continue;
             for (PonderScene scene : PonderIndex.getSceneAccess().compile(item)) if (seen.add(scene.getId())) play(scene);
         }
-        ArcanaDemo.then(1, () -> ArcanaDemo.expect("22 scenes, there are " + seen.size(), seen.size() == 22));
+        ArcanaDemo.then(1, () -> ArcanaDemo.expect("23 scenes, there are " + seen.size(), seen.size() == 23));
     }
 
     private static void play(PonderScene scene) {
