@@ -3,6 +3,7 @@
     "scorched_skills:soul_core",
     "scorched_skills:arcana_pipe",
     "scorched_skills:soul_collector",
+    "scorched_skills:soul_pylon",
     "scorched_skills:arcana_extractor",
     "scorched_skills:leyline_compass",
     "scorched_skills:arcane_leyline",
@@ -41,6 +42,9 @@
     "scorched_skills:arcanojet_refinery",
     "scorched_skills:arcanojet_refinery_part",
     "scorched_skills:lift_keel",
-    "scorched_skills:hover_skid"
+    "scorched_skills:hover_skid",
+    "scorched_skills:barrier_projector",
+    "scorched_skills:interceptor",
+    "scorched_skills:veil_projector"
   ]
 }

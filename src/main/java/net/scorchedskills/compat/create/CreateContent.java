@@ -24,6 +24,9 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.defense.BarrierBlockEntity;
+import net.scorchedskills.defense.InterceptorBlockEntity;
+import net.scorchedskills.defense.VeilBlockEntity;
 import net.scorchedskills.fuel.RefinerBlock;
 import net.scorchedskills.fuel.RefinerBlockEntity;
 import net.scorchedskills.fuel.RefineryBlockEntity;
@@ -115,6 +118,18 @@ public final class CreateContent {
 
     public static KeelBlockEntity keelEntity(BlockPos pos, BlockState state) {
         return new Goggles.Keel(pos, state);
+    }
+
+    public static BarrierBlockEntity barrierEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Barrier(pos, state);
+    }
+
+    public static InterceptorBlockEntity interceptorEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Interceptor(pos, state);
+    }
+
+    public static VeilBlockEntity veilEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Veil(pos, state);
     }
 
     public static SkidBlockEntity skidEntity(BlockPos pos, BlockState state) {

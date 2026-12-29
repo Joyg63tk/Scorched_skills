@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.MapColor;
@@ -47,7 +48,10 @@ public final class MachineContent {
     public static final DeferredBlock<ArcanaPipeBlock> ARCANA_PIPE = BLOCKS.register("arcana_pipe",
             () -> pipe(machine().strength(1.5f, 6f).noOcclusion().lightLevel(litLevel(7))));
     public static final DeferredBlock<SoulCollectorBlock> SOUL_COLLECTOR = BLOCKS.register("soul_collector",
-            () -> new SoulCollectorBlock(machine().lightLevel(s -> 6)));
+            () -> new SoulCollectorBlock(machine().noOcclusion().lightLevel(s -> 6)));
+    /** A pylon of a Soul Collector. It has no item: Soul Iron blocks around a Collector turn into it. */
+    public static final DeferredBlock<PylonBlock> PYLON = BLOCKS.register("soul_pylon",
+            () -> new PylonBlock(machine().noOcclusion().lightLevel(s -> s.getValue(PylonBlock.HALF) == DoubleBlockHalf.UPPER ? 15 : 0)));
     /** This strength is for one that has run dry. */
     public static final DeferredBlock<LeylineBlock> LEYLINE = BLOCKS.register("arcane_leyline",
             () -> new LeylineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3f, 6f).sound(SoundType.AMETHYST)

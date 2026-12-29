@@ -18,6 +18,8 @@ import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.gadget.Gadgets;
 import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.GunAttributes;
+import net.scorchedskills.defense.DefenseContent;
+import net.scorchedskills.defense.VeilBlockEntity;
 import net.scorchedskills.fuel.FuelContent;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.lift.LiftContent;
@@ -45,6 +47,7 @@ public class ScorchedSkills {
         MagitekContent.register(modBus);
         FuelContent.register(modBus);
         LiftContent.register(modBus);
+        DefenseContent.register(modBus);
         MachineContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);
@@ -55,6 +58,7 @@ public class ScorchedSkills {
         modBus.addListener(ArcanaRounds::registerDataMap);
         if (ModList.get().isLoaded("apotheosis")) ApotheosisCompat.init(modBus);
         ScorchedGunsCompat.onBlockHit(CoreShield::hullHit);
+        ScorchedGunsCompat.onFire(VeilBlockEntity::fired);
         ScorchedGunsCompat.onEntityHit(HolyDamage::bulletHealed);
         container.registerConfig(ModConfig.Type.SERVER, SkillsConfig.SPEC);
     }

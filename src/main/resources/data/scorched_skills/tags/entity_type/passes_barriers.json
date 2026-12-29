@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:fishing_bobber",
+    "minecraft:ender_pearl",
+    "minecraft:experience_bottle",
+    "minecraft:firework_rocket",
+    {
+      "id": "scguns:raid_flare",
+      "required": false
+    },
+    {
+      "id": "scguns:beacon_projectile",
+      "required": false
+    },
+    {
+      "id": "scguns:throwable_beacon_grenade",
+      "required": false
+    }
+  ]
+}

@@ -7,6 +7,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.scorchedskills.core.SoulCoreBlockEntity;
+import net.scorchedskills.defense.BarrierBlockEntity;
+import net.scorchedskills.defense.InterceptorBlockEntity;
+import net.scorchedskills.defense.VeilBlockEntity;
 import net.scorchedskills.fuel.RefinerBlock;
 import net.scorchedskills.fuel.RefinerBlockEntity;
 import net.scorchedskills.fuel.RefineryBlockEntity;
@@ -47,7 +50,7 @@ public final class Goggles {
 
         @Override
         public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-            return show(tooltip, List.of(report()));
+            return show(tooltip, describe());
         }
     }
 
@@ -139,6 +142,39 @@ public final class Goggles {
         @Override
         public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
             return RigPartBlock.middle(state, pos);
+        }
+    }
+
+    static class Barrier extends BarrierBlockEntity implements IHaveGoggleInformation {
+        Barrier(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    static class Interceptor extends InterceptorBlockEntity implements IHaveGoggleInformation {
+        Interceptor(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    static class Veil extends VeilBlockEntity implements IHaveGoggleInformation {
+        Veil(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
         }
     }
 }

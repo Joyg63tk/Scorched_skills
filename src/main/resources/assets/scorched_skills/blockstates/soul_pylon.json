@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "scorched_skills:block/soul_pylon"
+    },
+    "half=upper": {
+      "model": "scorched_skills:block/soul_pylon_top"
+    }
+  }
+}

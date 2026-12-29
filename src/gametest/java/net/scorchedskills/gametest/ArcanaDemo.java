@@ -22,6 +22,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.LargeFireball;
+import net.scorchedskills.defense.BarrierBlock;
+import net.scorchedskills.defense.Barriers;
+import net.scorchedskills.defense.DefenseContent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameRules;
@@ -61,6 +67,9 @@ import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.RigShape;
+import net.scorchedskills.machine.SoulCollectorBlockEntity;
+import net.scorchedskills.machine.SoulCollectorBlock;
+import net.scorchedskills.machine.PylonBlock;
 import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -465,6 +474,37 @@ public final class ArcanaDemo {
             p.connection.teleport(c.getX() + 1.9, c.getY() - 3.2, c.getZ() + 3.2, 150, -12);
         }));
         then(20, () -> picture("rig_claw"));
+        // A Soul Collector: alone with a plan of its pylons, then with all four, and while something dies nearby.
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].offset(0, 1, 12);
+            for (BlockPos b : BlockPos.betweenClosed(c.offset(-5, -3, -4), c.offset(5, 5, 6))) p.level().setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+            BlockPos collector = c.below(3);
+            p.level().setBlockAndUpdate(collector, MachineContent.SOUL_COLLECTOR.get().defaultBlockState());
+            ((SoulCollectorBlockEntity) p.level().getBlockEntity(collector)).output().make(2500);
+            p.level().setBlockAndUpdate(collector.offset(-2, 0, -2), MagitekContent.SOUL_IRON_CASING.get().defaultBlockState());
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MagitekContent.SOUL_IRON_LAMP.asItem()));
+            // Close enough to look at the Collector.
+            p.connection.teleport(collector.getX() + 0.5, collector.getY() + 0.9, collector.getZ() + 4.2, 180, 28);
+        }));
+        then(40, () -> picture("collector_plan"));
+        then(1, () -> server(p -> {
+            BlockPos collector = at[0].offset(0, -2, 12);
+            PylonBlock.plan(collector).forEach((b, block) -> p.level().setBlockAndUpdate(b, block.defaultBlockState()));
+            p.setGameMode(GameType.SPECTATOR);
+            p.connection.teleport(collector.getX() + 3.6, collector.getY() + 1.2, collector.getZ() + 5, 145, 24);
+        }));
+        then(60, () -> {
+            picture("collector_pylons_1");
+            server(p -> {
+                BlockPos collector = at[0].offset(0, -2, 12);
+                expect("the pylons joined", p.level().getBlockState(collector).getValue(SoulCollectorBlock.FORMED));
+                p.connection.teleport(collector.getX() + 1.9, collector.getY() + 0.3, collector.getZ() + 2.1, 138, 32);
+            });
+        });
+        then(20, () -> picture("collector_close"));
         if (MachineContent.CREATE) {
             // A single Dyno next to a turbine of three, idle and then turning a shaft.
             then(1, () -> server(p -> {
@@ -536,6 +576,7 @@ public final class ArcanaDemo {
         }));
         then(30, () -> picture("refiner_close"));
         if (ModList.get().isLoaded("sable")) lifts(at);
+        defense(at);
         finish();
     }
 
@@ -582,6 +623,52 @@ public final class ArcanaDemo {
         then(20, () -> picture("lift_keel_back"));
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 1.5, at[0].getY() + 19.2, at[0].getZ() + 3.8, 215, 0)));
         then(20, () -> picture("hover_skid_close"));
+    }
+
+    /** A wall that is hit and breaks, an Interceptor that shoots, and a Veil Projector. */
+    private static void defense(BlockPos[] at) {
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].above(40);
+            p.serverLevel().setDayTime(6000);
+            for (int x = -8; x <= 8; x++) for (int z = -5; z <= 14; z++) p.level().setBlockAndUpdate(c.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            for (int x = -1; x <= 1; x++) {
+                p.level().setBlockAndUpdate(c.offset(x, 0, 0), BarrierBlock.facing(DefenseContent.BARRIER.get().defaultBlockState(), Direction.SOUTH, Direction.Axis.X));
+            }
+            p.level().setBlockAndUpdate(c.offset(3, 0, -1), DefenseContent.INTERCEPTOR.get().defaultBlockState());
+            p.level().setBlockAndUpdate(c.offset(-3, 0, -1), DefenseContent.VEIL.get().defaultBlockState());
+            for (int x : new int[]{0, 3, -3}) {
+                BlockPos to = c.offset(x, 0, x == 0 ? -1 : -2);
+                p.level().setBlockAndUpdate(to, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 32));
+            }
+            p.connection.teleport(c.getX() + 5.5, c.getY() + 2.5, c.getZ() + 10.5, 150, 5);
+        }));
+        then(60, () -> picture("barrier_up"));
+        then(1, () -> server(p -> wallHit(p, at[0].above(40), 45)));
+        then(5, () -> picture("barrier_hit"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 2.5, at[0].getY() + 40.5, at[0].getZ() + 5.5, 155, 10)));
+        then(20, () -> picture("barrier_close"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 5.5, at[0].getY() + 40.2, at[0].getZ() + 2.5, 145, 15)));
+        then(20, () -> server(p -> {
+            LargeFireball ball = EntityType.FIREBALL.create(p.level());
+            ball.setPos(at[0].getX() + 0.5, at[0].getY() + 44, at[0].getZ() - 5.5);
+            ball.setDeltaMovement(0.02, -0.02, 0.05);
+            p.level().addFreshEntity(ball);
+        }));
+        then(3, () -> picture("interceptor_shot"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 4.5, at[0].getY() + 40.2, at[0].getZ() + 2, 205, 20)));
+        then(20, () -> picture("veil_close"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 5.5, at[0].getY() + 42.5, at[0].getZ() + 10.5, 150, 5)));
+        then(20, () -> server(p -> wallHit(p, at[0].above(40), 1000)));
+        then(4, () -> picture("barrier_breaks"));
+        then(40, () -> picture("barrier_down"));
+    }
+
+    private static void wallHit(ServerPlayer p, BlockPos c, float damage) {
+        Vec3 from = Vec3.atCenterOf(c).add(1, 1.5, 6);
+        Barriers.Crossing wall = Barriers.between(p.level(), from, from.add(0, 0, -6));
+        if (wall != null) wall.absorb(damage);
+        else ScorchedSkills.LOGGER.error("DEMO there is no wall to hit");
     }
 
     private static void pipe(ServerPlayer p, BlockPos at) {

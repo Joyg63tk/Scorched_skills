@@ -52,7 +52,7 @@ public final class LiftGameTests {
      * Builds something above a floor, turns the box into a vehicle and hands over its core. The box is given from the
      * middle of the floor's top.
      */
-    private static void onVehicle(GameTestHelper t, BlockPos from, BlockPos to, Consumer<BlockPos> build, BlockPos coreAt, Block coreBlock, Consumer<Ship> test) {
+    static void onVehicle(GameTestHelper t, BlockPos from, BlockPos to, Consumer<BlockPos> build, BlockPos coreAt, Block coreBlock, Consumer<Ship> test) {
         if (!ModList.get().isLoaded("sable")) {
             ScorchedSkills.LOGGER.warn("Sable is not installed: vehicle test skipped");
             t.succeed();
@@ -84,7 +84,7 @@ public final class LiftGameTests {
     }
 
     /** {@code origin} is where the middle of the floor's top went, in the vehicle's own blocks. */
-    private record Ship(GameTestHelper t, BlockPos floor, SoulCoreBlockEntity core, BlockPos origin) {
+    record Ship(GameTestHelper t, BlockPos floor, SoulCoreBlockEntity core, BlockPos origin) {
         <T extends LiftBlockEntity> T lift(int x, int y, int z, Class<T> type) {
             var found = t.getLevel().getBlockEntity(origin.offset(x, y, z));
             t.assertTrue(type.isInstance(found), "no " + type.getSimpleName() + " on the vehicle but " + found);

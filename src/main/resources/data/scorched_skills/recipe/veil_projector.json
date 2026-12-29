@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "sable"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GLG",
+    "SRS",
+    "ACA"
+  ],
+  "key": {
+    "L": {
+      "item": "scorched_skills:focus_lens"
+    },
+    "A": {
+      "item": "scorched_skills:arcana_coil"
+    },
+    "R": {
+      "item": "scorched_skills:regulator"
+    },
+    "C": {
+      "item": "scorched_skills:soul_iron_casing"
+    },
+    "G": {
+      "item": "scorched_skills:arcana_glass"
+    },
+    "S": {
+      "item": "scorched_skills:leyline_shard"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:veil_projector",
+    "count": 1
+  }
+}

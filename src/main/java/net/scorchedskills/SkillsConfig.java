@@ -89,9 +89,20 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue SKID_ARCANA;
     public static final ModConfigSpec.DoubleValue SKID_CAPACITY;
     public static final ModConfigSpec.DoubleValue SKID_HEIGHT;
+    public static final ModConfigSpec.DoubleValue BARRIER_ARCANA;
+    public static final ModConfigSpec.DoubleValue BARRIER_RECHARGE_ARCANA;
+    public static final ModConfigSpec.DoubleValue BARRIER_RECHARGE;
+    public static final ModConfigSpec.DoubleValue BARRIER_HEALTH;
+    public static final ModConfigSpec.DoubleValue INTERCEPTOR_ARCANA;
+    public static final ModConfigSpec.DoubleValue INTERCEPTOR_RANGE;
+    public static final ModConfigSpec.DoubleValue VEIL_ARCANA;
+    public static final ModConfigSpec.DoubleValue VEIL_NOTICE;
+    public static final ModConfigSpec.IntValue BARRIER_DOWN_SECONDS;
+    public static final ModConfigSpec.IntValue VEIL_REVEALED_SECONDS;
     public static final ModConfigSpec.DoubleValue FRENZY_RADIUS;
     public static final ModConfigSpec.DoubleValue COLLECTOR_SHARE;
     public static final ModConfigSpec.DoubleValue COLLECTOR_RADIUS;
+    public static final ModConfigSpec.DoubleValue PYLON_RADIUS;
     public static final ModConfigSpec.IntValue LEYLINE_CAPACITY;
     public static final ModConfigSpec.IntValue LEYLINE_SHARD_EVERY;
 
@@ -192,6 +203,7 @@ public final class SkillsConfig {
         FRENZY_RADIUS = b.comment("Monsters within this many blocks of a working Extractor go into a frenzy and attack it (0 = never).").defineInRange("frenzyRadius", 24.0, 0.0, 128.0);
         COLLECTOR_SHARE = b.comment("Arcana a Soul Collector makes from a death, as a share of the dead's max health (0.2 = 20%). The limits in the arcana section count too.").defineInRange("collectorShare", 0.2, 0.0, 100.0);
         COLLECTOR_RADIUS = b.comment("How many blocks away a Soul Collector reaches.").defineInRange("collectorRadius", 8.0, 1.0, 64.0);
+        PYLON_RADIUS = b.comment("How many blocks away it reaches with four pylons around it.").defineInRange("pylonRadius", 16.0, 1.0, 128.0);
         REFINER_ARCANA = b.comment("Arcana per second a working Arcana Refiner uses.").defineInRange("refinerArcanaPerSecond", 2.0, 0.0, 1000.0);
         REFINER_RATE = b.comment("Arcanojet (mB) an Arcana Refiner makes per second. A single thruster of Create Propulsion burns 16 at full throttle.").defineInRange("refinerRate", 20.0, 2.0, 10000.0);
         REFINERY_ARCANA = b.comment("Arcana per second a working Arcanojet Refinery uses.").defineInRange("refineryArcanaPerSecond", 8.0, 0.0, 1000.0);
@@ -203,6 +215,16 @@ public final class SkillsConfig {
         SKID_ARCANA = b.comment("Arcana per second a Hover Skid uses.").defineInRange("hoverSkidArcanaPerSecond", 0.5, 0.0, 1000.0);
         SKID_CAPACITY = b.comment("The most weight one Hover Skid carries. Several on a vehicle share it.").defineInRange("hoverSkidCapacity", 60.0, 1.0, 1000000.0);
         SKID_HEIGHT = b.comment("Blocks above the ground at which a Hover Skid floats without a redstone signal. A signal sets 1 to 4 blocks.").defineInRange("hoverSkidHeight", 2.0, 1.0, 4.0);
+        BARRIER_ARCANA = b.comment("Arcana per second a Barrier Projector uses to hold up its wall.").defineInRange("barrierArcanaPerSecond", 1.0, 0.0, 1000.0);
+        BARRIER_RECHARGE_ARCANA = b.comment("Arcana per second it uses while its wall recovers health.").defineInRange("barrierRechargeArcanaPerSecond", 4.0, 0.0, 1000.0);
+        BARRIER_RECHARGE = b.comment("Health per second the wall recovers, starting 3 seconds after the last hit.").defineInRange("barrierRechargePerSecond", 5.0, 0.0, 10000.0);
+        BARRIER_HEALTH = b.comment("Health of a Barrier Projector's wall.").defineInRange("barrierHealth", 100.0, 1.0, 1000000.0);
+        BARRIER_DOWN_SECONDS = b.comment("Seconds the wall stays down after it broke. It comes back with a quarter of its health.").defineInRange("barrierDownSeconds", 10, 0, 3600);
+        INTERCEPTOR_ARCANA = b.comment("Arcana an Interceptor uses per shot. It fires at most once a second.").defineInRange("interceptorArcanaPerShot", 2.0, 0.0, 1000.0);
+        INTERCEPTOR_RANGE = b.comment("Blocks within which an Interceptor shoots down rockets, grenades and fireballs.").defineInRange("interceptorRange", 16.0, 1.0, 64.0);
+        VEIL_ARCANA = b.comment("Arcana per second a Veil Projector uses.").defineInRange("veilArcanaPerSecond", 2.0, 0.0, 1000.0);
+        VEIL_NOTICE = b.comment("The share of the usual distance from which mobs notice a veiled vehicle and those on board.").defineInRange("veilNoticeDistance", 0.25, 0.0, 1.0);
+        VEIL_REVEALED_SECONDS = b.comment("Seconds a veil drops for when someone on board fires or a thruster burns superheat fuel.").defineInRange("veilRevealedSeconds", 10, 0, 3600);
         b.pop();
 
         b.push("leylines");

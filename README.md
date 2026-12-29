@@ -208,6 +208,9 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   it, like a Blaze Burner. It uses 1 Arcana per second. A core with a Superheat Upgrade makes it superheat for 3 per second, and it
   falls back to plain heat when there is too little. A redstone signal stops it.
 - **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
+- **Soul Pylons.** Four pylons around a Collector, at the corners of a 5x5 area, widen its reach to 16 blocks (`pylonRadius` in the config). Each is a
+  Soul Iron Lamp on top of a Soul Iron Casing that stands level with the Collector. They join by themselves once all four are there. Hold a casing or
+  lamp and look at the Collector to see where they go.
 - **Arcane Leylines** run through geodes of **Crystallized Arcana** and amethyst in the Overworld. Most are underground and closed on all
   sides, and a very few lie open on the surface. A whole leyline holds 7,776 buckets (7,776,000 mB) and
   never refills. That runs a full boiler on nine Combusters without superheat for 24 hours.
@@ -249,6 +252,16 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   lowers it, and one in the middle switches the keel off. Without power the vehicle sinks slowly for 5 seconds, then falls.
 - **Hover Skid** (needs Sable). Floats a vehicle 2 blocks above land or water for 0.5 Arcana per second and carries up to 60 weight. Put
   several under a vehicle, spread out. A redstone signal sets the height, from 1 to 4 blocks. Skids lose their grip over deep drops, so they can't fly.
+- **Barrier Projector.** Three side by side join by themselves and hold up a wall of 9 by 9 blocks, 2 blocks in front of them, the way you
+  looked when you placed them. The wall has 100 health and stops arrows, bullets, beams, rockets and blasts from in front. Shots from behind pass out through
+  it, and creatures walk through. It uses 1 Arcana per second, and 4 while it recovers 5 health per second, starting 3 seconds after the last hit.
+  A broken wall stays down for 10 seconds and comes back with a quarter of its health. A redstone signal lowers it.
+- **Interceptor.** Shoots rockets, grenades and fireballs out of the air within 16 blocks, one per second for 2 Arcana. It needs to see them,
+  ignores bullets and beams, and leaves the shots of whoever placed it and their team alone. A redstone signal stops it. Data packs can change
+  what it shoots at with the entity type tag `scorched_skills:interceptable`.
+- **Veil Projector** (needs Sable). Mobs notice its vehicle and those on board only from a quarter of the usual distance, for 2 Arcana per second. It
+  drops for 10 seconds when someone on board shoots or a thruster burns superheat Arcanojet. Mobs that already attack keep on.
+- **Beams and cores.** Beams now hurt the core when they hit the hull of its vehicle, as bullets do.
 - **Reading machines.** With Create, its goggles show what the Soul Core, Extractor, Collector, Compass, Refiner and Refinery are doing, and right clicks stay
   free for wrenches and for placing shafts and blocks. Without Create, use all but the core with empty hands. A sneaking player can pick up
   any machine with Create's wrench.
