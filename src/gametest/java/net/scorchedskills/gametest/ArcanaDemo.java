@@ -478,7 +478,7 @@ public final class ArcanaDemo {
             });
             for (int i = 1; i <= 3; i++) {
                 String name = "turbine_running_" + i;
-                then(i == 1 ? 60 : 4, () -> picture(name));
+                then(i == 1 ? 60 : 1, () -> picture(name));
             }
             then(1, () -> server(p -> {
                 BlockPos c = at[0].offset(0, 1, 12);
