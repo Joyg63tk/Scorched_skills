@@ -208,6 +208,9 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   it, like a Blaze Burner. It uses 1 Arcana per second. A core with a Superheat Upgrade makes it superheat for 3 per second, and it
   falls back to plain heat when there is too little. A redstone signal stops it.
 - **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
+- **Soul Pylons.** Four pylons around a Collector, at the corners of a 5x5 area, widen its reach to 16 blocks (`pylonRadius` in the config). Each is a
+  Soul Iron Lamp on top of a Soul Iron Casing that stands level with the Collector. They join by themselves once all four are there. Hold a casing or
+  lamp and look at the Collector to see where they go.
 - **Arcane Leylines** run through geodes of **Crystallized Arcana** and amethyst in the Overworld. Most are underground and closed on all
   sides, and a very few lie open on the surface. A whole leyline holds 7,776 buckets (7,776,000 mB) and
   never refills. That runs a full boiler on nine Combusters without superheat for 24 hours.

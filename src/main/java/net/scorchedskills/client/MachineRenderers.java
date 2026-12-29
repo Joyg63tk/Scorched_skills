@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -31,7 +32,13 @@ import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.RigShape;
-import net.scorchedskills.material.MagitekContent;
+import net.scorchedskills.machine.PylonBlock;
+import net.scorchedskills.machine.SoulCollectorBlock;
+import net.scorchedskills.machine.SoulCollectorBlockEntity;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 
 /** Draws the parts of the Soul Core and the Arcana Extractor that move. The rest of them are normal block models. */
 public final class MachineRenderers {
@@ -41,7 +48,8 @@ public final class MachineRenderers {
             RIG_CLAW = model("extractor_rig_claw"), RIG_RING = model("extractor_rig_ring"),
             RIG_LANCE = model("extractor_rig_lance"), RIG_LANCE_ON = model("extractor_rig_lance_on"),
             ROTOR = model("arcana_dyno_rotor"), ROTOR_FRONT = model("arcana_dyno_rotor_front"),
-            ROTOR_MIDDLE = model("arcana_dyno_rotor_middle"), ROTOR_BACK = model("arcana_dyno_rotor_back"), COILS = model("arcana_dyno_coils"), COILS_ON = model("arcana_dyno_coils_on");
+            ROTOR_MIDDLE = model("arcana_dyno_rotor_middle"), ROTOR_BACK = model("arcana_dyno_rotor_back"), COILS = model("arcana_dyno_coils"), COILS_ON = model("arcana_dyno_coils_on"),
+            PYLON_CRYSTAL = model("soul_pylon_crystal"), COLLECTOR_RING = model("soul_collector_ring"), RING_CRYSTALS = model("soul_collector_ring_crystals");
     /** From the inside out. */
     private static final ModelResourceLocation[] CORE_RINGS = {model("soul_core_ring_1"), model("soul_core_ring_2"), model("soul_core_ring_3")};
 
@@ -53,12 +61,13 @@ public final class MachineRenderers {
 
     static void registerModels(ModelEvent.RegisterAdditional event) {
         for (ModelResourceLocation model : new ModelResourceLocation[]{ORB, ORB_ON, ORB_WHITE, CLAW, RING, CRYSTAL, CRYSTAL_ON, RIG_CLAW, RIG_RING, RIG_LANCE, RIG_LANCE_ON,
-                ROTOR, ROTOR_FRONT, ROTOR_MIDDLE, ROTOR_BACK, COILS, COILS_ON}) event.register(model);
+                ROTOR, ROTOR_FRONT, ROTOR_MIDDLE, ROTOR_BACK, COILS, COILS_ON, PYLON_CRYSTAL, COLLECTOR_RING, RING_CRYSTALS}) event.register(model);
         for (ModelResourceLocation model : CORE_RINGS) event.register(model);
     }
 
     static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(SoulCoreContent.SOUL_CORE_ENTITY.get(), context -> new Core());
+        event.registerBlockEntityRenderer(MachineContent.SOUL_COLLECTOR_ENTITY.get(), context -> new Collector());
         // With Create the Extractor also has a shaft, see CreateClient.
         if (!MachineContent.CREATE) event.registerBlockEntityRenderer(MachineContent.EXTRACTOR_ENTITY.get(), context -> new PlainExtractor());
     }
@@ -103,11 +112,59 @@ public final class MachineRenderers {
         }
     }
 
+    /** A soul that hovers in its claws, larger the more it holds, inside a ring. The crystals of its pylons hover too. */
+    private static final class Collector implements BlockEntityRenderer<SoulCollectorBlockEntity> {
+        /** The time after which all of it is back where it began, in ticks. */
+        private static final int LOOP = 2400;
+
+        @Override
+        public void render(SoulCollectorBlockEntity collector, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            Level level = collector.getLevel();
+            if (level == null) return;
+            boolean pylons = collector.getBlockState().getValue(SoulCollectorBlock.FORMED);
+            if (!pylons) plan(collector, pose, buffers, () -> PylonBlock.plan(collector.getBlockPos()));
+            float turn = (level.getGameTime() % LOOP + partialTick) * 40 * Mth.PI / LOOP;
+            pose.pushPose();
+            pose.translate(0.5, 0.74 + 0.03 * Mth.sin(turn), 0.5);
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotation(turn * 0.25f));
+            float size = 0.5f + 0.3f * collector.output().amount() / collector.output().getTankCapacity(0);
+            pose.scale(size, size, size);
+            draw(ORB_ON, pose, buffers, light, true);
+            pose.popPose();
+            pose.mulPose(Axis.YP.rotation(turn * -0.5f));
+            pose.mulPose(Axis.XP.rotation(0.3f));
+            draw(COLLECTOR_RING, pose, buffers, light, false);
+            draw(RING_CRYSTALS, pose, buffers, light, true);
+            pose.popPose();
+            if (!pylons) return;
+            int d = PylonBlock.DISTANCE;
+            for (int i = 0; i < 4; i++) {
+                pose.pushPose();
+                pose.translate(0.5 + (i % 2 == 0 ? d : -d), 1.55 + 0.05 * Mth.sin(turn + i * Mth.HALF_PI), 0.5 + (i < 2 ? d : -d));
+                pose.mulPose(Axis.YP.rotation(turn * (i % 2 == 0 ? 0.5f : -0.5f)));
+                draw(PYLON_CRYSTAL, pose, buffers, light, true);
+                pose.popPose();
+            }
+        }
+
+        @Override
+        public AABB getRenderBoundingBox(SoulCollectorBlockEntity collector) {
+            return new AABB(collector.getBlockPos()).inflate(PylonBlock.DISTANCE, 0, PylonBlock.DISTANCE).expandTowards(0, 1, 0);
+        }
+    }
+
     /** The Extractor's claw and ring turn against each other, and its crystal reaches out toward the leyline and back. A rig has large ones. */
     public static void extractor(BlockEntity entity, Extractor extractor, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         BlockState state = entity.getBlockState();
         boolean rig = state.getValue(Extractor.FORMED);
-        if (!rig) plan(entity, state, pose, buffers);
+        if (!rig) {
+            plan(entity, pose, buffers, () -> {
+                Map<BlockPos, Block> blocks = new LinkedHashMap<>();
+                RigShape.forEach(entity.getBlockPos(), state.getValue(BlockStateProperties.FACING), (pos, part) -> blocks.put(pos, RigPartBlock.original(part)));
+                return blocks;
+            });
+        }
         boolean on = state.getValue(Extractor.LIT);
         float turn = extractor.spin().angle(partialTick);
         pose.pushPose();
@@ -150,21 +207,21 @@ public final class MachineRenderers {
         return new AABB(entity.getBlockPos()).inflate(entity.getBlockState().getValue(Extractor.FORMED) ? 2 : 1);
     }
 
-    /** While a player looks at an Extractor with a block for its frame in hand, small copies of the missing ones float where they belong. */
+    /** While a player looks at a machine with one of the blocks in hand that can go around it, small copies of the missing ones float where they belong. */
     @SuppressWarnings("deprecation")
-    private static void plan(BlockEntity entity, BlockState state, PoseStack pose, MultiBufferSource buffers) {
+    private static void plan(BlockEntity entity, PoseStack pose, MultiBufferSource buffers, Supplier<Map<BlockPos, Block>> plan) {
         Minecraft mc = Minecraft.getInstance();
         Level level = entity.getLevel();
         BlockPos middle = entity.getBlockPos();
         if (level == null || mc.player == null || !(mc.hitResult instanceof BlockHitResult hit) || !hit.getBlockPos().equals(middle)) return;
-        if (!mc.player.isHolding(MagitekContent.SOUL_IRON_CASING.asItem()) && !mc.player.isHolding(MagitekContent.SOUL_IRON_GRATE.asItem())) return;
-        RigShape.forEach(middle, state.getValue(BlockStateProperties.FACING), (pos, part) -> {
-            BlockState wanted = RigPartBlock.original(part).defaultBlockState();
-            if (level.getBlockState(pos).is(wanted.getBlock())) return;
+        Map<BlockPos, Block> blocks = plan.get();
+        if (blocks.values().stream().distinct().noneMatch(b -> mc.player.isHolding(b.asItem()))) return;
+        blocks.forEach((pos, wanted) -> {
+            if (level.getBlockState(pos).is(wanted)) return;
             pose.pushPose();
             pose.translate(pos.getX() - middle.getX() + 0.3, pos.getY() - middle.getY() + 0.3, pos.getZ() - middle.getZ() + 0.3);
             pose.scale(0.4f, 0.4f, 0.4f);
-            mc.getBlockRenderer().renderSingleBlock(wanted, pose, buffers, LevelRenderer.getLightColor(level, pos), OverlayTexture.NO_OVERLAY);
+            mc.getBlockRenderer().renderSingleBlock(wanted.defaultBlockState(), pose, buffers, LevelRenderer.getLightColor(level, pos), OverlayTexture.NO_OVERLAY);
             pose.popPose();
         });
     }

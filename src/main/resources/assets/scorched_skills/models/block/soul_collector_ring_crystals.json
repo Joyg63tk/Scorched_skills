@@ -1,0 +1,7 @@
+{
+  "textures": {"particle": "scorched_skills:block/arcana_crystal_on", "crystal": "scorched_skills:block/arcana_crystal_on"},
+  "elements": [
+    {"from": [2.8, 7.2, 7.2], "to": [3.55, 8.8, 8.8], "faces": {"north": {"uv": [12.45, 7.2, 13.2, 8.8], "texture": "#crystal"}, "south": {"uv": [2.8, 7.2, 3.55, 8.8], "texture": "#crystal"}, "east": {"uv": [7.2, 7.2, 8.8, 8.8], "texture": "#crystal"}, "west": {"uv": [7.2, 7.2, 8.8, 8.8], "texture": "#crystal"}, "up": {"uv": [2.8, 7.2, 3.55, 8.8], "texture": "#crystal"}, "down": {"uv": [2.8, 7.2, 3.55, 8.8], "texture": "#crystal"}}},
+    {"from": [12.45, 7.2, 7.2], "to": [13.2, 8.8, 8.8], "faces": {"north": {"uv": [2.8, 7.2, 3.55, 8.8], "texture": "#crystal"}, "south": {"uv": [12.45, 7.2, 13.2, 8.8], "texture": "#crystal"}, "east": {"uv": [7.2, 7.2, 8.8, 8.8], "texture": "#crystal"}, "west": {"uv": [7.2, 7.2, 8.8, 8.8], "texture": "#crystal"}, "up": {"uv": [12.45, 7.2, 13.2, 8.8], "texture": "#crystal"}, "down": {"uv": [12.45, 7.2, 13.2, 8.8], "texture": "#crystal"}}}
+  ]
+}
