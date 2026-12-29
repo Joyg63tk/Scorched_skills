@@ -430,7 +430,7 @@ public final class ArcanaDemo {
             p.setGameMode(GameType.CREATIVE);
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
-            p.connection.teleport(c.getX() - 0.5, c.getY() - 0.3, c.getZ() + 3.2, 180, 18);
+            p.connection.teleport(c.getX() - 0.5, c.getY(), c.getZ() + 4.5, 180, 17);
         }));
         then(30, () -> picture("refinery_plan"));
         then(1, () -> server(p -> {

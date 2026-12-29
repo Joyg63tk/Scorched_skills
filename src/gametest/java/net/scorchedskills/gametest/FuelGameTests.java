@@ -126,7 +126,8 @@ public final class FuelGameTests {
             t.getLevel().destroyBlock(t.absolutePos(half), true);
             same(t, t.getBlockState(at).isAir() && t.getBlockState(at.above()).isAir(), true, "both halves are gone");
             same(t, count(t, at, FuelContent.REFINER_ITEM.get()), 1, "Refiners dropped");
-            t.killAllEntitiesOfClass(ItemEntity.class);
+            // Not killAllEntitiesOfClass: that only reaches the structure, far below.
+            t.getEntities(EntityType.ITEM, at, 4).forEach(ItemEntity::discard);
         }
         t.succeed();
     }
