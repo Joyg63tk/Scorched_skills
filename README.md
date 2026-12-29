@@ -281,6 +281,10 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 - **Reading machines.** With Create, its goggles show what the Soul Core, Extractor, Collector, Compass, Refiner and Refinery are doing, and right clicks stay
   free for wrenches and for placing shafts and blocks. Without Create, use all but the core with empty hands. A sneaking player can pick up
   any machine with Create's wrench.
+- **Turning machines.** A click with a wrench turns machines that have a direction, a quarter around the side that was clicked. A joined Barrier Projector
+  turns around its own line, a joined mortar turns as one, and a joined lance swaps its ends. On a Lift Keel it only turns the block that was clicked.
+- **Ports.** Glowing ports show where pipes for live or liquid Arcana meet a machine. Weapons and the Fire Control only have one,
+  under their base. For an Arcana Lance that points up or down, it is at the back.
 - **Ponder.** With Create, hold W over any of these blocks to watch how it is built and used. They are also listed under Arcana Machines in
   Create's ponder index.
 - **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.
@@ -458,7 +462,9 @@ highlighted keyword to see its definition, or click it to keep the definition op
 
 `./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. `./gradlew runArcanaDemo` plays a short check
 of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. `./gradlew runPonderDemo`
-does the same for every ponder scene. The scenes start from structures that `python3 tools/ponder_schematics.py` writes. Scorched Guns also needs Curios and
+does the same for every ponder scene, or with `-Ponly=lift_keel,hover_skid` for some of them. `./gradlew runMachinesDemo`
+pictures the machines, or with `-Ponly=ports` one part of them (`lifts`, `defense`, `weapons`, `ports`). The scenes start
+from structures that `python3 tools/ponder_schematics.py` writes. Scorched Guns also needs Curios and
 GeckoLib at runtime, so put their 1.21.1 NeoForge jars into `run/mods/` first (the same goes for `runClient`).
 
 ## Building

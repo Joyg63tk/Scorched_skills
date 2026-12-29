@@ -32,12 +32,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.Turnable;
 
 /**
  * Three or more of these in a row make a Lift Keel, which brings a vehicle to the height that a redstone signal sets. Live
  * Arcana passes through all of them.
  */
-public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
+public class KeelBlock extends BaseEntityBlock implements ArcanaPort, Turnable {
     public static final MapCodec<KeelBlock> CODEC = simpleCodec(KeelBlock::new);
 
     public enum Part implements StringRepresentable {
@@ -104,6 +105,14 @@ public class KeelBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    /** Only this block, since a whole keel could not turn in place. It joins the row it then lies in, and leaves the one it was in. */
+    @Override
+    public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
+        level.setBlockAndUpdate(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()).setValue(PART, Part.NONE));
+        ArcanaGlow.check(level, pos);
+        return true;
     }
 
     @Override

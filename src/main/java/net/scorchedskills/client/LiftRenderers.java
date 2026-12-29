@@ -81,7 +81,11 @@ final class LiftRenderers {
             pose.pushPose();
             pose.translate(0.5, 5 / 16.0, 0.5);
             pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), up));
+            pose.pushPose();
+            // Inside of the ports at its sides.
+            pose.scale(0.83f, 1, 0.83f);
             draw(SKID_RING, pose, buffers, light, false);
+            pose.popPose();
             pose.mulPose(Axis.YP.rotation(skid.spin().angle(partialTick)));
             draw(on ? SKID_EMITTER_ON : SKID_EMITTER, pose, buffers, light, on);
             pose.popPose();

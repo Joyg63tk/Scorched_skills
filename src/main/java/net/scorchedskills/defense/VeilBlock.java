@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.machine.ArcanaPort;
@@ -30,7 +31,7 @@ public class VeilBlock extends BaseEntityBlock implements ArcanaPort {
     public static final MapCodec<VeilBlock> CODEC = simpleCodec(VeilBlock::new);
     /** While it hides its vehicle. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape SHAPE = box(1, 0, 1, 15, 16, 15);
+    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 16, 15), ArcanaPort.portsAround(Direction.Axis.Y));
 
     public VeilBlock(Properties properties) {
         super(properties);

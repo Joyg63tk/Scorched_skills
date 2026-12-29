@@ -1,76 +1,888 @@
 {
-  "variants": {
-    "facing=north,lit=false,part=none": {"model": "scorched_skills:block/arcana_lance_none"},
-    "facing=north,lit=false,part=breech": {"model": "scorched_skills:block/arcana_lance_breech"},
-    "facing=north,lit=false,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1"},
-    "facing=north,lit=false,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2"},
-    "facing=north,lit=false,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3"},
-    "facing=north,lit=false,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle"},
-    "facing=north,lit=true,part=none": {"model": "scorched_skills:block/arcana_lance_none_on"},
-    "facing=north,lit=true,part=breech": {"model": "scorched_skills:block/arcana_lance_breech_on"},
-    "facing=north,lit=true,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1_on"},
-    "facing=north,lit=true,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2_on"},
-    "facing=north,lit=true,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3_on"},
-    "facing=north,lit=true,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle_on"},
-    "facing=east,lit=false,part=none": {"model": "scorched_skills:block/arcana_lance_none", "y": 90},
-    "facing=east,lit=false,part=breech": {"model": "scorched_skills:block/arcana_lance_breech", "y": 90},
-    "facing=east,lit=false,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1", "y": 90},
-    "facing=east,lit=false,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2", "y": 90},
-    "facing=east,lit=false,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3", "y": 90},
-    "facing=east,lit=false,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle", "y": 90},
-    "facing=east,lit=true,part=none": {"model": "scorched_skills:block/arcana_lance_none_on", "y": 90},
-    "facing=east,lit=true,part=breech": {"model": "scorched_skills:block/arcana_lance_breech_on", "y": 90},
-    "facing=east,lit=true,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1_on", "y": 90},
-    "facing=east,lit=true,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2_on", "y": 90},
-    "facing=east,lit=true,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3_on", "y": 90},
-    "facing=east,lit=true,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle_on", "y": 90},
-    "facing=south,lit=false,part=none": {"model": "scorched_skills:block/arcana_lance_none", "y": 180},
-    "facing=south,lit=false,part=breech": {"model": "scorched_skills:block/arcana_lance_breech", "y": 180},
-    "facing=south,lit=false,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1", "y": 180},
-    "facing=south,lit=false,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2", "y": 180},
-    "facing=south,lit=false,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3", "y": 180},
-    "facing=south,lit=false,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle", "y": 180},
-    "facing=south,lit=true,part=none": {"model": "scorched_skills:block/arcana_lance_none_on", "y": 180},
-    "facing=south,lit=true,part=breech": {"model": "scorched_skills:block/arcana_lance_breech_on", "y": 180},
-    "facing=south,lit=true,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1_on", "y": 180},
-    "facing=south,lit=true,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2_on", "y": 180},
-    "facing=south,lit=true,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3_on", "y": 180},
-    "facing=south,lit=true,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle_on", "y": 180},
-    "facing=west,lit=false,part=none": {"model": "scorched_skills:block/arcana_lance_none", "y": 270},
-    "facing=west,lit=false,part=breech": {"model": "scorched_skills:block/arcana_lance_breech", "y": 270},
-    "facing=west,lit=false,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1", "y": 270},
-    "facing=west,lit=false,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2", "y": 270},
-    "facing=west,lit=false,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3", "y": 270},
-    "facing=west,lit=false,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle", "y": 270},
-    "facing=west,lit=true,part=none": {"model": "scorched_skills:block/arcana_lance_none_on", "y": 270},
-    "facing=west,lit=true,part=breech": {"model": "scorched_skills:block/arcana_lance_breech_on", "y": 270},
-    "facing=west,lit=true,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1_on", "y": 270},
-    "facing=west,lit=true,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2_on", "y": 270},
-    "facing=west,lit=true,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3_on", "y": 270},
-    "facing=west,lit=true,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle_on", "y": 270},
-    "facing=up,lit=false,part=none": {"model": "scorched_skills:block/arcana_lance_none", "x": 270},
-    "facing=up,lit=false,part=breech": {"model": "scorched_skills:block/arcana_lance_breech", "x": 270},
-    "facing=up,lit=false,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1", "x": 270},
-    "facing=up,lit=false,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2", "x": 270},
-    "facing=up,lit=false,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3", "x": 270},
-    "facing=up,lit=false,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle", "x": 270},
-    "facing=up,lit=true,part=none": {"model": "scorched_skills:block/arcana_lance_none_on", "x": 270},
-    "facing=up,lit=true,part=breech": {"model": "scorched_skills:block/arcana_lance_breech_on", "x": 270},
-    "facing=up,lit=true,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1_on", "x": 270},
-    "facing=up,lit=true,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2_on", "x": 270},
-    "facing=up,lit=true,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3_on", "x": 270},
-    "facing=up,lit=true,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle_on", "x": 270},
-    "facing=down,lit=false,part=none": {"model": "scorched_skills:block/arcana_lance_none", "x": 90},
-    "facing=down,lit=false,part=breech": {"model": "scorched_skills:block/arcana_lance_breech", "x": 90},
-    "facing=down,lit=false,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1", "x": 90},
-    "facing=down,lit=false,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2", "x": 90},
-    "facing=down,lit=false,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3", "x": 90},
-    "facing=down,lit=false,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle", "x": 90},
-    "facing=down,lit=true,part=none": {"model": "scorched_skills:block/arcana_lance_none_on", "x": 90},
-    "facing=down,lit=true,part=breech": {"model": "scorched_skills:block/arcana_lance_breech_on", "x": 90},
-    "facing=down,lit=true,part=coil_1": {"model": "scorched_skills:block/arcana_lance_coil_1_on", "x": 90},
-    "facing=down,lit=true,part=coil_2": {"model": "scorched_skills:block/arcana_lance_coil_2_on", "x": 90},
-    "facing=down,lit=true,part=coil_3": {"model": "scorched_skills:block/arcana_lance_coil_3_on", "x": 90},
-    "facing=down,lit=true,part=muzzle": {"model": "scorched_skills:block/arcana_lance_muzzle_on", "x": 90}
-  }
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "false",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "false",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "false",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "false",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "false",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "false",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "true",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "true",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "true",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "true",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "true",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "true",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "false",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "false",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "false",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "false",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "false",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "false",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "true",
+        "part": "none"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_none_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "true",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_breech_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "true",
+        "part": "coil_1"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_1_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "true",
+        "part": "coil_2"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_2_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "true",
+        "part": "coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_coil_3_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "true",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_muzzle_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north|east|south|west",
+        "lit": "false",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_breech"
+      }
+    },
+    {
+      "when": {
+        "facing": "north|east|south|west",
+        "lit": "false",
+        "part": "none|coil_1|coil_2|coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_coil"
+      }
+    },
+    {
+      "when": {
+        "facing": "north|east|south|west",
+        "lit": "false",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_muzzle"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "false",
+        "part": "none|breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_back",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "false",
+        "part": "none|breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_back",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north|east|south|west",
+        "lit": "true",
+        "part": "breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_breech_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "north|east|south|west",
+        "lit": "true",
+        "part": "none|coil_1|coil_2|coil_3"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_coil_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "north|east|south|west",
+        "lit": "true",
+        "part": "muzzle"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_muzzle_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "lit": "true",
+        "part": "none|breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_back_on",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "lit": "true",
+        "part": "none|breech"
+      },
+      "apply": {
+        "model": "scorched_skills:block/arcana_lance_port_back_on",
+        "x": 90
+      }
+    }
+  ]
 }

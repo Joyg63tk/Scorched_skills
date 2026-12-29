@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -17,9 +18,10 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.scorchedskills.machine.Turnable;
 
 /** Twin barrels on a swivel, on any side of a block. */
-public class RepeaterBlock extends WeaponBlock {
+public class RepeaterBlock extends WeaponBlock implements Turnable {
     public static final MapCodec<RepeaterBlock> CODEC = simpleCodec(RepeaterBlock::new);
     /** Away from what it is mounted on. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -65,9 +67,18 @@ public class RepeaterBlock extends WeaponBlock {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(FRONT, mirror.mirror(state.getValue(FRONT)));
     }
 
+    /** Only under its base. */
+    /** From above or below its front turns, and from the sides the whole mount. */
+    @Override
+    public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
+        Direction facing = state.getValue(FACING);
+        if (facing.getAxis() != clicked.getAxis()) return level.setBlockAndUpdate(pos, state.setValue(FACING, Turnable.turned(facing, clicked)));
+        return facing.getAxis().isVertical() && level.setBlockAndUpdate(pos, state.setValue(FRONT, state.getValue(FRONT).getClockWise()));
+    }
+
     @Override
     public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != state.getValue(FACING);
+        return side == state.getValue(FACING).getOpposite();
     }
 
     @Override

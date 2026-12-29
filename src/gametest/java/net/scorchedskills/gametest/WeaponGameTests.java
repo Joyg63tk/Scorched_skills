@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -36,6 +37,7 @@ import net.scorchedskills.core.Vehicles;
 import net.scorchedskills.defense.BarrierBlock;
 import net.scorchedskills.defense.BarrierBlockEntity;
 import net.scorchedskills.defense.DefenseContent;
+import net.scorchedskills.machine.ArcanaPort;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.DeviceBlockEntity.Status;
 import net.scorchedskills.machine.PowerPriority;
@@ -53,6 +55,7 @@ import net.scorchedskills.weapon.RepeaterBlockEntity;
 import net.scorchedskills.weapon.WeaponContent;
 
 import org.jetbrains.annotations.Nullable;
+import java.util.List;
 import java.util.UUID;
 
 import static net.scorchedskills.gametest.MachineGameTests.core;
@@ -132,7 +135,7 @@ public final class WeaponGameTests {
     public static void repeaterFiresAheadOnASignal(GameTestHelper t) {
         VehicleGameTests.onSite(t, floor -> {
             BlockPos at = repeater(t, floor.offset(4, 2, 0));
-            SoulCoreBlockEntity core = core(t, at.north(), 20);
+            SoulCoreBlockEntity core = core(t, at.below(), 20);
             Mob first = target(t, EntityType.HUSK, at(t, at.south(5))), behind = target(t, EntityType.HUSK, at(t, at.south(8)));
             RepeaterBlockEntity repeater = t.getBlockEntity(at);
             t.startSequence()
@@ -140,7 +143,7 @@ public final class WeaponGameTests {
                     .thenExecuteAfter(20, () -> {
                         near(t, lost(first), 0, "damage without a signal");
                         near(t, core.load(), 0, "Arcana it takes while idle");
-                        t.setBlock(at.below(), Blocks.REDSTONE_BLOCK);
+                        t.setBlock(at.north(), Blocks.REDSTONE_BLOCK);
                     })
                     .thenExecuteAfter(41, () -> {
                         same(t, repeater.status(), Status.FIRING, "status with a signal");
@@ -158,14 +161,14 @@ public final class WeaponGameTests {
     public static void barriersStopMountedShots(GameTestHelper t) {
         VehicleGameTests.onSite(t, floor -> {
             BlockPos at = repeater(t, floor.offset(4, 2, 0)), wall = at.south(8);
-            core(t, at.north(), 20);
+            core(t, at.below(), 20);
             for (int x = -1; x <= 1; x++) t.setBlock(wall.offset(x, 2, 0), BarrierBlock.facing(DefenseContent.BARRIER.get().defaultBlockState(), Direction.NORTH, Direction.Axis.X));
             core(t, wall.above(3), 20);
             BarrierBlockEntity barrier = t.getBlockEntity(wall.above(2));
             Mob hidden = target(t, EntityType.HUSK, at(t, wall));
             t.startSequence()
                     .thenWaitUntil(() -> t.assertTrue(barrier.isUp(), "the wall is not up"))
-                    .thenExecuteAfter(5, () -> t.setBlock(at.below(), Blocks.REDSTONE_BLOCK))
+                    .thenExecuteAfter(5, () -> t.setBlock(at.north(), Blocks.REDSTONE_BLOCK))
                     .thenExecuteAfter(20, () -> {
                         near(t, lost(hidden), 0, "damage behind the wall");
                         t.assertTrue(barrier.health() <= 85, "health of the wall: " + barrier.health());
@@ -179,7 +182,7 @@ public final class WeaponGameTests {
         VehicleGameTests.onSite(t, floor -> {
             BlockPos muzzle = floor.offset(4, 2, 0);
             lance(t, muzzle);
-            SoulCoreBlockEntity core = core(t, muzzle.north(5), 20);
+            SoulCoreBlockEntity core = core(t, muzzle.north(4).below(), 20);
             Mob first = target(t, EntityType.HUSK, at(t, muzzle.south(5)).subtract(0, 0.5, 0)), second = target(t, EntityType.HUSK, at(t, muzzle.south(9)).subtract(0, 0.5, 0));
             second.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
             LanceBlockEntity lance = t.getBlockEntity(muzzle);
@@ -233,7 +236,7 @@ public final class WeaponGameTests {
         VehicleGameTests.onSite(t, floor -> {
             BlockPos at = floor.offset(4, 1, 1);
             for (BlockPos p : BlockPos.betweenClosed(at, at.offset(1, 0, 1))) t.setBlock(p, WeaponContent.MORTAR.get().defaultBlockState().setValue(MortarBlock.FACING, Direction.SOUTH));
-            SoulCoreBlockEntity core = core(t, at.west(), 20);
+            SoulCoreBlockEntity core = core(t, at.south().below(), 20);
             // Facing south, left is east.
             BlockPos corner = at.east();
             MortarBlockEntity mortar = t.getBlockEntity(corner);
@@ -292,8 +295,8 @@ public final class WeaponGameTests {
         VehicleGameTests.onSite(t, floor -> {
             BlockPos at = repeater(t, floor.offset(4, 2, 4)), station = at.north(3);
             t.setBlock(station, WeaponContent.FIRE_CONTROL.get().defaultBlockState().setValue(FireControlBlock.FACING, Direction.SOUTH));
-            core(t, at.west(), 20);
-            core(t, station.west(), 20);
+            core(t, at.below(), 20);
+            core(t, station.below(), 20);
             // To the side of where it would shoot by itself, with a friend in front.
             Mob enemy = target(t, EntityType.HUSK, at(t, at.east(8))), friend = target(t, EntityType.VILLAGER, at(t, at.east(4)));
             ServerPlayer gunner = gunner(t);
@@ -309,7 +312,7 @@ public final class WeaponGameTests {
                         t.assertTrue(repeater.aim().x > 0.99, "it points " + repeater.aim());
                         near(t, lost(enemy), 0, "damage before the trigger is pulled");
                         // A signal does nothing while someone aims.
-                        t.setBlock(at.below(), Blocks.REDSTONE_BLOCK);
+                        t.setBlock(at.west(), Blocks.REDSTONE_BLOCK);
                     })
                     .thenExecuteAfter(10, () -> {
                         near(t, lost(enemy), 0, "damage from a signal while someone aims");
@@ -328,7 +331,7 @@ public final class WeaponGameTests {
                         PlayerSkills skills = PlayerSkills.get(gunner);
                         t.assertTrue(skills.xp() + 1000 * skills.level() > xp[0], "no skill XP for the kill");
                         gunner.stopRiding();
-                        t.setBlock(at.below(), Blocks.AIR);
+                        t.setBlock(at.west(), Blocks.AIR);
                     })
                     .thenExecuteAfter(40, () -> {
                         t.assertTrue(seat[0].isRemoved(), "the empty seat is still there");
@@ -343,7 +346,7 @@ public final class WeaponGameTests {
         VehicleGameTests.onSite(t, floor -> {
             BlockPos muzzle = floor.offset(4, 2, 0);
             lance(t, muzzle);
-            SoulCoreBlockEntity core = core(t, muzzle.north(5), 20);
+            SoulCoreBlockEntity core = core(t, muzzle.north(4).below(), 20);
             LanceBlockEntity lance = t.getBlockEntity(muzzle);
             t.setBlock(muzzle.below(), Blocks.REDSTONE_BLOCK);
             // A machine that starts later than the lance. The core gives 10 per second, and the lance takes 8.
@@ -368,8 +371,8 @@ public final class WeaponGameTests {
         LiftGameTests.onVehicle(t, new BlockPos(-2, 0, -2), new BlockPos(2, 2, 2), at -> {
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, 0, -2), at.offset(2, 0, 2))) t.setBlock(p, Blocks.IRON_BLOCK);
             repeater(t, at.offset(0, 1, 1));
-            // Between the core and the repeater.
-            t.setBlock(at.offset(0, 1, 0), MachineContent.ARCANA_PIPE.get());
+            // In the deck, from the core to the bases of the repeater and the Fire Control.
+            for (BlockPos p : List.of(at.offset(0, 0, -1), at, at.offset(0, 0, 1), at.offset(1, 0, -1))) t.setBlock(p, MachineContent.ARCANA_PIPE.get());
             t.setBlock(at.offset(1, 1, -1), WeaponContent.FIRE_CONTROL.get().defaultBlockState().setValue(FireControlBlock.FACING, Direction.SOUTH));
         }, new BlockPos(0, 1, -1), SoulCoreContent.SOUL_CORE.get(), ship -> {
             Level level = t.getLevel();
@@ -410,5 +413,30 @@ public final class WeaponGameTests {
                     })
                     .thenSucceed();
         });
+    }
+
+    /** Weapons only connect under their base, and to the blocks they are joined to. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void weaponsConnectUnderTheirBase(GameTestHelper t) {
+        for (Direction side : Direction.values()) {
+            ports(t, WeaponContent.FIRE_CONTROL.get().defaultBlockState(), side, side == Direction.DOWN);
+            for (Direction facing : Direction.values()) {
+                ports(t, WeaponContent.REPEATER.get().defaultBlockState().setValue(RepeaterBlock.FACING, facing), side, side == facing.getOpposite());
+                BlockState lance = WeaponContent.LANCE.get().defaultBlockState().setValue(LanceBlock.FACING, facing);
+                boolean under = side == (facing.getAxis().isVertical() ? facing.getOpposite() : Direction.DOWN);
+                ports(t, lance, side, under);
+                ports(t, lance.setValue(LanceBlock.PART, LanceBlock.Part.BREECH), side, under || side == facing);
+                ports(t, lance.setValue(LanceBlock.PART, LanceBlock.Part.MUZZLE), side, under || side == facing.getOpposite());
+            }
+            // Facing north, the front left block has the others behind it and to its right.
+            BlockState mortar = WeaponContent.MORTAR.get().defaultBlockState();
+            ports(t, mortar, side, side == Direction.DOWN);
+            ports(t, mortar.setValue(MortarBlock.PART, MortarBlock.Part.FRONT_LEFT), side, side == Direction.DOWN || side == Direction.SOUTH || side == Direction.EAST);
+        }
+        t.succeed();
+    }
+
+    private static void ports(GameTestHelper t, BlockState state, Direction side, boolean expected) {
+        same(t, ((ArcanaPort) state.getBlock()).hasArcanaPort(state, side), expected, "a port at the " + side + " of " + state);
     }
 }

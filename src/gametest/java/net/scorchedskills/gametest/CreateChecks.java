@@ -34,13 +34,19 @@ import net.scorchedskills.compat.create.KineticExtractorBlockEntity;
 import net.scorchedskills.core.CoreState;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
+import net.scorchedskills.defense.BarrierBlock;
 import net.scorchedskills.defense.DefenseContent;
+import net.scorchedskills.lift.KeelBlock;
 import net.scorchedskills.lift.LiftContent;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.weapon.LanceBlock;
+import net.scorchedskills.weapon.LanceBlockEntity;
+import net.scorchedskills.weapon.MortarBlock;
+import net.scorchedskills.weapon.RepeaterBlock;
 import net.scorchedskills.weapon.WeaponContent;
 
 import java.util.ArrayList;
@@ -231,6 +237,81 @@ final class CreateChecks {
             p.discard();
             t.succeed();
         });
+    }
+
+    /** A quarter around the side that was clicked. Loose blocks of larger machines too. */
+    static void wrenchesTurnMachines(GameTestHelper t) {
+        BlockPos keel = new BlockPos(0, HIGH, 1), interceptor = keel.east(3), repeater = keel.east(6), station = keel.south(3), barrier = station.east(3), lance = station.east(6);
+        t.setBlock(keel, LiftContent.KEEL.get());
+        t.setBlock(interceptor, DefenseContent.INTERCEPTOR.get());
+        t.setBlock(repeater, WeaponContent.REPEATER.get());
+        t.setBlock(station, WeaponContent.FIRE_CONTROL.get());
+        t.setBlock(barrier, BarrierBlock.facing(DefenseContent.BARRIER.get().defaultBlockState(), Direction.NORTH, Direction.Axis.X));
+        t.setBlock(lance, WeaponContent.LANCE.get());
+        ServerPlayer p = player(t);
+        p.setPos(t.absoluteVec(Vec3.atCenterOf(keel.offset(3, 3, 1))));
+        ItemStack wrench = item("wrench");
+        for (BlockPos pos : List.of(keel, repeater, station, lance)) use(t, p, wrench, pos, Direction.UP);
+        same(t, t.getBlockState(keel).getValue(BlockStateProperties.HORIZONTAL_FACING), Direction.EAST, "the keel's front");
+        same(t, t.getBlockState(repeater).getValue(RepeaterBlock.FRONT), Direction.EAST, "the repeater's front, clicked from above");
+        same(t, t.getBlockState(repeater).getValue(BlockStateProperties.FACING), Direction.UP, "the repeater's mount, clicked from above");
+        same(t, t.getBlockState(station).getValue(BlockStateProperties.HORIZONTAL_FACING), Direction.EAST, "where the seat faces");
+        same(t, t.getBlockState(lance).getValue(BlockStateProperties.FACING), Direction.EAST, "where a loose lance block points");
+        for (BlockPos pos : List.of(interceptor, repeater, barrier)) use(t, p, wrench, pos, Direction.EAST);
+        same(t, t.getBlockState(interceptor).getValue(BlockStateProperties.FACING).getAxis(), Direction.Axis.Z, "how the interceptor lies");
+        same(t, t.getBlockState(repeater).getValue(BlockStateProperties.FACING).getAxis(), Direction.Axis.Z, "how the repeater lies");
+        BlockState wall = t.getBlockState(barrier);
+        t.assertTrue(wall.getValue(BarrierBlock.FACING).getAxis().isVertical() && wall.getValue(BarrierBlock.ROW) == Direction.Axis.X, "the loose barrier block became " + wall);
+        // A repeater on a wall has nothing to turn when it is clicked from the front.
+        BlockState before = t.getBlockState(repeater);
+        use(t, p, wrench, repeater, before.getValue(BlockStateProperties.FACING));
+        same(t, t.getBlockState(repeater), before, "the repeater, clicked from the front");
+        p.setShiftKeyDown(true);
+        use(t, p, wrench, keel, Direction.UP);
+        same(t, t.getBlockState(keel).isAir(), true, "a sneaking player picks the keel up");
+        p.discard();
+        t.succeed();
+    }
+
+    /** Machines of several blocks turn as one and stay joined. A keel, which can't, lets the block go. */
+    static void wrenchesTurnJoinedMachines(GameTestHelper t) {
+        BlockPos lance = new BlockPos(0, HIGH, 0), barrier = new BlockPos(1, HIGH, 3), mortar = new BlockPos(1, HIGH, 6), keel = new BlockPos(4, HIGH, 6);
+        for (int i = 0; i < LanceBlockEntity.LENGTH; i++) t.setBlock(lance.east(i), WeaponContent.LANCE.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        for (int i = 0; i < 3; i++) {
+            t.setBlock(barrier.east(i), BarrierBlock.facing(DefenseContent.BARRIER.get().defaultBlockState(), Direction.NORTH, Direction.Axis.X));
+            t.setBlock(keel.east(i), LiftContent.KEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(mortar, mortar.offset(1, 0, 1))) t.setBlock(pos, WeaponContent.MORTAR.get());
+        ServerPlayer p = player(t);
+        p.setPos(t.absoluteVec(Vec3.atCenterOf(barrier.offset(1, 3, 1))));
+        t.runAfterDelay(25, () -> {
+            whole(t, lance, barrier, mortar, "before");
+            same(t, t.getBlockState(keel.east()).getValue(KeelBlock.PART), KeelBlock.Part.MIDDLE, "the middle of the keel");
+            ItemStack wrench = item("wrench");
+            use(t, p, wrench, lance.east(3), Direction.UP);
+            use(t, p, wrench, barrier.east(2), Direction.UP);
+            use(t, p, wrench, mortar.south(), Direction.UP);
+            use(t, p, wrench, keel.east(), Direction.UP);
+        });
+        t.runAfterDelay(50, () -> {
+            whole(t, lance, barrier, mortar, "after");
+            for (int i = 0; i < LanceBlockEntity.LENGTH; i++) same(t, t.getBlockState(lance.east(i)).getValue(BlockStateProperties.FACING), Direction.WEST, "where the lance points");
+            for (int i = 0; i < 3; i++) t.assertTrue(t.getBlockState(barrier.east(i)).getValue(BarrierBlock.FACING).getAxis().isVertical(), "the wall is " + t.getBlockState(barrier.east(i)));
+            for (BlockPos pos : BlockPos.betweenClosed(mortar, mortar.offset(1, 0, 1))) same(t, t.getBlockState(pos).getValue(BlockStateProperties.HORIZONTAL_FACING), Direction.EAST, "where the mortar points");
+            for (int i = 0; i < 3; i++) same(t, t.getBlockState(keel.east(i)).getValue(KeelBlock.PART), KeelBlock.Part.NONE, "a part of the split keel");
+            use(t, p, item("wrench"), keel.east(), Direction.UP);
+        });
+        t.runAfterDelay(75, () -> {
+            for (int i = 0; i < 3; i++) t.assertTrue(t.getBlockState(keel.east(i)).getValue(KeelBlock.PART) != KeelBlock.Part.NONE, "turned back, the keel joins again");
+            p.discard();
+            t.succeed();
+        });
+    }
+
+    private static void whole(GameTestHelper t, BlockPos lance, BlockPos barrier, BlockPos mortar, String when) {
+        for (int i = 0; i < LanceBlockEntity.LENGTH; i++) t.assertTrue(t.getBlockState(lance.east(i)).getValue(LanceBlock.PART) != LanceBlock.Part.NONE, "the lance is whole " + when);
+        for (int i = 0; i < 3; i++) t.assertTrue(t.getBlockState(barrier.east(i)).getValue(BarrierBlock.PART) != BarrierBlock.Part.NONE, "the barrier is whole " + when);
+        for (BlockPos pos : BlockPos.betweenClosed(mortar, mortar.offset(1, 0, 1))) t.assertTrue(t.getBlockState(pos).getValue(MortarBlock.PART) != MortarBlock.Part.NONE, "the mortar is whole " + when);
     }
 
     /** From every block of a machine, not only the one that knows. */

@@ -30,9 +30,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.ArcanaPort;
 import net.scorchedskills.machine.DeviceBlockEntity;
+import net.scorchedskills.machine.Turnable;
 
 /** Three of these side by side make a Barrier Projector, which holds up a wall that stops shots from in front. */
-public class BarrierBlock extends BaseEntityBlock implements ArcanaPort {
+public class BarrierBlock extends BaseEntityBlock implements ArcanaPort, Turnable {
     public static final MapCodec<BarrierBlock> CODEC = simpleCodec(BarrierBlock::new);
 
     public enum Part implements StringRepresentable {
@@ -113,6 +114,31 @@ public class BarrierBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    /** A whole projector turns around the line its three blocks lie in, so that they stay joined. */
+    @Override
+    public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
+        Direction facing = state.getValue(FACING);
+        if (state.getValue(PART) == Part.NONE) {
+            Direction row = Turnable.turned(Direction.fromAxisAndDirection(state.getValue(ROW), Direction.AxisDirection.POSITIVE), clicked);
+            Direction to = Turnable.turned(facing, clicked);
+            // The three never lie on top of each other.
+            return level.setBlockAndUpdate(pos, facing(state, to, row.getAxis().isHorizontal() ? row.getAxis() : clicked.getAxis()));
+        }
+        Direction.Axis row = state.getValue(ROW);
+        Direction to = facing.getClockWise(row), left = left(state);
+        int place = switch (state.getValue(PART)) {
+            case LEFT -> 0;
+            case RIGHT -> 2;
+            default -> 1;
+        };
+        for (int i = 0; i < 3; i++) {
+            BlockPos at = pos.relative(left, place - i);
+            BlockState there = level.getBlockState(at);
+            if (there.is(this) && there.getValue(FACING) == facing && there.getValue(ROW) == row) level.setBlockAndUpdate(at, facing(there, to, row).setValue(PART, Part.NONE));
+        }
+        return true;
     }
 
     @Override

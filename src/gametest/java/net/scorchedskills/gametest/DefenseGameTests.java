@@ -245,7 +245,8 @@ public final class DefenseGameTests {
     public static void barrierStopsBeams(GameTestHelper t) {
         withBarrier(t, barrier -> {
             Vec3 c = center(barrier);
-            Zombie zombie = EntityType.ZOMBIE.create(t.getLevel());
+            // A husk, since other zombies burn in the sun.
+            Zombie zombie = EntityType.HUSK.create(t.getLevel());
             zombie.setNoAi(true);
             zombie.setNoGravity(true);
             launch(t, zombie, c.add(3, 1, 0), Vec3.ZERO);

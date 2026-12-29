@@ -67,17 +67,17 @@ final class WeaponScenes {
 
     static void fireControl(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "fire_control", "Aiming mounted weapons from a Fire Control", 7);
-        BlockPos station = s.at(1, 1, 3), core = s.at(1, 1, 4), left = s.at(3, 2, 2), right = s.at(3, 2, 4);
+        BlockPos station = s.at(1, 2, 3), core = s.at(1, 1, 3), left = s.at(3, 2, 2), right = s.at(3, 2, 4);
         Vec3 seat = util.vector().topOf(station);
+        s.show(s.only(core), Direction.UP);
         s.show(station);
-        s.show(s.only(core), Direction.NORTH);
         s.lit(s.only(station), true);
         status(s, station, Status.READY);
         s.motes(s.only(core), 700);
         s.scene.overlay().showControls(seat, Pointing.DOWN, 50).rightClick();
         s.say(80, seat, "A Fire Control is a seat for a gunner. Use it with an empty hand to sit down");
         status(s, station, Status.WORKING);
-        s.show(util.select().fromTo(3, 1, 2, 3, 2, 4), Direction.DOWN);
+        s.show(util.select().fromTo(2, 1, 2, 3, 2, 4), Direction.DOWN);
         Selection weapons = s.only(left).add(s.only(right));
         s.lit(weapons, true);
         for (BlockPos weapon : new BlockPos[]{left, right}) status(s, weapon, Status.READY);
@@ -101,19 +101,19 @@ final class WeaponScenes {
 
     static void repeater(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "soul_repeater", "Firing soul bolts with a Soul Repeater", 7);
-        BlockPos floor = s.at(3, 2, 3), wall = s.at(3, 3, 2), core = s.at(2, 4, 3), lever = s.at(3, 1, 4);
-        s.show(util.select().fromTo(2, 1, 2, 2, 3, 3).add(util.select().position(3, 1, 3)), Direction.UP);
+        BlockPos floor = s.at(2, 2, 2), wall = s.at(3, 3, 3), core = s.at(3, 4, 4), lever = s.at(2, 1, 1);
+        s.show(util.select().fromTo(2, 1, 4, 3, 3, 4).add(util.select().fromTo(2, 1, 2, 2, 1, 3)), Direction.UP);
         s.show(floor);
-        s.show(s.only(wall), Direction.WEST);
+        s.show(s.only(wall), Direction.SOUTH);
         s.show(core);
         s.lit(s.only(floor).add(s.only(wall)), true);
         for (BlockPos weapon : new BlockPos[]{floor, wall}) status(s, weapon, Status.READY);
         s.motes(s.only(core), 600);
         s.say(70, util.vector().topOf(floor), "Soul Repeaters can be mounted on floors, walls and ceilings");
-        s.show(s.only(lever), Direction.NORTH);
+        s.show(s.only(lever), Direction.SOUTH);
         s.scene.world().toggleRedstonePower(s.only(lever));
         s.scene.effects().indicateRedstone(lever);
-        Vec3 ahead = util.vector().of(7, 2.7, 3.5);
+        Vec3 ahead = util.vector().of(7, 2.7, 2.5);
         volley(s, ahead, floor);
         volley(s, ahead, floor);
         s.say(70, util.vector().centerOf(lever), "Without a gunner, a redstone signal makes one fire straight ahead");
@@ -131,9 +131,9 @@ final class WeaponScenes {
     static void lance(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "arcana_lance", "Piercing armor with an Arcana Lance", 9);
         s.scene.scaleSceneView(0.8f);
-        BlockPos breech = s.at(0, 2, 4), muzzle = s.at(4, 2, 4), core = s.at(0, 2, 5), lever = s.at(2, 2, 5);
+        BlockPos breech = s.at(0, 2, 4), muzzle = s.at(4, 2, 4), core = s.at(0, 1, 4), lever = s.at(2, 2, 3);
         Selection row = util.select().fromTo(breech, muzzle);
-        s.show(util.select().fromTo(0, 1, 4, 4, 1, 5), Direction.UP);
+        s.show(util.select().fromTo(1, 1, 3, 4, 1, 4), Direction.UP);
         LanceBlock.Part[] parts = {LanceBlock.Part.BREECH, LanceBlock.Part.COIL_1, LanceBlock.Part.COIL_2, LanceBlock.Part.COIL_3, LanceBlock.Part.MUZZLE};
         for (int i = 0; i < parts.length; i++) s.show(breech.east(i));
         for (int i = 0; i < parts.length; i++) {
@@ -142,7 +142,7 @@ final class WeaponScenes {
         }
         status(s, muzzle, Status.READY);
         s.say(80, row, PonderPalette.GREEN, util.vector().topOf(s.at(2, 2, 4)), "Five Arcana Lances in a row that face the same way join into one");
-        s.show(s.only(core), Direction.NORTH);
+        s.show(s.only(core), Direction.EAST);
         s.lit(row, true);
         s.motes(row.copy().add(s.only(core)), 600);
         ElementLink<EntityElement> first = s.mob(EntityType.ZOMBIE, util.vector().of(6.5, 1, 4.5), 90), second = s.mob(EntityType.ZOMBIE, util.vector().of(8, 1, 4.5), 90);
@@ -173,19 +173,20 @@ final class WeaponScenes {
         s.scene.scaleSceneView(0.7f);
         s.scene.setSceneOffsetY(-2);
         // Facing east, left is north.
-        BlockPos corner = s.at(0, 1, 4), core = s.at(0, 1, 6), lever = s.at(1, 1, 6);
-        Selection square = util.select().fromTo(0, 1, 4, 1, 1, 5);
-        for (int x = 0; x < 2; x++) for (int z = 4; z < 6; z++) s.show(s.at(x, 1, z));
+        BlockPos corner = s.at(0, 2, 4), core = s.at(0, 1, 5), lever = s.at(1, 2, 6);
+        Selection square = util.select().fromTo(0, 2, 4, 1, 2, 5);
+        s.show(util.select().fromTo(0, 1, 4, 1, 1, 6).substract(s.only(core)), Direction.UP);
+        for (int x = 0; x < 2; x++) for (int z = 4; z < 6; z++) s.show(s.at(x, 2, z));
         for (int x = 0; x < 2; x++) for (int z = 4; z < 6; z++) {
             MortarBlock.Part part = x == 0 ? z == 4 ? MortarBlock.Part.BACK_LEFT : MortarBlock.Part.BACK_RIGHT : z == 4 ? MortarBlock.Part.FRONT_LEFT : MortarBlock.Part.FRONT_RIGHT;
-            s.scene.world().modifyBlock(s.at(x, 1, z), state -> state.setValue(MortarBlock.PART, part), false);
+            s.scene.world().modifyBlock(s.at(x, 2, z), state -> state.setValue(MortarBlock.PART, part), false);
         }
         s.say(80, square, PonderPalette.GREEN, util.vector().topOf(corner), "Four Gravity Mortars in a square that face the same way join into one");
-        s.show(s.only(core), Direction.NORTH);
+        s.show(s.only(core), Direction.EAST);
         s.lit(square, true);
         s.motes(square.copy().add(s.only(core)), 600);
         status(s, corner, Status.CHARGING);
-        s.say(MortarBlockEntity.LOAD_TICKS, util.vector().of(1, 3, 5), "With live Arcana it loads a shell and keeps it until it fires");
+        s.say(MortarBlockEntity.LOAD_TICKS, util.vector().of(1, 4, 5), "With live Arcana it loads a shell and keeps it until it fires");
         status(s, corner, Status.READY);
         s.show(util.select().fromTo(4, 1, 3, 4, 2, 6), Direction.DOWN);
         ElementLink<EntityElement> first = s.mob(EntityType.ZOMBIE, util.vector().topOf(6, 0, 3), 90), second = s.mob(EntityType.ZOMBIE, util.vector().topOf(8, 0, 6), 90);
@@ -197,8 +198,8 @@ final class WeaponScenes {
             tag.putInt("load", 0);
             tag.putInt("status", Status.CHARGING.ordinal());
         });
-        ElementLink<EntityElement> shell = s.shot(WeaponContent.MORTAR_SHELL.get(), util.vector().of(1.5, 3, 5));
-        arc(s, shell, util.vector().of(1.5, 3, 5), middle);
+        ElementLink<EntityElement> shell = s.shot(WeaponContent.MORTAR_SHELL.get(), util.vector().of(1.5, 4, 5));
+        arc(s, shell, util.vector().of(1.5, 4, 5), middle);
         for (int i = 1; i <= MortarShell.PULL_TICKS; i++) {
             double share = (double) i / MortarShell.PULL_TICKS;
             Vec3 a = util.vector().topOf(6, 0, 3).lerp(middle.add(-0.5, -0.2, -0.3), share), b = util.vector().topOf(8, 0, 6).lerp(middle.add(0.5, -0.2, 0.3), share);
@@ -214,7 +215,7 @@ final class WeaponScenes {
         s.scene.idle(10);
         s.say(60, util.vector().of(4.5, 5, 5), "The shell flies in a high arc, over walls");
         s.say(80, middle, "Where it lands it pulls enemies together, then bursts. No blocks break");
-        s.say(80, util.vector().of(1, 3, 5), "A gunner at a Fire Control only has to look where the shell should land");
+        s.say(80, util.vector().of(1, 4, 5), "A gunner at a Fire Control only has to look where the shell should land");
         s.end();
     }
 
