@@ -89,6 +89,12 @@ neoForge {
             gameDirectory = project.file('run/demo')
             systemProperty 'scorched_skills.demo', 'machines'
         }
+        // Opens every ponder scene, saves a picture at each text, and closes: gradlew runPonderDemo
+        ponderDemo {
+            client()
+            gameDirectory = project.file('run/demo')
+            systemProperty 'scorched_skills.demo', 'ponder'
+        }
         server {
             server()
             gameDirectory = project.file('run')

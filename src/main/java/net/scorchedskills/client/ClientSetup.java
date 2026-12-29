@@ -135,7 +135,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
-                if (MachineContent.CREATE) CreateClient.connectCasings();
+                if (MachineContent.CREATE) CreateClient.setUp();
                 ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.LIQUID_ARCANA.get(), RenderType.translucent());
                 ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.FLOWING_LIQUID_ARCANA.get(), RenderType.translucent());
                 for (FuelContent.Fuel fuel : FuelContent.FUELS) {

@@ -22,6 +22,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.minecraft.world.phys.AABB;
 import net.scorchedskills.client.MachineRenderers;
+import net.scorchedskills.compat.create.ponder.ArcanaPonders;
 import net.scorchedskills.machine.MachineContent;
 
 /** Draws the turning shafts of the Arcana Dyno and the Arcana Extractor, and the casing of encased Arcana Pipes. */
@@ -35,8 +36,13 @@ public final class CreateClient {
                 ExtractorRenderer::new);
     }
 
+    public static void setUp() {
+        connectCasings();
+        ArcanaPonders.register();
+    }
+
     /** Lets the casing around encased pipes join up with the Copper Casings next to it, except on sides with a port. */
-    public static void connectCasings() {
+    private static void connectCasings() {
         com.simibubi.create.CreateClient.CASING_CONNECTIVITY.make(CreateContent.ENCASED_ARCANA_PIPE.get(), AllSpriteShifts.COPPER_CASING,
                 (state, side) -> !state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side)));
     }
