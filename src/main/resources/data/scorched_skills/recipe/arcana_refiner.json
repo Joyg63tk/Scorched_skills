@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "GRG",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    "C": {
+      "item": "scorched_skills:arcana_coil"
+    },
+    "G": {
+      "item": "scorched_skills:arcana_glass"
+    },
+    "R": {
+      "item": "scorched_skills:regulator"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:arcana_refiner",
+    "count": 1
+  }
+}

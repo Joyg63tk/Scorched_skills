@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CLC",
+    "RAR",
+    "SSS"
+  ],
+  "key": {
+    "C": {
+      "item": "scorched_skills:arcana_coil"
+    },
+    "L": {
+      "item": "scorched_skills:focus_lens"
+    },
+    "R": {
+      "item": "scorched_skills:regulator"
+    },
+    "A": {
+      "item": "scorched_skills:arcana_refiner"
+    },
+    "S": {
+      "item": "scorched_skills:soul_iron_casing"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:arcanojet_refinery",
+    "count": 1
+  }
+}

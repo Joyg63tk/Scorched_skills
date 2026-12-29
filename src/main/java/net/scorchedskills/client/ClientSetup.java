@@ -38,6 +38,7 @@ import net.scorchedskills.enchant.EnchantBonuses;
 import net.minecraft.util.Mth;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.gun.ArcanaRounds;
+import net.scorchedskills.fuel.FuelContent;
 import net.scorchedskills.machine.MachineContent;
 import org.lwjgl.glfw.GLFW;
 
@@ -99,6 +100,7 @@ public final class ClientSetup {
             event.registerEntityRenderer(SoulCoreContent.ATTACK_TARGET.get(), NoopRenderer::new);
             GadgetRenderers.register(event);
             MachineRenderers.register(event);
+            FuelRenderers.register(event);
             event.registerBlockEntityRenderer(MachineContent.LEYLINE_COMPASS_ENTITY.get(), LeylineCompassRenderer::new);
             if (MachineContent.CREATE) CreateClient.registerRenderers(event);
         }
@@ -109,6 +111,7 @@ public final class ClientSetup {
             event.register(LeylineCompassRenderer.NEEDLE);
             GadgetRenderers.registerModels(event);
             MachineRenderers.registerModels(event);
+            FuelRenderers.registerModels(event);
         }
 
         @SubscribeEvent
@@ -123,7 +126,8 @@ public final class ClientSetup {
 
         @SubscribeEvent
         public static void onClientExtensions(RegisterClientExtensionsEvent event) {
-            event.registerFluidType(LiquidArcanaLook.INSTANCE, SoulCoreContent.LIQUID_ARCANA_TYPE.get());
+            event.registerFluidType(LiquidArcanaLook.LIQUID_ARCANA, SoulCoreContent.LIQUID_ARCANA_TYPE.get());
+            for (FuelContent.Fuel fuel : FuelContent.FUELS) event.registerFluidType(new LiquidArcanaLook(0xF0000000 | fuel.color()), fuel.type().get());
         }
 
         @SubscribeEvent
@@ -132,6 +136,10 @@ public final class ClientSetup {
                 if (MachineContent.CREATE) CreateClient.connectCasings();
                 ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.LIQUID_ARCANA.get(), RenderType.translucent());
                 ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.FLOWING_LIQUID_ARCANA.get(), RenderType.translucent());
+                for (FuelContent.Fuel fuel : FuelContent.FUELS) {
+                    ItemBlockRenderTypes.setRenderLayer(fuel.still().get(), RenderType.translucent());
+                    ItemBlockRenderTypes.setRenderLayer(fuel.flowing().get(), RenderType.translucent());
+                }
             });
         }
 

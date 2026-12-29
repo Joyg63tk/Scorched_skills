@@ -1,0 +1,17 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "scorched_skills:block/soul_iron_panel",
+    "gild": "scorched_skills:block/arcana_gilding",
+    "glass": "scorched_skills:block/fuel_glass",
+    "plate": "scorched_skills:block/soul_iron_panel"
+  },
+  "elements": [
+    {"from": [7, 11.5, 0], "to": [9, 13.5, 2], "faces": {"south": {"uv": [7, 2.5, 9, 4.5], "texture": "#gild"}, "west": {"uv": [0, 2.5, 2, 4.5], "texture": "#gild"}, "east": {"uv": [14, 2.5, 16, 4.5], "texture": "#gild"}, "down": {"uv": [7, 0, 9, 2], "texture": "#gild"}, "up": {"uv": [7, 0, 9, 2], "texture": "#gild"}}},
+    {"from": [14, 11.5, 7], "to": [16, 13.5, 9], "faces": {"north": {"uv": [0, 2.5, 2, 4.5], "texture": "#gild"}, "south": {"uv": [14, 2.5, 16, 4.5], "texture": "#gild"}, "west": {"uv": [7, 2.5, 9, 4.5], "texture": "#gild"}, "down": {"uv": [14, 7, 16, 9], "texture": "#gild"}, "up": {"uv": [14, 7, 16, 9], "texture": "#gild"}}},
+    {"from": [7, 11.5, 14], "to": [9, 13.5, 16], "faces": {"north": {"uv": [7, 2.5, 9, 4.5], "texture": "#gild"}, "west": {"uv": [14, 2.5, 16, 4.5], "texture": "#gild"}, "east": {"uv": [0, 2.5, 2, 4.5], "texture": "#gild"}, "down": {"uv": [7, 14, 9, 16], "texture": "#gild"}, "up": {"uv": [7, 14, 9, 16], "texture": "#gild"}}},
+    {"from": [0, 11.5, 7], "to": [2, 13.5, 9], "faces": {"north": {"uv": [14, 2.5, 16, 4.5], "texture": "#gild"}, "south": {"uv": [0, 2.5, 2, 4.5], "texture": "#gild"}, "east": {"uv": [7, 2.5, 9, 4.5], "texture": "#gild"}, "down": {"uv": [0, 7, 2, 9], "texture": "#gild"}, "up": {"uv": [0, 7, 2, 9], "texture": "#gild"}}},
+    {"from": [4, 0, 4], "to": [12, 11, 12], "faces": {"north": {"uv": [4, 5, 12, 16], "texture": "#glass"}, "south": {"uv": [4, 5, 12, 16], "texture": "#glass"}, "west": {"uv": [4, 5, 12, 16], "texture": "#glass"}, "east": {"uv": [4, 5, 12, 16], "texture": "#glass"}, "up": {"uv": [4, 4, 12, 12], "texture": "#glass"}}},
+    {"from": [2, 10.5, 2], "to": [14, 16, 14], "faces": {"north": {"uv": [2, 0, 14, 5.5], "texture": "#gild"}, "south": {"uv": [2, 0, 14, 5.5], "texture": "#gild"}, "west": {"uv": [2, 0, 14, 5.5], "texture": "#gild"}, "east": {"uv": [2, 0, 14, 5.5], "texture": "#gild"}, "down": {"uv": [2, 2, 14, 14], "texture": "#gild"}, "up": {"uv": [2, 2, 14, 14], "texture": "#gild"}}}
+  ]
+}

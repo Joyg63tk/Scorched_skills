@@ -36,7 +36,7 @@ public final class MachineRenderers {
 
     private MachineRenderers() {}
 
-    private static ModelResourceLocation model(String name) {
+    static ModelResourceLocation model(String name) {
         return ModelResourceLocation.standalone(ScorchedSkills.id("block/" + name));
     }
 
@@ -52,12 +52,17 @@ public final class MachineRenderers {
     }
 
     /** Draws a model around the middle of the block. Glowing ones are flat and bright, the others are lit like the world around them. */
-    private static void draw(ModelResourceLocation model, PoseStack pose, MultiBufferSource buffers, int light, boolean glows) {
+    static void draw(ModelResourceLocation model, PoseStack pose, MultiBufferSource buffers, int light, boolean glows) {
+        draw(model, pose, buffers, light, glows, 0xFFFFFF);
+    }
+
+    /** The color goes on faces with a tint index. */
+    static void draw(ModelResourceLocation model, PoseStack pose, MultiBufferSource buffers, int light, boolean glows, int color) {
         pose.pushPose();
         pose.translate(-0.5, -0.5, -0.5);
         Minecraft mc = Minecraft.getInstance();
         mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(glows ? RenderType.cutout() : Sheets.cutoutBlockSheet()),
-                null, mc.getModelManager().getModel(model), 1f, 1f, 1f, glows ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY);
+                null, mc.getModelManager().getModel(model), (color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, glows ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 
