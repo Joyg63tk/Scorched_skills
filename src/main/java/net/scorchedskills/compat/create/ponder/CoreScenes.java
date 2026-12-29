@@ -72,11 +72,11 @@ final class CoreScenes {
         s.scene.idle(15);
         s.say(60, util.vector().topOf(1, 2, 0), "Monsters attack a vehicle while its core works");
         for (int i = 0; i < 3; i++) {
-            s.puff(side.add(i - 1, 0, -0.1), ParticleTypes.CRIT, new Vec3(0, 0.1, -0.15), 6, 1);
+            s.puff(side.add(i - 1, 0, -0.1), ParticleTypes.CRIT, new Vec3(0, 0.1, -0.15), 14, 1);
             s.scene.idle(8);
         }
         s.say(60, side, "Hits on the hull cost the core health. Harder hull blocks let less through");
-        s.puff(side.add(0, 0, -0.3), ParticleTypes.EXPLOSION, Vec3.ZERO, 1, 1);
+        s.puff(side.add(0, 0.3, -1), ParticleTypes.EXPLOSION, Vec3.ZERO, 1, 1);
         s.scene.idle(10);
         s.say(70, side, "Explosions break no blocks of the hull while the shield is up");
         s.remove(monster);

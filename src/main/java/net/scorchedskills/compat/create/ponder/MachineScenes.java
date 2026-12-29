@@ -164,8 +164,12 @@ final class MachineScenes {
     private static void die(Stage s, EntityType<? extends LivingEntity> type, Vec3 at, BlockPos collector) {
         ElementLink<EntityElement> mob = s.mob(type, at, -45);
         s.scene.idle(20);
-        s.scene.world().modifyEntity(mob, e -> ((LivingEntity) e).setHealth(0));
-        s.scene.idle(18);
+        // Ponder removes the dead at once, so it only looks dead.
+        for (int i = 1; i <= 18; i++) {
+            int time = i;
+            s.scene.world().modifyEntity(mob, e -> ((LivingEntity) e).deathTime = time);
+            s.scene.idle(1);
+        }
         s.remove(mob);
         Vec3 from = at.add(0, 0.7, 0), way = Vec3.atCenterOf(collector).add(0, 0.6, 0).subtract(from);
         s.puff(from, ParticleTypes.POOF, new Vec3(0, 0.03, 0), 8, 1);
