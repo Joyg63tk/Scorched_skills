@@ -217,6 +217,11 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 - **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
   from the whole leyline for 1 live Arcana per second. With Create, rotation on its back can drive it instead, and faster rotation
   extracts faster. It fills cores and tanks that touch it.
+- **Extractor rig.** Build a 3x3x3 frame around an Extractor and it becomes a rig that does the work of four (`rigSize` in the config), for the
+  power of four, with four times the tank and health. The frame takes 20 Soul Iron Casings, and 4 Soul Iron Grates on the sides that touch the
+  Extractor. The places in front of it and behind it stay free, for the claw and for a shaft or pipe. Hold a casing or grate and look at
+  the Extractor to see where blocks are missing. The frame joins by itself, takes live Arcana and gives liquid at any block, and
+  comes apart into the same blocks when one of them is broken.
 - **Leyline frenzy.** While an extractor works, monsters within 24 blocks, flying ones too, move faster and attack it. It breaks after 100 damage, and
   the liquid in it is lost. On a vehicle with a working core, the core takes the damage.
 - **Arcana Refiner.** Two blocks tall. Turns 2 live Arcana per second into 20 mB of **Arcanojet**, a fuel for the thrusters of

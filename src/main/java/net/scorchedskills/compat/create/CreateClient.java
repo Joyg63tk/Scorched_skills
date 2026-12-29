@@ -79,7 +79,7 @@ public final class CreateClient {
         @Override
         protected void renderSafe(KineticExtractorBlockEntity entity, float partialTicks, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
             super.renderSafe(entity, partialTicks, pose, buffer, light, overlay);
-            MachineRenderers.extractor(entity.extractor(), entity.getBlockState(), partialTicks, pose, buffer, light);
+            MachineRenderers.extractor(entity, entity.extractor(), partialTicks, pose, buffer, light);
         }
 
         @Override

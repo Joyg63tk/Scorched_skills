@@ -55,7 +55,10 @@ import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.fuel.RefineryShape;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.RigPartBlock;
+import net.scorchedskills.machine.RigShape;
 import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -411,6 +414,48 @@ public final class ArcanaDemo {
             p.connection.teleport(c.getX() + 0.5, c.getY() - 0.6, c.getZ() + 4, 180, 12);
         }));
         then(50, () -> picture("core_marks"));
+        // An Extractor rig, first as a plan around a half-built frame, then whole, idle and working.
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].offset(0, 1, 12);
+            for (BlockPos b : BlockPos.betweenClosed(c.offset(-5, -4, -4), c.offset(5, 5, 6))) p.level().setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+            for (BlockPos b : BlockPos.betweenClosed(c.offset(-5, -4, -4), c.offset(5, -4, 6))) p.level().setBlockAndUpdate(b, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            p.level().setBlockAndUpdate(c.below(3), MachineContent.LEYLINE.get().defaultBlockState());
+            p.level().setBlockAndUpdate(c, MachineGameTests.facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+            RigShape.forEach(c, Direction.DOWN, (b, part) -> {
+                if (b.getY() < c.getY()) p.level().setBlockAndUpdate(b, RigPartBlock.original(part).defaultBlockState());
+            });
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MagitekContent.SOUL_IRON_CASING.asItem()));
+            p.connection.teleport(c.getX() + 0.5, c.getY() - 0.1, c.getZ() + 4.3, 180, 15);
+        }));
+        then(40, () -> picture("rig_plan"));
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].offset(0, 1, 12);
+            RigShape.forEach(c, Direction.DOWN, (b, part) -> p.level().setBlockAndUpdate(b, RigPartBlock.original(part).defaultBlockState()));
+            p.setGameMode(GameType.SPECTATOR);
+            p.connection.teleport(c.getX() + 3.6, c.getY() + 0.2, c.getZ() + 4.6, 142, 18);
+        }));
+        then(60, () -> {
+            picture("rig_idle");
+            server(p -> {
+                BlockPos c = at[0].offset(0, 1, 12);
+                expect("the frame joined", p.level().getBlockState(c).getValue(Extractor.FORMED));
+                p.level().setBlockAndUpdate(c.above(2), SoulCoreContent.SOUL_CORE_MARK_2.get().defaultBlockState());
+                pipe(p, c.above());
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(c.above(2))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+            });
+        });
+        for (int i = 1; i <= 3; i++) {
+            String name = "rig_running_" + i;
+            then(i == 1 ? 60 : 9, () -> picture(name));
+        }
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].offset(0, 1, 12);
+            p.connection.teleport(c.getX() + 1.9, c.getY() - 3.2, c.getZ() + 3.2, 150, -12);
+        }));
+        then(20, () -> picture("rig_claw"));
         // The fuel machines: a Refiner next to a Refinery, first with blocks missing, then at work.
         then(1, () -> server(p -> {
             BlockPos c = at[0].above(9);

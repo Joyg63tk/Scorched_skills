@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "scorched_skills:block/soul_iron_casing", "frame": "scorched_skills:block/soul_core_frame", "gilding": "scorched_skills:block/arcana_gilding", "casing": "scorched_skills:block/soul_iron_casing"},
+  "elements": [
+    {"from": [10, 0, 0], "to": [16, 16, 6], "faces": {"north": {"uv": [0, 0, 6, 16], "texture": "#frame"}, "south": {"uv": [10, 0, 16, 16], "texture": "#frame"}, "east": {"uv": [10, 0, 16, 16], "texture": "#frame"}, "west": {"uv": [0, 0, 6, 16], "texture": "#frame"}, "up": {"uv": [10, 0, 16, 6], "texture": "#frame"}, "down": {"uv": [10, 10, 16, 16], "texture": "#frame"}}},
+    {"from": [9.6, 5.5, -0.4], "to": [16.4, 10.5, 6.4], "faces": {"north": {"uv": [0, 5.5, 6.4, 10.5], "texture": "#gilding"}, "south": {"uv": [9.6, 5.5, 16, 10.5], "texture": "#gilding"}, "east": {"uv": [9.6, 5.5, 16, 10.5], "texture": "#gilding"}, "west": {"uv": [0, 5.5, 6.4, 10.5], "texture": "#gilding"}, "up": {"uv": [9.6, 0, 16, 6.4], "texture": "#gilding"}, "down": {"uv": [9.6, 9.6, 16, 16], "texture": "#gilding"}}}
+  ]
+}

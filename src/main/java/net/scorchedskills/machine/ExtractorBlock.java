@@ -34,7 +34,7 @@ public class ExtractorBlock extends BaseEntityBlock implements ArcanaPort {
 
     public ExtractorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(Extractor.LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(Extractor.LIT, false).setValue(Extractor.FORMED, false));
     }
 
     @Override
@@ -44,7 +44,7 @@ public class ExtractorBlock extends BaseEntityBlock implements ArcanaPort {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, Extractor.LIT);
+        builder.add(FACING, Extractor.LIT, Extractor.FORMED);
     }
 
     @Override

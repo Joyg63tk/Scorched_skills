@@ -25,6 +25,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -46,6 +48,8 @@ import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.LeylineIndex;
 import net.scorchedskills.machine.Leylines;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.RigPartBlock;
+import net.scorchedskills.machine.RigShape;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import net.scorchedskills.material.MagitekContent;
 import org.joml.Vector3f;
@@ -586,5 +590,119 @@ public final class MachineGameTests {
             same(t, t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), MachineContent.CREATE, "recipe with Create only: " + name);
         }
         t.succeed();
+    }
+
+    /** An Extractor with all the blocks of its frame around it, which join within half a second. */
+    static Extractor rig(GameTestHelper t, BlockPos at, Direction facing) {
+        t.setBlock(at, facing(MachineContent.EXTRACTOR.get(), facing));
+        RigShape.forEach(t.absolutePos(at), facing, (pos, part) -> t.getLevel().setBlockAndUpdate(pos, RigPartBlock.original(part).defaultBlockState()));
+        return ((Extractor.Holder) t.getBlockEntity(at)).extractor();
+    }
+
+    private static int parts(GameTestHelper t, BlockPos at) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) if (t.getBlockState(p).is(MachineContent.RIG_PART)) n++;
+        return n;
+    }
+
+    /** In every direction, and each part knows where its Extractor is, also after the whole rig was turned or mirrored. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void framesTurnExtractorsIntoRigs(GameTestHelper t) {
+        for (Direction facing : Direction.values()) rig(t, new BlockPos(2, HIGH + 5 * facing.ordinal(), 2), facing);
+        t.runAfterDelay(15, () -> {
+            for (Direction facing : Direction.values()) {
+                BlockPos at = new BlockPos(2, HIGH + 5 * facing.ordinal(), 2), middle = t.absolutePos(at);
+                same(t, t.getBlockState(at).getValue(Extractor.FORMED), true, "a rig facing " + facing);
+                same(t, parts(t, at), RigShape.BLOCKS, "parts around one facing " + facing);
+                t.assertBlockPresent(Blocks.AIR, at.relative(facing));
+                t.assertBlockPresent(Blocks.AIR, at.relative(facing.getOpposite()));
+                RigShape.forEach(middle, facing, (pos, part) -> {
+                    same(t, RigPartBlock.middle(part, pos), middle, "the Extractor of a part");
+                    t.assertTrue(!part.getShape(t.getLevel(), pos).isEmpty(), "a part has no shape: " + part);
+                    BlockPos offset = pos.subtract(middle);
+                    for (Rotation r : Rotation.values()) same(t, RigPartBlock.middle(part.rotate(r), offset.rotate(r)), BlockPos.ZERO, "the Extractor after " + r);
+                    same(t, RigPartBlock.middle(part.mirror(Mirror.LEFT_RIGHT), new BlockPos(offset.getX(), offset.getY(), -offset.getZ())), BlockPos.ZERO, "the Extractor in a mirror");
+                    same(t, RigPartBlock.middle(part.mirror(Mirror.FRONT_BACK), new BlockPos(-offset.getX(), offset.getY(), offset.getZ())), BlockPos.ZERO, "the Extractor in a mirror");
+                });
+            }
+            t.succeed();
+        });
+    }
+
+    /** A rig next to a plain Extractor, each on a leyline and a core of its own. The rig gets its power through its frame. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 400)
+    public static void rigsWorkLikeFourExtractors(GameTestHelper t) {
+        VehicleGameTests.onSite(t, floor -> compareRig(t, floor.offset(2, 20, 2), floor.offset(2, 3, 2)));
+    }
+
+    private static void compareRig(GameTestHelper t, BlockPos one, BlockPos four) {
+        BlockPos oneLeyline = one.below(2), fourLeyline = four.below(2);
+        t.setBlock(one, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
+        Extractor rig = rig(t, four, Direction.DOWN);
+        t.runAfterDelay(15, () -> {
+            leyline(t, oneLeyline, 1);
+            leyline(t, fourLeyline, 1);
+            core(t, one.above(), 2);
+            SoulCoreBlockEntity core = core(t, four.offset(2, 1, 1), 2);
+            t.runAfterDelay(100, () -> {
+                same(t, rig.status(), Extractor.Status.WORKING, "the rig");
+                int plain = FULL - Leylines.left(t.getLevel(), t.absolutePos(oneLeyline)), much = FULL - Leylines.left(t.getLevel(), t.absolutePos(fourLeyline));
+                t.assertTrue(plain >= 200 && Math.abs(much - 4 * plain) <= 200, "mB drawn by one and by a rig: " + plain + " and " + much);
+                t.assertTrue(core.tank().getFluidAmount() > 0, "the core at its corner got no liquid");
+                same(t, t.getBlockState(four.east()).getValue(RigPartBlock.LIT), true, "the frame glows");
+                near(t, rig.maxHealth(), 400, "its health");
+                same(t, rig.tankCapacity(), 32_000, "its tank");
+                t.succeed();
+            });
+        });
+    }
+
+    /** Without one of its blocks it is a plain Extractor again, and every block is what it was. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 100)
+    public static void rigsComeApart(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH + 3, 2), other = at.above(8), corner = at.offset(1, 1, 1);
+        Extractor rig = rig(t, at, Direction.DOWN);
+        rig(t, other, Direction.EAST);
+        t.runAfterDelay(15, () -> {
+            rig.damage(200);
+            near(t, rig.health(), 200, "health of a rig after a blow");
+            t.getLevel().destroyBlock(t.absolutePos(corner), true);
+            t.getLevel().destroyBlock(t.absolutePos(other), true);
+            t.runAfterDelay(15, () -> {
+                t.assertItemEntityPresent(MagitekContent.SOUL_IRON_CASING.asItem(), corner, 2);
+                same(t, t.getBlockState(at).getValue(Extractor.FORMED), false, "still a rig");
+                near(t, rig.health(), 50, "health of the Extractor that is left");
+                same(t, parts(t, at) + parts(t, other), 0, "parts left");
+                t.assertBlockPresent(MagitekContent.SOUL_IRON_GRATE.get(), at.east());
+                t.assertBlockPresent(MagitekContent.SOUL_IRON_CASING.get(), at.offset(-1, 1, 1));
+                // The missing block makes it whole again.
+                t.setBlock(corner, MagitekContent.SOUL_IRON_CASING.get());
+                t.runAfterDelay(15, () -> {
+                    same(t, t.getBlockState(at).getValue(Extractor.FORMED), true, "a rig again");
+                    near(t, rig.health(), 200, "health of the rig after that");
+                    t.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 400)
+    public static void frenziedMonstersAttackRigs(GameTestHelper t) {
+        VehicleGameTests.onSite(t, floor -> attackRig(t, floor));
+    }
+
+    private static void attackRig(GameTestHelper t, BlockPos floor) {
+        for (BlockPos p : BlockPos.betweenClosed(floor, floor.offset(8, 0, 8))) t.setBlock(p, Blocks.OBSIDIAN);
+        BlockPos at = floor.offset(4, 2, 4);
+        leyline(t, at.below(2), 1);
+        Extractor rig = rig(t, at, Direction.DOWN);
+        core(t, at.above(), 5);
+        Zombie zombie = t.spawn(EntityType.ZOMBIE, floor.offset(0, 1, 0));
+        zombie.setPersistenceRequired();
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        t.succeedWhen(() -> {
+            t.assertTrue(rig.isRig(), "not a rig");
+            t.assertTrue(rig.health() < 400, "the zombie, at " + t.relativeVec(zombie.position()) + ", does not hurt the rig");
+        });
     }
 }

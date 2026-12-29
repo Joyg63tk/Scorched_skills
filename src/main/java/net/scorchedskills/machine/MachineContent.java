@@ -57,6 +57,10 @@ public final class MachineContent {
             .mapColor(MapColor.COLOR_PURPLE).strength(1.5f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 5));
     public static final DeferredBlock<Block> EXTRACTOR = BLOCKS.register("arcana_extractor",
             () -> extractor(machine().noOcclusion().lightLevel(litLevel(7))));
+    /** The frame of an Extractor rig. It has no item: Soul Iron blocks around an Extractor turn into it. */
+    public static final DeferredBlock<RigPartBlock> RIG_PART = BLOCKS.register("extractor_rig_frame",
+            () -> rigPart(machine().noOcclusion().lightLevel(litLevel(7)).isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
     public static final DeferredBlock<LeylineCompassBlock> LEYLINE_COMPASS = BLOCKS.register("leyline_compass",
             () -> new LeylineCompassBlock(machine().noOcclusion().lightLevel(s -> 6)));
 
@@ -93,6 +97,11 @@ public final class MachineContent {
 
     private static Block extractor(BlockBehaviour.Properties properties) {
         return CREATE ? CreateContent.extractor(properties) : new ExtractorBlock(properties);
+    }
+
+    /** With Create, goggles read the Extractor off it. */
+    private static RigPartBlock rigPart(BlockBehaviour.Properties properties) {
+        return CREATE ? CreateContent.rigPart(properties) : new RigPartBlock(properties);
     }
 
     /** This much light while the block is LIT. */
@@ -143,6 +152,10 @@ public final class MachineContent {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, SOUL_COLLECTOR_ENTITY.get(), (entity, side) -> entity.output());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, EXTRACTOR_ENTITY.get(),
                 (entity, side) -> entity instanceof Extractor.Holder h ? h.extractor().output() : null);
+        event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, entity, side) -> {
+            Extractor extractor = Extractor.at(level, pos);
+            return extractor == null ? null : extractor.output();
+        }, RIG_PART.get());
     }
 
     private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {

@@ -92,9 +92,10 @@ public final class CoreShield {
         SoulCoreBlockEntity core = coreOn(level, Vehicles.at(level, pos));
         if (core != null) {
             core.rememberHit(projectile.getId(), hit(core, shooter, damage, pos));
-        } else if (!(shooter instanceof Player) && level.getBlockEntity(pos) instanceof Extractor.Holder h) {
+        } else if (!(shooter instanceof Player)) {
             // Players who want an extractor gone can break it.
-            h.extractor().damage(damage);
+            Extractor extractor = Extractor.at(level, pos);
+            if (extractor != null) extractor.damage(damage);
         }
     }
 

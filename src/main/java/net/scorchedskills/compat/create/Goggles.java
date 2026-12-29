@@ -12,6 +12,7 @@ import net.scorchedskills.fuel.RefinerBlockEntity;
 import net.scorchedskills.fuel.RefineryBlockEntity;
 import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
+import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 
 import java.util.List;
@@ -102,6 +103,18 @@ public final class Goggles {
         @Override
         public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
             return RefineryPartBlock.middle(state, pos);
+        }
+    }
+
+    /** Goggles read every part of a rig's frame off its Extractor. */
+    static class RigPart extends RigPartBlock implements IProxyHoveringInformation {
+        RigPart(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+            return RigPartBlock.middle(state, pos);
         }
     }
 }
