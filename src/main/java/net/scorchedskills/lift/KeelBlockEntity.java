@@ -24,6 +24,8 @@ public class KeelBlockEntity extends LiftBlockEntity {
     /** From -1, down, to 1, up. */
     private float command;
     private int reserve;
+    /** Whether a signal raised the vehicle in the last physics step. */
+    private boolean climbing;
 
     public KeelBlockEntity(BlockPos pos, BlockState state) {
         super(LiftContent.KEEL_ENTITY.get(), pos, state);
@@ -57,8 +59,13 @@ public class KeelBlockEntity extends LiftBlockEntity {
         return target;
     }
 
-    public void setTarget(double target) {
+    public boolean isClimbing() {
+        return climbing;
+    }
+
+    public void setTarget(double target, boolean climbing) {
         this.target = target;
+        this.climbing = climbing;
     }
 
     public float command() {

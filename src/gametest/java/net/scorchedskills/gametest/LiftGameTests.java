@@ -160,7 +160,12 @@ public final class LiftGameTests {
             KeelBlockEntity keel = ship.lift(0, 0, 0, KeelBlockEntity.class);
             same(t, keel.status(), Status.WORKING, "status on a vehicle");
             t.assertTrue(keel.load() > 5 && keel.load() < 50, "weight of the ship: " + keel.load());
-            double[] y = {ship.height(), 0, 0};
+            double[] y = {ship.height(), 0, 0}, peak = {-1000};
+            boolean[] watch = new boolean[1];
+            Vec3[] start = {ship.world(0, 0, 0)};
+            t.onEachTick(() -> {
+                if (watch[0]) peak[0] = Math.max(peak[0], ship.height());
+            });
             ship.removeFloor();
             t.startSequence()
                     .thenExecuteAfter(60, () -> {
@@ -172,15 +177,21 @@ public final class LiftGameTests {
                         y[1] = ship.height();
                         t.assertTrue(y[1] - y[0] > 6 && y[1] - y[0] < 14, "climbed in 3 seconds: " + (y[1] - y[0]));
                         ship.set(0, 0, -2, Blocks.AIR);
+                        watch[0] = true;
                     })
                     .thenExecuteAfter(40, () -> {
                         y[1] = ship.height();
+                        watch[0] = false;
+                        t.assertTrue(peak[0] - y[1] < 0.25, "it fell back after climbing by " + (peak[0] - y[1]));
                         ship.set(0, 0, 2, Blocks.REDSTONE_BLOCK);
                     })
                     .thenExecuteAfter(40, () -> {
                         y[2] = ship.height();
                         t.assertTrue(y[1] - y[2] > 4 && y[1] - y[2] < 10, "went down in 2 seconds: " + (y[1] - y[2]));
                         t.assertTrue(ship.level() > 0.98, "it leans after moving: " + ship.level());
+                        double drift = ship.world(0, 0, 0).subtract(start[0]).horizontalDistance();
+                        t.assertTrue(drift < 0.7, "it drifted sideways by " + drift);
+                        ScorchedSkills.LOGGER.info("Lift Keel: fell back {}, drifted {}", peak[0] - y[1], drift);
                         ScorchedSkills.LOGGER.info("Lift Keel: weight {}, held at {}, up to {}, down to {}", keel.load(), y[0], y[1], y[2]);
                     })
                     .thenSucceed();
