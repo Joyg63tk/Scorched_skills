@@ -20,6 +20,9 @@ final class PonderDemo {
     /** After a text appears: long enough for it, and what the scene does meanwhile, to show. */
     private static final int LOOK_AFTER = 30;
 
+    /** Scenes in which things are shot or die, which takes a closer look. */
+    private static final Set<String> MOVING = Set.of("soul_collector", "soul_core_vehicle", "barrier_projector", "interceptor");
+
     private PonderDemo() {}
 
     static void plan() {
@@ -47,7 +50,7 @@ final class PonderDemo {
         ArcanaDemo.then(5, () -> Minecraft.getInstance().setScreen(ui[0] = new PonderUI(List.of(scene)) {}));
         for (int i = 0; i < scene.getKeyframeCount(); i++) {
             // What happens just before the text, such as a death or an explosion.
-            for (int before : i == 0 ? new int[0] : new int[]{55, 5}) {
+            for (int before : i == 0 ? new int[0] : MOVING.contains(name) ? new int[]{80, 72, 64, 56, 48, 40, 32, 24, 16, 8} : new int[]{55, 5}) {
                 int text = i + 1, time = scene.getKeyframeTime(i) - before;
                 ArcanaDemo.then(1, () -> ui[0].seekToTime(time));
                 ArcanaDemo.then(5, () -> ArcanaDemo.picture("ponder/" + name + "_" + text + "_before_" + before));

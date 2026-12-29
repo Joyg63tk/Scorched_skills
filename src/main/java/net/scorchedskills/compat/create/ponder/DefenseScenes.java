@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.defense.BarrierBlock;
@@ -47,6 +48,8 @@ final class DefenseScenes {
         status(s, middle, Status.WORKING);
         s.motes(s.only(core), 900);
         s.scene.idle(20);
+        // Ponder draws blocks over the wall, so outline it. Until it breaks:
+        outline(s, 432);
         Vec3 wall = util.vector().of(0, 5, 3.5);
         s.say(70, wall, "With live Arcana it holds up a wall in front of it");
         s.mob(EntityType.SKELETON, util.vector().topOf(6, 0, 0), 20);
@@ -66,12 +69,17 @@ final class DefenseScenes {
         s.say(80, util.vector().blockSurface(left, Direction.WEST), "A barrier with no health left breaks. It comes back after a while, but weakened");
         status(s, middle, Status.WORKING);
         s.scene.idle(25);
+        outline(s, 8);
         s.show(lever);
         s.lever(lever);
         status(s, middle, Status.STOPPED);
         s.scene.idle(10);
         s.say(60, util.vector().blockSurface(lever, Direction.WEST), "A redstone signal lowers the wall");
         s.end();
+    }
+
+    private static void outline(Stage s, int ticks) {
+        s.scene.overlay().chaseBoundingBoxOutline(PonderPalette.INPUT, "wall", new AABB(0, 1, 3.5, 9, 9, 3.5), ticks);
     }
 
     /** An arrow that ends at the wall. */

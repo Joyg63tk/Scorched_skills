@@ -17,10 +17,10 @@ final class LiftScenes {
 
     static void keel(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = new Stage(builder, util, "lift_keel", "Lifting a vehicle with a Lift Keel", 7);
-        BlockPos front = s.at(2, 2, 3), middle = s.at(3, 2, 3), back = s.at(4, 2, 3);
-        Selection keel = util.select().fromTo(front, back), ship = util.select().fromTo(1, 2, 2, 5, 4, 5);
-        BlockPos up = s.at(1, 2, 3), off = s.at(3, 2, 2), down = s.at(5, 2, 3);
-        Selection switches = util.select().fromTo(off, off.above()).add(s.only(up)).add(s.only(down));
+        BlockPos front = s.at(2, 3, 3), middle = s.at(3, 3, 3), back = s.at(4, 3, 3);
+        Selection keel = util.select().fromTo(front, back), ship = util.select().fromTo(1, 2, 2, 5, 3, 5);
+        BlockPos up = s.at(1, 3, 3), off = s.at(3, 3, 2), down = s.at(5, 3, 3);
+        Selection switches = s.only(off).add(s.only(up)).add(s.only(down));
         // It needs room to rise.
         s.scene.scaleSceneView(0.85f);
         s.scene.setSceneOffsetY(-1);
@@ -32,35 +32,35 @@ final class LiftScenes {
             KeelBlock.Part part = parts[i];
             s.scene.world().modifyBlock(front.east(i), state -> state.setValue(KeelBlock.PART, part), false);
         }
-        s.say(80, util.select().fromTo(2, 1, 3, 4, 1, 3), PonderPalette.GREEN, util.vector().blockSurface(s.at(2, 1, 3), Direction.WEST),
+        s.say(80, util.select().fromTo(2, 2, 3, 4, 2, 3), PonderPalette.GREEN, util.vector().blockSurface(s.at(2, 2, 3), Direction.WEST),
                 "Three Lift Keels in a row that face the same way join into one");
         s.lit(keel, true);
-        s.motes(hull, keel.copy().add(s.only(s.at(4, 3, 3))), 1300);
+        s.motes(hull, keel.copy().add(s.only(s.at(3, 3, 4))), 1300);
         s.scene.world().moveSection(hull, new Vec3(0, 1, 0), 40);
         s.scene.idle(45);
-        s.say(80, util.vector().blockSurface(middle, Direction.NORTH), "With live Arcana it holds a vehicle at its height, keeps it level and stops it from drifting");
-        s.scene.world().showSectionAndMerge(switches, Direction.UP, hull);
+        s.say(80, util.vector().blockSurface(front, Direction.WEST), "With live Arcana it holds a vehicle at its height, keeps it level and stops it from drifting");
+        s.scene.world().showSectionAndMerge(switches, Direction.DOWN, hull);
         s.scene.idle(15);
         s.lever(up);
         s.scene.world().moveSection(hull, new Vec3(0, 1, 0), 40);
         s.scene.idle(40);
         s.lever(up, 1);
-        s.say(70, util.vector().blockSurface(up.above(), Direction.WEST), "A redstone signal at the end with the up arrow raises the vehicle");
+        s.say(70, util.vector().centerOf(up.above()), "A redstone signal at the end with the up arrow raises the vehicle");
         s.lever(down, 1);
         s.scene.world().moveSection(hull, new Vec3(0, -1, 0), 40);
         s.scene.idle(40);
         s.lever(down);
-        s.say(60, util.vector().blockSurface(down, Direction.NORTH), "A signal at the other end lowers it");
+        s.say(60, util.vector().centerOf(down), "A signal at the other end lowers it");
         s.lever(off);
         s.lit(keel, false);
         s.scene.world().moveSection(hull, new Vec3(0, -1, 0), 15);
         s.scene.idle(15);
-        s.say(60, util.vector().blockSurface(off.below(), Direction.WEST), "A signal in the middle switches it off");
+        s.say(60, util.vector().centerOf(off.below()), "A signal in the middle switches it off");
         s.lever(off, -1);
         s.lit(ship, true);
         s.scene.world().moveSection(hull, new Vec3(0, 1, 0), 40);
         s.scene.idle(45);
-        s.say(80, util.vector().topOf(3, 3, 4), "The heavier the vehicle, the more Arcana it takes. Several keels share the weight");
+        s.say(80, util.vector().blockSurface(s.at(1, 2, 3), Direction.WEST), "The heavier the vehicle, the more Arcana it takes. Several keels share the weight");
         s.lit(ship, false);
         s.scene.world().moveSection(hull, new Vec3(0, -0.5, 0), 92);
         s.say(80, util.vector().blockSurface(front, Direction.WEST), "When the Arcana runs out, the vehicle sinks slowly for a few seconds, and then it falls");

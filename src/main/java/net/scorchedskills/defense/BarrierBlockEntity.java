@@ -38,7 +38,7 @@ public class BarrierBlockEntity extends DefenseBlockEntity {
     /** Where the wall is in the world: its middle, the way it faces, and one block along its two sides. */
     record Frame(Vec3 center, Vec3 normal, Vec3 across, Vec3 up) {}
 
-    /** On clients: a hit, in blocks from the middle of the wall. */
+    /** On clients: a hit, in blocks from the middle of the wall, and when it was by the projector's clock. */
     public record Ripple(float across, float up, long start) {}
 
     private float health = -1f;
@@ -275,7 +275,7 @@ public class BarrierBlockEntity extends DefenseBlockEntity {
         hitAcross = tag.getFloat("hit_across");
         hitUp = tag.getFloat("hit_up");
         if (level != null && level.isClientSide && loaded && hits != before) {
-            ripples[Math.floorMod(hits, RIPPLES)] = new Ripple(hitAcross, hitUp, level.getGameTime());
+            ripples[Math.floorMod(hits, RIPPLES)] = new Ripple(hitAcross, hitUp, clock());
         }
         loaded = true;
     }
