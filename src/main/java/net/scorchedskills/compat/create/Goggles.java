@@ -11,6 +11,8 @@ import net.scorchedskills.fuel.RefinerBlock;
 import net.scorchedskills.fuel.RefinerBlockEntity;
 import net.scorchedskills.fuel.RefineryBlockEntity;
 import net.scorchedskills.fuel.RefineryPartBlock;
+import net.scorchedskills.lift.KeelBlockEntity;
+import net.scorchedskills.lift.SkidBlockEntity;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
@@ -103,6 +105,28 @@ public final class Goggles {
         @Override
         public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
             return RefineryPartBlock.middle(state, pos);
+        }
+    }
+
+    static class Keel extends KeelBlockEntity implements IHaveGoggleInformation {
+        Keel(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
+        }
+    }
+
+    static class Skid extends SkidBlockEntity implements IHaveGoggleInformation {
+        Skid(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        @Override
+        public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+            return show(tooltip, describe());
         }
     }
 
