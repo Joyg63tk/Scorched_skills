@@ -145,7 +145,7 @@ final class WeaponScenes {
         s.show(s.only(core), Direction.NORTH);
         s.lit(row, true);
         s.motes(row.copy().add(s.only(core)), 600);
-        ElementLink<EntityElement> first = s.mob(EntityType.ZOMBIE, util.vector().of(6.5, 1.2, 4.5), 90), second = s.mob(EntityType.ZOMBIE, util.vector().of(8, 1.2, 4.5), 90);
+        ElementLink<EntityElement> first = s.mob(EntityType.ZOMBIE, util.vector().of(6.5, 1, 4.5), 90), second = s.mob(EntityType.ZOMBIE, util.vector().of(8, 1, 4.5), 90);
         s.show(lever);
         s.lever(lever);
         status(s, muzzle, Status.CHARGING);
