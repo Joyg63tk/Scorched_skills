@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "scorched_skills:warplate"
+  },
+  "result": {
+    "id": "scorched_skills:warplate_stairs",
+    "count": 1
+  }
+}

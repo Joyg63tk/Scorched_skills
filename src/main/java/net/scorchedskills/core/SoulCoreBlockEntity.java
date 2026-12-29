@@ -108,6 +108,10 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     /** What is left of the gem or liquid burned last. */
     private float live;
 
+    private final CoreLoad machines = new CoreLoad();
+    /** Arcana it spent on its shield and repairs in the last second. */
+    private float ownUse;
+
     /** What goggles show. On the server what was sent last, on the client what came in. */
     private int[] readout = {};
 
@@ -136,7 +140,9 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
                 case 3 -> tank.getCapacity();
                 case 4 -> status().ordinal();
                 case 5 -> linkStatus().ordinal();
-                default -> (int) Math.ceil(live);
+                case 6 -> (int) Math.ceil(live);
+                case 7 -> tenths(load());
+                default -> tenths(tier().output());
             };
         }
 
@@ -156,6 +162,10 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     /** How far its rings have turned, on the client. */
     public Spin spin() {
         return spin;
+    }
+
+    public CoreTier tier() {
+        return getBlockState().getBlock() instanceof SoulCoreBlock block ? block.tier() : CoreTier.MARK_1;
     }
 
     // Slots and tank
@@ -221,7 +231,8 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     /**
      * Takes live Arcana for a machine, burning liquid Arcana, then gems, then the linked player's own Arcana.
-     * Returns how much there was, up to the amount asked for. A disabled core gives nothing.
+     * Returns how much there was, up to the amount asked for. A disabled core gives nothing. Machines go through
+     * {@link #supply}, which keeps to the core's output.
      */
     public float draw(float amount, boolean simulate) {
         if (disabled || amount <= 0) return 0f;
@@ -255,6 +266,32 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         return given;
     }
 
+    /**
+     * Gives a machine what it needs to run for this many ticks, as far as this core has fuel and output to spare. Asking
+     * again in time keeps the machine's share for it.
+     */
+    public float supply(BlockPos machine, float amount, int ticks, boolean simulate) {
+        long now = level.getGameTime();
+        float given = draw(Math.min(amount, machines.roomFor(machine, tier().output(), ownUse, now) * ticks / 20f), simulate);
+        if (!simulate) machines.claim(machine, given, ticks, now);
+        return given;
+    }
+
+    /** Arcana per second that goes to machines, its shield and its repairs. */
+    public float load() {
+        return level == null ? 0f : ownUse + machines.total(level.getGameTime());
+    }
+
+    private static int tenths(float value) {
+        return Math.round(value * 10f);
+    }
+
+    /** Both in tenths of Arcana per second. */
+    public static Component outputText(int load, int output) {
+        return output <= 0 ? Component.translatable("gui.scorched_skills.core.output_unlimited", SoulCoreContent.number(load / 10f))
+                : Component.translatable("gui.scorched_skills.core.output", SoulCoreContent.number(load / 10f), SoulCoreContent.number(output / 10f));
+    }
+
     private boolean hasFuel() {
         return draw(0.001f, true) > 0;
     }
@@ -271,7 +308,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     // Health
 
     public float maxHealth() {
-        return (float) (SkillsConfig.CORE_HEALTH.get() + SkillsConfig.CORE_ARMOR_HEALTH.get() * count(CoreUpgrade.ARMOR));
+        return (float) (tier().health() + SkillsConfig.CORE_ARMOR_HEALTH.get() * count(CoreUpgrade.ARMOR));
     }
 
     public float health() {
@@ -426,14 +463,21 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     private void everySecond() {
         checkLink();
+        ownUse = 0f;
         if (!isWorking()) return;
-        if (Vehicles.at(level, worldPosition) != null) draw(SkillsConfig.SHIELD_UPKEEP.get().floatValue(), false);
+        if (Vehicles.at(level, worldPosition) != null) ownUse += draw(SkillsConfig.SHIELD_UPKEEP.get().floatValue(), false);
         int repairers = count(CoreUpgrade.REPAIR);
         float missing = maxHealth() - health();
         if (repairers > 0 && missing > 0) {
             float cost = SkillsConfig.CORE_REPAIR_COST.get().floatValue();
             float heal = Math.min(missing, repairers * SkillsConfig.CORE_REPAIR.get().floatValue());
-            repair(cost <= 0 ? heal : draw(heal * cost, false) / cost);
+            if (cost <= 0) {
+                repair(heal);
+            } else {
+                float spent = draw(heal * cost, false);
+                ownUse += spent;
+                repair(spent / cost);
+            }
         }
     }
 
@@ -477,7 +521,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     private int[] readoutNow() {
         return new int[]{status().ordinal(), linkStatus().ordinal(), (int) Math.ceil(health()), (int) Math.ceil(maxHealth()),
-                tank.getFluidAmount(), tank.getCapacity(), items.getStackInSlot(FUEL).getCount()};
+                tank.getFluidAmount(), tank.getCapacity(), items.getStackInSlot(FUEL).getCount(), tenths(load()), tenths(tier().output())};
     }
 
     /** Only goggles need this. The screen gets its own numbers. */
@@ -492,12 +536,13 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     /** What it is doing, line by line, from what the server last sent. */
     public List<Component> describe() {
         int[] r = readout;
-        if (r.length < 7) return List.of();
+        if (r.length < 9) return List.of();
         List<Component> lines = new ArrayList<>();
         Status status = Status.values()[r[0]];
         lines.add(Component.translatable("gui.scorched_skills.core.status." + status.name().toLowerCase(Locale.ROOT))
                 .withStyle(status == Status.WORKING ? ChatFormatting.LIGHT_PURPLE : status == Status.DISABLED ? ChatFormatting.RED : ChatFormatting.GOLD));
         lines.add(Component.translatable("gui.scorched_skills.machine_health", r[2], r[3]).withStyle(ChatFormatting.GRAY));
+        lines.add(outputText(r[7], r[8]).copy().withStyle(r[8] > 0 && r[7] >= r[8] ? ChatFormatting.GOLD : ChatFormatting.GRAY));
         lines.add(Component.translatable("gui.scorched_skills.core.tank", r[4], r[5]).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("gui.scorched_skills.core.gems", r[6]).withStyle(ChatFormatting.GRAY));
         LinkStatus link = LinkStatus.values()[r[1]];
@@ -583,7 +628,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.scorched_skills.soul_core");
+        return getBlockState().getBlock().getName();
     }
 
     @Override

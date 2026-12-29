@@ -1,0 +1,8 @@
+{
+  "parent": "scorched_skills:block/soul_core",
+  "textures": {
+    "particle": "scorched_skills:block/soul_core_mark_2_frame",
+    "frame": "scorched_skills:block/soul_core_mark_2_frame",
+    "gilding": "scorched_skills:block/arcana_gilding"
+  }
+}

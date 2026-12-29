@@ -1,0 +1,7 @@
+{
+  "parent": "scorched_skills:block/soul_core_orb",
+  "textures": {
+    "particle": "scorched_skills:block/soul_orb_white",
+    "orb": "scorched_skills:block/soul_orb_white"
+  }
+}

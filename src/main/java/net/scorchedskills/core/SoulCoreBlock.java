@@ -1,6 +1,7 @@
 package net.scorchedskills.core;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -37,18 +38,26 @@ import net.scorchedskills.machine.ArcanaPort;
 import org.jetbrains.annotations.Nullable;
 
 public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
-    public static final MapCodec<SoulCoreBlock> CODEC = simpleCodec(SoulCoreBlock::new);
+    public static final MapCodec<SoulCoreBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            CoreTier.CODEC.fieldOf("tier").forGetter(SoulCoreBlock::tier), propertiesCodec()).apply(i, SoulCoreBlock::new));
     /** On while the core works. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-    public SoulCoreBlock(Properties properties) {
+    private final CoreTier tier;
+
+    public SoulCoreBlock(CoreTier tier, Properties properties) {
         super(properties);
+        this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(LIT, false));
+    }
+
+    public CoreTier tier() {
+        return tier;
     }
 
     /** How many rings turn around the sphere, up to three. */
     public int rings() {
-        return 2;
+        return tier == CoreTier.MARK_1 ? 2 : 3;
     }
 
     @Override

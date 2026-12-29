@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "scorched_skills:soul_iron_casing"
+    },
+    {
+      "item": "scorched_skills:arcana_pipe"
+    }
+  ],
+  "result": {
+    "id": "scorched_skills:conduit_plate",
+    "count": 1
+  }
+}

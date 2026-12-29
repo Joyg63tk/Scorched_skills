@@ -3,10 +3,12 @@ package net.scorchedskills.gametest;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
@@ -48,6 +50,7 @@ import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import org.lwjgl.glfw.GLFW;
@@ -80,6 +83,11 @@ public final class ArcanaDemo {
         if (!ON && !MACHINES) return;
         Minecraft mc = Minecraft.getInstance();
         if (!started) {
+            if (mc.screen instanceof AccessibilityOnboardingScreen) {
+                // What a new game folder starts with.
+                mc.options.onboardAccessibility = false;
+                mc.setScreen(new TitleScreen());
+            }
             if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
                 started = true;
                 GameRules rules = new GameRules();
@@ -261,7 +269,9 @@ public final class ArcanaDemo {
             picture("soul_core_block");
             server(p -> p.openMenu(soulCore));
         });
-        then(20, () -> {
+        // The tank tooltip would cover the output line, wherever the real mouse happens to be.
+        then(18, ArcanaDemo::mouseAway);
+        then(2, () -> {
             expect("the Soul Core screen opened", Minecraft.getInstance().screen instanceof SoulCoreScreen);
             if (Minecraft.getInstance().screen instanceof SoulCoreScreen s) {
                 expect("it shows 110 of 150 health", s.getMenu().data(0) == 110 && s.getMenu().data(1) == 150);
@@ -308,6 +318,29 @@ public final class ArcanaDemo {
             for (int i = 1; i <= 2; i++) p.level().setBlockAndUpdate(at.relative(right, i), Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at.relative(right, i)));
         }));
         then(60, () -> picture("machines"));
+        // An empty hand, so that the gun does not cover the lamp.
+        then(1, () -> Minecraft.getInstance().player.getInventory().selected = 8);
+        // The hull blocks in two rows, with the better cores.
+        then(1, () -> server(p -> {
+            BlockPos at = p.blockPosition().relative(p.getDirection(), 4);
+            Direction right = p.getDirection().getClockWise();
+            for (int i = -4; i <= 4; i++) {
+                for (int up = 0; up <= 3; up++) p.level().setBlockAndUpdate(at.relative(right, i).above(up), Blocks.AIR.defaultBlockState());
+            }
+            List<Block> row = List.of(MagitekContent.SOUL_IRON_CASING.get(), MagitekContent.WARPLATE.get(), MagitekContent.CONDUIT_PLATE.get(), MagitekContent.ARCANA_GLASS.get(),
+                    MagitekContent.SOUL_IRON_GRATE.get(), MagitekContent.SOUL_IRON_LAMP.get(), MagitekContent.SOUL_IRON_PANEL.get());
+            for (int i = 0; i < row.size(); i++) p.level().setBlockAndUpdate(at.relative(right, i - 3), row.get(i).defaultBlockState());
+            BlockPos up = at.above(1);
+            p.level().setBlockAndUpdate(up.relative(right, -3), MagitekContent.WARPLATE_STAIRS.get().defaultBlockState());
+            p.level().setBlockAndUpdate(up.relative(right, -2), MagitekContent.WARPLATE_SLAB.get().defaultBlockState());
+            p.level().setBlockAndUpdate(up.relative(right, -1), MagitekContent.CONDUIT_PLATE.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+            for (Block block : List.of(SoulCoreContent.SOUL_CORE_MARK_2.get(), SoulCoreContent.SOUL_CORE_MARK_3.get())) {
+                BlockPos to = up.relative(right, block == SoulCoreContent.SOUL_CORE_MARK_2.get() ? 1 : 3);
+                p.level().setBlockAndUpdate(to, block.defaultBlockState());
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+            }
+        }));
+        then(40, () -> picture("hull_blocks"));
         finish();
     }
 
@@ -360,6 +393,18 @@ public final class ArcanaDemo {
             }));
             then(30, () -> picture("encased_pipes"));
         }
+        // The three marks side by side, working.
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].above(4);
+            Block[] marks = {SoulCoreContent.SOUL_CORE.get(), SoulCoreContent.SOUL_CORE_MARK_2.get(), SoulCoreContent.SOUL_CORE_MARK_3.get()};
+            for (int i = 0; i < 3; i++) {
+                BlockPos to = c.east(i * 2 - 2);
+                p.level().setBlockAndUpdate(to, marks[i].defaultBlockState());
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+            }
+            p.connection.teleport(c.getX() + 0.5, c.getY() - 0.6, c.getZ() + 4, 180, 12);
+        }));
+        then(50, () -> picture("core_marks"));
         finish();
     }
 
@@ -433,6 +478,18 @@ public final class ArcanaDemo {
 
     private static void clickOn(ScreenRectangle area) {
         skillScreen().mouseClicked(area.left() + area.width() / 2.0, area.top() + area.height() / 2.0, 0);
+    }
+
+    /** Tells the game that the mouse is in the corner, without moving the real one. */
+    private static void mouseAway() {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            var onMove = MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            onMove.setAccessible(true);
+            onMove.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 1.0, 1.0);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static void press() {

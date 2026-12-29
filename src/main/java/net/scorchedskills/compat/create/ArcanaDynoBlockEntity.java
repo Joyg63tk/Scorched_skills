@@ -14,8 +14,6 @@ import java.util.List;
 
 public class ArcanaDynoBlockEntity extends GeneratingKineticBlockEntity {
     private static final int DRAW_TICKS = 10;
-    /** A share this close to all counts as all, to allow for rounding. */
-    private static final float ENOUGH = 0.99f;
 
     private final ArcanaInput power = new ArcanaInput();
     /** How fast it turns, or 0 while it has no power. */
@@ -47,7 +45,7 @@ public class ArcanaDynoBlockEntity extends GeneratingKineticBlockEntity {
     private boolean drawPower() {
         if (level.hasNeighborSignal(worldPosition)) return false;
         float cost = SkillsConfig.DYNO_ARCANA.get().floatValue() * DRAW_TICKS / 20f;
-        return cost <= 0 || power.draw(level, worldPosition, cost) >= cost * ENOUGH;
+        return cost <= 0 || power.drawAll(level, worldPosition, cost, DRAW_TICKS, core -> true);
     }
 
     @Override

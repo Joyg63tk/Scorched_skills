@@ -1,0 +1,27 @@
+{
+  "type": "scorched_skills:soul_core_tier",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "RKR",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    "C": {
+      "item": "scorched_skills:arcana_coil"
+    },
+    "R": {
+      "item": "scorched_skills:regulator"
+    },
+    "K": {
+      "item": "scorched_skills:soul_core"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:soul_core_mark_2",
+    "count": 1
+  }
+}

@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -24,6 +26,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.core.CoreShield;
+import net.scorchedskills.core.CoreState;
 import net.scorchedskills.core.HullDamage;
 import net.scorchedskills.core.SoulCoreBlock;
 import net.scorchedskills.core.SoulCoreBlockEntity;
@@ -33,6 +36,7 @@ import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.core.SoulLinkItem;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.material.MagitekContent;
 
 import java.util.List;
 import java.util.UUID;
@@ -323,6 +327,47 @@ public final class SoulCoreGameTests {
             near(t, core.health(), 100, "health after a hit in a base");
             t.succeed();
         });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void betterCoresGiveAndTakeMore(GameTestHelper t) {
+        float[][] expected = {{10, 100}, {20, 250}, {40, 500}};
+        int i = 0;
+        for (Block block : List.of(SoulCoreContent.SOUL_CORE.get(), SoulCoreContent.SOUL_CORE_MARK_2.get(), SoulCoreContent.SOUL_CORE_MARK_3.get())) {
+            t.setBlock(AT, Blocks.AIR);
+            t.setBlock(AT, block);
+            SoulCoreBlockEntity core = t.getBlockEntity(AT);
+            core.items().setStackInSlot(FUEL, gems(5));
+            near(t, core.supply(AT, 1000, 20, true), expected[i][0], "Arcana in a second from " + block);
+            near(t, core.maxHealth(), expected[i][1], "health of " + block);
+            t.assertTrue(HullDamage.hardness(t.getLevel(), t.absolutePos(AT)) > 0, "hardness of " + block);
+            i++;
+        }
+        t.setBlock(AT, MagitekContent.WARPLATE.get());
+        near(t, HullDamage.hardness(t.getLevel(), t.absolutePos(AT)), 8, "hardness of a Warplate");
+        t.succeed();
+    }
+
+    /** What crafting a Mark II around this core gives. */
+    private static CoreState craftedFrom(GameTestHelper t, CoreState state) {
+        ItemStack core = new ItemStack(SoulCoreContent.SOUL_CORE.get());
+        core.set(SoulCoreContent.CORE_STATE.get(), state);
+        ItemStack iron = new ItemStack(MagitekContent.SOUL_IRON_INGOT.get()), coil = new ItemStack(MagitekContent.ARCANA_COIL.get());
+        ItemStack regulator = new ItemStack(MagitekContent.REGULATOR.get());
+        CraftingInput input = CraftingInput.of(3, 3, List.of(iron, coil, iron, regulator, core, regulator, iron, coil, iron));
+        var recipe = t.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, t.getLevel());
+        t.assertTrue(recipe.isPresent(), "no recipe matches");
+        ItemStack made = recipe.get().value().assemble(input, t.getLevel().registryAccess());
+        same(t, made.is(SoulCoreContent.SOUL_CORE_MARK_2.get().asItem()), true, "a Mark II");
+        return made.get(SoulCoreContent.CORE_STATE.get());
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void craftingABetterCoreKeepsItsState(GameTestHelper t) {
+        same(t, craftedFrom(t, new CoreState(60, false, 3000, 12)), new CoreState(210, false, 3000, 12), "from a damaged core");
+        same(t, craftedFrom(t, new CoreState(-1, false, 0, 0)), new CoreState(-1, false, 0, 0), "from a new core");
+        same(t, craftedFrom(t, new CoreState(0, true, 500, 0)), new CoreState(0, true, 500, 0), "from a disabled core");
+        t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)

@@ -35,6 +35,7 @@ import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
+import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.machine.MachineContent;
 
 import java.util.ArrayList;
@@ -150,7 +151,7 @@ final class CreateChecks {
         ServerPlayer p = player(t);
         p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above(3))));
         t.runAfterDelay(25, () -> {
-            same(t, goggleLines(t, at), 4, "lines for the core");
+            same(t, goggleLines(t, at), 5, "lines for the core");
             same(t, goggleLines(t, collector), 1, "lines for the collector");
             same(t, goggleLines(t, compass), 1, "lines for the compass");
             use(t, p, item("shaft"), at, Direction.UP);
@@ -198,6 +199,8 @@ final class CreateChecks {
                 })
                 .thenExecuteAfter(5, () -> {
                     same(t, t.getBlockState(pipe.above()).getValue(ArcanaPipeBlock.LIT), true, "which now has power");
+                    use(t, p, new ItemStack(MagitekContent.SOUL_IRON_CASING.get()), pipe, Direction.SOUTH);
+                    same(t, t.getBlockState(pipe).is(CreateContent.SOUL_IRON_ENCASED_ARCANA_PIPE.get()), true, "a Soul Iron Casing goes on it too");
                     p.discard();
                 })
                 .thenSucceed();

@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:soul_sand"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "scorched_skills:liquid_arcana"
+    }
+  ],
+  "results": [
+    {
+      "id": "scorched_skills:soul_iron_ingot",
+      "count": 2
+    }
+  ]
+}

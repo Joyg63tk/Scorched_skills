@@ -19,6 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.core.CoreTier;
 import net.scorchedskills.core.SoulCoreBlock;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
@@ -27,7 +28,7 @@ import net.scorchedskills.machine.MachineContent;
 
 /** Draws the parts of the Soul Core and the Arcana Extractor that move. The rest of them are normal block models. */
 public final class MachineRenderers {
-    private static final ModelResourceLocation ORB = model("soul_core_orb"), ORB_ON = model("soul_core_orb_on"),
+    private static final ModelResourceLocation ORB = model("soul_core_orb"), ORB_ON = model("soul_core_orb_on"), ORB_WHITE = model("soul_core_orb_white"),
             CLAW = model("arcana_extractor_claw"), RING = model("arcana_extractor_ring"),
             CRYSTAL = model("arcana_extractor_crystal"), CRYSTAL_ON = model("arcana_extractor_crystal_on");
     /** From the inside out. */
@@ -40,7 +41,7 @@ public final class MachineRenderers {
     }
 
     static void registerModels(ModelEvent.RegisterAdditional event) {
-        for (ModelResourceLocation model : new ModelResourceLocation[]{ORB, ORB_ON, CLAW, RING, CRYSTAL, CRYSTAL_ON}) event.register(model);
+        for (ModelResourceLocation model : new ModelResourceLocation[]{ORB, ORB_ON, ORB_WHITE, CLAW, RING, CRYSTAL, CRYSTAL_ON}) event.register(model);
         for (ModelResourceLocation model : CORE_RINGS) event.register(model);
     }
 
@@ -71,7 +72,7 @@ public final class MachineRenderers {
             pose.translate(0.5, 0.5, 0.5);
             pose.pushPose();
             pose.mulPose(Axis.YP.rotation(turn * 0.25f));
-            draw(on ? ORB_ON : ORB, pose, buffers, light, on);
+            draw(!on ? ORB : block.tier() == CoreTier.MARK_3 ? ORB_WHITE : ORB_ON, pose, buffers, light, on);
             pose.popPose();
             for (int i = 0; i < Math.min(block.rings(), CORE_RINGS.length); i++) {
                 pose.pushPose();

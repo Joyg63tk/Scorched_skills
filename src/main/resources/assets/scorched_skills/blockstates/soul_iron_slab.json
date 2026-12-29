@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "scorched_skills:block/soul_iron_slab"
+    },
+    "type=top": {
+      "model": "scorched_skills:block/soul_iron_slab_top"
+    },
+    "type=double": {
+      "model": "scorched_skills:block/soul_iron_panel"
+    }
+  }
+}

@@ -14,8 +14,9 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class SoulCoreMenu extends AbstractContainerMenu {
-    /** Numbers sent to the screen: health, max health, liquid, tank size, status, link status, live Arcana. */
-    public static final int DATA = 7;
+    /** Numbers sent to the screen: health, max health, liquid, tank size, status, link status, live Arcana,
+     *  and what machines and the core use and what it can give, in tenths of Arcana per second. */
+    public static final int DATA = 9;
     public static final int WIDTH = 176, HEIGHT = 192;
     public static final int SLOT_Y = 58, FUEL_X = 34, EFFICIENCY_X = 66, UPGRADES_X = 98, INVENTORY_Y = 110;
 

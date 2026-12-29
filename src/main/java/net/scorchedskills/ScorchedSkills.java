@@ -20,6 +20,7 @@ import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.ModAttachments;
 import org.slf4j.Logger;
@@ -39,6 +40,7 @@ public class ScorchedSkills {
         StatusEffects.EFFECTS.register(modBus);
         SoulCoreContent.register(modBus);
         Gadgets.register(modBus);
+        MagitekContent.register(modBus);
         MachineContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);

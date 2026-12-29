@@ -28,6 +28,7 @@ import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
+import net.scorchedskills.material.MagitekContent;
 
 import java.util.function.Supplier;
 
@@ -49,6 +50,10 @@ public final class CreateContent {
     public static final DeferredBlock<EncasedArcanaPipeBlock> ENCASED_ARCANA_PIPE = MachineContent.BLOCKS.register("encased_arcana_pipe",
             () -> new EncasedArcanaPipeBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion(),
                     () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "copper_casing"))));
+
+    /** The same in a Soul Iron Casing. */
+    public static final DeferredBlock<EncasedArcanaPipeBlock> SOUL_IRON_ENCASED_ARCANA_PIPE = MachineContent.BLOCKS.register("soul_iron_encased_arcana_pipe",
+            () -> new EncasedArcanaPipeBlock(MachineContent.machine().noOcclusion(), MagitekContent.SOUL_IRON_CASING::get));
 
     private CreateContent() {}
 
@@ -84,7 +89,9 @@ public final class CreateContent {
     /** Create counts stress per RPM. It may ask before a world, and with it the config, is loaded. */
     private static void setup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            EncasingRegistry.addVariant((EncasableArcanaPipeBlock) MachineContent.ARCANA_PIPE.get(), ENCASED_ARCANA_PIPE.get());
+            EncasableArcanaPipeBlock pipe = (EncasableArcanaPipeBlock) MachineContent.ARCANA_PIPE.get();
+            EncasingRegistry.addVariant(pipe, ENCASED_ARCANA_PIPE.get());
+            EncasingRegistry.addVariant(pipe, SOUL_IRON_ENCASED_ARCANA_PIPE.get());
             BoilerHeater.REGISTRY.register(ARCANA_COMBUSTER.get(), BoilerHeater.BLAZE_BURNER);
             BlockStressValues.CAPACITIES.register(ARCANA_DYNO.get(), () -> SkillsConfig.SPEC.isLoaded()
                     ? SkillsConfig.DYNO_STRESS.get() / SkillsConfig.DYNO_SPEED.get()

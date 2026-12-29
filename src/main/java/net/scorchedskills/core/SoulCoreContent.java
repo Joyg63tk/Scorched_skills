@@ -1,10 +1,12 @@
 package net.scorchedskills.core;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -15,7 +17,10 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -40,11 +45,13 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.compat.create.CreateContent;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.MachineContent;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -56,6 +63,7 @@ public final class SoulCoreContent {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ScorchedSkills.MODID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ScorchedSkills.MODID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, ScorchedSkills.MODID);
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ScorchedSkills.MODID);
     private static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, ScorchedSkills.MODID);
 
     /** Hardness of a block as a hull, for blocks whose own hardness does not fit how tough they should be. */
@@ -69,17 +77,23 @@ public final class SoulCoreContent {
             b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 
     public static final DeferredBlock<SoulCoreBlock> SOUL_CORE = BLOCKS.register("soul_core",
-            () -> new SoulCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(5f, 1200f)
-                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(SoulCoreBlock.LIT) ? 12 : 0).noOcclusion()));
-    public static final DeferredItem<BlockItem> SOUL_CORE_ITEM = ModItems.ITEMS.register("soul_core",
-            () -> new BlockItem(SOUL_CORE.get(), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+            () -> new SoulCoreBlock(CoreTier.MARK_1, core()));
+    public static final DeferredBlock<SoulCoreBlock> SOUL_CORE_MARK_2 = BLOCKS.register("soul_core_mark_2",
+            () -> new SoulCoreBlock(CoreTier.MARK_2, core()));
+    public static final DeferredBlock<SoulCoreBlock> SOUL_CORE_MARK_3 = BLOCKS.register("soul_core_mark_3",
+            () -> new SoulCoreBlock(CoreTier.MARK_3, core()));
+    public static final DeferredItem<BlockItem> SOUL_CORE_ITEM = coreItem(SOUL_CORE, Rarity.RARE);
+    public static final DeferredItem<BlockItem> SOUL_CORE_MARK_2_ITEM = coreItem(SOUL_CORE_MARK_2, Rarity.RARE);
+    public static final DeferredItem<BlockItem> SOUL_CORE_MARK_3_ITEM = coreItem(SOUL_CORE_MARK_3, Rarity.EPIC);
     public static final Supplier<BlockEntityType<SoulCoreBlockEntity>> SOUL_CORE_ENTITY = BLOCK_ENTITIES.register("soul_core",
-            () -> BlockEntityType.Builder.of(SoulCoreContent::soulCoreEntity, SOUL_CORE.get()).build(null));
+            () -> BlockEntityType.Builder.of(SoulCoreContent::soulCoreEntity, SOUL_CORE.get(), SOUL_CORE_MARK_2.get(), SOUL_CORE_MARK_3.get()).build(null));
     public static final Supplier<MenuType<SoulCoreMenu>> SOUL_CORE_MENU = MENUS.register("soul_core",
             () -> new MenuType<>(SoulCoreMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<EntityType<AttackTarget>> ATTACK_TARGET = ENTITIES.register("attack_target",
             () -> EntityType.Builder.<AttackTarget>of(AttackTarget::new, MobCategory.MISC).sized(1f, 1f).eyeHeight(0.5f)
                     .noSave().noSummon().fireImmune().clientTrackingRange(4).build("attack_target"));
+
+    public static final Supplier<RecipeSerializer<CoreTierRecipe>> CORE_TIER_RECIPE = RECIPES.register("soul_core_tier", CoreTierRecipe.Serializer::new);
 
     public static final DeferredItem<SoulLinkItem> SOUL_LINK = ModItems.ITEMS.register("soul_link",
             () -> new SoulLinkItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
@@ -102,6 +116,29 @@ public final class SoulCoreContent {
 
     private SoulCoreContent() {}
 
+    private static BlockBehaviour.Properties core() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(5f, 1200f)
+                .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(SoulCoreBlock.LIT) ? 12 : 0).noOcclusion();
+    }
+
+    private static DeferredItem<BlockItem> coreItem(DeferredBlock<SoulCoreBlock> block, Rarity rarity) {
+        return ModItems.ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties().stacksTo(1).rarity(rarity)) {
+            @Override
+            public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+                super.appendHoverText(stack, context, lines, flag);
+                CoreTier tier = block.get().tier();
+                if (!SkillsConfig.SPEC.isLoaded()) return;
+                if (tier.output() > 0) lines.add(Component.translatable("gui.scorched_skills.core.tier_output", number(tier.output())).withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("gui.scorched_skills.core.tier_health", number(tier.health())).withStyle(ChatFormatting.GRAY));
+            }
+        });
+    }
+
+    /** Without the ".0" of whole numbers. */
+    static String number(float value) {
+        return value == Math.round(value) ? Integer.toString(Math.round(value)) : String.format(Locale.ROOT, "%.1f", value);
+    }
+
     static SoulCoreBlockEntity soulCoreEntity(BlockPos pos, BlockState state) {
         return MachineContent.CREATE ? CreateContent.soulCoreEntity(pos, state) : new SoulCoreBlockEntity(pos, state);
     }
@@ -118,7 +155,7 @@ public final class SoulCoreContent {
 
     /** Call before ModItems registers, so that the items above are in its list. */
     public static void register(IEventBus modBus) {
-        for (DeferredRegister<?> r : List.of(COMPONENTS, FLUID_TYPES, FLUIDS, BLOCKS, BLOCK_ENTITIES, ENTITIES, MENUS)) r.register(modBus);
+        for (DeferredRegister<?> r : List.of(COMPONENTS, FLUID_TYPES, FLUIDS, BLOCKS, BLOCK_ENTITIES, ENTITIES, MENUS, RECIPES)) r.register(modBus);
         modBus.addListener(SoulCoreContent::addAttributes);
         modBus.addListener(SoulCoreContent::addCapabilities);
         modBus.addListener(SoulCoreContent::addDataMaps);
@@ -139,7 +176,11 @@ public final class SoulCoreContent {
     }
 
     private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) event.accept(SOUL_CORE_ITEM);
+        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(SOUL_CORE_ITEM);
+            event.accept(SOUL_CORE_MARK_2_ITEM);
+            event.accept(SOUL_CORE_MARK_3_ITEM);
+        }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(SOUL_LINK);
             event.accept(LIQUID_ARCANA_BUCKET);

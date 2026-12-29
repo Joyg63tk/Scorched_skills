@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "scorched_skills:block/conduit_plate"
+    },
+    "lit=true": {
+      "model": "scorched_skills:block/conduit_plate_on"
+    }
+  }
+}
