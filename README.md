@@ -202,6 +202,8 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   don't connect to its closed sides, and a wrench takes the casing off. Casings are not used up.
 - **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns live Arcana into rotation: 64 RPM and 2,048 SU for
   0.5 Arcana per second. A redstone signal stops it.
+- **Dyno turbine.** Up to three Dynos in a line that face the same way join into one turbine with a single shaft. Each still adds its own 2,048 SU
+  for its own 0.5 Arcana per second. Power at any of them feeds all of them, and a redstone signal at any of them stops all of them.
 - **Arcana Combuster** (needs Create). Turns live Arcana into heat for a boiler or basin on top of it, or for a fan that blasts through
   it, like a Blaze Burner. It uses 1 Arcana per second. A core with a Superheat Upgrade makes it superheat for 3 per second, and it
   falls back to plain heat when there is too little. A redstone signal stops it.

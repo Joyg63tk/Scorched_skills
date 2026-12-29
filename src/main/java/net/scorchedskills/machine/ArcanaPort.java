@@ -11,4 +11,9 @@ public interface ArcanaPort {
     default boolean carriesArcana() {
         return false;
     }
+
+    /** Whether it is joined to the same kind of machine on this side, so that what feeds one feeds them all. */
+    default boolean sharesArcana(BlockState state, Direction side) {
+        return false;
+    }
 }

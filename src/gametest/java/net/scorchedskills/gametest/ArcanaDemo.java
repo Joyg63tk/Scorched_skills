@@ -456,6 +456,36 @@ public final class ArcanaDemo {
             p.connection.teleport(c.getX() + 1.9, c.getY() - 3.2, c.getZ() + 3.2, 150, -12);
         }));
         then(20, () -> picture("rig_claw"));
+        if (MachineContent.CREATE) {
+            // A single Dyno next to a turbine of three, idle and then turning a shaft.
+            then(1, () -> server(p -> {
+                BlockPos c = at[0].offset(0, 1, 12);
+                for (BlockPos b : BlockPos.betweenClosed(c.offset(-5, -3, -4), c.offset(5, 5, 6))) p.level().setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+                Block dyno = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_dyno")), shaft = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "shaft"));
+                for (int x : new int[]{-4, -1, 0, 1}) p.level().setBlockAndUpdate(c.offset(x, -2, 0), MachineGameTests.facing(dyno, Direction.EAST));
+                for (int x : new int[]{-3, 2, 3}) p.level().setBlockAndUpdate(c.offset(x, -2, 0), shaft.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+                p.connection.teleport(c.getX() + 0.5, c.getY() - 1.9, c.getZ() + 4.4, 180, 16);
+            }));
+            then(40, () -> {
+                picture("turbine_idle");
+                server(p -> {
+                    BlockPos c = at[0].offset(0, 1, 12);
+                    for (int x : new int[]{-4, 0}) {
+                        p.level().setBlockAndUpdate(c.offset(x, -2, -1), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
+                        ((SoulCoreBlockEntity) p.level().getBlockEntity(c.offset(x, -2, -1))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                    }
+                });
+            });
+            for (int i = 1; i <= 3; i++) {
+                String name = "turbine_running_" + i;
+                then(i == 1 ? 60 : 4, () -> picture(name));
+            }
+            then(1, () -> server(p -> {
+                BlockPos c = at[0].offset(0, 1, 12);
+                p.connection.teleport(c.getX() - 1.6, c.getY() - 2.2, c.getZ() + 2.4, 215, 18);
+            }));
+            then(20, () -> picture("turbine_back"));
+        }
         // The fuel machines: a Refiner next to a Refinery, first with blocks missing, then at work.
         then(1, () -> server(p -> {
             BlockPos c = at[0].above(9);

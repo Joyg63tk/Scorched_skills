@@ -39,7 +39,9 @@ public final class MachineRenderers {
             CLAW = model("arcana_extractor_claw"), RING = model("arcana_extractor_ring"),
             CRYSTAL = model("arcana_extractor_crystal"), CRYSTAL_ON = model("arcana_extractor_crystal_on"),
             RIG_CLAW = model("extractor_rig_claw"), RIG_RING = model("extractor_rig_ring"),
-            RIG_LANCE = model("extractor_rig_lance"), RIG_LANCE_ON = model("extractor_rig_lance_on");
+            RIG_LANCE = model("extractor_rig_lance"), RIG_LANCE_ON = model("extractor_rig_lance_on"),
+            ROTOR = model("arcana_dyno_rotor"), ROTOR_FRONT = model("arcana_dyno_rotor_front"),
+            ROTOR_MIDDLE = model("arcana_dyno_rotor_middle"), ROTOR_BACK = model("arcana_dyno_rotor_back"), COILS = model("arcana_dyno_coils"), COILS_ON = model("arcana_dyno_coils_on");
     /** From the inside out. */
     private static final ModelResourceLocation[] CORE_RINGS = {model("soul_core_ring_1"), model("soul_core_ring_2"), model("soul_core_ring_3")};
 
@@ -50,7 +52,8 @@ public final class MachineRenderers {
     }
 
     static void registerModels(ModelEvent.RegisterAdditional event) {
-        for (ModelResourceLocation model : new ModelResourceLocation[]{ORB, ORB_ON, ORB_WHITE, CLAW, RING, CRYSTAL, CRYSTAL_ON, RIG_CLAW, RIG_RING, RIG_LANCE, RIG_LANCE_ON}) event.register(model);
+        for (ModelResourceLocation model : new ModelResourceLocation[]{ORB, ORB_ON, ORB_WHITE, CLAW, RING, CRYSTAL, CRYSTAL_ON, RIG_CLAW, RIG_RING, RIG_LANCE, RIG_LANCE_ON,
+                ROTOR, ROTOR_FRONT, ROTOR_MIDDLE, ROTOR_BACK, COILS, COILS_ON}) event.register(model);
         for (ModelResourceLocation model : CORE_RINGS) event.register(model);
     }
 
@@ -126,6 +129,19 @@ public final class MachineRenderers {
         pose.translate(0, 0, (rig ? -0.25 : -0.09) * (1 - Mth.cos(turn * 1.5f)));
         pose.mulPose(Axis.ZP.rotation(turn * 0.25f));
         draw(rig ? on ? RIG_LANCE_ON : RIG_LANCE : on ? CRYSTAL_ON : CRYSTAL, pose, buffers, light, on);
+        pose.popPose();
+    }
+
+    /** The turning inside of an Arcana Dyno, which goes on into the ones joined ahead of it and behind it. The angle is around the shaft as Create counts it, in radians. */
+    public static void rotor(Direction facing, boolean on, boolean ahead, boolean behind, float angle, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.of(Direction.get(Direction.AxisDirection.POSITIVE, facing.getAxis()).step()).rotation(angle));
+        // The models face north, see extractor.
+        pose.mulPose(facing.getRotation());
+        pose.mulPose(Axis.XP.rotation(Mth.HALF_PI));
+        draw(ahead ? behind ? ROTOR_MIDDLE : ROTOR_BACK : behind ? ROTOR_FRONT : ROTOR, pose, buffers, light, false);
+        draw(on ? COILS_ON : COILS, pose, buffers, light, on);
         pose.popPose();
     }
 
