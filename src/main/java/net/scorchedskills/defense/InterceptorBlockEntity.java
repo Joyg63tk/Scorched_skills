@@ -48,7 +48,7 @@ public class InterceptorBlockEntity extends DefenseBlockEntity {
     private int shots;
     /** Where the last shot went, in the world. */
     private Vec3 target = Vec3.ZERO;
-    /** On clients: when it last fired. */
+    /** On clients: when it last fired, by its clock. */
     private long flash = Long.MIN_VALUE / 2;
     private boolean loaded;
 
@@ -71,7 +71,7 @@ public class InterceptorBlockEntity extends DefenseBlockEntity {
 
     /** On clients: ticks since it last fired. */
     public float sinceShot(float partialTick) {
-        return level == null ? Float.MAX_VALUE : level.getGameTime() - flash + partialTick;
+        return clock() - flash + partialTick;
     }
 
     @Override
@@ -150,7 +150,7 @@ public class InterceptorBlockEntity extends DefenseBlockEntity {
         int before = shots;
         shots = tag.getInt("shots");
         target = new Vec3(tag.getDouble("target_x"), tag.getDouble("target_y"), tag.getDouble("target_z"));
-        if (level != null && level.isClientSide && loaded && shots != before) flash = level.getGameTime();
+        if (level != null && level.isClientSide && loaded && shots != before) flash = clock();
         loaded = true;
     }
 }

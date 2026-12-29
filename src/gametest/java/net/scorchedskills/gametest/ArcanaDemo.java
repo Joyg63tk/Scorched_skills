@@ -86,7 +86,8 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT)
 public final class ArcanaDemo {
-    private static final boolean ON = "arcana".equals(System.getProperty("scorched_skills.demo")), MACHINES = "machines".equals(System.getProperty("scorched_skills.demo"));
+    private static final boolean ON = "arcana".equals(System.getProperty("scorched_skills.demo")), MACHINES = "machines".equals(System.getProperty("scorched_skills.demo")),
+            PONDER = "ponder".equals(System.getProperty("scorched_skills.demo"));
 
     private record Step(int delay, Runnable run) {}
 
@@ -100,7 +101,7 @@ public final class ArcanaDemo {
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Pre event) {
-        if (!ON && !MACHINES) return;
+        if (!ON && !MACHINES && !PONDER) return;
         Minecraft mc = Minecraft.getInstance();
         if (!started) {
             if (mc.screen instanceof AccessibilityOnboardingScreen) {
@@ -139,6 +140,12 @@ public final class ArcanaDemo {
     private static void plan() {
         if (MACHINES) {
             machines();
+            return;
+        }
+        if (PONDER) {
+            if (MachineContent.CREATE) PonderDemo.plan();
+            else expect("Create is installed", false);
+            finish();
             return;
         }
         String[][] skills = {{"precision", "ace_in_the_hole"}, {"assault", "overdrive"}, {"demolition", "backblast"}, {"engineering", "field_fabricator"}};
@@ -796,7 +803,7 @@ public final class ArcanaDemo {
         for (int action : new int[]{1, 0}) mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), GLFW.GLFW_KEY_J, 0, action, 0);
     }
 
-    private static void resize(int width, int height, int guiScale) {
+    static void resize(int width, int height, int guiScale) {
         Minecraft mc = Minecraft.getInstance();
         var window = mc.getWindow();
         GLFW.glfwSetWindowSize(window.getWindow(), width, height);
@@ -809,7 +816,7 @@ public final class ArcanaDemo {
                 window.getWidth() == width && window.getHeight() == height);
     }
 
-    private static void then(int wait, Runnable run) {
+    static void then(int wait, Runnable run) {
         STEPS.add(new Step(wait, run));
     }
 
@@ -819,12 +826,12 @@ public final class ArcanaDemo {
         server.execute(() -> action.accept(server.getPlayerList().getPlayer(id)));
     }
 
-    private static void expect(String what, boolean ok) {
+    static void expect(String what, boolean ok) {
         ScorchedSkills.LOGGER.info("DEMO {} {}", ok ? "ok  " : "FAIL", what);
         if (!ok) FAILURES.add(what);
     }
 
-    private static void picture(String name) {
+    static void picture(String name) {
         File file = new File(Minecraft.getInstance().gameDirectory, "frames/arcana/" + name + ".png");
         file.getParentFile().mkdirs();
         try (NativeImage image = Screenshot.takeScreenshot(Minecraft.getInstance().getMainRenderTarget())) {

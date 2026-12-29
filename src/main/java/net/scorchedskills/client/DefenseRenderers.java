@@ -111,7 +111,7 @@ final class DefenseRenderers {
         private static void wall(BarrierBlockEntity barrier, float partialTick, float size, PoseStack pose, VertexConsumer out) {
             float health = barrier.health() / BarrierBlockEntity.maxHealth();
             int color = FastColor.ARGB32.lerp(Mth.clamp(health, 0, 1), PALE, TEAL);
-            long now = barrier.getLevel().getGameTime();
+            long now = barrier.clock();
             float half = (float) BarrierBlockEntity.HALF, step = half * 2 / SQUARES;
             int[] colors = new int[(SQUARES + 1) * (SQUARES + 1)], rings = new int[(SQUARES + 1) * (SQUARES + 1)];
             for (int i = 0; i <= SQUARES; i++) for (int j = 0; j <= SQUARES; j++) {

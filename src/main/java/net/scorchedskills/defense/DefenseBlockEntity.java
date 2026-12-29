@@ -28,6 +28,7 @@ public abstract class DefenseBlockEntity extends BlockEntity {
 
     protected final ArcanaInput power = new ArcanaInput();
     private final Spin spin = new Spin();
+    private long clock;
     protected Status status = Status.NO_ARCANA;
     /** What clients were told last. */
     private int sent;
@@ -49,9 +50,15 @@ public abstract class DefenseBlockEntity extends BlockEntity {
         return spin;
     }
 
+    /** On clients: ticks it was seen for. The level's own time stands still in a ponder, which pauses the game. */
+    public long clock() {
+        return clock;
+    }
+
     protected abstract void serverTick(Level level);
 
     protected void clientTick(Level level) {
+        clock++;
         spin.tick(isOn());
     }
 
