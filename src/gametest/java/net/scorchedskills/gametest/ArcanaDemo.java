@@ -489,7 +489,15 @@ public final class ArcanaDemo {
             then(i == 1 ? 80 : 9, () -> picture(name));
         }
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 1.5, at[0].getY() + 17.5, at[0].getZ() + 3.5, 140, 0)));
-        then(20, () -> picture("lift_keel_close"));
+        for (int i = 1; i <= 3; i++) {
+            String name = "lift_keel_close" + (i == 1 ? "" : "_" + i);
+            then(i == 1 ? 20 : 7, () -> picture(name));
+        }
+        // Its ends: up in front, down at the back.
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 0.6, at[0].getY() + 18.9, at[0].getZ() + 0.5, 90, 0)));
+        then(20, () -> picture("lift_keel_front"));
+        then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 6.4, at[0].getY() + 18.9, at[0].getZ() + 0.5, -90, 0)));
+        then(20, () -> picture("lift_keel_back"));
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 1.5, at[0].getY() + 19.2, at[0].getZ() + 3.8, 215, 0)));
         then(20, () -> picture("hover_skid_close"));
     }
