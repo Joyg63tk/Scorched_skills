@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -67,6 +68,17 @@ public class RefineryBlockEntity extends FuelMachineBlockEntity {
         level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8f, 1.2f);
         if (level instanceof ServerLevel s) {
             s.sendParticles(ArcanaParticles.MOTE.get(), worldPosition.getX() + 0.5, worldPosition.getY() + 2, worldPosition.getZ() + 0.5, 80, 0.9, 1.1, 0.9, 0.02);
+        }
+    }
+
+    /** The crystal on its roof glows along with it. The other parts glow while they have power, see ArcanaGlow. */
+    @Override
+    protected void light(Level level, boolean lit) {
+        super.light(level, lit);
+        BlockPos roof = worldPosition.above(RefineryShape.HEIGHT - 1);
+        BlockState state = level.getBlockState(roof);
+        if (isFormed() && state.getBlock() instanceof RefineryPartBlock && state.getValue(RefineryPartBlock.LIT) != lit) {
+            level.setBlock(roof, state.setValue(RefineryPartBlock.LIT, lit), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 

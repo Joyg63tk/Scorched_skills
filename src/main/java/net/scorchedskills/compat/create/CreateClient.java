@@ -30,7 +30,7 @@ public final class CreateClient {
 
     @SuppressWarnings("unchecked")
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(CreateContent.ARCANA_DYNO_ENTITY.get(), context -> new Shaft<>(context, false));
+        event.registerBlockEntityRenderer(CreateContent.ARCANA_DYNO_ENTITY.get(), DynoRenderer::new);
         event.registerBlockEntityRenderer((BlockEntityType<KineticExtractorBlockEntity>) (BlockEntityType<?>) MachineContent.EXTRACTOR_ENTITY.get(),
                 ExtractorRenderer::new);
     }
@@ -67,6 +67,23 @@ public final class CreateClient {
         protected SuperByteBuffer getRotatedModel(T entity, BlockState state) {
             Direction facing = state.getValue(BlockStateProperties.FACING);
             return CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, atBack ? facing.getOpposite() : facing);
+        }
+    }
+
+    /** Its shaft and its rotor. In a turbine the rotors meet. */
+    private static final class DynoRenderer extends Shaft<ArcanaDynoBlockEntity> {
+        DynoRenderer(BlockEntityRendererProvider.Context context) {
+            super(context, false);
+        }
+
+        @Override
+        protected void renderSafe(ArcanaDynoBlockEntity entity, float partialTicks, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
+            BlockState state = entity.getBlockState();
+            ArcanaDynoBlock.Part part = state.getValue(ArcanaDynoBlock.PART);
+            if (!part.ahead) super.renderSafe(entity, partialTicks, pose, buffer, light, overlay);
+            float angle = getAngleForBe(entity, entity.getBlockPos(), getRotationAxisOf(entity));
+            MachineRenderers.rotor(state.getValue(BlockStateProperties.FACING), state.getValue(ArcanaDynoBlock.LIT), part.ahead, part.behind,
+                    angle, pose, buffer, light);
         }
     }
 

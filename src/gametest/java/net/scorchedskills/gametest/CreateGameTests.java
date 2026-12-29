@@ -29,6 +29,11 @@ public final class CreateGameTests {
         withCreate(t, () -> CreateChecks.dynoTurnsShafts(t));
     }
 
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 300)
+    public static void dynosJoinIntoTurbines(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.dynosJoinIntoTurbines(t));
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 200)
     public static void rotationDrivesTheExtractor(GameTestHelper t) {
         withCreate(t, () -> CreateChecks.rotationDrivesTheExtractor(t));

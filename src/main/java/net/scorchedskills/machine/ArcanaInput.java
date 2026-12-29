@@ -86,7 +86,7 @@ public final class ArcanaInput {
                 BlockState there = level.getBlockState(next);
                 if (!(there.getBlock() instanceof ArcanaPort to) || !to.hasArcanaPort(there, d.getOpposite()) || !seen.add(next)) continue;
                 if (level.getBlockEntity(next) instanceof SoulCoreBlockEntity) found.add(next);
-                else if (to.carriesArcana() && pipes++ < MAX_PIPES) open.add(next);
+                else if ((to.carriesArcana() || from.sharesArcana(state, d) && to.sharesArcana(there, d.getOpposite())) && pipes++ < MAX_PIPES) open.add(next);
             }
         }
         return found;
