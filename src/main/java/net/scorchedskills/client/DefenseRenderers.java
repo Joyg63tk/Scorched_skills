@@ -76,7 +76,9 @@ final class DefenseRenderers {
         /** Squares along one side of the wall. */
         private static final int SQUARES = 18;
         private static final float FOLDED = -75f, UNFOLDED = 12f;
-        private static final int TEAL = 0x40E0D0, PALE = 0xE4F4F4;
+        private static final int TEAL = 0x40E0D0, PALE = 0xE4F4F4, RIPPLE = 0x00F0D0;
+        /** The middle of a pixel on one of the texture's lines, where it is nearly solid. */
+        private static final float SPOT_U = 1.5f / 32, SPOT_V = 9.5f / 32;
 
         @Override
         public void render(BarrierBlockEntity barrier, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -111,7 +113,7 @@ final class DefenseRenderers {
             int color = FastColor.ARGB32.lerp(Mth.clamp(health, 0, 1), PALE, TEAL);
             long now = barrier.getLevel().getGameTime();
             float half = (float) BarrierBlockEntity.HALF, step = half * 2 / SQUARES;
-            int[] colors = new int[(SQUARES + 1) * (SQUARES + 1)];
+            int[] colors = new int[(SQUARES + 1) * (SQUARES + 1)], rings = new int[(SQUARES + 1) * (SQUARES + 1)];
             for (int i = 0; i <= SQUARES; i++) for (int j = 0; j <= SQUARES; j++) {
                 float x = i * step - half, y = j * step - half, edge = Math.max(Math.abs(x), Math.abs(y)) / half;
                 float strength = 0.3f + 0.35f * edge * edge * edge * edge, ring = 0;
@@ -122,19 +124,26 @@ final class DefenseRenderers {
                     float off = (Mth.sqrt(Mth.square(x - ripple.across()) + Mth.square(y - ripple.up())) - age * 0.3f) / 0.7f;
                     ring += (1 - age / BarrierBlockEntity.RIPPLE_TICKS) * (float) Math.exp(-off * off);
                 }
-                // Rings are white, so that they stand out from the wall in front of a bright sky too.
-                int rgb = FastColor.ARGB32.lerp(Math.min(1, ring * 1.5f), color, 0xFFFFFF);
-                colors[i * (SQUARES + 1) + j] = (int) (255 * Math.min(1, strength + ring)) << 24 | rgb & 0xFFFFFF;
+                colors[i * (SQUARES + 1) + j] = (int) (255 * strength) << 24 | color & 0xFFFFFF;
+                rings[i * (SQUARES + 1) + j] = (int) (255 * Math.min(1, ring)) << 24 | RIPPLE;
             }
             PoseStack.Pose at = pose.last();
             for (int i = 0; i < SQUARES; i++) for (int j = 0; j < SQUARES; j++) {
-                for (int corner = 0; corner < 4; corner++) {
-                    int a = i + (corner == 1 || corner == 2 ? 1 : 0), b = j + (corner >= 2 ? 1 : 0);
-                    float x = a * step - half, y = b * step - half;
-                    out.addVertex(at, x * size, y * size, (float) -BarrierBlockEntity.DISTANCE)
-                            .setColor(colors[a * (SQUARES + 1) + b])
-                            .setUv(x / 2, -y / 2).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(at, 0, 0, -1);
-                }
+                square(at, out, i, j, step, half, size, colors, false);
+                square(at, out, i, j, step, half, size, rings, true);
+            }
+        }
+
+        /** Plain ones take their color from a single spot of the texture, without its pattern. */
+        private static void square(PoseStack.Pose at, VertexConsumer out, int i, int j, float step, float half, float size, int[] colors, boolean plain) {
+            int row = SQUARES + 1;
+            int[] corners = {i * row + j, (i + 1) * row + j, (i + 1) * row + j + 1, i * row + j + 1};
+            if (plain && ((colors[corners[0]] | colors[corners[1]] | colors[corners[2]] | colors[corners[3]]) >>> 24) == 0) return;
+            for (int corner : corners) {
+                float x = corner / row * step - half, y = corner % row * step - half;
+                out.addVertex(at, x * size, y * size, (float) -BarrierBlockEntity.DISTANCE).setColor(colors[corner])
+                        .setUv(plain ? SPOT_U : x / 2, plain ? SPOT_V : -y / 2)
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(at, 0, 0, -1);
             }
         }
 
