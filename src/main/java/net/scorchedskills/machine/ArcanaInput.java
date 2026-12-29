@@ -21,8 +21,17 @@ public final class ArcanaInput {
     /** A share this close to all counts as all, to allow for rounding. */
     private static final float ENOUGH = 0.99f;
 
+    private final PowerPriority priority;
     private List<BlockPos> cores = List.of();
     private long lookAgainAt = Long.MIN_VALUE;
+
+    public ArcanaInput() {
+        this(PowerPriority.MACHINES);
+    }
+
+    public ArcanaInput(PowerPriority priority) {
+        this.priority = priority;
+    }
 
     /**
      * Takes up to this much from the connected cores, nearest first, to run the machine for this many ticks. Returns
@@ -32,7 +41,7 @@ public final class ArcanaInput {
         float drawn = 0f;
         for (SoulCoreBlockEntity core : cores(level, machine)) {
             if (drawn >= amount) break;
-            drawn += core.supply(machine, amount - drawn, ticks, false);
+            drawn += core.supply(machine, amount - drawn, ticks, priority, false);
         }
         return drawn;
     }
@@ -44,7 +53,7 @@ public final class ArcanaInput {
         float drawn = 0f;
         for (SoulCoreBlockEntity core : usable) {
             if (drawn >= amount) break;
-            drawn += core.supply(machine, amount - drawn, ticks, false);
+            drawn += core.supply(machine, amount - drawn, ticks, priority, false);
         }
         return true;
     }
@@ -60,9 +69,9 @@ public final class ArcanaInput {
         return usable;
     }
 
-    private static boolean isEnough(List<SoulCoreBlockEntity> usable, BlockPos machine, float amount, int ticks) {
+    private boolean isEnough(List<SoulCoreBlockEntity> usable, BlockPos machine, float amount, int ticks) {
         float there = 0f;
-        for (SoulCoreBlockEntity core : usable) there += core.supply(machine, amount, ticks, true);
+        for (SoulCoreBlockEntity core : usable) there += core.supply(machine, amount, ticks, priority, true);
         return !usable.isEmpty() && there >= amount * ENOUGH;
     }
 

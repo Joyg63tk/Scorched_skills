@@ -39,6 +39,10 @@ import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
 import net.scorchedskills.material.MagitekContent;
+import net.scorchedskills.weapon.FireControlBlockEntity;
+import net.scorchedskills.weapon.LanceBlockEntity;
+import net.scorchedskills.weapon.MortarBlockEntity;
+import net.scorchedskills.weapon.RepeaterBlockEntity;
 
 import java.util.function.Supplier;
 
@@ -130,6 +134,22 @@ public final class CreateContent {
 
     public static VeilBlockEntity veilEntity(BlockPos pos, BlockState state) {
         return new Goggles.Veil(pos, state);
+    }
+
+    public static RepeaterBlockEntity repeaterEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Repeater(pos, state);
+    }
+
+    public static LanceBlockEntity lanceEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Lance(pos, state);
+    }
+
+    public static MortarBlockEntity mortarEntity(BlockPos pos, BlockState state) {
+        return new Goggles.Mortar(pos, state);
+    }
+
+    public static FireControlBlockEntity fireControlEntity(BlockPos pos, BlockState state) {
+        return new Goggles.FireControl(pos, state);
     }
 
     public static SkidBlockEntity skidEntity(BlockPos pos, BlockState state) {

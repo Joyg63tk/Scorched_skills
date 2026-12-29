@@ -46,6 +46,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.scorchedskills.skill.EffectType;
 import net.scorchedskills.status.Statuses;
+import net.scorchedskills.weapon.WeaponShots;
 import top.ribs.scguns.event.GunFireEvent;
 import java.util.Set;
 
@@ -214,7 +215,7 @@ public final class CombatEvents {
         if (dead.level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == dead) return;
         ItemStack weapon = ScorchedGunsCompat.weaponFor(event.getSource(), player);
-        if (weapon.isEmpty()) return;
+        if (weapon.isEmpty() && !event.getSource().is(WeaponShots.MOUNTED)) return;
 
         List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
         if (!effects.isEmpty()) {

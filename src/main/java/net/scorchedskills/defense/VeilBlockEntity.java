@@ -27,6 +27,8 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.core.AttackTarget;
 import net.scorchedskills.core.Vehicles;
+import net.scorchedskills.machine.DeviceBlockEntity;
+import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.fuel.FuelContent;
 
 import java.util.HashSet;
@@ -36,7 +38,7 @@ import java.util.UUID;
 
 /** Makes mobs notice its vehicle, and those on board, only from close by. Shooting and superheat fuel give the vehicle away. */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
-public class VeilBlockEntity extends DefenseBlockEntity {
+public class VeilBlockEntity extends DeviceBlockEntity {
     private static final int LOOK_TICKS = 20;
     /** Chunks around it that are searched for thrusters. */
     private static final int LOOK_CHUNKS = 4;
@@ -49,7 +51,7 @@ public class VeilBlockEntity extends DefenseBlockEntity {
     private int revealed;
 
     public VeilBlockEntity(BlockPos pos, BlockState state) {
-        super(DefenseContent.VEIL_ENTITY.get(), pos, state);
+        super(DefenseContent.VEIL_ENTITY.get(), pos, state, PowerPriority.DEFENSE);
     }
 
     public static void forgetAll() {
@@ -109,6 +111,13 @@ public class VeilBlockEntity extends DefenseBlockEntity {
     /** Someone shot. If they are on a veiled vehicle, that gives it away. */
     public static void fired(Player player) {
         for (VeilBlockEntity veil : VEILS) if (veil.isAboard(player)) veil.reveal();
+    }
+
+    /** A weapon mounted here fired. */
+    public static void firedFrom(Level level, BlockPos weapon) {
+        UUID vehicle = Vehicles.at(level, weapon);
+        if (vehicle == null) return;
+        for (VeilBlockEntity veil : VEILS) if (veil.level == level && vehicle.equals(Vehicles.at(level, veil.worldPosition))) veil.reveal();
     }
 
     @SubscribeEvent

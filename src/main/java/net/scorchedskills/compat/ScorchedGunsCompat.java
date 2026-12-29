@@ -60,6 +60,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /** Every reference to Scorched Guns classes lives here. */
 public final class ScorchedGunsCompat {
@@ -104,6 +105,13 @@ public final class ScorchedGunsCompat {
     public static void onFire(Consumer<Player> listener) {
         NeoForge.EVENT_BUS.addListener(GunFireEvent.Post.class, event -> {
             if (!event.isClient()) listener.accept(event.getEntity());
+        });
+    }
+
+    /** Keeps players from firing the gun they hold, on the server and on clients. */
+    public static void holdFire(Predicate<Player> when) {
+        NeoForge.EVENT_BUS.addListener(GunFireEvent.Pre.class, event -> {
+            if (when.test(event.getEntity())) event.setCanceled(true);
         });
     }
 

@@ -33,6 +33,9 @@ import net.scorchedskills.defense.VeilBlockEntity;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.lift.LiftBlockEntity;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
+import net.scorchedskills.weapon.Crew;
+import net.scorchedskills.weapon.FireControlBlockEntity;
+import net.scorchedskills.weapon.MortarShell;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -71,6 +74,7 @@ public final class CoreShield {
         LiftBlockEntity.forgetAll();
         Barriers.forgetAll();
         VeilBlockEntity.forgetAll();
+        FireControlBlockEntity.forgetAll();
     }
 
     /** The core that shields this vehicle: a working one, if there is any. */
@@ -105,6 +109,25 @@ public final class CoreShield {
             Extractor extractor = Extractor.at(level, pos);
             if (extractor != null) extractor.damage(damage);
         }
+    }
+
+    /**
+     * A bolt or beam of a mounted weapon hit this block. It never hurts the core of the vehicle the weapon is on. A
+     * piercing one hits as if the hull were soft.
+     */
+    public static void mountedHit(Level level, BlockPos pos, Crew crew, float damage, boolean piercing) {
+        SoulCoreBlockEntity core = coreOn(level, Vehicles.at(level, pos));
+        if (core == null || isOwn(core, crew) || !canHurt(core, crew.gunner())) return;
+        core.damage(HullDamage.ofHit(damage, piercing ? 0f : HullDamage.hardness(level, pos), core.armor()));
+    }
+
+    /** Whether this core is on the same vehicle as a mounted weapon. With friendly fire off, also whether they have the same owner. */
+    private static boolean isOwn(SoulCoreBlockEntity core, Crew crew) {
+        if (crew.vehicle() != null && crew.vehicle().equals(Vehicles.at(core.getLevel(), core.getBlockPos()))) return true;
+        if (SkillsConfig.CORE_FRIENDLY_FIRE.get() || crew.owner() == null) return false;
+        // The owner may be offline.
+        Player owner = core.getLevel().getPlayerByUUID(crew.owner());
+        return crew.owner().equals(core.owner()) || owner != null && !canHurt(core, owner);
     }
 
     /** Damages the core for a hit on this hull block and returns how much it took. */
@@ -171,7 +194,7 @@ public final class CoreShield {
         Hull hull = Hull.around(level, vehicle, local, explosion.radius(), reach);
         if (hull == null || Barriers.covers(explosion, Vehicles.toWorld(level, hull.nearest())) || !(reached || inTheOpen(level, vehicle, center, hull.nearest()))) return;
         Entity attacker = explosion.getIndirectSourceEntity();
-        if (!canHurt(core, attacker)) return;
+        if (!canHurt(core, attacker) || explosion.getDirectSourceEntity() instanceof MortarShell shell && isOwn(core, shell.crew())) return;
 
         // The same falloff explosions have on creatures, at the closest part of the hull.
         double closeness = 1 - Math.min(1, Math.sqrt(hull.nearest().distanceToSqr(local)) / reach);

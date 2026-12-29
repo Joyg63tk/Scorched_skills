@@ -262,6 +262,19 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   what it shoots at with the entity type tag `scorched_skills:interceptable`.
 - **Veil Projector** (needs Sable). Mobs notice its vehicle and those on board only from a quarter of the usual distance, for 2 Arcana per second. It
   drops for 10 seconds when someone on board shoots or a thruster burns superheat Arcanojet. Mobs that already attack keep on.
+- **Fire Control.** A gunner's seat. Use it with an empty hand to sit down. All weapons on the same vehicle, or in a base those within 16 blocks, aim where
+  you look and fire while you hold the attack button. The gun in your hand stays silent meanwhile. It uses 0.5 Arcana per second while someone sits there.
+  Hits count as the gunner's, also for skill XP and for talents about a damage type. Shots pass through the gunner, whoever placed the weapon, their
+  allies and everyone seated on the same vehicle, and never hurt the vehicle's own core.
+- **Without a gunner**, mounted weapons fire straight ahead while they get a redstone signal.
+- **Soul Repeater.** Goes on any side of a block. Five soul bolts per second for 5 magic damage each, up to 48 blocks, for 3 Arcana per second while it fires.
+- **Arcana Lance.** Five in a row join by themselves. It charges for 3 seconds at 8 Arcana per second while the trigger is held, then fires a beam for 60 plasma damage
+  through every creature within 96 blocks. Armor does nothing against it, nor do hard hull blocks. Only a Soul Core's own armor does. A gunner
+  can aim it 20 degrees to each side.
+- **Gravity Mortar.** Four in a square join by themselves. It loads a shell in 3 seconds at 4 Arcana per second and lobs it up to about 60 blocks, over walls.
+  The shell pulls enemies together for a second, then bursts with a power of 3. It breaks no blocks. Interceptors can shoot it down.
+- **When a core is overloaded**, weapons go without Arcana first, then barriers and the other defenses, then machines and thruster fuel, and lifts last. Among
+  equals, whatever started last stops first.
 - **Beams and cores.** Beams now hurt the core when they hit the hull of its vehicle, as bullets do.
 - **Reading machines.** With Create, its goggles show what the Soul Core, Extractor, Collector, Compass, Refiner and Refinery are doing, and right clicks stay
   free for wrenches and for placing shafts and blocks. Without Create, use all but the core with empty hands. A sneaking player can pick up

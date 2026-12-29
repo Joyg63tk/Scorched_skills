@@ -8,6 +8,8 @@
     "scorched_skills:concussion",
     "scorched_skills:magic",
     "scorched_skills:bleed",
-    "scorched_skills:lightning_strike"
+    "scorched_skills:lightning_strike",
+    "scorched_skills:soul_repeater",
+    "scorched_skills:arcana_lance"
   ]
 }

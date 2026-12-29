@@ -23,6 +23,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.DeviceBlockEntity;
 
 /** Vanes that turn around a crystal. On a vehicle, they hide it from mobs that are not close. */
 public class VeilBlock extends BaseEntityBlock implements ArcanaPort {
@@ -80,6 +81,6 @@ public class VeilBlock extends BaseEntityBlock implements ArcanaPort {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return DefenseBlockEntity.read(level, pos, player);
+        return DeviceBlockEntity.read(level, pos, player);
     }
 }

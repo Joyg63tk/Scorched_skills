@@ -20,6 +20,7 @@ import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.skill.SkillTrees;
 import net.scorchedskills.status.Statuses;
+import net.scorchedskills.weapon.WeaponShots;
 import java.util.Set;
 
 /**
@@ -51,7 +52,14 @@ public final class Keywords {
     public static Set<String> forAttack(Player attacker, LivingEntity target, DamageSource source, List<PlayerSkills.ActiveEffect> effects) {
         Set<String> out = new HashSet<>();
         ItemStack weapon = ScorchedGunsCompat.weaponFor(source, attacker);
-        if (weapon.isEmpty()) return out;
+        if (weapon.isEmpty()) {
+            // The gunner of a mounted weapon holds no gun, so only what the shot itself does counts.
+            if (!source.is(WeaponShots.MOUNTED)) return out;
+            addDamageKeywords(source, out);
+            addTargetKeywords(attacker, target, out);
+            applyGrants(out, effects);
+            return out;
+        }
         ScorchedGunsCompat.addWeaponKeywords(weapon, out);
         addDamageKeywords(source, out);
         if (ScorchedGunsCompat.isProjectile(source)) out.add("projectile");
@@ -61,22 +69,27 @@ public final class Keywords {
             out.add(ScorchedGunsCompat.wasAimed(source, attacker) ? "aiming" : "hip_fire");
         }
 
+        addTargetKeywords(attacker, target, out);
+        if (Headshots.isHeadshot(source.getDirectEntity())) out.add("headshot");
+        ItemStack held = attacker.getMainHandItem();
+        addPlayerKeywords(attacker, held.getItem() == weapon.getItem() ? held : weapon, Statuses.forHit(attacker, source.getDirectEntity()), out);
+
+        applyGrants(out, effects);
+        return out;
+    }
+
+    /** Keywords from how far away the target is, and how it and the attacker are doing. */
+    private static void addTargetKeywords(Player attacker, LivingEntity target, Set<String> out) {
         double dist = attacker.distanceTo(target);
         if (dist <= 6.0) out.add("close_range");
         if (dist >= 30.0) out.add("long_range");
         if (target.isOnFire()) out.add("target_burning");
         if (target.getType().is(EntityTypeTags.UNDEAD)) out.add("target_undead");
         if (attacker.getHealth() <= attacker.getMaxHealth() * 0.35f) out.add("low_health");
-        if (Headshots.isHeadshot(source.getDirectEntity())) out.add("headshot");
         if (target.hasEffect(MobEffects.BLINDNESS)) out.add("target_blinded");
         if (target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) out.add("target_slowed");
         if (target.hasEffect(MobEffects.GLOWING)) out.add("target_glowing");
         if (target.hasEffect(StatusEffects.CONCUSSED)) out.add("target_concussed");
-        ItemStack held = attacker.getMainHandItem();
-        addPlayerKeywords(attacker, held.getItem() == weapon.getItem() ? held : weapon, Statuses.forHit(attacker, source.getDirectEntity()), out);
-
-        applyGrants(out, effects);
-        return out;
     }
 
     /** Guards against dual wield checks, which need the held keywords themselves. */

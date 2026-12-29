@@ -2,6 +2,7 @@
   "values": [
     "scorched_skills:magic",
     "#neoforge:is_magic",
-    "minecraft:sonic_boom"
+    "minecraft:sonic_boom",
+    "scorched_skills:soul_repeater"
   ]
 }

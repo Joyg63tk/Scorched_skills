@@ -27,6 +27,9 @@ import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.ModAttachments;
+import net.scorchedskills.weapon.GunnerSeat;
+import net.scorchedskills.weapon.WeaponContent;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,6 +51,7 @@ public class ScorchedSkills {
         FuelContent.register(modBus);
         LiftContent.register(modBus);
         DefenseContent.register(modBus);
+        WeaponContent.register(modBus);
         MachineContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);
@@ -59,6 +63,8 @@ public class ScorchedSkills {
         if (ModList.get().isLoaded("apotheosis")) ApotheosisCompat.init(modBus);
         ScorchedGunsCompat.onBlockHit(CoreShield::hullHit);
         ScorchedGunsCompat.onFire(VeilBlockEntity::fired);
+        // The trigger is for the mounted weapons then.
+        ScorchedGunsCompat.holdFire(player -> player.getVehicle() instanceof GunnerSeat);
         ScorchedGunsCompat.onEntityHit(HolyDamage::bulletHealed);
         container.registerConfig(ModConfig.Type.SERVER, SkillsConfig.SPEC);
     }

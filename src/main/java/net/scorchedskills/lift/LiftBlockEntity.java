@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.scorchedskills.core.Vehicles;
 import net.scorchedskills.machine.ArcanaInput;
+import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.Spin;
 import org.jetbrains.annotations.Nullable;
@@ -40,7 +41,7 @@ public abstract class LiftBlockEntity extends BlockEntity {
     /** Lifts that tick, on the server. */
     private static final Set<LiftBlockEntity> LIFTS = new HashSet<>();
 
-    protected final ArcanaInput power = new ArcanaInput();
+    protected final ArcanaInput power = new ArcanaInput(PowerPriority.LIFT);
     private final Spin spin = new Spin();
     protected Status status = Status.NO_VEHICLE;
     /** The weight it has to carry. */

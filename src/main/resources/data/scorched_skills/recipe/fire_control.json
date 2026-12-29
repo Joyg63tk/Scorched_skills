@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L  ",
+    "RI ",
+    "CIC"
+  ],
+  "key": {
+    "L": {
+      "item": "scorched_skills:focus_lens"
+    },
+    "R": {
+      "item": "scorched_skills:regulator"
+    },
+    "C": {
+      "item": "scorched_skills:soul_iron_casing"
+    },
+    "I": {
+      "item": "scorched_skills:soul_iron_ingot"
+    }
+  },
+  "result": {
+    "id": "scorched_skills:fire_control",
+    "count": 1
+  }
+}

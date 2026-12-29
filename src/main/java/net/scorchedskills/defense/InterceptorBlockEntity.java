@@ -26,13 +26,16 @@ import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.core.Vehicles;
+import net.scorchedskills.machine.DeviceBlockEntity;
+import net.scorchedskills.machine.PowerPriority;
+import net.scorchedskills.weapon.MortarShell;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
 
 /** Shoots at most one incoming rocket, grenade or fireball per second out of the air. */
-public class InterceptorBlockEntity extends DefenseBlockEntity {
+public class InterceptorBlockEntity extends DeviceBlockEntity {
     public static final TagKey<EntityType<?>> INTERCEPTABLE = TagKey.create(Registries.ENTITY_TYPE, ScorchedSkills.id("interceptable"));
     private static final int SHOT_TICKS = 20;
     /** How long clients see a shot. */
@@ -53,7 +56,7 @@ public class InterceptorBlockEntity extends DefenseBlockEntity {
     private boolean loaded;
 
     public InterceptorBlockEntity(BlockPos pos, BlockState state) {
-        super(DefenseContent.INTERCEPTOR_ENTITY.get(), pos, state);
+        super(DefenseContent.INTERCEPTOR_ENTITY.get(), pos, state, PowerPriority.DEFENSE);
     }
 
     public void setOwner(UUID owner) {
@@ -106,7 +109,9 @@ public class InterceptorBlockEntity extends DefenseBlockEntity {
     }
 
     private boolean isFriendly(Level level, Entity shot) {
-        if (owner == null || !(ScorchedGunsCompat.shooterOf(shot) instanceof Player shooter)) return false;
+        if (owner == null) return false;
+        if (shot instanceof MortarShell shell && owner.equals(shell.crew().owner())) return true;
+        if (!(ScorchedGunsCompat.shooterOf(shot) instanceof Player shooter)) return false;
         if (shooter.getUUID().equals(owner)) return true;
         Player placer = level.getPlayerByUUID(owner);
         return placer != null && shooter.isAlliedTo(placer);

@@ -55,12 +55,12 @@ final class DefenseRenderers {
     }
 
     /** The turn a block state gives its model, in degrees as in the block state file. */
-    private static Quaternionf turn(int x, int y) {
+    static Quaternionf turn(int x, int y) {
         return new Quaternionf().rotateYXZ(-y * Mth.DEG_TO_RAD, -x * Mth.DEG_TO_RAD, 0);
     }
 
     /** Reaches further than its block, so it is drawn even when its block is out of sight. */
-    private interface Far<T extends BlockEntity> extends BlockEntityRenderer<T> {
+    interface Far<T extends BlockEntity> extends BlockEntityRenderer<T> {
         @Override
         default boolean shouldRenderOffScreen(T block) {
             return true;

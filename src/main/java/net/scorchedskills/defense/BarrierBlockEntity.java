@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.core.Vehicles;
+import net.scorchedskills.machine.DeviceBlockEntity;
+import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.defense.BarrierBlock.Part;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -22,7 +24,7 @@ import org.joml.Vector3f;
 import java.util.List;
 
 /** Every block of a Barrier Projector has one, but only the middle block of three holds up the wall. */
-public class BarrierBlockEntity extends DefenseBlockEntity {
+public class BarrierBlockEntity extends DeviceBlockEntity {
     /** Half the width and height of the wall. */
     public static final double HALF = 4.5;
     /** From the middle of the projector to its wall. */
@@ -57,7 +59,7 @@ public class BarrierBlockEntity extends DefenseBlockEntity {
     private boolean loaded;
 
     public BarrierBlockEntity(BlockPos pos, BlockState state) {
-        super(DefenseContent.BARRIER_ENTITY.get(), pos, state);
+        super(DefenseContent.BARRIER_ENTITY.get(), pos, state, PowerPriority.DEFENSE);
     }
 
     private Part part() {
