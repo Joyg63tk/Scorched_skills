@@ -49,7 +49,7 @@ public final class MachineRenderers {
             RIG_LANCE = model("extractor_rig_lance"), RIG_LANCE_ON = model("extractor_rig_lance_on"),
             ROTOR = model("arcana_dyno_rotor"), ROTOR_FRONT = model("arcana_dyno_rotor_front"),
             ROTOR_MIDDLE = model("arcana_dyno_rotor_middle"), ROTOR_BACK = model("arcana_dyno_rotor_back"), COILS = model("arcana_dyno_coils"), COILS_ON = model("arcana_dyno_coils_on"),
-            PYLON_CRYSTAL = model("soul_pylon_crystal"), COLLECTOR_RING = model("soul_collector_ring");
+            PYLON_CRYSTAL = model("soul_pylon_crystal"), COLLECTOR_RING = model("soul_collector_ring"), RING_CRYSTALS = model("soul_collector_ring_crystals");
     /** From the inside out. */
     private static final ModelResourceLocation[] CORE_RINGS = {model("soul_core_ring_1"), model("soul_core_ring_2"), model("soul_core_ring_3")};
 
@@ -61,7 +61,7 @@ public final class MachineRenderers {
 
     static void registerModels(ModelEvent.RegisterAdditional event) {
         for (ModelResourceLocation model : new ModelResourceLocation[]{ORB, ORB_ON, ORB_WHITE, CLAW, RING, CRYSTAL, CRYSTAL_ON, RIG_CLAW, RIG_RING, RIG_LANCE, RIG_LANCE_ON,
-                ROTOR, ROTOR_FRONT, ROTOR_MIDDLE, ROTOR_BACK, COILS, COILS_ON, PYLON_CRYSTAL, COLLECTOR_RING}) event.register(model);
+                ROTOR, ROTOR_FRONT, ROTOR_MIDDLE, ROTOR_BACK, COILS, COILS_ON, PYLON_CRYSTAL, COLLECTOR_RING, RING_CRYSTALS}) event.register(model);
         for (ModelResourceLocation model : CORE_RINGS) event.register(model);
     }
 
@@ -135,6 +135,7 @@ public final class MachineRenderers {
             pose.mulPose(Axis.YP.rotation(turn * -0.5f));
             pose.mulPose(Axis.XP.rotation(0.3f));
             draw(COLLECTOR_RING, pose, buffers, light, false);
+            draw(RING_CRYSTALS, pose, buffers, light, true);
             pose.popPose();
             if (!pylons) return;
             int d = PylonBlock.DISTANCE;

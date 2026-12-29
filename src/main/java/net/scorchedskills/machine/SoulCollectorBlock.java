@@ -81,13 +81,13 @@ public class SoulCollectorBlock extends BaseEntityBlock {
 
     /** Souls that stream from pylon to pylon, and some of them into the Collector. */
     private static void drift(Level level, BlockPos pos, BlockState state) {
-        if (!state.getValue(FORMED) || level.getGameTime() % 2 != 0) return;
+        if (!state.getValue(FORMED)) return;
         RandomSource random = level.random;
         int corner = random.nextInt(4);
         Vec3 from = pylonTop(pos, corner), to = random.nextInt(3) > 0 ? pylonTop(pos, corner + 1) : Vec3.atCenterOf(pos).add(0, 0.2, 0);
         // About what a mote travels in its life, as a multiple of its first speed.
         Vec3 speed = to.subtract(from).scale(1 / 20.0);
-        from = from.offsetRandom(random, 0.3f);
+        from = from.offsetRandom(random, 0.15f);
         ArcanaParticles.mote(level, from.x, from.y, from.z, speed.x, speed.y, speed.z);
     }
 
