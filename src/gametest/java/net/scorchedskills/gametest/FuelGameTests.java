@@ -161,6 +161,7 @@ public final class FuelGameTests {
                 .thenExecuteAfter(100, () -> {
                     same(t, refinery.status(), Status.WORKING, "status with everything");
                     same(t, t.getBlockState(at).getValue(RefineryBlock.LIT), true, "it glows");
+                    same(t, t.getBlockState(at.above(3)).getValue(RefineryPartBlock.LIT), true, "the crystal on its roof glows");
                     in[0] = 1000 - refinery.input().getFluidAmount();
                     out[0] = refinery.output().amount();
                     t.assertTrue(in[0] >= 160 && in[0] <= 220, "Arcanojet used in about 5 seconds: " + in[0]);

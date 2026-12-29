@@ -77,6 +77,7 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue EXTRACTOR_STRESS;
     public static final ModConfigSpec.DoubleValue EXTRACTOR_ARCANA;
     public static final ModConfigSpec.DoubleValue EXTRACTOR_HEALTH;
+    public static final ModConfigSpec.DoubleValue RIG_SIZE;
     public static final ModConfigSpec.DoubleValue REFINER_ARCANA;
     public static final ModConfigSpec.DoubleValue REFINER_RATE;
     public static final ModConfigSpec.DoubleValue REFINERY_ARCANA;
@@ -187,6 +188,7 @@ public final class SkillsConfig {
         EXTRACTOR_STRESS = b.comment("Stress impact of an Extractor per RPM (8 = 512 SU at 64 RPM).").defineInRange("extractorStress", 8.0, 0.0, 10000.0);
         EXTRACTOR_ARCANA = b.comment("Arcana per second an Extractor uses when no rotation drives it.").defineInRange("extractorArcanaPerSecond", 1.0, 0.0, 1000.0);
         EXTRACTOR_HEALTH = b.comment("How much damage from monsters an Extractor takes before it breaks. On a vehicle with a working Soul Core the core takes it.").defineInRange("extractorHealth", 100.0, 1.0, 30000.0);
+        RIG_SIZE = b.comment("How many Extractors an Extractor in a complete Soul Iron frame is worth: it does the work of this many, for the power of as many, with as much more tank and health.").defineInRange("rigSize", 4.0, 1.0, 64.0);
         FRENZY_RADIUS = b.comment("Monsters within this many blocks of a working Extractor go into a frenzy and attack it (0 = never).").defineInRange("frenzyRadius", 24.0, 0.0, 128.0);
         COLLECTOR_SHARE = b.comment("Arcana a Soul Collector makes from a death, as a share of the dead's max health (0.2 = 20%). The limits in the arcana section count too.").defineInRange("collectorShare", 0.2, 0.0, 100.0);
         COLLECTOR_RADIUS = b.comment("How many blocks away a Soul Collector reaches.").defineInRange("collectorRadius", 8.0, 1.0, 64.0);

@@ -25,12 +25,12 @@ import net.scorchedskills.machine.MachineContent;
 public class KineticExtractorBlock extends DirectionalKineticBlock implements IBE<KineticExtractorBlockEntity>, ArcanaPort {
     public KineticExtractorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.DOWN).setValue(Extractor.LIT, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.DOWN).setValue(Extractor.LIT, false).setValue(Extractor.FORMED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(Extractor.LIT));
+        super.createBlockStateDefinition(builder.add(Extractor.LIT, Extractor.FORMED));
     }
 
     @Override

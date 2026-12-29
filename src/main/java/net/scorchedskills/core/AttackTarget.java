@@ -35,6 +35,16 @@ public class AttackTarget extends LivingEntity {
 
         boolean isRemoved();
 
+        /** Whether this block is part of it. */
+        default boolean covers(BlockPos pos) {
+            return pos.equals(getBlockPos());
+        }
+
+        /** The room it takes up where it was built. */
+        default AABB body() {
+            return new AABB(getBlockPos());
+        }
+
         /** Takes a blow that landed on this block and returns what it cost. */
         float struck(LivingEntity attacker, float damage, BlockPos where);
     }
@@ -74,11 +84,11 @@ public class AttackTarget extends LivingEntity {
         setPos(x, y, z);
     }
 
-    /** The whole vehicle, so that mobs which fight up close can strike any part of the hull. */
+    /** The whole vehicle or machine, so that mobs which fight up close can strike any part of it. */
     @Override
     public AABB getHitbox() {
         AABB hull = owner == null ? null : Vehicles.bounds(level(), owner.getBlockPos());
-        return hull == null ? super.getHitbox() : hull;
+        return hull != null ? hull : owner != null ? owner.body() : super.getHitbox();
     }
 
     /** Whether nothing but the machine itself, or the hull of its vehicle, is in the way. */
@@ -103,7 +113,7 @@ public class AttackTarget extends LivingEntity {
     }
 
     private boolean partOfMachine(BlockPos pos) {
-        if (pos.equals(owner.getBlockPos())) return true;
+        if (owner.covers(pos)) return true;
         UUID mine = Vehicles.at(level(), owner.getBlockPos());
         return mine != null && mine.equals(Vehicles.at(level(), pos));
     }

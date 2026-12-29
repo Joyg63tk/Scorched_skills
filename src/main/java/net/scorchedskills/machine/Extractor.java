@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidUtil;
@@ -35,7 +37,11 @@ import net.scorchedskills.core.Vehicles;
 import net.scorchedskills.material.MagitekContent;
 import org.jetbrains.annotations.Nullable;
 
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * How an Arcana Extractor works, apart from what block it is: with Create installed it is a kinetic block that
@@ -44,11 +50,15 @@ import java.util.Locale;
 public final class Extractor implements AttackTarget.Owner {
     /** On while it works. Both kinds of block have it. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /** On while a complete frame makes it a rig, see RigShape. Both kinds of block have it. */
+    public static final BooleanProperty FORMED = BooleanProperty.create("formed");
     /** The rotation speed at which it works at its normal rate. */
     public static final float NORMAL_RPM = 64f;
     private static final int TANK_BUCKETS = 8;
     /** Blocks in front of it that it reaches, so that a vehicle can hover over a leyline. */
     private static final int REACH = 5;
+    /** The frame of a rig takes up one of these. */
+    private static final int RIG_REACH = 6;
     private static final int WORK_TICKS = 10;
     /** A multiple of WORK_TICKS. */
     private static final int FRENZY_TICKS = 20;
@@ -60,6 +70,9 @@ public final class Extractor implements AttackTarget.Owner {
     /** The block entity of either kind. */
     public interface Holder {
         Extractor extractor();
+
+        /** Called after it became a rig, or stopped being one. */
+        default void resized() {}
     }
 
     private final BlockEntity entity;
@@ -99,12 +112,66 @@ public final class Extractor implements AttackTarget.Owner {
     public void tick(Level level, BlockPos pos, BlockState state, float rpm) {
         if (target != null) target.follow();
         if (level.getGameTime() % WORK_TICKS != 0) return;
+        state = checkFrame(level, pos, state);
         output.push(level, pos);
+        if (isRig()) RigShape.forEach(pos, RigShape.facing(state), (at, part) -> output.push(level, at));
         status = work(level, pos, state, Math.abs(rpm));
         boolean lit = status == Status.WORKING;
         // Nothing around it depends on the glow, so only clients hear of it.
         if (state.getValue(LIT) != lit) level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         if (level.getGameTime() % FRENZY_TICKS == 0) frenzy(level);
+    }
+
+    public boolean isRig() {
+        return RigShape.isRig(entity.getBlockState());
+    }
+
+    /** How many Extractors it is worth, in work, power, tank and health. */
+    public float size() {
+        return isRig() ? SkillsConfig.RIG_SIZE.get().floatValue() : 1f;
+    }
+
+    /** Joins the frame around it once it is complete, and lets go of it when a block of it is gone. Returns its state after that. */
+    private BlockState checkFrame(Level level, BlockPos pos, BlockState state) {
+        // Half of the frame may be in a chunk that is not there.
+        if (!RigShape.isLoaded(level, pos)) return state;
+        Direction facing = RigShape.facing(state);
+        if (isRig()) {
+            if (RigShape.isWhole(level, pos, facing)) return state;
+            state = setFormed(level, pos, state, false);
+            RigShape.comeApart(level, pos);
+            return state;
+        }
+        if (!RigShape.missing(level, pos, facing).isEmpty()) return state;
+        // The parts look for this, so it comes first.
+        state = setFormed(level, pos, state, true);
+        RigShape.join(level, pos, facing);
+        level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8f, 1.2f);
+        if (level instanceof ServerLevel s) {
+            s.sendParticles(ArcanaParticles.MOTE.get(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 80, 0.9, 0.9, 0.9, 0.02);
+        }
+        return state;
+    }
+
+    private BlockState setFormed(Level level, BlockPos pos, BlockState state, boolean formed) {
+        float before = size();
+        level.setBlock(pos, state.setValue(FORMED, formed), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        // As worn as it was.
+        wounds *= size() / before;
+        fitTank();
+        entity.setChanged();
+        if (entity instanceof Holder h) h.resized();
+        return level.getBlockState(pos);
+    }
+
+    /** What is over the size of a smaller tank stays in it until something takes it. */
+    private void fitTank() {
+        output.resize(Math.round(TANK_BUCKETS * size()));
+    }
+
+    public int tankCapacity() {
+        fitTank();
+        return output.getTankCapacity(0);
     }
 
     /** While it taps a leyline, monsters nearby come for it. */
@@ -141,6 +208,21 @@ public final class Extractor implements AttackTarget.Owner {
         return entity.isRemoved();
     }
 
+    /** Mobs can strike a rig at any part of its frame. */
+    @Override
+    public boolean covers(BlockPos pos) {
+        Level level = entity.getLevel();
+        if (pos.equals(getBlockPos())) return true;
+        BlockState state = level == null ? null : level.getBlockState(pos);
+        return state != null && state.getBlock() instanceof RigPartBlock && RigPartBlock.middle(state, pos).equals(getBlockPos());
+    }
+
+    @Override
+    public AABB body() {
+        AABB block = new AABB(getBlockPos());
+        return isRig() ? block.inflate(1) : block;
+    }
+
     /** On a vehicle with a working Soul Core, the core takes the blow. */
     @Override
     public float struck(LivingEntity attacker, float damage, BlockPos where) {
@@ -151,8 +233,12 @@ public final class Extractor implements AttackTarget.Owner {
         return damage;
     }
 
+    public float maxHealth() {
+        return SkillsConfig.EXTRACTOR_HEALTH.get().floatValue() * size();
+    }
+
     public float health() {
-        return Math.max(0f, SkillsConfig.EXTRACTOR_HEALTH.get().floatValue() - wounds);
+        return Math.max(0f, maxHealth() - wounds);
     }
 
     /** Wears it down. At no health it breaks and drops itself, but what was in its tank is lost. */
@@ -176,11 +262,11 @@ public final class Extractor implements AttackTarget.Owner {
         if (output.room() <= 0) return Status.FULL;
         float pace = rpm / NORMAL_RPM;
         if (rpm <= 0) {
-            float cost = SkillsConfig.EXTRACTOR_ARCANA.get().floatValue() * WORK_TICKS / 20f;
+            float cost = SkillsConfig.EXTRACTOR_ARCANA.get().floatValue() * size() * WORK_TICKS / 20f;
             pace = cost <= 0 ? 1f : power.draw(level, pos, cost, WORK_TICKS) / cost;
         }
         if (pace <= 0) return Status.NO_POWER;
-        rest += SkillsConfig.EXTRACTOR_RATE.get().floatValue() * WORK_TICKS / 20f * pace;
+        rest += SkillsConfig.EXTRACTOR_RATE.get().floatValue() * size() * WORK_TICKS / 20f * pace;
         int whole = (int) rest;
         rest -= whole;
         int drawn = Leylines.drain(level, leyline, Math.min(whole, output.room()));
@@ -203,14 +289,18 @@ public final class Extractor implements AttackTarget.Owner {
         if (towardShard < every) return;
         ItemStack made = new ItemStack(MagitekContent.LEYLINE_SHARD.get(), towardShard / every);
         towardShard %= every;
-        for (Direction d : Direction.values()) {
-            if (made.isEmpty()) return;
-            BlockPos next = pos.relative(d);
-            IItemHandler to = level.isLoaded(next) ? level.getCapability(Capabilities.ItemHandler.BLOCK, next, d.getOpposite()) : null;
-            if (to != null) made = ItemHandlerHelper.insertItem(to, made, false);
+        List<BlockPos> blocks = new ArrayList<>(List.of(pos));
+        if (isRig()) RigShape.forEach(pos, RigShape.facing(state), (part, s) -> blocks.add(part));
+        for (BlockPos block : blocks) {
+            for (Direction d : Direction.values()) {
+                if (made.isEmpty()) return;
+                BlockPos next = block.relative(d);
+                IItemHandler to = level.isLoaded(next) ? level.getCapability(Capabilities.ItemHandler.BLOCK, next, d.getOpposite()) : null;
+                if (to != null) made = ItemHandlerHelper.insertItem(to, made, false);
+            }
         }
         if (made.isEmpty()) return;
-        Vec3 at = Vehicles.toWorld(level, Vec3.atCenterOf(pos.relative(state.getValue(BlockStateProperties.FACING).getOpposite())));
+        Vec3 at = Vehicles.toWorld(level, Vec3.atCenterOf(pos.relative(RigShape.facing(state).getOpposite(), isRig() ? 2 : 1)));
         ItemEntity item = new ItemEntity(level, at.x, at.y, at.z, made, 0, 0, 0);
         // Extractors run unattended for hours.
         item.setUnlimitedLifetime();
@@ -220,7 +310,8 @@ public final class Extractor implements AttackTarget.Owner {
     /** The first block in front of it, if that is a leyline. On a vehicle it looks out into the world. */
     @Nullable
     public static BlockPos findLeyline(Level level, BlockPos pos, Direction facing) {
-        for (int i = 1; i <= REACH; i++) {
+        int reach = RigShape.isRig(level.getBlockState(pos)) ? RIG_REACH : REACH;
+        for (int i = 1; i <= reach; i++) {
             BlockPos at = BlockPos.containing(Vehicles.toWorld(level, Vec3.atCenterOf(pos.relative(facing, i))));
             if (!level.isLoaded(at)) return null;
             BlockState state = level.getBlockState(at);
@@ -234,17 +325,27 @@ public final class Extractor implements AttackTarget.Owner {
     public static void animate(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LIT)) return;
         Vec3 out = Vec3.atLowerCornerOf(state.getValue(BlockStateProperties.FACING).getNormal());
-        Vec3 from = Vec3.atCenterOf(pos).add(out.scale(1.1)).offsetRandom(random, 0.8f);
-        Vec3 pull = out.scale(-0.04);
-        ArcanaParticles.mote(level, from.x, from.y, from.z, pull.x, pull.y, pull.z);
+        boolean rig = RigShape.isRig(state);
+        for (int i = 0; i < (rig ? 5 : 1); i++) {
+            Vec3 from = Vec3.atCenterOf(pos).add(out.scale(rig ? 2.2 : 1.1)).offsetRandom(random, rig ? 1.8f : 0.8f);
+            Vec3 pull = out.scale(rig ? -0.07 : -0.04);
+            ArcanaParticles.mote(level, from.x, from.y, from.z, pull.x, pull.y, pull.z);
+        }
+    }
+
+    /** The Extractor here, or the one whose frame this block is in. */
+    @Nullable
+    public static Extractor at(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        BlockPos middle = state.getBlock() instanceof RigPartBlock ? RigPartBlock.middle(state, pos) : pos;
+        return level.isLoaded(middle) && level.getBlockEntity(middle) instanceof Holder h ? h.extractor() : null;
     }
 
     /** Fills a bucket from its tank, for a player who uses one on it. */
     public static ItemInteractionResult useBucket(ItemStack stack, Level level, BlockPos pos, Player player, InteractionHand hand) {
         if (FluidUtil.getFluidHandler(stack).isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof Holder h) {
-            FluidUtil.interactWithFluidHandler(player, hand, h.extractor().output);
-        }
+        Extractor extractor = level.isClientSide ? null : at(level, pos);
+        if (extractor != null) FluidUtil.interactWithFluidHandler(player, hand, extractor.output);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -276,10 +377,29 @@ public final class Extractor implements AttackTarget.Owner {
 
     /** Tells a player who uses it with an empty hand, for games without Create and its goggles. */
     public static void report(Level level, BlockPos pos, Player player) {
-        if (level.isClientSide || !(level.getBlockEntity(pos) instanceof Holder h)) return;
-        Readout r = h.extractor().readout();
-        player.displayClientMessage(Component.translatable("message.scorched_skills.extractor." + r.key(),
-                r.tank(), r.leyline(), r.health(), SkillsConfig.EXTRACTOR_HEALTH.get().intValue()), true);
+        Extractor extractor = level.isClientSide ? null : at(level, pos);
+        if (extractor == null) return;
+        Readout r = extractor.readout();
+        MutableComponent message = Component.translatable("message.scorched_skills.extractor." + r.key(),
+                r.tank(), r.leyline(), r.health(), (int) extractor.maxHealth());
+        Component frame = extractor.describeFrame();
+        player.displayClientMessage(frame == null ? message : message.append(" ").append(frame), true);
+    }
+
+    /** What it is worth as a rig, or how far its frame is. Nothing if it has none. Clients know this too. */
+    @Nullable
+    public Component describeFrame() {
+        if (isRig()) return Component.translatable("gui.scorched_skills.extractor.rig", new DecimalFormat("0.#").format(size()));
+        Level level = entity.getLevel();
+        if (level == null) return null;
+        Map<Block, Integer> missing = RigShape.missing(level, getBlockPos(), RigShape.facing(entity.getBlockState()));
+        if (missing.values().stream().mapToInt(i -> i).sum() == RigShape.BLOCKS) return null;
+        MutableComponent list = Component.empty();
+        missing.forEach((block, count) -> {
+            if (!list.getSiblings().isEmpty()) list.append(", ");
+            list.append(Component.translatable("gui.scorched_skills.extractor.rig_block", count, block.getName()));
+        });
+        return Component.translatable("gui.scorched_skills.extractor.rig_missing", list);
     }
 
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
@@ -290,6 +410,7 @@ public final class Extractor implements AttackTarget.Owner {
     }
 
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
+        fitTank();
         output.load(tag, registries);
         rest = tag.getFloat("rest");
         towardShard = tag.getInt("toward_shard");

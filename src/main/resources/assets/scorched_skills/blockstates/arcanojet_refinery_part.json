@@ -45,7 +45,7 @@
     "lit=false,x=1,y=3,z=0": {"model": "scorched_skills:block/arcanojet_refinery_side_3"},
     "lit=true,x=1,y=3,z=0": {"model": "scorched_skills:block/arcanojet_refinery_side_3"},
     "lit=false,x=1,y=3,z=1": {"model": "scorched_skills:block/arcanojet_refinery_middle_3"},
-    "lit=true,x=1,y=3,z=1": {"model": "scorched_skills:block/arcanojet_refinery_middle_3"},
+    "lit=true,x=1,y=3,z=1": {"model": "scorched_skills:block/arcanojet_refinery_middle_3_on"},
     "lit=false,x=1,y=3,z=2": {"model": "scorched_skills:block/arcanojet_refinery_side_3", "y": 180},
     "lit=true,x=1,y=3,z=2": {"model": "scorched_skills:block/arcanojet_refinery_side_3", "y": 180},
     "lit=false,x=2,y=0,z=0": {"model": "scorched_skills:block/arcanojet_refinery_corner_0", "y": 90},

@@ -33,6 +33,12 @@ public class ArcanaDynoBlockEntity extends GeneratingKineticBlockEntity {
     public void tick() {
         super.tick();
         if (level.isClientSide || level.getGameTime() % DRAW_TICKS != 0) return;
+        ArcanaDynoBlock.Part place = ArcanaDynoBlock.place(level, worldPosition, getBlockState());
+        if (place != getBlockState().getValue(ArcanaDynoBlock.PART)) {
+            switchToBlockState(level, worldPosition, getBlockState().setValue(ArcanaDynoBlock.PART, place));
+            // It turns again on its new shafts from the next tick on.
+            return;
+        }
         float wanted = drawPower() ? SkillsConfig.DYNO_SPEED.get().floatValue() : 0f;
         if (wanted == rpm) return;
         rpm = wanted;
@@ -43,7 +49,8 @@ public class ArcanaDynoBlockEntity extends GeneratingKineticBlockEntity {
 
     /** Pays for the next stretch of turning. */
     private boolean drawPower() {
-        if (level.hasNeighborSignal(worldPosition)) return false;
+        // A signal at any part stops the whole turbine.
+        for (BlockPos pos : ArcanaDynoBlock.turbine(level, worldPosition, getBlockState())) if (level.hasNeighborSignal(pos)) return false;
         float cost = SkillsConfig.DYNO_ARCANA.get().floatValue() * DRAW_TICKS / 20f;
         return cost <= 0 || power.drawAll(level, worldPosition, cost, DRAW_TICKS, core -> true);
     }
@@ -56,6 +63,11 @@ public class ArcanaDynoBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        int dynos = level == null ? 1 : ArcanaDynoBlock.turbine(level, worldPosition, getBlockState()).size();
+        if (dynos > 1) {
+            tooltip.add(Component.literal("    ").append(Component.translatable("gui.scorched_skills.dyno_turbine", dynos).withStyle(ChatFormatting.LIGHT_PURPLE)));
+            added = true;
+        }
         if (rpm > 0) return added;
         // Create indents its own lines like this.
         tooltip.add(Component.literal("    ").append(Component.translatable("gui.scorched_skills.dyno_stopped").withStyle(ChatFormatting.GOLD)));

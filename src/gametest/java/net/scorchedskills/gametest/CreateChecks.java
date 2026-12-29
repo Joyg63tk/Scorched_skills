@@ -95,6 +95,50 @@ final class CreateChecks {
         });
     }
 
+    /** Four in a line: the first three from the front join, and share one shaft and one pipe. */
+    static void dynosJoinIntoTurbines(GameTestHelper t) {
+        BlockPos front = new BlockPos(5, HIGH, 2), shaft = front.east();
+        t.setBlock(shaft, shaft(Direction.Axis.X));
+        for (int i = 0; i < 4; i++) t.setBlock(front.west(i), facing(CreateContent.ARCANA_DYNO.get(), Direction.EAST));
+        // Next to the middle one only.
+        SoulCoreBlockEntity core = core(t, front.west().above(), 2);
+        t.runAfterDelay(80, () -> {
+            parts(t, front, ArcanaDynoBlock.Part.FRONT, ArcanaDynoBlock.Part.MIDDLE, ArcanaDynoBlock.Part.BACK, ArcanaDynoBlock.Part.SINGLE);
+            near(t, speed(t, shaft), 64, "the shaft of a turbine");
+            near(t, capacity(t, shaft), 3 * 2048, "its stress capacity");
+            for (int i = 0; i < 3; i++) same(t, t.getBlockState(front.west(i)).getValue(ArcanaDynoBlock.LIT), true, "Dyno " + i + " glows");
+            same(t, t.getBlockState(front.west(3)).getValue(ArcanaDynoBlock.LIT), false, "the fourth glows");
+            near(t, core.load(), 1.5f, "Arcana per second it takes");
+            // A signal at the back stops all three.
+            t.setBlock(front.west(2).below(), Blocks.REDSTONE_BLOCK);
+            t.runAfterDelay(25, () -> {
+                near(t, speed(t, shaft), 0, "the shaft with a redstone signal");
+                t.setBlock(front.west(2).below(), Blocks.AIR);
+                t.setBlock(front.west(2), Blocks.AIR);
+                t.runAfterDelay(40, () -> {
+                    parts(t, front, ArcanaDynoBlock.Part.FRONT, ArcanaDynoBlock.Part.BACK);
+                    near(t, speed(t, shaft), 64, "the shaft of two");
+                    near(t, capacity(t, shaft), 2 * 2048, "the stress capacity of two");
+                    t.setBlock(front, Blocks.AIR);
+                    t.runAfterDelay(25, () -> {
+                        parts(t, front.west(), ArcanaDynoBlock.Part.SINGLE);
+                        near(t, speed(t, shaft), 0, "the shaft without a Dyno");
+                        near(t, speed(t, front.west()), 64, "the Dyno that is left");
+                        t.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    private static void parts(GameTestHelper t, BlockPos front, ArcanaDynoBlock.Part... parts) {
+        for (int i = 0; i < parts.length; i++) same(t, t.getBlockState(front.west(i)).getValue(ArcanaDynoBlock.PART), parts[i], "place of Dyno " + i);
+    }
+
+    private static float capacity(GameTestHelper t, BlockPos at) {
+        return ((KineticBlockEntity) t.getBlockEntity(at)).getOrCreateNetwork().calculateCapacity();
+    }
+
     static void rotationDrivesTheExtractor(GameTestHelper t) {
         BlockPos at = new BlockPos(2, HIGH + 1, 2);
         t.setBlock(at.below(), MachineContent.LEYLINE.get());
@@ -378,5 +422,37 @@ final class CreateChecks {
         int mb = 0;
         for (int i = 0; i < tank.getTanks(); i++) if (tank.getFluidInTank(i).is(SoulCoreContent.LIQUID_ARCANA.get())) mb += tank.getFluidInTank(i).getAmount();
         return mb;
+    }
+
+    /** A rig is as heavy as four Extractors, so one Dyno only just turns it, and goggles read it off its frame. */
+    static void rotationDrivesARig(GameTestHelper t) {
+        VehicleGameTests.onSite(t, floor -> turnRig(t, floor.offset(2, 3, 2)));
+    }
+
+    private static void turnRig(GameTestHelper t, BlockPos at) {
+        t.setBlock(at.below(2), MachineContent.LEYLINE.get());
+        Extractor rig = MachineGameTests.rig(t, at, Direction.DOWN);
+        // It is turning when its frame joins, as when a player builds one around a running Extractor.
+        t.setBlock(at.above(), shaft(Direction.Axis.Y));
+        t.setBlock(at.above(2), facing(CreateContent.ARCANA_DYNO.get(), Direction.DOWN));
+        core(t, at.above(3), 1);
+        t.runAfterDelay(100, () -> {
+            KineticExtractorBlockEntity entity = (KineticExtractorBlockEntity) t.getBlockEntity(at);
+            same(t, rig.isRig(), true, "a rig");
+            near(t, speed(t, at), 64, "its speed");
+            near(t, entity.calculateStressApplied() * 64, 2048, "its stress");
+            near(t, entity.getOrCreateNetwork().calculateStress(), 2048, "stress of everything on the shaft");
+            same(t, rig.status(), Extractor.Status.WORKING, "the rig");
+            t.assertTrue(rig.output().amount() >= 600 && rig.output().amount() <= 1000, "mB after about four seconds: " + rig.output().amount());
+            same(t, entity.describe().size(), 5, "lines on goggles");
+            BlockPos corner = t.absolutePos(at.offset(1, 1, 1));
+            BlockState part = t.getLevel().getBlockState(corner);
+            same(t, ((IProxyHoveringInformation) part.getBlock()).getInformationSource(t.getLevel(), corner, part), t.absolutePos(at), "what goggles read at a corner");
+            t.setBlock(at.offset(1, 1, 1), Blocks.AIR);
+            t.runAfterDelay(15, () -> {
+                near(t, entity.getOrCreateNetwork().calculateStress(), 512, "stress once it came apart");
+                t.succeed();
+            });
+        });
     }
 }
