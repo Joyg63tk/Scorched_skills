@@ -49,7 +49,8 @@ public final class MachineRenderers {
             RIG_LANCE = model("extractor_rig_lance"), RIG_LANCE_ON = model("extractor_rig_lance_on"),
             ROTOR = model("arcana_dyno_rotor"), ROTOR_FRONT = model("arcana_dyno_rotor_front"),
             ROTOR_MIDDLE = model("arcana_dyno_rotor_middle"), ROTOR_BACK = model("arcana_dyno_rotor_back"), COILS = model("arcana_dyno_coils"), COILS_ON = model("arcana_dyno_coils_on"),
-            PYLON_CRYSTAL = model("soul_pylon_crystal"), COLLECTOR_RING = model("soul_collector_ring"), RING_CRYSTALS = model("soul_collector_ring_crystals");
+            PYLON_CRYSTAL = model("soul_pylon_crystal"), COLLECTOR_RING = model("soul_collector_ring"), RING_CRYSTALS = model("soul_collector_ring_crystals"),
+            BURNER = model("arcana_combuster_burner"), JETS = model("arcana_combuster_jets"), JETS_ON = model("arcana_combuster_jets_on"), JETS_SUPER = model("arcana_combuster_jets_super");
     /** From the inside out. */
     private static final ModelResourceLocation[] CORE_RINGS = {model("soul_core_ring_1"), model("soul_core_ring_2"), model("soul_core_ring_3")};
 
@@ -61,7 +62,7 @@ public final class MachineRenderers {
 
     static void registerModels(ModelEvent.RegisterAdditional event) {
         for (ModelResourceLocation model : new ModelResourceLocation[]{ORB, ORB_ON, ORB_WHITE, CLAW, RING, CRYSTAL, CRYSTAL_ON, RIG_CLAW, RIG_RING, RIG_LANCE, RIG_LANCE_ON,
-                ROTOR, ROTOR_FRONT, ROTOR_MIDDLE, ROTOR_BACK, COILS, COILS_ON, PYLON_CRYSTAL, COLLECTOR_RING, RING_CRYSTALS}) event.register(model);
+                ROTOR, ROTOR_FRONT, ROTOR_MIDDLE, ROTOR_BACK, COILS, COILS_ON, PYLON_CRYSTAL, COLLECTOR_RING, RING_CRYSTALS, BURNER, JETS, JETS_ON, JETS_SUPER}) event.register(model);
         for (ModelResourceLocation model : CORE_RINGS) event.register(model);
     }
 
@@ -188,6 +189,16 @@ public final class MachineRenderers {
         draw(rig ? on ? RIG_LANCE_ON : RIG_LANCE : on ? CRYSTAL_ON : CRYSTAL, pose, buffers, light, on);
         pose.popPose();
     }
+    /** The ring of jets in a Combuster, which turns and bobs over the coals. */
+    public static void burner(boolean on, boolean superheats, float angle, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        pose.translate(0.5, 0.5 + 0.03 * Mth.sin(angle), 0.5);
+        pose.mulPose(Axis.YP.rotation(angle));
+        draw(BURNER, pose, buffers, light, false);
+        draw(superheats ? JETS_SUPER : on ? JETS_ON : JETS, pose, buffers, light, on);
+        pose.popPose();
+    }
+
 
     /** The turning inside of an Arcana Dyno, which goes on into the ones joined ahead of it and behind it. The angle is around the shaft as Create counts it, in radians. */
     public static void rotor(Direction facing, boolean on, boolean ahead, boolean behind, float angle, PoseStack pose, MultiBufferSource buffers, int light) {

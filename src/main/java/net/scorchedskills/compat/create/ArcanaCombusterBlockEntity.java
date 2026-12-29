@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.core.CoreUpgrade;
 import net.scorchedskills.machine.ArcanaInput;
+import net.scorchedskills.machine.Spin;
 
 import java.util.List;
 
@@ -18,16 +19,21 @@ public class ArcanaCombusterBlockEntity extends BlockEntity implements IHaveGogg
     private static final int DRAW_TICKS = 10;
 
     private final ArcanaInput power = new ArcanaInput();
+    private final Spin spin = new Spin();
 
     public ArcanaCombusterBlockEntity(BlockPos pos, BlockState state) {
         super(CreateContent.ARCANA_COMBUSTER_ENTITY.get(), pos, state);
     }
 
+    /** Turns its burner, on clients. */
+    Spin spin() {
+        return spin;
+    }
+
     void serverTick() {
         if (level.getGameTime() % DRAW_TICKS != 0) return;
-        HeatLevel heat = burn();
-        BlockState state = getBlockState();
-        if (state.getValue(ArcanaCombusterBlock.HEAT) != heat) level.setBlockAndUpdate(worldPosition, state.setValue(ArcanaCombusterBlock.HEAT, heat));
+        BlockState state = ArcanaCombusterBlock.join(getBlockState().setValue(ArcanaCombusterBlock.HEAT, burn()), level, worldPosition);
+        if (state != getBlockState()) level.setBlockAndUpdate(worldPosition, state);
     }
 
     /** Pays for the next stretch of heat: superheat if a core with the upgrade can afford it, otherwise plain heat. */

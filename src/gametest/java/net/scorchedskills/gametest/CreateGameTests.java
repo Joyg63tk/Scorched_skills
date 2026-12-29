@@ -74,6 +74,11 @@ public final class CreateGameTests {
         withCreate(t, () -> CreateChecks.combusterHeats(t));
     }
 
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void combustersJoinUnderABoiler(GameTestHelper t) {
+        withCreate(t, () -> CreateChecks.combustersJoinUnderABoiler(t));
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 600)
     public static void combusterRunsASteamEngine(GameTestHelper t) {
         withCreate(t, () -> CreateChecks.combusterRunsASteamEngine(t));
