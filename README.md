@@ -197,7 +197,9 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 
 ## Arcana machines
 
-- **Arcana Pipe.** Carries live Arcana from Soul Cores to machines. A machine that touches a core needs no pipe.
+- **Arcana Pipe.** Carries live Arcana from Soul Cores to machines. A machine that touches a core needs no pipe. Pipes glow while a
+  working core powers them. With Create, using a Copper Casing or Soul Iron Casing on a pipe encases it: it keeps its connections, pipes placed later
+  don't connect to its closed sides, and a wrench takes the casing off. Casings are not used up.
 - **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns live Arcana into rotation: 64 RPM and 2,048 SU for
   0.5 Arcana per second. A redstone signal stops it.
 - **Arcana Combuster** (needs Create). Turns live Arcana into heat for a boiler or basin on top of it, or for a fan that blasts through

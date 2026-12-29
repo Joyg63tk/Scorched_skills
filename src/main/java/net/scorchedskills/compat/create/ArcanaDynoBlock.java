@@ -4,7 +4,9 @@ import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -13,6 +15,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.Vec3;
+import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.machine.ArcanaPort;
 
 /** Turns live Arcana into rotation. Its shaft is on the side it faces. A redstone signal stops it. */
@@ -28,6 +32,17 @@ public class ArcanaDynoBlock extends DirectionalKineticBlock implements IBE<Arca
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder.add(LIT));
+    }
+
+    /** Motes that stream along its sides toward the shaft. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) return;
+        Vec3 out = Vec3.atLowerCornerOf(state.getValue(FACING).getNormal());
+        // A random way off the shaft's axis.
+        Vec3 aside = out.cross(new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian())).normalize();
+        Vec3 from = Vec3.atCenterOf(pos).add(aside.scale(0.65)).add(out.scale(random.nextDouble() * 0.6 - 0.5));
+        ArcanaParticles.mote(level, from.x, from.y, from.z, out.x * 0.04, out.y * 0.04, out.z * 0.04);
     }
 
     /** Lines its shaft up with one next to it, like Create's own motors. */

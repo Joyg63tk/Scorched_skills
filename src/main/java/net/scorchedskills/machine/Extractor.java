@@ -3,12 +3,12 @@ package net.scorchedskills.machine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,15 +16,18 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.core.AttackTarget;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.SoulCoreBlockEntity;
@@ -39,6 +42,8 @@ import java.util.Locale;
  * rotation can drive, without Create a plain one. Both run on live Arcana.
  */
 public final class Extractor implements AttackTarget.Owner {
+    /** On while it works. Both kinds of block have it. */
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** The rotation speed at which it works at its normal rate. */
     public static final float NORMAL_RPM = 64f;
     private static final int TANK_BUCKETS = 8;
@@ -60,6 +65,7 @@ public final class Extractor implements AttackTarget.Owner {
     private final BlockEntity entity;
     private final LiquidOutput output;
     private final ArcanaInput power = new ArcanaInput();
+    private final Spin spin = new Spin();
     private Status status = Status.NO_LEYLINE;
     /** What is left of work worth less than a whole mB. */
     private float rest;
@@ -80,6 +86,11 @@ public final class Extractor implements AttackTarget.Owner {
         return output;
     }
 
+    /** How far its claw has turned, on the client. */
+    public Spin spin() {
+        return spin;
+    }
+
     public Status status() {
         return status;
     }
@@ -90,6 +101,9 @@ public final class Extractor implements AttackTarget.Owner {
         if (level.getGameTime() % WORK_TICKS != 0) return;
         output.push(level, pos);
         status = work(level, pos, state, Math.abs(rpm));
+        boolean lit = status == Status.WORKING;
+        // Nothing around it depends on the glow, so only clients hear of it.
+        if (state.getValue(LIT) != lit) level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         if (level.getGameTime() % FRENZY_TICKS == 0) frenzy(level);
     }
 
@@ -174,7 +188,7 @@ public final class Extractor implements AttackTarget.Owner {
         shards(level, pos, state, drawn);
         if (level instanceof ServerLevel s) {
             Vec3 at = Vec3.atCenterOf(leyline);
-            s.sendParticles(ParticleTypes.WITCH, at.x, at.y + 0.6, at.z, 4, 0.3, 0.1, 0.3, 0.02);
+            s.sendParticles(ArcanaParticles.MOTE.get(), at.x, at.y, at.z, 6, 0.4, 0.4, 0.4, 0.03);
             if (level.getGameTime() % (WORK_TICKS * 4) == 0) level.playSound(null, leyline, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.3f, 0.6f);
         }
         return Status.WORKING;
@@ -214,6 +228,15 @@ public final class Extractor implements AttackTarget.Owner {
             if (state.blocksMotion()) return null;
         }
         return null;
+    }
+
+    /** Motes that the drill pulls in while it works. */
+    public static void animate(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) return;
+        Vec3 out = Vec3.atLowerCornerOf(state.getValue(BlockStateProperties.FACING).getNormal());
+        Vec3 from = Vec3.atCenterOf(pos).add(out.scale(1.1)).offsetRandom(random, 0.8f);
+        Vec3 pull = out.scale(-0.04);
+        ArcanaParticles.mote(level, from.x, from.y, from.z, pull.x, pull.y, pull.z);
     }
 
     /** Fills a bucket from its tank, for a player who uses one on it. */

@@ -2,6 +2,7 @@ package net.scorchedskills.machine;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
+import net.scorchedskills.arcana.ArcanaParticles;
 import org.jetbrains.annotations.Nullable;
 
 /** Turns deaths nearby into liquid Arcana. */
@@ -45,6 +47,13 @@ public class SoulCollectorBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, MachineContent.SOUL_COLLECTOR_ENTITY.get(), SoulCollectorBlockEntity::serverTick);
+    }
+
+    /** Motes that sink into its top. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        double x = (random.nextDouble() - 0.5) * 1.4, z = (random.nextDouble() - 0.5) * 1.4;
+        ArcanaParticles.mote(level, pos.getX() + 0.5 + x, pos.getY() + 1.7, pos.getZ() + 0.5 + z, -x * 0.04, -0.03, -z * 0.04);
     }
 
     @Override

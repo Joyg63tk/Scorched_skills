@@ -3,6 +3,7 @@ package net.scorchedskills.machine;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,8 +22,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.scorchedskills.arcana.ArcanaParticles;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -96,6 +99,15 @@ public class LeylineCompassBlock extends BaseEntityBlock {
         if (!MachineContent.readsByHand(player)) return InteractionResult.PASS;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof LeylineCompassBlockEntity compass) player.displayClientMessage(compass.report(), true);
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Motes that rise from the dial while it points somewhere. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!(level.getBlockEntity(pos) instanceof LeylineCompassBlockEntity compass) || compass.target() == null || random.nextInt(3) != 0) return;
+        Vec3 out = Vec3.atLowerCornerOf(state.getValue(FACING).getNormal());
+        Vec3 from = Vec3.atCenterOf(pos).offsetRandom(random, 0.6f).add(out.scale(0.5));
+        ArcanaParticles.mote(level, from.x, from.y, from.z, out.x * 0.02, out.y * 0.02, out.z * 0.02);
     }
 
     // Redstone

@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public interface ArcanaPort {
     boolean hasArcanaPort(BlockState state, Direction side);
 
-    /** Whether live Arcana passes through it to the next block, as through a pipe. */
+    /** Whether live Arcana passes through it to the next block, as in a pipe. Such a block has LIT, see ArcanaGlow. */
     default boolean carriesArcana() {
         return false;
     }

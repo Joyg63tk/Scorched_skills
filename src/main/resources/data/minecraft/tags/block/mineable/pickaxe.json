@@ -15,6 +15,14 @@
       "id": "scorched_skills:arcana_combuster",
       "required": false
     },
+    {
+      "id": "scorched_skills:encased_arcana_pipe",
+      "required": false
+    },
+    {
+      "id": "scorched_skills:soul_iron_encased_arcana_pipe",
+      "required": false
+    },
     "scorched_skills:soul_iron_casing",
     "scorched_skills:warplate",
     "scorched_skills:conduit_plate",

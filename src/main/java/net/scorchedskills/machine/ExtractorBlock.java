@@ -3,6 +3,7 @@ package net.scorchedskills.machine;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -33,7 +34,7 @@ public class ExtractorBlock extends BaseEntityBlock implements ArcanaPort {
 
     public ExtractorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(Extractor.LIT, false));
     }
 
     @Override
@@ -43,7 +44,7 @@ public class ExtractorBlock extends BaseEntityBlock implements ArcanaPort {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, Extractor.LIT);
     }
 
     @Override
@@ -79,9 +80,16 @@ public class ExtractorBlock extends BaseEntityBlock implements ArcanaPort {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : (l, pos, s, entity) -> {
-            if (entity instanceof Extractor.Holder h) h.extractor().tick(l, pos, s, 0f);
+        return (l, pos, s, entity) -> {
+            if (!(entity instanceof Extractor.Holder h)) return;
+            if (l.isClientSide) h.extractor().spin().tick(s.getValue(Extractor.LIT));
+            else h.extractor().tick(l, pos, s, 0f);
         };
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        Extractor.animate(state, level, pos, random);
     }
 
     @Override

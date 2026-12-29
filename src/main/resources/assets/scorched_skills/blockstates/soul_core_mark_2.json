@@ -1,10 +1,7 @@
 {
   "variants": {
-    "lit=false": {
+    "": {
       "model": "scorched_skills:block/soul_core_mark_2"
-    },
-    "lit=true": {
-      "model": "scorched_skills:block/soul_core_mark_2_on"
     }
   }
 }

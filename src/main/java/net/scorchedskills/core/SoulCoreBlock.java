@@ -29,8 +29,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.ArcanaPort;
 import org.jetbrains.annotations.Nullable;
@@ -51,6 +53,11 @@ public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
 
     public CoreTier tier() {
         return tier;
+    }
+
+    /** How many rings turn around the sphere, up to three. */
+    public int rings() {
+        return tier == CoreTier.MARK_1 ? 2 : 3;
     }
 
     @Override
@@ -81,7 +88,8 @@ public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, SoulCoreContent.SOUL_CORE_ENTITY.get(), SoulCoreBlockEntity::serverTick);
+        return createTickerHelper(type, SoulCoreContent.SOUL_CORE_ENTITY.get(),
+                level.isClientSide ? (l, pos, s, core) -> core.spin().tick(s.getValue(LIT)) : SoulCoreBlockEntity::serverTick);
     }
 
     @Override
@@ -147,7 +155,12 @@ public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (state.getValue(LIT) && random.nextInt(3) == 0) {
+        if (!state.getValue(LIT)) return;
+        // Motes that the core draws in from all around.
+        Vec3 center = Vec3.atCenterOf(pos);
+        Vec3 off = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(1.2);
+        ArcanaParticles.mote(level, center.x + off.x, center.y + off.y, center.z + off.z, -off.x * 0.03, -off.y * 0.03, -off.z * 0.03);
+        if (random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + random.nextDouble(), pos.getY() + 1.05, pos.getZ() + random.nextDouble(), 0, 0.01, 0);
         }
     }

@@ -1,0 +1,7 @@
+{
+  "parent": "scorched_skills:block/encased_arcana_pipe_port_on",
+  "textures": {
+    "particle": "scorched_skills:block/soul_iron_casing",
+    "casing": "scorched_skills:block/soul_iron_casing"
+  }
+}

@@ -23,12 +23,14 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.compat.create.CreateClient;
 import net.scorchedskills.core.SoulCoreContent;
@@ -96,6 +98,7 @@ public final class ClientSetup {
         public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(SoulCoreContent.ATTACK_TARGET.get(), NoopRenderer::new);
             GadgetRenderers.register(event);
+            MachineRenderers.register(event);
             event.registerBlockEntityRenderer(MachineContent.LEYLINE_COMPASS_ENTITY.get(), LeylineCompassRenderer::new);
             if (MachineContent.CREATE) CreateClient.registerRenderers(event);
         }
@@ -105,6 +108,17 @@ public final class ClientSetup {
         public static void onModels(ModelEvent.RegisterAdditional event) {
             event.register(LeylineCompassRenderer.NEEDLE);
             GadgetRenderers.registerModels(event);
+            MachineRenderers.registerModels(event);
+        }
+
+        @SubscribeEvent
+        public static void onBakedModels(ModelEvent.ModifyBakingResult event) {
+            if (MachineContent.CREATE) CreateClient.wrapModels(event);
+        }
+
+        @SubscribeEvent
+        public static void onParticles(RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(ArcanaParticles.MOTE.get(), ArcanaMoteParticle.Provider::new);
         }
 
         @SubscribeEvent
@@ -115,6 +129,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
+                if (MachineContent.CREATE) CreateClient.connectCasings();
                 ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.LIQUID_ARCANA.get(), RenderType.translucent());
                 ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.FLOWING_LIQUID_ARCANA.get(), RenderType.translucent());
             });

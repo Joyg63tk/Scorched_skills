@@ -1,0 +1,175 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_flat"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port_on"
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_flat",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_flat",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_flat",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_flat",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_flat",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "scorched_skills:block/soul_iron_encased_arcana_pipe_port_on",
+        "x": 270
+      }
+    }
+  ]
+}

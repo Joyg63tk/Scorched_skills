@@ -32,7 +32,10 @@ public class KineticExtractorBlockEntity extends KineticBlockEntity implements E
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide) return;
+        if (level.isClientSide) {
+            extractor.spin().tick(getBlockState().getValue(Extractor.LIT));
+            return;
+        }
         extractor.tick(level, worldPosition, getBlockState(), getSpeed());
         if (isRemoved() || level.getGameTime() % READOUT_TICKS != 0) return;
         Extractor.Readout now = extractor.readout();

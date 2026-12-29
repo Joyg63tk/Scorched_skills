@@ -2,6 +2,7 @@ package net.scorchedskills.core;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,7 +34,9 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.PlayerArcana;
 import net.scorchedskills.item.ModItems;
+import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.machine.Spin;
 import net.scorchedskills.network.ModNetwork;
 import org.jetbrains.annotations.Nullable;
 
@@ -120,6 +123,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     /** Game time until which it takes half damage. */
     private long surgeUntil;
     private int ticks;
+    private final Spin spin = new Spin();
     @Nullable
     private AttackTarget target;
     /** The projectile that hit the hull last and what it cost, so its own explosion does not count twice. */
@@ -153,6 +157,11 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     public SoulCoreBlockEntity(BlockPos pos, BlockState state) {
         super(SoulCoreContent.SOUL_CORE_ENTITY.get(), pos, state);
+    }
+
+    /** How far its rings have turned, on the client. */
+    public Spin spin() {
+        return spin;
     }
 
     public CoreTier tier() {
@@ -443,6 +452,8 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SoulCoreBlockEntity core) {
         CoreShield.track(core);
+        // Pipes only notice a core that changes, which one that was just loaded did not.
+        if (core.ticks == 0) for (Direction d : Direction.values()) ArcanaGlow.check(level, pos.relative(d));
         if (core.ticks++ % LINK_CHECK_TICKS == 0) {
             core.everySecond();
             core.sendReadout();

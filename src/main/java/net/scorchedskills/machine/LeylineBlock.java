@@ -2,7 +2,6 @@ package net.scorchedskills.machine;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.scorchedskills.arcana.ArcanaParticles;
 
 /** Part of an Arcane Leyline. As hard as bedrock until an Arcana Extractor has drained it. Breaking it gives nothing. */
 public class LeylineBlock extends BaseEntityBlock {
@@ -76,7 +76,7 @@ public class LeylineBlock extends BaseEntityBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(CHARGED) && random.nextInt(2) == 0 && level.getBlockState(pos.above()).isAir()) {
-            level.addParticle(ParticleTypes.WITCH, pos.getX() + random.nextDouble(), pos.getY() + 1.05, pos.getZ() + random.nextDouble(), 0, 0.15, 0);
+            ArcanaParticles.mote(level, pos.getX() + random.nextDouble(), pos.getY() + 1.05, pos.getZ() + random.nextDouble(), 0, 0.03, 0);
         }
     }
 }

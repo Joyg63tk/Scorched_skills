@@ -118,7 +118,7 @@ public final class SoulCoreContent {
 
     private static BlockBehaviour.Properties core() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(5f, 1200f)
-                .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(SoulCoreBlock.LIT) ? 12 : 0);
+                .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(SoulCoreBlock.LIT) ? 12 : 0).noOcclusion();
     }
 
     private static DeferredItem<BlockItem> coreItem(DeferredBlock<SoulCoreBlock> block, Rarity rarity) {
