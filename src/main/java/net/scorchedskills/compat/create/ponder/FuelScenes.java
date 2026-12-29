@@ -10,9 +10,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.scorchedskills.fuel.FuelContent;
 import net.scorchedskills.fuel.RefinerBlockEntity;
+import net.scorchedskills.fuel.RefineryBlock;
 import net.scorchedskills.fuel.RefineryBlockEntity;
 import net.scorchedskills.fuel.RefineryShape;
-import net.scorchedskills.machine.Extractor;
 
 /** Fuel for thrusters. */
 final class FuelScenes {
@@ -58,7 +58,7 @@ final class FuelScenes {
         s.show(util.select().layers(4, 1), Direction.DOWN);
         s.say(80, util.select().fromTo(2, 4, 2, 4, 4, 4), PonderPalette.GREEN, util.vector().topOf(2, 4, 2),
                 "The roof has Soul Iron Grates at the sides and Soul Iron Casings everywhere else");
-        s.scene.world().modifyBlock(middle, state -> state.setValue(Extractor.FORMED, true), false);
+        s.scene.world().modifyBlock(middle, state -> state.setValue(RefineryBlock.FORMED, true), false);
         RefineryShape.forEach(middle, (pos, part) -> s.scene.world().setBlock(pos, part, false));
         s.scene.effects().indicateSuccess(s.at(3, 4, 3));
         s.scene.idle(15);
