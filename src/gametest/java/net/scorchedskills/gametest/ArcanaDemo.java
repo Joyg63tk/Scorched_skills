@@ -614,7 +614,7 @@ public final class ArcanaDemo {
             ball.setDeltaMovement(0.02, -0.02, 0.05);
             p.level().addFreshEntity(ball);
         }));
-        then(5, () -> picture("interceptor_shot"));
+        then(3, () -> picture("interceptor_shot"));
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 4.5, at[0].getY() + 40.2, at[0].getZ() + 2, 205, 20)));
         then(20, () -> picture("veil_close"));
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 5.5, at[0].getY() + 42.5, at[0].getZ() + 10.5, 150, 5)));

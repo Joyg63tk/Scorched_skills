@@ -74,6 +74,11 @@ public final class DefenseGameTests {
         });
     }
 
+    /** Where it is for the test helper, whose own relativePos turns positions around by half a turn. */
+    private static BlockPos relative(GameTestHelper t, BarrierBlockEntity barrier) {
+        return barrier.getBlockPos().subtract(t.absolutePos(BlockPos.ZERO));
+    }
+
     private static Vec3 center(BarrierBlockEntity barrier) {
         return Vec3.atCenterOf(barrier.getBlockPos());
     }
@@ -112,6 +117,24 @@ public final class DefenseGameTests {
         return launch(t, shot, p.getEyePosition(), speed);
     }
 
+    /**
+     * Fires a beam that does damage. Scorched Guns counts the time since a player's last beam damage from their first beam
+     * ever, so that one does none. It goes straight up here, from a second body of the same player, which has its own cooldown.
+     */
+    private static void beam(GameTestHelper t, FakePlayer p, float yaw) {
+        FakePlayer first = new FakePlayer(t.getLevel(), p.getGameProfile());
+        first.setItemInHand(InteractionHand.MAIN_HAND, p.getMainHandItem().copy());
+        first.setPos(p.position());
+        ScorchedGunsCompat.shoot(first, yaw, -90);
+        try {
+            // Real time, not ticks. The laser musket needs 10 milliseconds between hits.
+            Thread.sleep(30);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        ScorchedGunsCompat.shoot(p, yaw, 0);
+    }
+
     /** Strong enough to break any wall. */
     private static void breakWall(GameTestHelper t, BarrierBlockEntity barrier) {
         Vec3 c = center(barrier);
@@ -123,7 +146,7 @@ public final class DefenseGameTests {
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 300)
     public static void barrierJoinsAndComesApart(GameTestHelper t) {
         withBarrier(t, barrier -> {
-            BlockPos at = t.relativePos(barrier.getBlockPos());
+            BlockPos at = relative(t, barrier);
             same(t, part(t, at), Part.MIDDLE, "the middle block");
             same(t, part(t, at.east()), Part.LEFT, "the block on the left, looking out");
             same(t, part(t, at.west()), Part.RIGHT, "the block on the right");
@@ -205,7 +228,7 @@ public final class DefenseGameTests {
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 300)
     public static void barrierShieldsFromBlasts(GameTestHelper t) {
         withBarrier(t, barrier -> {
-            BlockPos glass = t.relativePos(barrier.getBlockPos()).offset(3, 0, 1);
+            BlockPos glass = relative(t, barrier).offset(3, 0, 1);
             t.setBlock(glass, Blocks.GLASS);
             Vec3 c = center(barrier), blast = c.add(3, 0, 3.5);
             t.getLevel().explode(null, blast.x, blast.y, blast.z, 3, Level.ExplosionInteraction.TNT);
@@ -228,12 +251,12 @@ public final class DefenseGameTests {
             launch(t, zombie, c.add(3, 1, 0), Vec3.ZERO);
             FakePlayer p = shooter(t, c.add(3, 2, 7), 180, "laser_musket");
             t.runAfterDelay(2, () -> {
-                ScorchedGunsCompat.shoot(p, 180, 0);
+                beam(t, p, 180);
                 same(t, zombie.getHealth(), zombie.getMaxHealth(), "health of a zombie behind the wall");
                 t.assertTrue(barrier.health() <= 90 && barrier.health() > 60, "the wall after a beam: " + barrier.health());
                 breakWall(t, barrier);
                 FakePlayer second = shooter(t, c.add(3, 2, 7), 180, "laser_musket");
-                ScorchedGunsCompat.shoot(second, 180, 0);
+                beam(t, second, 180);
                 t.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "a beam misses the zombie without a wall");
                 t.succeed();
             });
@@ -283,7 +306,7 @@ public final class DefenseGameTests {
         shipWithBarrier(t, ship -> {
             // From the back, where there is no wall.
             Vec3 at = ship.world(0, 0, 0);
-            ScorchedGunsCompat.shoot(shooter(t, at.add(0, 0, -5), 0, "laser_musket"), 0, 0);
+            beam(t, shooter(t, at.add(0, 0, -5), 0, "laser_musket"), 0);
             t.assertTrue(ship.core().health() < 95, "the core after a beam: " + ship.core().health());
             t.succeed();
         });
@@ -300,8 +323,11 @@ public final class DefenseGameTests {
         });
     }
 
+    /** One that does not speed up, so that it is still on its way after a second. */
     private static LargeFireball fireball(GameTestHelper t, Vec3 from, Vec3 speed) {
-        return launch(t, EntityType.FIREBALL.create(t.getLevel()), from, speed);
+        LargeFireball ball = EntityType.FIREBALL.create(t.getLevel());
+        ball.accelerationPower = 0;
+        return launch(t, ball, from, speed);
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 300)
