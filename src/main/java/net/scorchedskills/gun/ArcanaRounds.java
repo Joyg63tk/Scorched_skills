@@ -16,6 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
+import top.ribs.scguns.common.AmmoContext;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.Mana;
@@ -30,6 +31,8 @@ import java.util.WeakHashMap;
  * The Arcana Feed enchantment: reloading takes Arcana instead of ammo. Every missing round costs Arcana by
  * its damage and the type of ammo. If the player can't pay for all of them, the reload uses ammo as usual.
  * The gun remembers how many of its rounds came from Arcana, so that these can't be unloaded as items.
+ * Mana guns, those in the data map mana_guns, work the same without the enchantment, but never take ammo: they load as
+ * many rounds as the player can pay for. Arcana Feed makes their rounds cheaper.
  */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class ArcanaRounds {
@@ -37,6 +40,9 @@ public final class ArcanaRounds {
 
     /** How strong each type of ammo is beyond its damage: data/scorched_skills/data_maps/item/arcana_ammo.json. */
     public static final DataMapType<Item, Float> AMMO_COST = DataMapType.builder(ScorchedSkills.id("arcana_ammo"), Registries.ITEM, Codec.floatRange(0f, 10_000f))
+            .synced(Codec.FLOAT, false).build();
+    /** Guns that only ever reload with mana, and the mana for one round: data/scorched_skills/data_maps/item/mana_guns.json. */
+    public static final DataMapType<Item, Float> MANA_GUNS = DataMapType.builder(ScorchedSkills.id("mana_guns"), Registries.ITEM, Codec.floatRange(0.01f, 10_000f))
             .synced(Codec.FLOAT, false).build();
     private static final float DEFAULT_AMMO_COST = 1.5f;
     /** Rounds that deal little or no damage, such as syringes, cost as much as this damage. */
@@ -49,6 +55,8 @@ public final class ArcanaRounds {
 
     /** The player whose Arcana is turning into rounds right now. Only touched on the server thread. */
     private static Player loading;
+    /** How many rounds that Arcana pays for. */
+    private static int paidRounds;
     /** Whether the shot being fired is a round from Arcana. Only touched on the server thread. */
     private static boolean arcanaShot;
 
@@ -56,14 +64,22 @@ public final class ArcanaRounds {
 
     public static void registerDataMap(RegisterDataMapTypesEvent event) {
         event.register(AMMO_COST);
+        event.register(MANA_GUNS);
     }
 
     public static int level(ItemStack stack) {
         return EnchantBonuses.level(stack, ENCHANTMENT);
     }
 
+    /** Whether this gun has no other ammo than mana. */
+    public static boolean isManaGun(ItemStack stack) {
+        return stack.getItemHolder().getData(MANA_GUNS) != null;
+    }
+
     /** Arcana for one round of this ammo in this gun, or 0 if the gun does not reload with Arcana. */
     public static float roundCost(ItemStack stack, Item ammo) {
+        Float own = stack.getItemHolder().getData(MANA_GUNS);
+        if (own != null) return (float) (own * Math.max(0.1, 1 - SkillsConfig.MANA_FEED_LESS_PER_LEVEL.get() * level(stack)));
         int level = ScorchedGunsCompat.baseMagazineSize(stack) > 0 ? level(stack) : 0;
         if (level <= 0 || ammo == null) return 0;
         Float strength = ammo.builtInRegistryHolder().getData(AMMO_COST);
@@ -87,12 +103,31 @@ public final class ArcanaRounds {
     }
 
     private static boolean usesArcana(Player player, ItemStack stack) {
-        return level(stack) > 0 && ScorchedGunsCompat.baseMagazineSize(stack) > 0 && !ScorchedGunsCompat.hasFreeAmmo(player);
+        return (level(stack) > 0 || isManaGun(stack)) && ScorchedGunsCompat.baseMagazineSize(stack) > 0 && !ScorchedGunsCompat.hasFreeAmmo(player);
     }
 
-    /** Whether this gun has Arcana Feed and its holder lacks the Arcana for all of the missing rounds. */
+    /** Whether this gun has Arcana Feed and its holder lacks the Arcana for all of the missing rounds, or for even one if it is a mana gun. */
     public static boolean lacksMana(Player player, ItemStack stack) {
-        return usesArcana(player, stack) && Mana.amount(player) < missingCost(stack);
+        return usesArcana(player, stack) && Mana.amount(player) < neededCost(stack);
+    }
+
+    private static float neededCost(ItemStack stack) {
+        return isManaGun(stack) ? missing(stack) > 0 ? roundCost(stack, null) : 0 : missingCost(stack);
+    }
+
+    /** Rounds of a mana gun that the player has the mana for. */
+    public static int affordable(Player player, ItemStack stack) {
+        return (int) (Mana.amount(player) / roundCost(stack, null) + 1e-3);
+    }
+
+    /** The ammo that a reload with Arcana finds: enough for any gun, or while it is being loaded what has been paid for. */
+    public static AmmoContext supply(Player player, Item ammo) {
+        return ScorchedGunsCompat.ammo(ammo, loading == player ? paidRounds : Integer.MAX_VALUE);
+    }
+
+    /** Whether nothing but mana may load this gun now: a mana gun, unless its holder reloads for free. */
+    public static boolean refusesAmmo(Player player, ItemStack stack) {
+        return isManaGun(stack) && !ScorchedGunsCompat.hasFreeAmmo(player);
     }
 
     /** Whether the reload of this gun takes Arcana. Stays the same until the reload ends, even if the Arcana changes. */
@@ -108,7 +143,7 @@ public final class ArcanaRounds {
         if (reload == null || reload.gun() != stack.getItem()) {
             reload = new Reload(stack.getItem(), enough);
             reloads.put(player, reload);
-            if (!enough && !client) tellLacking(player, stack, ScorchedGunsCompat.carriesReloadAmmo(player, stack));
+            if (!enough && !client) tellLacking(player, stack, !isManaGun(stack) && ScorchedGunsCompat.carriesReloadAmmo(player, stack));
         }
         return reload.arcana();
     }
@@ -120,7 +155,7 @@ public final class ArcanaRounds {
     public static void tellLacking(Player player, ItemStack stack, boolean usesAmmo) {
         player.displayClientMessage(Component.translatable(
                 usesAmmo ? "message.scorched_skills.arcana_feed.uses_ammo" : "message.scorched_skills.arcana_feed.lacking",
-                stack.getHoverName(), Mth.ceil(missingCost(stack)), Mth.floor(Mana.amount(player))).withStyle(ChatFormatting.RED), true);
+                stack.getHoverName(), Mth.ceil(neededCost(stack)), Mth.floor(Mana.amount(player))).withStyle(ChatFormatting.RED), true);
     }
 
     /** Whether the player could fill the emptied gun with this ammo from Arcana, for choosing the ammo type. */
@@ -140,6 +175,7 @@ public final class ArcanaRounds {
         int fromArcana = arcanaRounds(stack);
         int rounds = Math.min(missing(stack), ScorchedGunsCompat.roundsPerLoad(stack));
         float cost = roundCost(stack, ScorchedGunsCompat.reloadAmmo(stack));
+        if (isManaGun(stack)) rounds = Math.min(rounds, Math.max(1, affordable(player, stack)));
         // Something else, such as a skill, may have used the Arcana since the reload began.
         if (!Mana.spend(player, cost * rounds)) {
             SERVER.put(player, new Reload(stack.getItem(), false));
@@ -149,6 +185,7 @@ public final class ArcanaRounds {
             return;
         }
         loading = player;
+        paidRounds = rounds;
         try {
             putRounds.run();
         } finally {
@@ -168,9 +205,21 @@ public final class ArcanaRounds {
         return rounds <= 0 ? 0 : rounds * roundCost(stack, ScorchedGunsCompat.reloadAmmo(stack));
     }
 
+    /** Loads up to this many rounds into a mana gun at once, for the usual mana. */
+    public static int loadPaid(Player player, ItemStack stack, int rounds) {
+        rounds = Math.min(rounds, affordable(player, stack));
+        if (rounds <= 0 || !Mana.spend(player, roundCost(stack, null) * rounds)) return 0;
+        int fromArcana = arcanaRounds(stack);
+        rounds = ScorchedGunsCompat.loadRounds(stack, rounds);
+        ScorchedGunsCompat.setArcanaRounds(stack, fromArcana + rounds);
+        return rounds;
+    }
+
     /** Turns up to "most" Arcana rounds back into Arcana before Scorched Guns hands out the gun's rounds as items. */
     public static void takeOut(ServerPlayer player, ItemStack stack, int most) {
         int rounds = Math.min(most, arcanaRounds(stack));
+        // The free rounds that talents put into a mana gun are worth nothing outside of it.
+        if (isManaGun(stack)) ScorchedGunsCompat.removeRounds(stack, Math.max(0, Math.min(most, ScorchedGunsCompat.loadedAmmo(stack)) - rounds));
         if (rounds <= 0) return;
         Mana.add(player, returned(stack, rounds));
         int left = arcanaRounds(stack) - rounds;

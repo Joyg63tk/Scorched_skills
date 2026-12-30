@@ -1,0 +1,38 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": false,
+  "pedestalItems": [
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:focus_lens"
+    },
+    {
+      "item": "scorched_skills:arcana_coil"
+    },
+    {
+      "item": "scorched_skills:regulator"
+    },
+    {
+      "item": "scguns:heavy_gun_barrel"
+    },
+    {
+      "item": "ars_nouveau:fire_essence"
+    },
+    {
+      "item": "scorched_skills:leyline_shard"
+    }
+  ],
+  "reagent": {
+    "item": "scguns:treated_brass_gun_frame"
+  },
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:reliquary"
+  },
+  "sourceCost": 5000
+}

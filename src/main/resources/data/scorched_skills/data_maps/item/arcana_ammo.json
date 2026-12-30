@@ -1,5 +1,6 @@
 {
   "values": {
+    "scorched_skills:mana_charge": 1.0,
     "minecraft:arrow": 1.0,
     "minecraft:blaze_rod": 1.0,
     "scguns:powder_and_ball": 0.75,

@@ -136,6 +136,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
+                GearRenderers.setUp();
                 if (MachineContent.CREATE) CreateClient.setUp();
                 for (FuelContent.Fuel fuel : FuelContent.FUELS) {
                     ItemBlockRenderTypes.setRenderLayer(fuel.still().get(), RenderType.translucent());
@@ -187,7 +188,12 @@ public final class ClientSetup {
         public static void onTooltip(ItemTooltipEvent event) {
             ItemStack stack = event.getItemStack();
             float arcana = ArcanaRounds.fullCost(stack);
-            if (arcana > 0) {
+            if (ArcanaRounds.isManaGun(stack)) {
+                event.getToolTip().add(1, Component.translatable(stack.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
+                float round = ArcanaRounds.roundCost(stack, null);
+                event.getToolTip().add(2, Component.translatable("tooltip.scorched_skills.mana_gun", ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(round),
+                        Mth.ceil(round * ScorchedGunsCompat.magazineSize(stack))).withStyle(ChatFormatting.AQUA));
+            } else if (arcana > 0) {
                 event.getToolTip().add(Component.translatable("tooltip.scorched_skills.arcana_feed",
                         Mth.ceil(arcana), new ItemStack(ScorchedGunsCompat.reloadAmmo(stack)).getHoverName()).withStyle(ChatFormatting.AQUA));
             }

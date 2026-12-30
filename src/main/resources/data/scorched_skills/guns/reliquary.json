@@ -1,0 +1,62 @@
+{
+  "display": {
+    "flash": {
+      "size": 1.0,
+      "yOffset": 3.6,
+      "zOffset": -9.2,
+      "textureLocation": "scorched_skills/soul_flash_blue"
+    }
+  },
+  "general": {
+    "alwaysSpread": false,
+    "weaponType": "plasma",
+    "fireMode": "scguns:pulse",
+    "gripType": "scguns:two_handed",
+    "baseGripType": "scguns:two_handed",
+    "rate": 10,
+    "fireTimer": 25,
+    "recoilAngle": 6.0,
+    "recoilKick": 2.0,
+    "spread": 1.0,
+    "meleeDamage": 3.5,
+    "meleeCooldownTicks": 20,
+    "hotBarrelRate": 55,
+    "criticalChance": 0.05
+  },
+  "modules": {
+    "zoom": {
+      "fovModifier": 0.6,
+      "yOffset": 6.1,
+      "zOffset": 0.75
+    }
+  },
+  "projectile": {
+    "advantage": "scguns:none",
+    "damage": 38,
+    "armorPen": 6.0,
+    "ejectsCasing": false,
+    "gravity": false,
+    "item": "scorched_skills:mana_charge",
+    "life": 100,
+    "size": 0.6,
+    "speed": 9.0,
+    "trailColor": 11854335,
+    "trailThickness": 1.2,
+    "trailLengthMultiplier": 3.0
+  },
+  "reloads": {
+    "emptyMagTimer": 30,
+    "maxAmmo": 4,
+    "reloadItem": "scorched_skills:mana_charge",
+    "reloadTimer": 30,
+    "reloadType": "scguns:mag_fed"
+  },
+  "sounds": {
+    "cock": "scguns:item.pistol.cock",
+    "preFire": "scguns:item.gauss.pre_fire",
+    "fire": "scguns:item.gauss.fire",
+    "enchantedFire": "scguns:item.gauss.fire",
+    "reload": "scguns:item.gauss.reload",
+    "flyby": "scguns:bullet.flyby1"
+  }
+}

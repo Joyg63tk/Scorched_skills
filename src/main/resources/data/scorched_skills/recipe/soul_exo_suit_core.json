@@ -1,0 +1,38 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": false,
+  "pedestalItems": [
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:arcana_coil"
+    },
+    {
+      "item": "scorched_skills:arcana_coil"
+    },
+    {
+      "item": "scorched_skills:regulator"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    }
+  ],
+  "reagent": {
+    "item": "scguns:exo_suit_core"
+  },
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:soul_exo_suit_core"
+  },
+  "sourceCost": 3000
+}

@@ -222,6 +222,27 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 - **Hull blocks.** Warplate, also as stairs and slabs (hardness 8 as a hull), Arcana Glass (hardness 4) and the Conduit Plate, a hull block that
   glows while there is Source for machines in its place. Soul Iron Casing, Panels, Stairs, Slabs, Grates and Lamps are for building.
 
+## Magitek gear
+
+Three guns and an ExoSuit core that run on the player's own mana. They are made in Ars Nouveau's Enchanting Apparatus from Soul Iron, magitek parts and
+an essence. The guns start from a treated brass gun frame, the core from a plain ExoSuit core.
+
+| Gun | Type | Damage | Rounds | Mana per round | Source to make |
+| --- | --- | --- | --- | --- | --- |
+| Vesper | one-handed revolver (magnum) | 17 magic, builds up Wither | 6 | 8 | 2,000 |
+| Covenant | lever-action rifle | 12 + 4 holy, heals allies by 4 | 8 | 7 | 2,000 |
+| Reliquary | charge launcher (plasma), 1.25 s to charge | 38 plasma, builds up Meltdown | 4 | 20 | 5,000 and a Leyline Shard |
+
+- **Reloading** takes mana and never ammo. With too little for the whole magazine it loads as many rounds as the mana pays for, and the ammo
+  counter shows how many that is. Unloading gives the mana of the rounds back.
+- **Arcana Feed** makes their rounds cheaper, 25% per level.
+- **Talents, affixes and Reactive spells** work on them as on any gun of their type.
+- **Soul ExoSuit Core.** Goes into the power core slot of Scorched Guns' ExoSuit. It never needs charging: while the suit is worn it makes 10 energy
+  from each point of mana, up to 160 per second, and holds 400. The jetpack uses 8 mana per second, and modules that are off or idle cost nothing.
+
+The mana per round is the item data map `scorched_skills:mana_guns`, which turns any gun of a data pack into a mana gun. The energy per mana is
+`exoSuitEnergyPerMana` in the server config section `mana`. The models, textures and animations are written by `tools/gun_models.py`.
+
 ## Arcana machines
 
 - **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns Source into rotation: 64 RPM and 2,048 SU for
