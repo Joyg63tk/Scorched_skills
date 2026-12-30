@@ -58,6 +58,18 @@ An enchantment for any gun (levels I to III, not together with Phantom Rounds). 
 The server config section `mana` has the cost per damage and the discount per level. The strength of each ammo type is the item data
 map `scorched_skills:arcana_ammo`, which data packs can change. Ammo that is not listed has strength 1.5.
 
+## Spells on guns
+
+Ars Nouveau's **Reactive** enchantment works on guns. Its Enchanting Apparatus adds the enchantment together with the spell on a Spell
+Parchment, and can write another spell onto the gun later.
+
+- **When it casts.** On a hit that hurts a creature, every time and not by chance, but at most every 4 seconds at level I, 2 at II, 1.3 at III and
+  1 at IV (`reactiveGunSeconds` in the server config section `mana`). It doesn't cast on a left click, as it does with other items.
+- **Projectile, Touch and spells without a form** act on whatever was hit, unless the hit killed it.
+- **Self and other forms** are cast from the shooter as usual, also when the hit kills. Self with Heal heals you when you land a shot.
+- **Mana.** Each cast costs what Ars Nouveau asks for the spell. With too little mana nothing is cast and the gun still fires as usual.
+- **Kills** by a spell give skill XP if it kills right away. Spell damage sets off no gun talents.
+
 ## Apotheosis (optional)
 
 With [Apotheosis](https://github.com/Shadows-of-Fire/Apotheosis) 8.9.1 or newer (it needs NeoForge 21.1.235), guns drop with

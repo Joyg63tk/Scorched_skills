@@ -731,6 +731,7 @@
   "enchantment.scorched_skills.arcana_feed": "Alimentación de Arcana",
   "enchantment.scorched_skills.arcana_feed.desc": "Recarga con tu maná en lugar de munición. La munición más potente y los cargadores más grandes cuestan más; los niveles más altos, menos. Sin maná suficiente, recarga con la munición que lleves.",
   "tooltip.scorched_skills.arcana_feed": "Recarga completa: %s de maná (%s)",
+  "tooltip.scorched_skills.gun_spell": "Sus impactos lanzan el hechizo: %1$s de maná, como mucho cada %2$s s",
   "message.scorched_skills.arcana_feed.lacking": "Falta maná para recargar %1$s (%3$s/%2$s)",
   "message.scorched_skills.arcana_feed.uses_ammo": "Falta maná para recargar %1$s (%3$s/%2$s), usa munición",
   "loot_category.scorched_skills.pistol": "Pistola",

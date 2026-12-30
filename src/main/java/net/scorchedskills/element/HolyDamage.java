@@ -133,13 +133,19 @@ public final class HolyDamage {
 
     /** Extra damage that neither waits for the invulnerability after an ordinary hit nor changes it. Returns whether it hurt. */
     public static boolean hurtBesides(LivingEntity target, DamageSource source, float damage) {
+        boolean[] hurt = new boolean[1];
+        besides(target, () -> hurt[0] = target.hurt(source, damage));
+        return hurt[0];
+    }
+
+    /** Runs something that may hurt the target, as if no earlier hit had made it invulnerable for a moment, and leaves that moment as it was. */
+    public static void besides(LivingEntity target, Runnable damage) {
         LivingEntityAccessor access = (LivingEntityAccessor) target;
         int invulnerable = target.invulnerableTime;
         float lastHurt = access.scorched_skills$getLastHurt();
         target.invulnerableTime = 0;
-        boolean hurt = target.hurt(source, damage);
+        damage.run();
         target.invulnerableTime = invulnerable;
         access.scorched_skills$setLastHurt(lastHurt);
-        return hurt;
     }
 }

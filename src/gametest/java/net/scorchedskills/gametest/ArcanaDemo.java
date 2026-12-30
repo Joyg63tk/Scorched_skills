@@ -1,5 +1,9 @@
 package net.scorchedskills.gametest;
 
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item;
+import com.hollingsworth.arsnouveau.common.spell.method.MethodProjectile;
+import com.hollingsworth.arsnouveau.common.spell.effect.EffectHarm;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.util.Mth;
@@ -203,6 +207,12 @@ public final class ArcanaDemo {
         then(10, () -> {
             picture("rebound_key");
             Minecraft.getInstance().setScreen(null);
+        });
+        then(1, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            ItemStack gun = GunSpellGameTests.reactive(mc.level, GunSpellGameTests.pistol(), 2, MethodProjectile.INSTANCE, EffectHarm.INSTANCE);
+            var lines = gun.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL).stream().map(Component::getString).toList();
+            expect("a Reactive gun's tooltip tells its cost and wait: " + lines, lines.stream().anyMatch(l -> l.contains("25 mana, every 2 s")));
         });
         then(2, ArcanaDemo::press);
         then(10, () -> {
