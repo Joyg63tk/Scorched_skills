@@ -48,6 +48,11 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue MANA_FEED_LESS_PER_LEVEL;
     public static final ModConfigSpec.DoubleValue REACTIVE_GUN_SECONDS;
 
+    public static final ModConfigSpec.DoubleValue SEEKER_MANA;
+    public static final ModConfigSpec.DoubleValue SEEKER_RANGE;
+    public static final ModConfigSpec.BooleanValue SEEKER_THROUGH_WALLS;
+    public static final ModConfigSpec.DoubleValue NIGHTWATCH_MANA;
+
     public static final ModConfigSpec.DoubleValue CORE_HEALTH, CORE_HEALTH_2, CORE_HEALTH_3;
     /** Source per second for each CoreTier. */
     public static final List<ModConfigSpec.DoubleValue> CORE_OUTPUT;
@@ -173,6 +178,13 @@ public final class SkillsConfig {
         MANA_FEED_PER_DAMAGE = b.comment("Mana that Arcana Feed I takes per round for each point of the round's damage. The data map scorched_skills:arcana_ammo multiplies this for each type of ammo.").defineInRange("arcanaFeedManaPerDamage", 0.5, 0.0, 1000.0);
         MANA_FEED_LESS_PER_LEVEL = b.comment("How much less each further level of Arcana Feed costs (0.25 = 25% of the first level's cost). The cost never drops below a tenth.").defineInRange("arcanaFeedLessPerLevel", 0.25, 0.0, 1.0);
         REACTIVE_GUN_SECONDS = b.comment("Seconds a player waits between two spells cast by a gun with Ars Nouveau's Reactive I. Divided by the level, so Reactive IV waits a quarter of this.").defineInRange("reactiveGunSeconds", 4.0, 0.0, 600.0);
+        b.pop();
+
+        b.push("scopes");
+        SEEKER_MANA = b.comment("Mana per second a Seeker Scope takes while its user aims. Ars Nouveau gives back about 5 per second without gear.").defineInRange("seekerMana", 10.0, 0.0, 10_000.0);
+        SEEKER_RANGE = b.comment("How far, in blocks, a Seeker Scope highlights creatures.").defineInRange("seekerRange", 64.0, 1.0, 512.0);
+        SEEKER_THROUGH_WALLS = b.comment("Whether a Seeker Scope also highlights creatures behind walls. Turn it off for PvP.").define("seekerThroughWalls", true);
+        NIGHTWATCH_MANA = b.comment("Mana per second a Nightwatch Scope takes while its user aims.").defineInRange("nightwatchMana", 7.0, 0.0, 10_000.0);
         b.pop();
 
         b.push("soul_core");

@@ -26,6 +26,7 @@ import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.ModAttachments;
+import net.scorchedskills.scope.ScopeContent;
 import net.scorchedskills.weapon.GunnerSeat;
 import net.scorchedskills.weapon.WeaponContent;
 
@@ -51,6 +52,7 @@ public class ScorchedSkills {
         DefenseContent.register(modBus);
         WeaponContent.register(modBus);
         MachineContent.register(modBus);
+        ScopeContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(GunAttributes::addToPlayers);

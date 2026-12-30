@@ -129,6 +129,15 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Server to client: whether the vision scope the player aims through gets its mana. */
+    public record ScopePowered(boolean on) implements CustomPacketPayload {
+        public static final Type<ScopePowered> TYPE = new Type<>(ScorchedSkills.id("scope_powered"));
+        public static final StreamCodec<ByteBuf, ScopePowered> STREAM_CODEC = ByteBufCodecs.BOOL.map(ScopePowered::new, ScopePowered::on);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: a skill slot key was pressed. */
     public record UseSkill(int slot) implements CustomPacketPayload {
         public static final Type<UseSkill> TYPE = new Type<>(ScorchedSkills.id("use_skill"));

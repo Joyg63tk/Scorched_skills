@@ -109,7 +109,7 @@ import java.util.stream.Collectors;
 @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT)
 public final class ArcanaDemo {
     private static final boolean ON = "arcana".equals(System.getProperty("scorched_skills.demo")), MACHINES = "machines".equals(System.getProperty("scorched_skills.demo")),
-            PONDER = "ponder".equals(System.getProperty("scorched_skills.demo"));
+            PONDER = "ponder".equals(System.getProperty("scorched_skills.demo")), SCOPES = "scopes".equals(System.getProperty("scorched_skills.demo"));
 
     /** The parts to play, from -Ponly=a,b. Empty for all of them. */
     static final Set<String> ONLY = Arrays.stream(System.getProperty("scorched_skills.only", "").split(",")).filter(part -> !part.isBlank()).collect(Collectors.toUnmodifiableSet());
@@ -126,7 +126,7 @@ public final class ArcanaDemo {
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Pre event) {
-        if (!ON && !MACHINES && !PONDER) return;
+        if (!ON && !MACHINES && !PONDER && !SCOPES) return;
         Minecraft mc = Minecraft.getInstance();
         if (!started) {
             if (mc.screen instanceof AccessibilityOnboardingScreen) {
@@ -165,6 +165,11 @@ public final class ArcanaDemo {
     private static void plan() {
         if (MACHINES) {
             machines();
+            return;
+        }
+        if (SCOPES) {
+            ScopeDemo.plan();
+            finish();
             return;
         }
         if (PONDER) {
@@ -951,7 +956,7 @@ public final class ArcanaDemo {
         STEPS.add(new Step(wait, run));
     }
 
-    private static void server(Consumer<ServerPlayer> action) {
+    static void server(Consumer<ServerPlayer> action) {
         var id = Minecraft.getInstance().player.getUUID();
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> action.accept(server.getPlayerList().getPlayer(id)));

@@ -1,0 +1,35 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:glyph_sense_magic"
+    },
+    {
+      "item": "ars_nouveau:glyph_light"
+    },
+    {
+      "item": "scorched_skills:focus_lens"
+    },
+    {
+      "item": "scorched_skills:focus_lens"
+    },
+    {
+      "item": "scorched_skills:arcana_coil"
+    },
+    {
+      "tag": "c:ingots/soul_iron"
+    },
+    {
+      "tag": "c:ingots/soul_iron"
+    }
+  ],
+  "reagent": {
+    "item": "scguns:long_scope"
+  },
+  "result": {
+    "id": "scorched_skills:seeker_scope",
+    "count": 1
+  },
+  "sourceCost": 2000
+}

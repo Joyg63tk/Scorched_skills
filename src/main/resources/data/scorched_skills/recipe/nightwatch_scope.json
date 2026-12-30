@@ -1,0 +1,32 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:glyph_light"
+    },
+    {
+      "item": "scorched_skills:focus_lens"
+    },
+    {
+      "item": "scorched_skills:focus_lens"
+    },
+    {
+      "item": "scorched_skills:arcana_coil"
+    },
+    {
+      "tag": "c:ingots/soul_iron"
+    },
+    {
+      "tag": "c:ingots/soul_iron"
+    }
+  ],
+  "reagent": {
+    "item": "scguns:medium_scope"
+  },
+  "result": {
+    "id": "scorched_skills:nightwatch_scope",
+    "count": 1
+  },
+  "sourceCost": 1000
+}

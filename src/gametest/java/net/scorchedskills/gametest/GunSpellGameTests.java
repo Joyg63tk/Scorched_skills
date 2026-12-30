@@ -291,9 +291,9 @@ public final class GunSpellGameTests {
         return stack;
     }
 
-    private static ItemStack apparatus(GameTestHelper t, String recipe, ItemStack gun, List<ItemStack> pedestals) {
-        var found = t.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("ars_nouveau", recipe));
-        t.assertTrue(found.isPresent(), "Ars Nouveau has no recipe " + recipe);
+    static ItemStack apparatus(GameTestHelper t, String recipe, ItemStack gun, List<ItemStack> pedestals) {
+        var found = t.getLevel().getRecipeManager().byKey(recipe.contains(":") ? ResourceLocation.parse(recipe) : ResourceLocation.fromNamespaceAndPath("ars_nouveau", recipe));
+        t.assertTrue(found.isPresent(), "there is no recipe " + recipe);
         EnchantingApparatusRecipe r = (EnchantingApparatusRecipe) found.get().value();
         ApparatusRecipeInput input = new ApparatusRecipeInput(gun, pedestals, null);
         t.assertTrue(r.matches(input, t.getLevel()), recipe + " does not take the gun");
