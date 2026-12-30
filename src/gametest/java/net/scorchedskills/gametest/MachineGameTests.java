@@ -1,7 +1,10 @@
 package net.scorchedskills.gametest;
 
+import com.hollingsworth.arsnouveau.common.block.tile.RelayTile;
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -227,6 +230,26 @@ public final class MachineGameTests {
                 t.succeed();
             });
         });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 120)
+    public static void sourceRelaysLinkMachines(GameTestHelper t) {
+        BlockPos from = new BlockPos(1, HIGH, 2), relay = new BlockPos(3, HIGH, 2), to = new BlockPos(5, HIGH, 2);
+        t.setBlock(from, MachineContent.SOUL_COLLECTOR.get());
+        t.setBlock(relay, BlockRegistry.RELAY.get());
+        SoulCoreBlockEntity core = core(t, to, 0);
+        ((SoulCollectorBlockEntity) t.getBlockEntity(from)).output().make(500);
+        RelayTile tile = t.getBlockEntity(relay);
+        same(t, tile.setTakeFrom(t.absolutePos(from)) && tile.setSendTo(t.absolutePos(to)), true, "in reach of the relay");
+        t.succeedWhen(() -> same(t, core.tank().getFluidAmount(), 500, "Source the relay brought to the core"));
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void oldLiquidArcanaIsLiquidSource(GameTestHelper t) {
+        same(t, BuiltInRegistries.FLUID.get(ScorchedSkills.id("liquid_arcana")), SoulCoreContent.LIQUID_SOURCE.get(), "the liquid");
+        same(t, BuiltInRegistries.BLOCK.get(ScorchedSkills.id("liquid_arcana")), SoulCoreContent.LIQUID_SOURCE_BLOCK.get(), "the block");
+        same(t, BuiltInRegistries.ITEM.get(ScorchedSkills.id("liquid_arcana_bucket")), SoulCoreContent.LIQUID_SOURCE_BUCKET.get(), "the bucket");
+        t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)

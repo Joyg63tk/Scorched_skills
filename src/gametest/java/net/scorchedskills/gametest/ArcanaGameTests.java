@@ -374,6 +374,7 @@ public final class ArcanaGameTests {
         String key = key("precision", "fan_the_hammer");
         learn(p, key, 1);
         ActiveSkills.assign(p, 0, key);
+        Mana.set(p, 100);
         same(t, ActiveSkills.tryUse(p, 0), Result.NO_EFFECT, "with nobody in view");
         Zombie z = t.spawn(EntityType.HUSK, 5, 2, 2);
         z.setNoAi(true);

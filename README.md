@@ -468,8 +468,8 @@ highlighted keyword to see its definition, or click it to keep the definition op
 of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. `./gradlew runPonderDemo`
 does the same for every ponder scene, or with `-Ponly=lift_keel,hover_skid` for some of them. `./gradlew runMachinesDemo`
 pictures the machines, or with `-Ponly=ports` one part of them (`lifts`, `defense`, `weapons`, `ports`). The scenes start
-from structures that `python3 tools/ponder_schematics.py` writes. Scorched Guns also needs Curios and
-GeckoLib at runtime, so put their 1.21.1 NeoForge jars into `run/mods/` first (the same goes for `runClient`).
+from structures that `python3 tools/ponder_schematics.py` writes. Gradle brings Ars Nouveau, Sauce, Curios
+and GeckoLib along; put any other mod to test with into `run/mods/`.
 
 ## Building
 

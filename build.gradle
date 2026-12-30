@@ -43,11 +43,6 @@ repositories {
             includeGroup "dev.engine-room.flywheel"
         }
     }
-    maven {
-        name = "ShadowsOfFire"
-        url = "https://maven.shadowsoffire.dev/releases"
-        content { includeGroup "dev.shadowsoffire" }
-    }
 }
 
 // In-game tests, kept out of the mod jar. Run them with: gradlew runGameTestServer
@@ -147,9 +142,9 @@ dependencies {
     compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc1.21.1") { transitive = false }
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:${flywheel_version}") { transitive = false }
     // Guns can have Apotheosis affixes. Compiled against only: without Apotheosis they have none.
-    compileOnly("dev.shadowsoffire:Apotheosis:${minecraft_version}-${apotheosis_version}") { transitive = false }
-    compileOnly("dev.shadowsoffire:Placebo:${minecraft_version}-${placebo_version}") { transitive = false }
-    compileOnly("dev.shadowsoffire:ApothicAttributes:${minecraft_version}-${apothic_attributes_version}") { transitive = false }
+    compileOnly("maven.modrinth:apotheosis:${apotheosis_modrinth_version}") { transitive = false }
+    compileOnly("maven.modrinth:placebo:${placebo_modrinth_version}") { transitive = false }
+    compileOnly("maven.modrinth:apothic-attributes:${apothic_attributes_modrinth_version}") { transitive = false }
     // Active talents spend Ars Nouveau's mana and the machines its Source. Sauce has the liquid Source.
     // Both are needed to run the game, with Curios and GeckoLib.
     implementation("maven.modrinth:ars-nouveau:${ars_nouveau_modrinth_version}") { transitive = false }
@@ -162,7 +157,7 @@ dependencies {
         compileOnly localJars
         localRuntime localJars
     } else {
-        compileOnly "maven.modrinth:scorched-guns:${scguns_modrinth_version}"
+        implementation "maven.modrinth:scorched-guns-neoforged:${scguns_modrinth_version}"
     }
     // Framework (a Scorched Guns dependency) holds the synced "aiming" flag.
     // A framework*.jar in libs/ is used as is (picked up above); otherwise it comes from CurseMaven.
