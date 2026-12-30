@@ -29,6 +29,7 @@ import net.scorchedskills.player.ModAttachments;
 import net.scorchedskills.scope.ScopeContent;
 import net.scorchedskills.weapon.GunnerSeat;
 import net.scorchedskills.weapon.WeaponContent;
+import net.scorchedskills.gear.GearContent;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +52,7 @@ public class ScorchedSkills {
         LiftContent.register(modBus);
         DefenseContent.register(modBus);
         WeaponContent.register(modBus);
+        GearContent.register(modBus);
         MachineContent.register(modBus);
         ScopeContent.register(modBus);
         ModItems.ITEMS.register(modBus);

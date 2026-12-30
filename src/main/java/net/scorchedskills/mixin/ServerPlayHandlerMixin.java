@@ -93,7 +93,7 @@ public abstract class ServerPlayHandlerMixin {
     @Inject(method = "handleExtraAmmo", at = @At("HEAD"))
     private static void scorched_skills$extraArcana(ServerPlayer player, CallbackInfo ci) {
         ItemStack stack = player.getMainHandItem();
-        if (ScorchedGunsCompat.arcanaRounds(stack) <= 0) return;
+        if (ScorchedGunsCompat.arcanaRounds(stack) <= 0 && !ArcanaRounds.isManaGun(stack)) return;
         ArcanaRounds.takeOut(player, stack, ScorchedGunsCompat.loadedAmmo(stack) - ScorchedGunsCompat.magazineSize(stack));
     }
 }

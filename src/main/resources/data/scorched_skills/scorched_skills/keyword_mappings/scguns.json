@@ -27,6 +27,9 @@
     "scguns:powder_and_ball": ["black_powder"],
     "scguns:syringe": ["holy"],
     "scguns:needle": ["toxic", "laceration"],
-    "scguns:frog_dart": ["toxic", "laceration"]
+    "scguns:frog_dart": ["toxic", "laceration"],
+    "scorched_skills:vesper": ["magic"],
+    "scorched_skills:covenant": ["holy"],
+    "scorched_skills:reliquary": ["energy", "plasma"]
   }
 }

@@ -20,7 +20,15 @@ import top.ribs.scguns.common.Gun;
 public abstract class GunReloadMixin {
     @Inject(method = "findReloadAmmo", at = @At("HEAD"), cancellable = true)
     private static void scorched_skills$fromArcana(Player player, ItemStack stack, Gun gun, CallbackInfoReturnable<AmmoContext> cir) {
-        if (ArcanaRounds.feeds(player, stack)) cir.setReturnValue(ScorchedGunsCompat.endlessAmmo(ScorchedGunsCompat.reloadAmmo(stack)));
+        if (ArcanaRounds.feeds(player, stack)) cir.setReturnValue(ArcanaRounds.supply(player, ScorchedGunsCompat.reloadAmmo(stack)));
+        else if (ArcanaRounds.refusesAmmo(player, stack)) cir.setReturnValue(AmmoContext.NONE);
+    }
+
+    /** The ammo counter of a mana gun shows how many rounds the player's mana is good for. */
+    @Inject(method = "getReserveAmmoCount(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Ltop/ribs/scguns/common/Gun;)I",
+            at = @At("HEAD"), cancellable = true)
+    private static void scorched_skills$manaInReserve(Player player, ItemStack stack, Gun gun, CallbackInfoReturnable<Integer> cir) {
+        if (!player.isCreative() && ArcanaRounds.isManaGun(stack)) cir.setReturnValue(ArcanaRounds.affordable(player, stack));
     }
 
     /** Ammo types the player can pay for with Arcana can be chosen too. */

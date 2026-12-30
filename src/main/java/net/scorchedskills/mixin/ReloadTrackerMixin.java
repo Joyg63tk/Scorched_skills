@@ -37,13 +37,15 @@ public abstract class ReloadTrackerMixin {
 
     @Inject(method = "findProjectileAmmo", at = @At("HEAD"), cancellable = true)
     private void scorched_skills$ammoFromArcana(Player player, CallbackInfoReturnable<AmmoContext> cir) {
-        if (ArcanaRounds.feeds(player, stack)) cir.setReturnValue(ScorchedGunsCompat.endlessAmmo(ScorchedGunsCompat.reloadAmmo(stack)));
+        if (ArcanaRounds.feeds(player, stack)) cir.setReturnValue(ArcanaRounds.supply(player, ScorchedGunsCompat.reloadAmmo(stack)));
+        else if (ArcanaRounds.refusesAmmo(player, stack)) cir.setReturnValue(AmmoContext.NONE);
     }
 
     @WrapOperation(method = {"findProjectileAmmoStacks", "reloadItem"}, at = @At(value = "INVOKE",
             target = "Ltop/ribs/scguns/common/Gun;findAmmoStack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/Item;)[Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack[] scorched_skills$stacksFromArcana(Player player, Item ammo, Operation<ItemStack[]> original) {
-        return ArcanaRounds.feeds(player, stack) ? new ItemStack[]{ScorchedGunsCompat.endlessAmmo(ammo).stack()} : original.call(player, ammo);
+        if (ArcanaRounds.refusesAmmo(player, stack) && !ArcanaRounds.feeds(player, stack)) return new ItemStack[0];
+        return ArcanaRounds.feeds(player, stack) ? new ItemStack[]{ArcanaRounds.supply(player, ammo).stack()} : original.call(player, ammo);
     }
 
     @Inject(method = {

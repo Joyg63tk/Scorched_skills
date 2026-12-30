@@ -7,6 +7,17 @@ import com.hollingsworth.arsnouveau.common.spell.method.MethodProjectile;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectHarm;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.Rotations;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.gear.GearContent;
+import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
+import top.ribs.scguns.client.KeyBinds;
+import top.ribs.scguns.common.exosuit.ExoSuitData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.client.CameraType;
@@ -667,6 +678,7 @@ public final class ArcanaDemo {
         if (ModList.get().isLoaded("sable") && plays("lifts")) lifts(at);
         if (plays("defense")) defense(at);
         if (plays("weapons")) weapons(at);
+        if (plays("gear")) gear(at);
     }
 
     private static boolean plays(String part) {
@@ -845,6 +857,129 @@ public final class ArcanaDemo {
                 p.server.setDifficulty(Difficulty.PEACEFUL, true);
             });
         });
+    }
+
+    /** The three guns in the hand: held, aimed, fired and reloaded with the player's own mana, then the ExoSuit on its core. */
+    private static void gear(BlockPos[] at) {
+        then(1, () -> server(p -> {
+            BlockPos c = at[0].above(90);
+            for (int x = -10; x <= 10; x++) for (int z = -10; z <= 20; z++) p.level().setBlockAndUpdate(c.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            p.serverLevel().setDayTime(6000);
+            p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().clearContent();
+            p.getAttribute(PerkAttributes.MAX_MANA).setBaseValue(900);
+            p.connection.teleport(c.getX() + 0.5, c.getY(), c.getZ() - 4.5, 0, 0);
+        }));
+        // The hand only shows together with the rest of the screen.
+        then(1, () -> Minecraft.getInstance().options.hideGui = false);
+        Item[] guns = {GearContent.VESPER.get(), GearContent.COVENANT.get(), GearContent.RELIQUARY.get()};
+        for (Item gun : guns) {
+            String name = BuiltInRegistries.ITEM.getKey(gun).getPath();
+            then(1, () -> server(p -> {
+                ItemStack stack = new ItemStack(gun);
+                CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("AmmoCount", 2));
+                p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                Mana.set(p, 500);
+            }));
+            then(40, () -> picture(name + "_held"));
+            then(1, () -> hold(false, true));
+            then(20, () -> picture(name + "_aimed"));
+            then(1, () -> hold(false, false));
+            boolean charged = gun == guns[2];
+            then(20, () -> hold(true, true));
+            if (charged) then(20, () -> picture(name + "_charging"));
+            for (int i = 0; i < 5; i++) {
+                int frame = i;
+                then(i == 0 ? charged ? 4 : 0 : 2, () -> {
+                    if (frame == 1) hold(true, false);
+                    picture(name + "_shot_" + frame);
+                });
+            }
+            then(30, () -> expect(name + " fired once", ScorchedGunsCompat.loadedAmmo(Minecraft.getInstance().player.getMainHandItem()) == 1));
+            then(1, () -> reloadKey(1));
+            then(1, () -> reloadKey(0));
+            for (int i = 0; i < 8; i++) {
+                int frame = i;
+                then(6, () -> picture(name + "_reload_" + frame));
+            }
+            then(110, () -> {
+                ItemStack stack = Minecraft.getInstance().player.getMainHandItem();
+                expect(name + " is full again: " + ScorchedGunsCompat.loadedAmmo(stack), ScorchedGunsCompat.loadedAmmo(stack) == ScorchedGunsCompat.magazineSize(stack));
+                expect(name + " took mana: " + Mana.amount(Minecraft.getInstance().player), Mana.amount(Minecraft.getInstance().player) < 560); // It has come back in part since.
+                picture(name + "_loaded");
+                Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            });
+            then(10, () -> {
+                picture(name + "_third_person");
+                Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                // Turned away from the camera's side, to show the gun.
+                Minecraft.getInstance().player.setXRot(20);
+            });
+            then(10, () -> {
+                picture(name + "_from_behind");
+                Minecraft.getInstance().player.setXRot(0);
+                Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            });
+        }
+        then(1, () -> server(p -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            Item[] shown = {guns[0], guns[1], guns[2], GearContent.SOUL_EXO_SUIT_CORE.get(), GearContent.MANA_CHARGE.get()};
+            for (int i = 0; i < shown.length; i++) {
+                p.getInventory().setItem(i + 1, new ItemStack(shown[i]));
+                // On the wall ahead, in item frames.
+                BlockPos wall = at[0].offset(2 - i, 91, 0);
+                p.level().setBlockAndUpdate(wall, Blocks.SMOOTH_STONE.defaultBlockState());
+                ItemFrame frame = new ItemFrame(p.level(), wall.north(), Direction.NORTH);
+                frame.setItem(new ItemStack(shown[i]));
+                p.level().addFreshEntity(frame);
+                if (i >= guns.length) continue;
+                ArmorStand holder = new ArmorStand(p.level(), wall.getX() + 0.5 + 2 * (1 - i), wall.getY() - 1, wall.getZ() - 2.5);
+                holder.setShowArms(true);
+                holder.setYRot(60);
+                holder.setRightArmPose(new Rotations(-90, 0, 0));
+                holder.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(shown[i]));
+                p.level().addFreshEntity(holder);
+            }
+            ItemStack suit = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "exo_suit_chestplate")));
+            ExoSuitData.setUpgradeInSlot(suit, 0, new ItemStack(GearContent.SOUL_EXO_SUIT_CORE.get()));
+            p.setItemSlot(EquipmentSlot.CHEST, suit);
+            Mana.set(p, 500);
+        }));
+        then(100, () -> {
+            expect("the ExoSuit is charged", ScorchedGunsCompat.exoSuitCore(Minecraft.getInstance().player).getBarWidth() == 13);
+            picture("gear_icons");
+            Minecraft.getInstance().setScreen(new InventoryScreen(Minecraft.getInstance().player));
+        });
+        then(10, () -> picture("gear_inventory"));
+        for (int i = 0; i < 4; i++) {
+            ItemStack stack = new ItemStack(i < 3 ? guns[i] : GearContent.SOUL_EXO_SUIT_CORE.get());
+            String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+            then(1, () -> Minecraft.getInstance().setScreen(new Screen(Component.empty()) {
+                @Override
+                public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+                    super.render(g, mouseX, mouseY, partialTick);
+                    g.renderTooltip(font, stack, 10, 30);
+                }
+            }));
+            then(12, () -> picture(name + "_tooltip"));
+        }
+        then(1, () -> {
+            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().options.hideGui = true;
+            server(p -> p.setGameMode(GameType.SPECTATOR));
+        });
+    }
+
+    private static void hold(boolean left, boolean down) {
+        var options = Minecraft.getInstance().options;
+        var key = (left ? options.keyAttack : options.keyUse).getKey();
+        KeyMapping.set(key, down);
+        if (down) KeyMapping.click(key);
+    }
+
+    private static void reloadKey(int action) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), KeyBinds.KEY_RELOAD.getKey().getValue(), 0, action, 0);
     }
 
     private static void wallHit(ServerPlayer p, BlockPos c, float damage) {

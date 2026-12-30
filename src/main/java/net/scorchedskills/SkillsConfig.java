@@ -47,6 +47,7 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue MANA_FEED_PER_DAMAGE;
     public static final ModConfigSpec.DoubleValue MANA_FEED_LESS_PER_LEVEL;
     public static final ModConfigSpec.DoubleValue REACTIVE_GUN_SECONDS;
+    public static final ModConfigSpec.DoubleValue EXO_SUIT_ENERGY_PER_MANA;
 
     public static final ModConfigSpec.DoubleValue SEEKER_MANA;
     public static final ModConfigSpec.DoubleValue SEEKER_RANGE;
@@ -178,6 +179,7 @@ public final class SkillsConfig {
         MANA_FEED_PER_DAMAGE = b.comment("Mana that Arcana Feed I takes per round for each point of the round's damage. The data map scorched_skills:arcana_ammo multiplies this for each type of ammo.").defineInRange("arcanaFeedManaPerDamage", 0.5, 0.0, 1000.0);
         MANA_FEED_LESS_PER_LEVEL = b.comment("How much less each further level of Arcana Feed costs (0.25 = 25% of the first level's cost). The cost never drops below a tenth.").defineInRange("arcanaFeedLessPerLevel", 0.25, 0.0, 1.0);
         REACTIVE_GUN_SECONDS = b.comment("Seconds a player waits between two spells cast by a gun with Ars Nouveau's Reactive I. Divided by the level, so Reactive IV waits a quarter of this.").defineInRange("reactiveGunSeconds", 4.0, 0.0, 600.0);
+        EXO_SUIT_ENERGY_PER_MANA = b.comment("Energy (FE) that a Soul ExoSuit Core makes from each point of its wearer's mana. The jetpack uses 80 per second.").defineInRange("exoSuitEnergyPerMana", 10.0, 0.1, 10_000.0);
         b.pop();
 
         b.push("scopes");

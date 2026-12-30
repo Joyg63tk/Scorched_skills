@@ -30,11 +30,16 @@ import top.ribs.scguns.network.message.C2SMessageShoot;
 import top.ribs.scguns.interfaces.IEnergyGun;
 import top.ribs.scguns.util.GunModifierHelper;
 import net.scorchedskills.enchant.EnchantBonuses;
+import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.keyword.KeywordMappings;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import top.ribs.scguns.attributes.SCAttributes;
 import top.ribs.scguns.common.AmmoContext;
+import top.ribs.scguns.common.exosuit.ExoSuitData;
+import top.ribs.scguns.common.exosuit.ExoSuitUpgrade;
+import top.ribs.scguns.common.exosuit.ExoSuitUpgradeManager;
 import top.ribs.scguns.common.FireMode;
 import top.ribs.scguns.common.GripType;
 import top.ribs.scguns.common.Gun;
@@ -54,6 +59,10 @@ import top.ribs.scguns.init.ModSyncedDataKeys;
 import top.ribs.scguns.item.GunItem;
 import top.ribs.scguns.item.ammo_boxes.CreativeAmmoBoxItem;
 import top.ribs.scguns.item.animated.AnimatedDualWieldGunItem;
+import top.ribs.scguns.item.animated.AnimatedGunItem;
+import top.ribs.scguns.item.animated.ExoSuitItem;
+import top.ribs.scguns.item.exosuit.ExoSuitCoreItem;
+import top.ribs.scguns.init.ModSounds;
 import top.ribs.scguns.util.GunModifierHelper;
 import org.jetbrains.annotations.Nullable;
 
@@ -148,6 +157,44 @@ public final class ScorchedGunsCompat {
     private static boolean isAcid(BlockState state) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return id.getNamespace().equals("scguns") && id.getPath().startsWith("vicious_acid");
+    }
+
+    /**
+     * A gun with the model, texture and animations "scorched_skills/[name]" and its stats in guns/[name].json. Must be of
+     * Scorched Guns' own class: it refuses to reload guns whose class is from another package.
+     */
+    public static Item newGun(Item.Properties properties, String name) {
+        return new AnimatedGunItem(properties, net.scorchedskills.ScorchedSkills.MODID + "/" + name, ModSounds.MAG_OUT.get(), ModSounds.MAG_IN.get(),
+                ModSounds.RELOAD_END.get(), ModSounds.BOLT_PULL.get(), ModSounds.BOLT_RELEASE.get());
+    }
+
+    /** The energy inside a power core for the ExoSuit. */
+    public static IEnergyStorage exoSuitEnergy(ItemStack core, int capacity) {
+        return new ExoSuitCoreItem.SimpleExoSuitEnergyStorage(core, capacity);
+    }
+
+    /** The power core in the ExoSuit chestplate that the player wears, or empty. */
+    public static ItemStack exoSuitCore(Player player) {
+        int slot = exoSuitCoreSlot(player.getItemBySlot(EquipmentSlot.CHEST));
+        return slot < 0 ? ItemStack.EMPTY : ExoSuitData.getUpgradeInSlot(player.getItemBySlot(EquipmentSlot.CHEST), slot);
+    }
+
+    /** Hands out the power core in the ExoSuit that the player wears, and puts it back if the function says that it changed. */
+    public static void changeExoSuitCore(Player player, Predicate<ItemStack> change) {
+        ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
+        int slot = exoSuitCoreSlot(chestplate);
+        if (slot < 0) return;
+        ItemStack core = ExoSuitData.getUpgradeInSlot(chestplate, slot);
+        if (change.test(core)) ExoSuitData.setUpgradeInSlot(chestplate, slot, core);
+    }
+
+    private static int exoSuitCoreSlot(ItemStack chestplate) {
+        if (!(chestplate.getItem() instanceof ExoSuitItem suit)) return -1;
+        for (int slot = 0; slot < suit.getMaxUpgradeSlots(); slot++) {
+            ExoSuitUpgrade upgrade = ExoSuitUpgradeManager.getUpgradeForItem(ExoSuitData.getUpgradeInSlot(chestplate, slot));
+            if (upgrade != null && upgrade.getType().equals("power_core")) return slot;
+        }
+        return -1;
     }
 
     public static boolean isGun(ItemStack stack) {
@@ -387,7 +434,12 @@ public final class ScorchedGunsCompat {
 
     /** What Scorched Guns gets when it looks for ammo that does not come from the inventory. */
     public static AmmoContext endlessAmmo(Item ammo) {
-        return new AmmoContext(new ItemStack(ammo, Integer.MAX_VALUE), null);
+        return ammo(ammo, Integer.MAX_VALUE);
+    }
+
+    /** The same with only so many rounds. */
+    public static AmmoContext ammo(Item ammo, int rounds) {
+        return new AmmoContext(new ItemStack(ammo, rounds), null);
     }
 
     /** Creative players and owners of a creative ammo box reload for free. */
@@ -482,6 +534,7 @@ public final class ScorchedGunsCompat {
         rounds = Math.min(rounds, room);
         if (rounds <= 0) return 0;
         if (player.getAbilities().instabuild) return loadRounds(stack, rounds);
+        if (ArcanaRounds.isManaGun(stack)) return ArcanaRounds.loadPaid(player, stack, rounds);
         int loaded = 0;
         while (loaded < rounds) {
             AmmoContext ctx = Gun.findAmmo(player, gun);
