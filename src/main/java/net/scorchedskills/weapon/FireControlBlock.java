@@ -25,12 +25,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.scorchedskills.machine.ArcanaPort;
 import net.scorchedskills.machine.DeviceBlockEntity;
 import net.scorchedskills.machine.Turnable;
 
 /** A seat with a sight and two grips. Whoever sits on it aims and fires the weapons nearby. */
-public class FireControlBlock extends BaseEntityBlock implements ArcanaPort, Turnable {
+public class FireControlBlock extends BaseEntityBlock implements Turnable {
     public static final MapCodec<FireControlBlock> CODEC = simpleCodec(FireControlBlock::new);
     /** Where the gunner looks at first. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -83,11 +82,6 @@ public class FireControlBlock extends BaseEntityBlock implements ArcanaPort, Tur
     @Override
     public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
         return level.setBlockAndUpdate(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()));
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side == Direction.DOWN;
     }
 
     @Override

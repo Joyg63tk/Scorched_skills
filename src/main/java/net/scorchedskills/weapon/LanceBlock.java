@@ -20,11 +20,12 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.PortShapes;
+import net.scorchedskills.machine.SourceLit;
 import net.scorchedskills.machine.Turnable;
 
 /** Five of these in a row make an Arcana Lance: a breech, three coils and a muzzle. */
-public class LanceBlock extends WeaponBlock implements Turnable {
+public class LanceBlock extends WeaponBlock implements SourceLit, Turnable {
     public static final MapCodec<LanceBlock> CODEC = simpleCodec(LanceBlock::new);
 
     /** In order, from the back. */
@@ -55,8 +56,8 @@ public class LanceBlock extends WeaponBlock implements Turnable {
     /** Where it shoots. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
-    private static final VoxelShape[] SHAPES = {box(1, 0, 1, 15, 16, 15), Shapes.or(box(1, 1, 0, 15, 15, 16), ArcanaPort.ports(Direction.DOWN)),
-            Shapes.or(box(0, 1, 1, 16, 15, 15), ArcanaPort.ports(Direction.DOWN))};
+    private static final VoxelShape[] SHAPES = {box(1, 0, 1, 15, 16, 15), Shapes.or(box(1, 1, 0, 15, 15, 16), PortShapes.ports(Direction.DOWN)),
+            Shapes.or(box(0, 1, 1, 16, 15, 15), PortShapes.ports(Direction.DOWN))};
 
     public LanceBlock(Properties properties) {
         super(properties);
@@ -110,21 +111,6 @@ public class LanceBlock extends WeaponBlock implements Turnable {
                 level.setBlockAndUpdate(breech.relative(facing, i), there.setValue(FACING, facing.getOpposite()).setValue(PART, Part.NONE));
             }
         }
-        return true;
-    }
-
-    /** Only underneath, which is the back of one that stands upright, and to the blocks it is joined to. */
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        Direction facing = state.getValue(FACING);
-        Part part = state.getValue(PART);
-        if (side == facing) return part != Part.NONE && part != Part.MUZZLE;
-        if (side == facing.getOpposite() && part != Part.NONE && part != Part.BREECH) return true;
-        return side == (facing.getAxis().isVertical() ? facing.getOpposite() : Direction.DOWN);
-    }
-
-    @Override
-    public boolean carriesArcana() {
         return true;
     }
 

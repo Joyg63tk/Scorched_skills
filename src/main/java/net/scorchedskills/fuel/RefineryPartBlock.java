@@ -27,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.machine.ArcanaGlow;
-import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.SourceLit;
 
 import java.util.List;
 
@@ -35,7 +35,7 @@ import java.util.List;
  * A block of a complete Arcanojet Refinery other than its middle. Its place in the Refinery says what it was before
  * and where the middle is, so it needs no memory of its own.
  */
-public class RefineryPartBlock extends Block implements ArcanaPort {
+public class RefineryPartBlock extends Block implements SourceLit {
     public static final MapCodec<RefineryPartBlock> CODEC = simpleCodec(RefineryPartBlock::new);
     public static final IntegerProperty X = IntegerProperty.create("x", 0, RefineryShape.WIDTH - 1),
             Y = IntegerProperty.create("y", 0, RefineryShape.HEIGHT - 1), Z = IntegerProperty.create("z", 0, RefineryShape.WIDTH - 1);
@@ -105,17 +105,6 @@ public class RefineryPartBlock extends Block implements ArcanaPort {
             case LEFT_RIGHT -> state.setValue(Z, 2 - state.getValue(Z));
             case FRONT_BACK -> state.setValue(X, 2 - state.getValue(X));
         };
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return RefineryShape.takesArcana(state.getValue(Y), side);
-    }
-
-    /** From the pipes at its bottom layer to the middle. */
-    @Override
-    public boolean carriesArcana() {
-        return true;
     }
 
     @Override

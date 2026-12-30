@@ -77,11 +77,6 @@ public class RepeaterBlock extends WeaponBlock implements Turnable {
     }
 
     @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side == state.getValue(FACING).getOpposite();
-    }
-
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return WeaponContent.repeaterEntity(pos, state);
     }

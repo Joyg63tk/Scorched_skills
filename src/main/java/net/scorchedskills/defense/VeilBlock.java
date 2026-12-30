@@ -23,15 +23,15 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.arcana.ArcanaParticles;
-import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.PortShapes;
 import net.scorchedskills.machine.DeviceBlockEntity;
 
 /** Vanes that turn around a crystal. On a vehicle, they hide it from mobs that are not close. */
-public class VeilBlock extends BaseEntityBlock implements ArcanaPort {
+public class VeilBlock extends BaseEntityBlock {
     public static final MapCodec<VeilBlock> CODEC = simpleCodec(VeilBlock::new);
     /** While it hides its vehicle. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 16, 15), ArcanaPort.portsAround(Direction.Axis.Y));
+    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 16, 15), PortShapes.portsAround(Direction.Axis.Y));
 
     public VeilBlock(Properties properties) {
         super(properties);
@@ -56,11 +56,6 @@ public class VeilBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != Direction.UP;
     }
 
     @Override

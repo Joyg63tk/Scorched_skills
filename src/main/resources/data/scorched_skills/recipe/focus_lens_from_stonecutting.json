@@ -1,10 +1,10 @@
 {
   "type": "minecraft:stonecutting",
   "ingredient": {
-    "item": "scorched_skills:crystallized_arcana"
+    "item": "ars_nouveau:source_gem_block"
   },
   "result": {
     "id": "scorched_skills:focus_lens",
-    "count": 1
+    "count": 2
   }
 }

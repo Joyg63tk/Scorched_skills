@@ -38,7 +38,7 @@ final class LiftScenes {
         signal(s, lever, 7, -1);
         s.scene.world().moveSection(hull, new Vec3(0, 1, 0), 40);
         s.scene.idle(45);
-        s.say(90, util.vector().blockSurface(front, Direction.WEST), "With live Arcana and a redstone signal it lifts a vehicle, keeps it level and stops it from drifting");
+        s.say(90, util.vector().blockSurface(front, Direction.WEST), "With Source and a redstone signal it lifts a vehicle, keeps it level and stops it from drifting");
         signal(s, lever, 15, 0);
         s.scene.world().moveSection(hull, new Vec3(0, 1, 0), 40);
         s.scene.idle(45);
@@ -55,10 +55,10 @@ final class LiftScenes {
         s.scene.world().moveSection(hull, new Vec3(0, 1.5, 0), 50);
         s.scene.idle(55);
         s.say(100, util.vector().centerOf(added).add(0, 1.5, 0), "Every keel block on the vehicle adds to the height it can reach and the weight it can carry. Several rows add up");
-        s.say(80, util.vector().centerOf(3, 3, 4).add(0, 1.5, 0), "Each one also makes it use more Arcana, and so does a heavier vehicle");
+        s.say(80, util.vector().centerOf(3, 3, 4).add(0, 1.5, 0), "Each one also makes it use more Source, and so does a heavier vehicle");
         s.lit(ship.copy().add(s.only(added)), false);
         s.scene.world().moveSection(hull, new Vec3(0, -1, 0), 92);
-        s.say(80, util.vector().blockSurface(front, Direction.WEST), "Without Arcana or a signal the vehicle sinks slowly for a few seconds, and then it falls");
+        s.say(80, util.vector().blockSurface(front, Direction.WEST), "Without Source or a signal the vehicle sinks slowly for a few seconds, and then it falls");
         s.scene.world().moveSection(hull, new Vec3(0, -1.5, 0), 8);
         s.scene.idle(20);
         s.end();
@@ -90,7 +90,7 @@ final class LiftScenes {
         s.motes(hull, ship, 900);
         s.scene.world().moveSection(hull, new Vec3(0, 2, 0), 30);
         s.scene.idle(35);
-        s.say(70, util.vector().blockSurface(skid.above(2), Direction.WEST), "They run on live Arcana, here through Conduit Plates");
+        s.say(70, util.vector().blockSurface(skid.above(2), Direction.WEST), "They run on Source from the core on board");
         s.say(70, util.vector().blockSurface(s.at(1, 3, 4), Direction.WEST), "Put several under a vehicle and spread them out, so that it stays level");
         s.scene.world().moveSection(hull, new Vec3(2, 1, 0), 40);
         s.scene.idle(45);

@@ -1,7 +1,6 @@
 package net.scorchedskills.fuel;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -86,10 +85,5 @@ public final class RefineryShape {
 
     static Iterable<BlockPos> bottom(BlockPos middle) {
         return BlockPos.betweenClosed(middle.offset(-1, 0, -1), middle.offset(1, 0, 1));
-    }
-
-    /** Live Arcana and signals only come in at the bottom. */
-    static boolean takesArcana(int y, Direction side) {
-        return y == 0 && side != Direction.UP;
     }
 }

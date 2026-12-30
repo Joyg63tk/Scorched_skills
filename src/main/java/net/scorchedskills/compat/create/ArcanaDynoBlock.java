@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.arcana.ArcanaParticles;
-import net.scorchedskills.machine.ArcanaPort;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +28,7 @@ import java.util.Locale;
  * Turns live Arcana into rotation. Its shaft is on the side it faces. A redstone signal stops it. Up to three that
  * face the same way, one behind the other, join into a turbine: each still gives its own share, on one shaft.
  */
-public class ArcanaDynoBlock extends DirectionalKineticBlock implements IBE<ArcanaDynoBlockEntity>, ArcanaPort {
+public class ArcanaDynoBlock extends DirectionalKineticBlock implements IBE<ArcanaDynoBlockEntity> {
     /** On while it turns. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
@@ -128,17 +127,6 @@ public class ArcanaDynoBlock extends DirectionalKineticBlock implements IBE<Arca
         Direction shaft = getPreferredFacing(context);
         if (shaft == null || (context.getPlayer() != null && context.getPlayer().isShiftKeyDown())) return super.getStateForPlacement(context);
         return defaultBlockState().setValue(FACING, shaft);
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != state.getValue(FACING) || state.getValue(PART).ahead;
-    }
-
-    @Override
-    public boolean sharesArcana(BlockState state, Direction side) {
-        Direction facing = state.getValue(FACING);
-        return side == facing ? state.getValue(PART).ahead : side == facing.getOpposite() && state.getValue(PART).behind;
     }
 
     @Override

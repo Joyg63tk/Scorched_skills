@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -33,11 +34,10 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.compat.create.CreateContent;
 import net.scorchedskills.item.ModItems;
 
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
-/** Arcana Pipes, the Soul Collector, leylines, their compass and the Arcana Extractor. The Arcana Dyno and Combuster are in CreateContent. */
+/** The Soul Collector, leylines, their compass and the Arcana Extractor. The Arcana Dyno and Combuster are in CreateContent. */
 public final class MachineContent {
     /** Whether Create is installed. Classes in compat.create may only be touched if it is. */
     public static final boolean CREATE = ModList.get().isLoaded("create");
@@ -47,8 +47,6 @@ public final class MachineContent {
     private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, ScorchedSkills.MODID);
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, ScorchedSkills.MODID);
 
-    public static final DeferredBlock<ArcanaPipeBlock> ARCANA_PIPE = BLOCKS.register("arcana_pipe",
-            () -> pipe(machine().strength(1.5f, 6f).noOcclusion().lightLevel(litLevel(7))));
     public static final DeferredBlock<SoulCollectorBlock> SOUL_COLLECTOR = BLOCKS.register("soul_collector",
             () -> new SoulCollectorBlock(machine().noOcclusion().lightLevel(s -> 6)));
     /** A pylon of a Soul Collector. It has no item: Soul Iron blocks around a Collector turn into it. */
@@ -58,9 +56,6 @@ public final class MachineContent {
     public static final DeferredBlock<LeylineBlock> LEYLINE = BLOCKS.register("arcane_leyline",
             () -> new LeylineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3f, 6f).sound(SoundType.AMETHYST)
                     .noLootTable().lightLevel(s -> s.getValue(LeylineBlock.CHARGED) ? 11 : 0)));
-    /** What the geodes around leylines are made of. */
-    public static final DeferredBlock<Block> CRYSTALLIZED_ARCANA = BLOCKS.registerSimpleBlock("crystallized_arcana", BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_PURPLE).strength(1.5f).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s -> 5));
     public static final DeferredBlock<Block> EXTRACTOR = BLOCKS.register("arcana_extractor",
             () -> extractor(machine().noOcclusion().lightLevel(litLevel(7))));
     /** The frame of an Extractor rig. It has no item: Soul Iron blocks around an Extractor turn into it. */
@@ -70,10 +65,8 @@ public final class MachineContent {
     public static final DeferredBlock<LeylineCompassBlock> LEYLINE_COMPASS = BLOCKS.register("leyline_compass",
             () -> new LeylineCompassBlock(machine().noOcclusion().lightLevel(s -> 6)));
 
-    public static final DeferredItem<BlockItem> ARCANA_PIPE_ITEM = item(ARCANA_PIPE);
     public static final DeferredItem<BlockItem> SOUL_COLLECTOR_ITEM = item(SOUL_COLLECTOR);
     public static final DeferredItem<BlockItem> LEYLINE_ITEM = item(LEYLINE);
-    public static final DeferredItem<BlockItem> CRYSTALLIZED_ARCANA_ITEM = item(CRYSTALLIZED_ARCANA);
     public static final DeferredItem<BlockItem> EXTRACTOR_ITEM = item(EXTRACTOR);
     public static final DeferredItem<BlockItem> LEYLINE_COMPASS_ITEM = item(LEYLINE_COMPASS);
 
@@ -94,12 +87,16 @@ public final class MachineContent {
     public static final Supplier<Feature<NoneFeatureConfiguration>> BURIED_LEYLINE_FEATURE = FEATURES.register("buried_leyline",
             () -> new BuriedLeylineFeature(NoneFeatureConfiguration.CODEC));
 
-    private MachineContent() {}
+    /** What the geodes around leylines are made of. */
+    static final ResourceLocation SOURCESTONE = ResourceLocation.fromNamespaceAndPath("ars_nouveau", "sourcestone");
 
-    /** With Create, casings go on it. */
-    private static ArcanaPipeBlock pipe(BlockBehaviour.Properties properties) {
-        return CREATE ? CreateContent.pipe(properties) : new ArcanaPipeBlock(properties);
+    static {
+        // The geodes of older worlds were made of a block of our own.
+        BLOCKS.addAlias(ScorchedSkills.id("crystallized_arcana"), SOURCESTONE);
+        ModItems.ITEMS.addAlias(ScorchedSkills.id("crystallized_arcana"), SOURCESTONE);
     }
+
+    private MachineContent() {}
 
     private static Block extractor(BlockBehaviour.Properties properties) {
         return CREATE ? CreateContent.extractor(properties) : new ExtractorBlock(properties);
@@ -174,14 +171,12 @@ public final class MachineContent {
 
     private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(ARCANA_PIPE_ITEM);
             event.accept(SOUL_COLLECTOR_ITEM);
             event.accept(EXTRACTOR_ITEM);
             event.accept(LEYLINE_COMPASS_ITEM);
         }
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(LEYLINE_ITEM);
-            event.accept(CRYSTALLIZED_ARCANA_ITEM);
         }
     }
 }

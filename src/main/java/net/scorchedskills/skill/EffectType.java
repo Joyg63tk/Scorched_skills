@@ -86,7 +86,12 @@ public enum EffectType {
     /** On use: repairs the Soul Core linked to the player by "value" of its health and halves the damage it takes for "duration" ticks. */
     CORE_SURGE,
     /** On use: leaves a decoy that monsters within "range" attack. After "duration" ticks it explodes for "value" damage within "radius". */
-    DECOY;
+    DECOY,
+    /**
+     * On its trigger (default on_kill), "chance" per rank to cast the Ars Nouveau spell on the gun, for its mana but without its wait.
+     * Projectile and Touch spells land on the nearest enemy within "radius" of the kill, or in view within "range" after a reload or a swap.
+     */
+    CAST_SPELL;
 
     public static EffectType parse(String s) {
         return EffectType.valueOf(s.trim().toUpperCase(Locale.ROOT));

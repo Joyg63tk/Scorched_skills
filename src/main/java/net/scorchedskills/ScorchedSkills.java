@@ -55,7 +55,6 @@ public class ScorchedSkills {
         modBus.addListener(ModNetwork::register);
         modBus.addListener(GunAttributes::addToPlayers);
         modBus.addListener(ElementAttributes::addToPlayers);
-        modBus.addListener(ModItems::addToCreativeTabs);
         modBus.addListener(ArcanaRounds::registerDataMap);
         if (ModList.get().isLoaded("apotheosis")) ApotheosisCompat.init(modBus);
         ScorchedGunsCompat.onBlockHit(CoreShield::hullHit);

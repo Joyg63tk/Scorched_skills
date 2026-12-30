@@ -228,6 +228,18 @@
       "effects": [
         { "type": "attribute", "attribute": "scorched_skills:meltdown_radius", "value": 4.0, "operation": "add_value" }
       ]
+    },
+    {
+      "id": "loaded_phrase", "icon": "ars_nouveau:spell_parchment", "x": 5, "y": 2, "max_rank": 1, "cost": 1,
+      "effects": [
+        { "type": "cast_spell", "trigger": "on_reload", "range": 16, "when": ["gun"] }
+      ]
+    },
+    {
+      "id": "unfinished_business", "icon": "ars_nouveau:source_gem", "x": 4, "y": 3, "max_rank": 2, "cost": 1,
+      "effects": [
+        { "type": "cast_spell", "trigger": "on_kill", "chance": 0.5, "radius": 8, "when": ["gun"] }
+      ]
     }
   ]
 }

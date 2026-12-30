@@ -6,7 +6,10 @@
       "item": "minecraft:bucket"
     },
     {
-      "item": "scorched_skills:arcana_gem"
+      "tag": "scorched_skills:source_gems"
+    },
+    {
+      "tag": "scorched_skills:source_gems"
     }
   ],
   "result": {

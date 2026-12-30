@@ -68,7 +68,7 @@ public class VeilBlockEntity extends DeviceBlockEntity {
         if (vehicle == null) status = Status.NO_VEHICLE;
         else if (level.hasNeighborSignal(worldPosition)) status = Status.STOPPED;
         else if (revealed > 0) status = Status.REVEALED;
-        else status = power.drawAll(level, worldPosition, SkillsConfig.VEIL_SOURCE.get().floatValue() * WORK_TICKS / 20f, WORK_TICKS, core -> true) ? Status.WORKING : Status.NO_ARCANA;
+        else status = power.drawAll(level, worldPosition, SkillsConfig.VEIL_SOURCE.get().floatValue() * WORK_TICKS / 20f, WORK_TICKS) ? Status.WORKING : Status.NO_ARCANA;
         BlockState state = getBlockState();
         if (state.getValue(VeilBlock.LIT) != isOn()) level.setBlock(worldPosition, state.setValue(VeilBlock.LIT, isOn()), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }

@@ -23,7 +23,6 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
-import net.scorchedskills.network.ModNetwork;
 
 import java.util.HashSet;
 import java.util.List;

@@ -1,9 +1,9 @@
 package net.scorchedskills.core;
 
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
+import com.hollingsworth.arsnouveau.api.source.SourceManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
@@ -11,6 +11,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Clearable;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -32,13 +35,12 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.Mana;
-import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.PowerPriority;
-import net.scorchedskills.machine.SourceTank;
 import net.scorchedskills.machine.Spin;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,18 +49,26 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Turns Arcana Gems and liquid Arcana into live Arcana. Live Arcana cannot be stored: machines take it with
- * {@link #draw}, which burns fuel at that moment. On a vehicle the core also shields the hull (see CoreShield).
+ * Gives machines nearby Source out of source gems and liquid Source, like one of Ars Nouveau's Sourcelinks that has to be fed.
+ * They take it with {@link #supply}, which burns fuel at that moment. On a vehicle the core also shields the hull (see CoreShield).
  */
 public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Clearable, AttackTarget.Owner {
-    public static final int FUEL = 0, EFFICIENCY = 1, FIRST_UPGRADE = 2, UPGRADE_SLOTS = 3, SLOTS = FIRST_UPGRADE + UPGRADE_SLOTS;
-    /** Tank size without upgrades, and what each Capacity Upgrade adds. */
-    public static final int TANK_BUCKETS = 4;
+    public static final int FUEL = 0, EFFICIENCY = 1, FIRST_UPGRADE = 2, UPGRADE_SLOTS = 3, EXTRA_FUEL = FIRST_UPGRADE + UPGRADE_SLOTS;
+    /** Slots for source gems that each Inventory Upgrade opens. */
+    public static final int GEM_SLOTS_PER_UPGRADE = 2;
+    public static final int SLOTS = EXTRA_FUEL + UPGRADE_SLOTS * GEM_SLOTS_PER_UPGRADE;
+    /** What it burns: the source gems of Ars Nouveau. */
+    public static final TagKey<Item> SOURCE_GEMS = ItemTags.create(ScorchedSkills.id("source_gems"));
+    /** Tank size without upgrades, and what each Capacity Upgrade adds. As much as one Source Jar. */
+    public static final int TANK_BUCKETS = 10;
     private static final int LINK_CHECK_TICKS = 20;
 
     /** What the screen shows, sent as numbers. */
@@ -73,7 +83,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
         @Override
         public int getSlotLimit(int slot) {
-            return slot == FUEL ? super.getSlotLimit(slot) : 1;
+            return isFuel(slot) ? super.getSlotLimit(slot) : 1;
         }
 
         @Override
@@ -98,7 +108,10 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     private final IItemHandler fuelInput = new FuelInput();
     private final IFluidHandler liquidInput = new LiquidInput();
-    private final ISourceCap sourceInput = new SourceTank(liquidInput);
+    private final CoreSource source = new CoreSource(this);
+
+    /** The cores in each level, which is how machines find them. Only touched on the server thread. */
+    private static final Map<Level, Set<SoulCoreBlockEntity>> LOADED = new WeakHashMap<>();
 
     private UUID coreId = UUID.randomUUID();
     @Nullable
@@ -173,20 +186,33 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     // Slots and tank
 
+    public static boolean isFuel(int slot) {
+        return slot == FUEL || slot >= EXTRA_FUEL;
+    }
+
+    /** Whether this slot is there, with the upgrades in the others. */
+    public static boolean isOpen(IItemHandler items, int slot) {
+        return slot < EXTRA_FUEL + GEM_SLOTS_PER_UPGRADE * count(items, CoreUpgrade.INVENTORY);
+    }
+
     /** Whether this stack may go in this slot, next to what the other slots hold. */
     public static boolean accepts(IItemHandler items, int slot, ItemStack stack) {
-        if (slot == FUEL) return stack.is(ModItems.ARCANA_GEM.get());
+        if (isFuel(slot)) return stack.is(SOURCE_GEMS) && isOpen(items, slot);
         if (!(stack.getItem() instanceof CoreUpgradeItem item) || !item.upgrade().fits(slot)) return false;
         int others = 0;
-        for (int i = EFFICIENCY; i < SLOTS; i++) {
+        for (int i = EFFICIENCY; i < EXTRA_FUEL; i++) {
             if (i != slot && items.getStackInSlot(i).getItem() instanceof CoreUpgradeItem o && o.upgrade() == item.upgrade()) others++;
         }
         return others < item.upgrade().limit();
     }
 
     public int count(CoreUpgrade upgrade) {
+        return count(items, upgrade);
+    }
+
+    private static int count(IItemHandler items, CoreUpgrade upgrade) {
         int n = 0;
-        for (int i = EFFICIENCY; i < SLOTS; i++) {
+        for (int i = EFFICIENCY; i < EXTRA_FUEL; i++) {
             if (items.getStackInSlot(i).getItem() instanceof CoreUpgradeItem item && item.upgrade() == upgrade) n++;
         }
         return n;
@@ -222,9 +248,32 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         return liquidInput;
     }
 
-    /** For Ars Nouveau's relays: Source goes in, nothing comes out. */
-    public ISourceCap sourceInput() {
-        return sourceInput;
+    /** For Ars Nouveau's relays. */
+    public ISourceCap source() {
+        return source.cap();
+    }
+
+    /** Every core in this level whose chunk is loaded. */
+    public static Iterable<SoulCoreBlockEntity> loaded(Level level) {
+        return LOADED.getOrDefault(level, Set.of());
+    }
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        track();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        track();
+    }
+
+    private void track() {
+        if (!(level instanceof ServerLevel)) return;
+        LOADED.computeIfAbsent(level, l -> new LinkedHashSet<>()).add(this);
+        SourceManager.INSTANCE.addInterface(level, source);
     }
 
     public ContainerData screenData() {
@@ -245,11 +294,11 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     public float draw(float amount, boolean simulate) {
         if (disabled || amount <= 0) return 0f;
         float perMb = fuelFactor();
-        float perGem = SkillsConfig.SOURCE_PER_GEM.get() * fuelFactor();
+        float perGem = SkillsConfig.SOURCE_PER_GEM.get() * perMb;
         float perMana = SkillsConfig.SOURCE_PER_MANA.get().floatValue();
         Player from = link;
         if (simulate) {
-            float all = live + tank.getFluidAmount() * perMb + items.getStackInSlot(FUEL).getCount() * perGem;
+            float all = live + tank.getFluidAmount() * perMb + gems() * perGem;
             if (from != null) all += Mana.amount(from) * perMana;
             return Math.min(amount, all);
         }
@@ -257,9 +306,9 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
             int mb = Math.min(tank.getFluidAmount(), (int) Math.ceil((amount - live) / perMb));
             live += tank.drain(mb, IFluidHandler.FluidAction.EXECUTE).getAmount() * perMb;
         }
-        while (live < amount && !items.getStackInSlot(FUEL).isEmpty()) {
-            items.extractItem(FUEL, 1, false);
-            live += perGem;
+        // The extra slots run out first.
+        for (int slot = SLOTS - 1; slot >= 0; slot--) {
+            while (isFuel(slot) && live < amount && !items.extractItem(slot, 1, false).isEmpty()) live += perGem;
         }
         float given = Math.min(amount, live);
         live -= given;
@@ -269,6 +318,37 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         }
         setChanged();
         return given;
+    }
+
+    /** Source gems in all its slots. */
+    public int gems() {
+        int n = 0;
+        for (int i = 0; i < SLOTS; i++) if (isFuel(i)) n += items.getStackInSlot(i).getCount();
+        return n;
+    }
+
+    /** What its fuel is worth to Ars Nouveau's blocks. The mana of a linked player is not for them. */
+    int exportable() {
+        return disabled ? 0 : (int) (live / fuelFactor()) + tank.getFluidAmount() + gems() * SkillsConfig.SOURCE_PER_GEM.get();
+    }
+
+    /** Gives Ars Nouveau's blocks this much, or what there is. */
+    int takeSource(int amount, boolean simulate) {
+        int given = Math.min(amount, exportable());
+        if (given <= 0) return 0;
+        if (!simulate) draw(given * fuelFactor(), false);
+        return given;
+    }
+
+    /** Keeps Source that was taken and not used after all, like the rest of a burned gem. */
+    void giveBack(int amount) {
+        live += amount * fuelFactor();
+        setChanged();
+    }
+
+    /** Takes in Source from them, as liquid. */
+    int addSource(int amount, boolean simulate) {
+        return amount <= 0 ? 0 : liquidInput.fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE, amount), simulate ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE);
     }
 
     /**
@@ -457,8 +537,8 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SoulCoreBlockEntity core) {
         CoreShield.track(core);
-        // Pipes only notice a core that changes, which one that was just loaded did not.
-        if (core.ticks == 0) for (Direction d : Direction.values()) ArcanaGlow.check(level, pos.relative(d));
+        // What was built on a vehicle glows only once it finds the core there, which did not change.
+        if (core.ticks == 0) ArcanaGlow.coreChanged((ServerLevel) level, pos);
         if (core.ticks++ % LINK_CHECK_TICKS == 0) {
             core.everySecond();
             core.sendReadout();
@@ -493,6 +573,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         BlockState state = getBlockState();
         if (state.hasProperty(SoulCoreBlock.LIT) && state.getValue(SoulCoreBlock.LIT) != working) {
             level.setBlockAndUpdate(worldPosition, state.setValue(SoulCoreBlock.LIT, working));
+            ArcanaGlow.coreChanged(s, worldPosition);
         }
         boolean wanted = working && SkillsConfig.MOBS_TARGET_VEHICLES.get() && Vehicles.at(level, worldPosition) != null;
         if (!wanted) {
@@ -518,6 +599,10 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     @Override
     public void setRemoved() {
         super.setRemoved();
+        if (level instanceof ServerLevel s) {
+            Set<SoulCoreBlockEntity> loaded = LOADED.get(level);
+            if (loaded != null && loaded.remove(this) && s.isLoaded(worldPosition)) ArcanaGlow.coreChanged(s, worldPosition);
+        }
         dropTarget();
         CoreShield.untrack(this);
     }
@@ -526,7 +611,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     private int[] readoutNow() {
         return new int[]{status().ordinal(), linkStatus().ordinal(), (int) Math.ceil(health()), (int) Math.ceil(maxHealth()),
-                tank.getFluidAmount(), tank.getCapacity(), items.getStackInSlot(FUEL).getCount(), tenths(load()), tenths(tier().output())};
+                tank.getFluidAmount(), tank.getCapacity(), gems(), tenths(load()), tenths(tier().output())};
     }
 
     /** Only goggles need this. The screen gets its own numbers. */
@@ -596,7 +681,12 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         linkedPlayer = tag.hasUUID("linked_player") ? tag.getUUID("linked_player") : null;
         if (tag.contains("tank")) tank.readFromNBT(registries, tag.getCompound("tank"));
-        if (tag.contains("items")) items.deserializeNBT(registries, tag.getCompound("items"));
+        if (tag.contains("items")) {
+            // Cores from before the Inventory Upgrade had fewer slots.
+            CompoundTag slots = tag.getCompound("items").copy();
+            slots.putInt("Size", SLOTS);
+            items.deserializeNBT(registries, slots);
+        }
         // Loading the slots does not count as changing them.
         tank.setCapacity(TANK_BUCKETS * (1 + count(CoreUpgrade.CAPACITY)) * FluidType.BUCKET_VOLUME);
     }
@@ -642,19 +732,24 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     }
 
     private final class FuelInput implements IItemHandler {
+        /** The first slot is the one it always has. */
+        private static int real(int slot) {
+            return slot == 0 ? FUEL : EXTRA_FUEL + slot - 1;
+        }
+
         @Override
         public int getSlots() {
-            return 1;
+            return 1 + SLOTS - EXTRA_FUEL;
         }
 
         @Override
         public ItemStack getStackInSlot(int slot) {
-            return items.getStackInSlot(FUEL);
+            return items.getStackInSlot(real(slot));
         }
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return items.insertItem(FUEL, stack, simulate);
+            return items.insertItem(real(slot), stack, simulate);
         }
 
         @Override
@@ -664,12 +759,12 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
         @Override
         public int getSlotLimit(int slot) {
-            return items.getSlotLimit(FUEL);
+            return items.getSlotLimit(real(slot));
         }
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return items.isItemValid(FUEL, stack);
+            return items.isItemValid(real(slot), stack);
         }
     }
 

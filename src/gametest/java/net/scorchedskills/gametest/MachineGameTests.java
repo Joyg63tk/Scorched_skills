@@ -1,14 +1,16 @@
 package net.scorchedskills.gametest;
 
+import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.common.block.tile.RelayTile;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -19,8 +21,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AmethystClusterBlock;
@@ -42,10 +42,8 @@ import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
-import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.machine.ArcanaInput;
-import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
 import net.scorchedskills.machine.LeylineBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
@@ -70,7 +68,7 @@ import static net.scorchedskills.gametest.SoulCoreGameTests.gems;
 import static net.scorchedskills.gametest.SoulCoreGameTests.near;
 import static net.scorchedskills.gametest.SoulCoreGameTests.same;
 
-/** Arcana Pipes, the Soul Collector, leylines and the Arcana Extractor, without Create. CreateGameTests has the rest. */
+/** The Soul Collector, leylines and the Arcana Extractor, without Create. CreateGameTests has the rest. */
 @GameTestHolder(ScorchedSkills.MODID)
 @PrefixGameTestTemplate(false)
 public final class MachineGameTests {
@@ -78,6 +76,7 @@ public final class MachineGameTests {
     private static final String NS = "minecraft";
     /** Far enough above other tests that a frenzy does not reach their mobs. */
     static final int HIGH = 60;
+    private static final Block SOURCESTONE = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("ars_nouveau", "sourcestone"));
     /** mB in a whole leyline. */
     static final int FULL = 7_776_000;
 
@@ -96,82 +95,95 @@ public final class MachineGameTests {
         for (int i = 0; i < blocks; i++) t.setBlock(from.east(i), MachineContent.LEYLINE.get());
     }
 
+    /** Tests stand closer together than the real range. */
+    static final int RANGE = 5;
+
+    @net.neoforged.fml.common.EventBusSubscriber(modid = ScorchedSkills.MODID)
+    static final class ShortRange {
+        @net.neoforged.bus.api.SubscribeEvent
+        static void onStart(net.neoforged.neoforge.event.server.ServerStartingEvent event) {
+            if (event.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) net.scorchedskills.SkillsConfig.SOURCE_RANGE.set(RANGE);
+        }
+    }
+
+    private static void jar(GameTestHelper t, BlockPos at, int source) {
+        t.setBlock(at, BlockRegistry.SOURCE_JAR.get());
+        ((SourceJarTile) t.getBlockEntity(at)).setSource(source);
+    }
+
+    private static int inJar(GameTestHelper t, BlockPos at) {
+        return ((SourceJarTile) t.getBlockEntity(at)).getSource();
+    }
+
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void pipesLeadToEveryCore(GameTestHelper t) {
-        BlockPos machine = new BlockPos(0, HIGH, 0);
-        t.setBlock(machine, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
-        for (int i = 1; i <= 4; i++) t.setBlock(machine.east(i), MachineContent.ARCANA_PIPE.get());
-        core(t, machine.east(5), 1);
-        core(t, machine.east(2).above(), 1);
-        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)),
-                List.of(t.absolutePos(machine.east(2).above()), t.absolutePos(machine.east(5))), "cores, nearest first");
-        BlockState pipe = t.getBlockState(machine.east(2));
-        t.assertTrue(pipe.getValue(ArcanaPipeBlock.EAST) && pipe.getValue(ArcanaPipeBlock.WEST) && pipe.getValue(ArcanaPipeBlock.UP)
-                && !pipe.getValue(ArcanaPipeBlock.DOWN), "pipe arms: " + pipe);
-        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 150, 20), 150, "power from two cores that give 100 per second");
-        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 300, 20), 200, "all that two cores can give in a second");
-        t.setBlock(machine.east(1), Blocks.AIR);
-        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores with the pipe cut");
-        // The side the drill is on takes no power.
-        core(t, machine.below(), 1);
-        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores in front of the drill");
+    public static void machinesReachCoresNearby(GameTestHelper t) {
+        BlockPos machine = new BlockPos(2, HIGH, 2), pos = t.absolutePos(machine), close = machine.offset(2, 1, 0), far = machine.above(RANGE);
+        core(t, far, 1);
+        core(t, close, 1);
+        core(t, machine.above(RANGE + 1), 1);
+        same(t, ArcanaInput.findCores(t.getLevel(), pos), List.of(t.absolutePos(close), t.absolutePos(far)), "cores in range, nearest first");
+        near(t, new ArcanaInput().draw(t.getLevel(), pos, 150, 20), 150, "power from two cores that give 100 per second");
+        near(t, new ArcanaInput().draw(t.getLevel(), pos, 300, 20), 200, "all that two cores can give in a second");
+        t.setBlock(close, Blocks.AIR);
+        same(t, ArcanaInput.findCores(t.getLevel(), pos), List.of(t.absolutePos(far)), "cores after breaking one");
         t.succeed();
     }
 
-    private static void lit(GameTestHelper t, BlockPos pipe, boolean lit, String when) {
-        same(t, t.getBlockState(pipe).getValue(ArcanaPipeBlock.LIT), lit, "glow " + when);
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void machinesDrawFromJars(GameTestHelper t) {
+        BlockPos machine = new BlockPos(2, HIGH, 2), pos = t.absolutePos(machine), jar = machine.east(2);
+        jar(t, jar, 100);
+        jar(t, machine.above(RANGE + 1), 1000);
+        ArcanaInput power = new ArcanaInput();
+        near(t, power.draw(t.getLevel(), pos, 0.25f, 10), 0.25, "a part of one Source");
+        near(t, power.draw(t.getLevel(), pos, 0.25f, 10), 0.25, "another part");
+        same(t, inJar(t, jar), 99, "Source in the jar after both");
+        same(t, power.drawAll(t.getLevel(), pos, 200, 10), false, "drawing more than there is");
+        same(t, inJar(t, jar), 99, "Source in the jar after that");
+        SoulCoreBlockEntity core = core(t, machine.west(2), 1);
+        near(t, new ArcanaInput().draw(t.getLevel(), pos, 60, 10), 60, "power from a core that gives 50 in that time, and a jar");
+        near(t, core.draw(10000, true), 450, "Source left in the core");
+        same(t, inJar(t, jar), 89, "Source left in the jar");
+        same(t, new ArcanaInput().drawAll(t.getLevel(), pos, 1, 10, c -> true), true, "from cores only");
+        t.setBlock(machine.west(2), Blocks.AIR);
+        same(t, new ArcanaInput().drawAll(t.getLevel(), pos, 1, 10, c -> true), false, "from cores only, with a jar");
+        t.succeed();
+    }
+
+    private static void lit(GameTestHelper t, BlockPos plate, boolean lit, String when) {
+        same(t, t.getBlockState(plate).getValue(BlockStateProperties.LIT), lit, "glow " + when);
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 100)
-    public static void pipesGlowWhilePowered(GameTestHelper t) {
-        BlockPos at = new BlockPos(0, HIGH, 0);
-        for (int i = 1; i <= 5; i++) t.setBlock(at.east(i), MachineContent.ARCANA_PIPE.get());
+    public static void conduitPlatesGlowWhilePowered(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH, 2), far = at.above(RANGE + 1);
+        t.setBlock(at.east(3), MagitekContent.CONDUIT_PLATE.get());
+        t.setBlock(far, MagitekContent.CONDUIT_PLATE.get());
         SoulCoreBlockEntity core = core(t, at, 0);
         t.startSequence()
-                .thenExecuteAfter(5, () -> lit(t, at.east(5), false, "without fuel"))
+                .thenExecuteAfter(5, () -> lit(t, at.east(3), false, "without fuel"))
                 .thenExecute(() -> core.items().setStackInSlot(SoulCoreBlockEntity.FUEL, gems(1)))
                 .thenExecuteAfter(5, () -> {
-                    lit(t, at.east(1), true, "next to a working core");
-                    lit(t, at.east(5), true, "at the far end");
-                    t.setBlock(at.east(3), Blocks.AIR);
-                })
-                .thenExecuteAfter(5, () -> {
-                    lit(t, at.east(2), true, "on the core's side of a cut");
-                    lit(t, at.east(4), false, "behind the cut");
-                    lit(t, at.east(5), false, "at the end behind the cut");
-                    t.setBlock(at.east(3), MachineContent.ARCANA_PIPE.get());
-                })
-                .thenExecuteAfter(5, () -> {
-                    lit(t, at.east(5), true, "after mending it");
+                    lit(t, at.east(3), true, "near a working core");
+                    lit(t, far, false, "out of its reach");
                     core.draw(10000, false);
                 })
                 .thenExecuteAfter(5, () -> {
-                    lit(t, at.east(1), false, "once the fuel is gone");
-                    lit(t, at.east(5), false, "at the far end once the fuel is gone");
-                    core(t, at.east(5).above(), 1);
+                    lit(t, at.east(3), false, "once the fuel is gone");
+                    core(t, at.above(2), 1);
                 })
                 .thenExecuteAfter(5, () -> {
-                    lit(t, at.east(1), true, "from a second core");
-                    t.setBlock(at.east(5).above(), Blocks.AIR);
+                    lit(t, at.east(3), true, "from a second core");
+                    t.setBlock(at.above(2), Blocks.AIR);
                 })
-                .thenExecuteAfter(5, () -> lit(t, at.east(1), false, "after removing that core"))
+                .thenExecuteAfter(5, () -> {
+                    lit(t, at.east(3), false, "after removing that core");
+                    jar(t, at.above(), 100);
+                    t.setBlock(at.east(3), Blocks.AIR);
+                    t.setBlock(at.east(3), MagitekContent.CONDUIT_PLATE.get());
+                })
+                .thenExecuteAfter(5, () -> lit(t, at.east(3), true, "from a jar"))
                 .thenSucceed();
-    }
-
-    @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void conduitPlatesCarryArcana(GameTestHelper t) {
-        BlockPos machine = new BlockPos(0, HIGH, 0);
-        t.setBlock(machine, facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
-        t.setBlock(machine.east(1), MagitekContent.CONDUIT_PLATE.get());
-        t.setBlock(machine.east(2), MachineContent.ARCANA_PIPE.get());
-        core(t, machine.east(3), 1);
-        same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)), List.of(t.absolutePos(machine.east(3))), "cores through a plate and a pipe");
-        t.runAfterDelay(5, () -> {
-            same(t, t.getBlockState(machine.east(1)).getValue(BlockStateProperties.LIT), true, "the plate glows");
-            t.setBlock(machine.east(1), MagitekContent.SOUL_IRON_CASING.get());
-            same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores through a casing");
-            t.succeed();
-        });
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 100)
@@ -185,7 +197,7 @@ public final class MachineGameTests {
         near(t, core.supply(a, 50, 10, PowerPriority.MACHINES, false), 30, "the first cannot take from the second");
         near(t, core.supply(b, 10, 10, PowerPriority.MACHINES, false), 10, "the second asks for less");
         near(t, core.supply(c, 30, 10, PowerPriority.MACHINES, true), 10, "that goes to the third");
-        near(t, core.draw(100000, true), 9910, "Source left of ten gems");
+        near(t, core.draw(100000, true), 4910, "Source left of ten gems");
         t.runAfterDelay(30, () -> {
             near(t, core.load(), 0, "load after all of them stopped");
             near(t, core.supply(c, 90, 10, PowerPriority.MACHINES, false), 50, "then the third gets it all");
@@ -298,33 +310,6 @@ public final class MachineGameTests {
         same(t, t.getBlockState(at).isAir(), true, "a dry one is blown up");
         p.discard();
         t.succeed();
-    }
-
-    @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void crystalsBreakIntoGems(GameTestHelper t) {
-        same(t, gemCounts(t, null, 0), Set.of(1, 2, 3, 4), "gems from a crystal");
-        same(t, gemCounts(t, Enchantments.FORTUNE, 3), Set.of(1, 2, 3, 4, 5, 6, 7), "gems with Fortune III");
-        List<ItemStack> silk = crystalDrops(t, Enchantments.SILK_TOUCH, 1);
-        t.assertTrue(silk.size() == 1 && silk.getFirst().is(MachineContent.CRYSTALLIZED_ARCANA_ITEM.get()) && silk.getFirst().getCount() == 1, "with Silk Touch: " + silk);
-        t.succeed();
-    }
-
-    private static Set<Integer> gemCounts(GameTestHelper t, ResourceKey<Enchantment> enchantment, int enchantLevel) {
-        Set<Integer> counts = new HashSet<>();
-        for (int i = 0; i < 1000; i++) {
-            List<ItemStack> drops = crystalDrops(t, enchantment, enchantLevel);
-            t.assertTrue(drops.size() == 1 && drops.getFirst().is(ModItems.ARCANA_GEM.get()), "drops: " + drops);
-            counts.add(drops.getFirst().getCount());
-        }
-        return counts;
-    }
-
-    private static List<ItemStack> crystalDrops(GameTestHelper t, ResourceKey<Enchantment> enchantment, int enchantLevel) {
-        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
-        if (enchantment != null) {
-            pickaxe.enchant(t.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(enchantment), enchantLevel);
-        }
-        return Block.getDrops(MachineContent.CRYSTALLIZED_ARCANA.get().defaultBlockState(), t.getLevel(), t.absolutePos(BlockPos.ZERO), null, null, pickaxe);
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
@@ -487,7 +472,7 @@ public final class MachineGameTests {
             for (Direction d : Direction.values()) {
                 BlockState next = t.getBlockState(p.relative(d));
                 if (!next.blocksMotion() || next.getBlock() instanceof AmethystClusterBlock) open.add(p.relative(d));
-                else t.assertTrue(next.is(MachineContent.LEYLINE.get()) || next.is(MachineContent.CRYSTALLIZED_ARCANA.get()) || next.is(Blocks.AMETHYST_BLOCK), "in the wall: " + next);
+                else t.assertTrue(next.is(MachineContent.LEYLINE.get()) || next.is(SOURCESTONE) || next.is(Blocks.AMETHYST_BLOCK), "in the wall: " + next);
             }
         }
         for (BlockPos p : BlockPos.betweenClosed(from, to)) {
@@ -518,12 +503,12 @@ public final class MachineGameTests {
         boolean placed = MachineContent.LEYLINE_FEATURE.get().place(NoneFeatureConfiguration.INSTANCE, t.getLevel(),
                 t.getLevel().getChunkSource().getGenerator(), t.getLevel().getRandom(), t.absolutePos(new BlockPos(3, y + 1, 3)));
         t.assertTrue(placed, "nothing was placed");
-        List<Block> shell = List.of(MachineContent.LEYLINE.get(), MachineContent.CRYSTALLIZED_ARCANA.get(), Blocks.AMETHYST_BLOCK);
-        int blocks = 0, crystals = 0, clusters = 0;
+        List<Block> shell = List.of(MachineContent.LEYLINE.get(), SOURCESTONE, Blocks.AMETHYST_BLOCK);
+        int blocks = 0, stones = 0, clusters = 0;
         BlockPos any = null;
         for (BlockPos p : BlockPos.betweenClosed(floor.below(4), end.above(4))) {
             BlockState state = t.getBlockState(p);
-            if (state.is(MachineContent.CRYSTALLIZED_ARCANA.get())) crystals++;
+            if (state.is(SOURCESTONE)) stones++;
             if (state.is(Blocks.AMETHYST_CLUSTER) || state.is(Blocks.LARGE_AMETHYST_BUD) || state.is(Blocks.MEDIUM_AMETHYST_BUD)) {
                 clusters++;
                 t.assertTrue(state.canSurvive(t.getLevel(), t.absolutePos(p)), "amethyst grows on nothing");
@@ -539,7 +524,7 @@ public final class MachineGameTests {
             t.assertTrue(shell.contains(t.getBlockState(p.below()).getBlock()), "under the leyline: " + t.getBlockState(p.below()));
         }
         t.assertTrue(blocks >= 12 && blocks <= 27, "blocks in the leyline: " + blocks);
-        t.assertTrue(crystals > blocks * 3, "crystals: " + crystals);
+        t.assertTrue(stones > blocks * 3, "stones: " + stones);
         t.assertTrue(clusters > 5, "amethyst clusters and buds: " + clusters);
         same(t, Leylines.left(t.getLevel(), t.absolutePos(any)), FULL, "mB in the leyline, all of it connected");
         for (BlockPos p : BlockPos.betweenClosed(floor.below(4), end.above(4))) if (!t.getBlockState(p).isAir()) t.setBlock(p, Blocks.AIR);
@@ -604,7 +589,7 @@ public final class MachineGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void machineRecipesLoad(GameTestHelper t) {
-        for (String name : List.of("arcana_pipe", "soul_collector", "arcana_extractor", "leyline_compass")) {
+        for (String name : List.of("soul_collector", "arcana_extractor", "leyline_compass")) {
             t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
         }
         for (String name : List.of("soul_iron_ingot", "focus_lens", "arcana_coil", "regulator", "soul_iron_casing", "warplate", "warplate_stairs", "warplate_slab",
@@ -612,7 +597,7 @@ public final class MachineGameTests {
                 "soul_core_mark_2", "soul_core_mark_3")) {
             t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
         }
-        for (String name : List.of("arcana_dyno", "arcana_combuster", "superheat_upgrade", "compacting/arcana_gem", "mixing/liquid_arcana", "mixing/liquid_arcana_from_crystal", "mixing/soul_iron_ingot")) {
+        for (String name : List.of("arcana_dyno", "arcana_combuster", "superheat_upgrade", "mixing/liquid_source", "mixing/source_gem", "mixing/soul_iron_ingot")) {
             same(t, t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), MachineContent.CREATE, "recipe with Create only: " + name);
         }
         t.succeed();

@@ -97,7 +97,7 @@ public class BuriedLeylineFeature extends Feature<NoneFeatureConfiguration> {
         Set<BlockPos> hollow = new HashSet<>();
         distances.forEach((pos, distance) -> {
             if (distance < HOLLOW && !line.contains(pos)) hollow.add(pos);
-            geode.put(pos, distance < HOLLOW ? Blocks.AIR.defaultBlockState() : distance < CRYSTAL ? LeylineFeature.crystal(random)
+            geode.put(pos, distance < HOLLOW ? Blocks.AIR.defaultBlockState() : distance < CRYSTAL ? LeylineFeature.shell(random)
                     : (distance < CALCITE ? Blocks.CALCITE : Blocks.SMOOTH_BASALT).defaultBlockState());
         });
         for (BlockPos pos : line) geode.put(pos, MachineContent.LEYLINE.get().defaultBlockState());

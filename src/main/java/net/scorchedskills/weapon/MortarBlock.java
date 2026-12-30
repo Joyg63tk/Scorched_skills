@@ -1,5 +1,6 @@
 package net.scorchedskills.weapon;
 
+import net.scorchedskills.machine.SourceLit;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +25,7 @@ import net.scorchedskills.machine.Turnable;
 import java.util.List;
 
 /** Four of these in a square make a Gravity Mortar. */
-public class MortarBlock extends WeaponBlock implements Turnable {
+public class MortarBlock extends WeaponBlock implements SourceLit, Turnable {
     public static final MapCodec<MortarBlock> CODEC = simpleCodec(MortarBlock::new);
 
     public enum Part implements StringRepresentable {
@@ -110,20 +111,6 @@ public class MortarBlock extends WeaponBlock implements Turnable {
             BlockState there = level.getBlockState(at);
             if (there.is(this) && there.getValue(FACING) == facing) level.setBlockAndUpdate(at, there.setValue(FACING, facing.getClockWise()).setValue(PART, Part.NONE));
         }
-        return true;
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        if (side.getAxis().isVertical()) return side == Direction.DOWN;
-        Part part = state.getValue(PART);
-        if (part == Part.NONE) return false;
-        Direction front = state.getValue(FACING);
-        return side == (part.isFront() ? front.getOpposite() : front) || side == (part.isRight() ? front.getCounterClockWise() : front.getClockWise());
-    }
-
-    @Override
-    public boolean carriesArcana() {
         return true;
     }
 

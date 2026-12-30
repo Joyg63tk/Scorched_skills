@@ -17,8 +17,8 @@ public class SoulCoreMenu extends AbstractContainerMenu {
     /** Numbers sent to the screen: health, max health, liquid, tank size, status, link status, live Arcana,
      *  and what machines and the core use and what it can give, in tenths of Arcana per second. */
     public static final int DATA = 9;
-    public static final int WIDTH = 176, HEIGHT = 192;
-    public static final int SLOT_Y = 58, FUEL_X = 34, EFFICIENCY_X = 66, UPGRADES_X = 98, INVENTORY_Y = 110;
+    public static final int WIDTH = 176, HEIGHT = 216;
+    public static final int GEMS_Y = 58, UPGRADES_Y = 82, GEMS_X = 34, EFFICIENCY_X = 34, UPGRADES_X = 66, INVENTORY_Y = 134;
 
     @Nullable
     private final SoulCoreBlockEntity core;
@@ -37,10 +37,13 @@ public class SoulCoreMenu extends AbstractContainerMenu {
         super(SoulCoreContent.SOUL_CORE_MENU.get(), id);
         this.core = core;
         this.data = data;
-        addSlot(new CoreSlot(items, SoulCoreBlockEntity.FUEL, FUEL_X));
-        addSlot(new CoreSlot(items, SoulCoreBlockEntity.EFFICIENCY, EFFICIENCY_X));
+        addSlot(new CoreSlot(items, SoulCoreBlockEntity.FUEL, GEMS_X, GEMS_Y));
+        addSlot(new CoreSlot(items, SoulCoreBlockEntity.EFFICIENCY, EFFICIENCY_X, UPGRADES_Y));
         for (int i = 0; i < SoulCoreBlockEntity.UPGRADE_SLOTS; i++) {
-            addSlot(new CoreSlot(items, SoulCoreBlockEntity.FIRST_UPGRADE + i, UPGRADES_X + i * 18));
+            addSlot(new CoreSlot(items, SoulCoreBlockEntity.FIRST_UPGRADE + i, UPGRADES_X + i * 18, UPGRADES_Y));
+        }
+        for (int slot = SoulCoreBlockEntity.EXTRA_FUEL; slot < SoulCoreBlockEntity.SLOTS; slot++) {
+            addSlot(new CoreSlot(items, slot, GEMS_X + (1 + slot - SoulCoreBlockEntity.EXTRA_FUEL) * 18, GEMS_Y));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, INVENTORY_Y + row * 18));
@@ -83,10 +86,16 @@ public class SoulCoreMenu extends AbstractContainerMenu {
         private final IItemHandler items;
         private final int slot;
 
-        CoreSlot(IItemHandler items, int slot, int x) {
-            super(items, slot, x, SLOT_Y);
+        CoreSlot(IItemHandler items, int slot, int x, int y) {
+            super(items, slot, x, y);
             this.items = items;
             this.slot = slot;
+        }
+
+        /** The slots of an Inventory Upgrade that was taken out stay until they are empty. */
+        @Override
+        public boolean isActive() {
+            return SoulCoreBlockEntity.isOpen(items, slot) || hasItem();
         }
 
         @Override
@@ -96,12 +105,12 @@ public class SoulCoreMenu extends AbstractContainerMenu {
 
         @Override
         public int getMaxStackSize() {
-            return slot == SoulCoreBlockEntity.FUEL ? super.getMaxStackSize() : 1;
+            return SoulCoreBlockEntity.isFuel(slot) ? super.getMaxStackSize() : 1;
         }
 
         @Override
         public int getMaxStackSize(ItemStack stack) {
-            return slot == SoulCoreBlockEntity.FUEL ? super.getMaxStackSize(stack) : 1;
+            return SoulCoreBlockEntity.isFuel(slot) ? super.getMaxStackSize(stack) : 1;
         }
     }
 }

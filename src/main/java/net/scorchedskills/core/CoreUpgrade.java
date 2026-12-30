@@ -9,13 +9,15 @@ import net.scorchedskills.SkillsConfig;
  * whatever reads SoulCoreBlockEntity.count(upgrade).
  */
 public enum CoreUpgrade implements StringRepresentable {
-    /** More Arcana from each gem and bucket. Fits the efficiency slot. */
+    /** More Source from each gem and bucket. Fits the efficiency slot. */
     EFFICIENCY("efficiency", 1),
     /** Arcana Combusters this core powers superheat, for more Arcana. Takes the efficiency slot. */
     SUPERHEAT("superheat", 1),
     /** Lets a player's Soul Link bind to the core. */
     LINK("link", 1),
     CAPACITY("capacity", SoulCoreBlockEntity.UPGRADE_SLOTS),
+    /** More slots for source gems. */
+    INVENTORY("inventory", SoulCoreBlockEntity.UPGRADE_SLOTS),
     REPAIR("repair", SoulCoreBlockEntity.UPGRADE_SLOTS),
     ARMOR("armor", SoulCoreBlockEntity.UPGRADE_SLOTS);
 
@@ -33,7 +35,7 @@ public enum CoreUpgrade implements StringRepresentable {
     }
 
     public boolean fits(int slot) {
-        return this == EFFICIENCY || this == SUPERHEAT ? slot == SoulCoreBlockEntity.EFFICIENCY : slot >= SoulCoreBlockEntity.FIRST_UPGRADE;
+        return this == EFFICIENCY || this == SUPERHEAT ? slot == SoulCoreBlockEntity.EFFICIENCY : slot >= SoulCoreBlockEntity.FIRST_UPGRADE && slot < SoulCoreBlockEntity.EXTRA_FUEL;
     }
 
     /** The tooltip line. Its numbers are server settings, unknown until a world is open. */
@@ -44,6 +46,7 @@ public enum CoreUpgrade implements StringRepresentable {
             case SUPERHEAT -> Component.translatable(key, number(SkillsConfig.SUPERHEAT_SOURCE.get()), number(SkillsConfig.COMBUSTER_SOURCE.get()));
             case LINK -> Component.translatable(key);
             case CAPACITY -> Component.translatable(key, SoulCoreBlockEntity.TANK_BUCKETS);
+            case INVENTORY -> Component.translatable(key, SoulCoreBlockEntity.GEM_SLOTS_PER_UPGRADE);
             case REPAIR -> Component.translatable(key, number(SkillsConfig.CORE_REPAIR.get()), number(SkillsConfig.CORE_REPAIR_COST.get()));
             case ARMOR -> Component.translatable(key, number(SkillsConfig.CORE_ARMOR_HEALTH.get()), number(SkillsConfig.CORE_ARMOR.get()));
         };

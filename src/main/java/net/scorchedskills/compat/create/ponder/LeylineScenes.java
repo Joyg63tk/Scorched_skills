@@ -25,19 +25,19 @@ final class LeylineScenes {
     private LeylineScenes() {}
 
     static void extractor(SceneBuilder builder, SceneBuildingUtil util) {
-        Stage s = new Stage(builder, util, "arcana_extractor", "Drawing Arcana from a leyline", 5);
+        Stage s = new Stage(builder, util, "arcana_extractor", "Drawing Source from a leyline", 5);
         BlockPos extractor = s.at(2, 3, 2), core = s.at(3, 3, 2), tank = s.at(2, 3, 3), vein = s.at(1, 1, 2);
         Selection leyline = util.select().fromTo(1, 1, 2, 3, 1, 2), drive = util.select().fromTo(2, 4, 2, 2, 5, 2);
         s.show(util.select().fromTo(1, 1, 1, 3, 1, 3), Direction.UP);
         s.motes(leyline, 900);
-        s.say(70, util.vector().topOf(vein), "Arcane Leylines run through geodes of Crystallized Arcana, most of them deep underground");
+        s.say(70, util.vector().topOf(vein), "Arcane Leylines run through geodes of Sourcestone, most of them deep underground");
         s.say(60, util.vector().topOf(vein), "They are as hard as bedrock, and breaking them gives nothing");
         s.show(extractor);
         s.say(70, util.vector().blockSurface(extractor, Direction.NORTH), "Point an Arcana Extractor at the leyline. It reaches a few blocks far");
         s.show(util.select().fromTo(3, 2, 2, 3, 3, 2), Direction.WEST);
         s.lit(s.only(extractor), true);
         s.motes(s.only(extractor).add(s.only(core)), 700);
-        s.say(60, util.vector().blockSurface(core, Direction.NORTH), "It runs on live Arcana...");
+        s.say(60, util.vector().blockSurface(core, Direction.NORTH), "It runs on Source...");
         s.scene.world().hideSection(util.select().fromTo(3, 2, 2, 3, 3, 2), Direction.EAST);
         s.lit(s.only(extractor), false);
         s.scene.idle(15);
@@ -49,7 +49,7 @@ final class LeylineScenes {
         s.say(70, util.vector().centerOf(2, 5, 2), "...or on rotation at its back. Faster rotation extracts faster");
         s.show(util.select().fromTo(2, 2, 3, 2, 3, 3), Direction.NORTH);
         s.fill(tank, SoulCoreContent.LIQUID_SOURCE.get(), 700, 6);
-        s.say(70, util.vector().topOf(tank), "The liquid Arcana goes into tanks and Soul Cores that touch it, or out through pipes");
+        s.say(70, util.vector().topOf(tank), "The liquid Source goes into tanks and Soul Cores that touch it, or out through pipes");
         ElementLink<EntityElement> zombie = s.mob(EntityType.ZOMBIE, util.vector().topOf(0, 0, 1), -70);
         ElementLink<EntityElement> spider = s.mob(EntityType.SPIDER, util.vector().topOf(3, 0, 0), 20);
         s.scene.idle(10);
@@ -93,7 +93,7 @@ final class LeylineScenes {
         s.motes(s.only(extractor).add(s.only(core)), 400);
         s.show(util.select().fromTo(1, 2, 3, 1, 3, 3), Direction.EAST);
         s.fill(s.at(1, 3, 3), SoulCoreContent.LIQUID_SOURCE.get(), 700, 6);
-        s.say(80, util.vector().blockSurface(s.at(1, 3, 3), Direction.WEST), "Any block of the frame takes live Arcana and gives out the liquid");
+        s.say(80, util.vector().blockSurface(s.at(1, 3, 3), Direction.WEST), "The rig draws Source like the Extractor, and any block of the frame gives out the liquid");
         s.say(80, util.vector().topOf(2, 5, 2), "A rig does the work of several Extractors, and needs the power of as many");
         s.hold(util.vector().topOf(3, 5, 2), MagitekContent.SOUL_IRON_CASING.get(), 70);
         s.say(80, util.vector().topOf(3, 5, 2), "Missing a block? Hold a Casing or Grate and look at the Extractor to see where it belongs");

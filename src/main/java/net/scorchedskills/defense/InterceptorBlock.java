@@ -27,13 +27,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.PortShapes;
 import net.scorchedskills.machine.DeviceBlockEntity;
 import net.scorchedskills.machine.Turnable;
 import org.jetbrains.annotations.Nullable;
 
 /** A tracking head on a mount, on any side of a block. It shoots down rockets, grenades and fireballs. */
-public class InterceptorBlock extends BaseEntityBlock implements ArcanaPort, Turnable {
+public class InterceptorBlock extends BaseEntityBlock implements Turnable {
     public static final MapCodec<InterceptorBlock> CODEC = simpleCodec(InterceptorBlock::new);
     /** Away from what it is mounted on. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -45,7 +45,7 @@ public class InterceptorBlock extends BaseEntityBlock implements ArcanaPort, Tur
             mounted(Direction.Axis.X, box(11, 1, 1, 16, 15, 15), box(2, 4, 4, 11, 12, 12)), mounted(Direction.Axis.X, box(0, 1, 1, 5, 15, 15), box(5, 4, 4, 14, 12, 12))};
 
     private static VoxelShape mounted(Direction.Axis axis, VoxelShape base, VoxelShape head) {
-        return Shapes.or(base, head, ArcanaPort.portsAround(axis));
+        return Shapes.or(base, head, PortShapes.portsAround(axis));
     }
 
     public InterceptorBlock(Properties properties) {
@@ -98,11 +98,6 @@ public class InterceptorBlock extends BaseEntityBlock implements ArcanaPort, Tur
     @Override
     public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
         return level.setBlockAndUpdate(pos, state.setValue(FACING, Turnable.turned(state.getValue(FACING), clicked)));
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != state.getValue(FACING);
     }
 
     @Override

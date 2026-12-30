@@ -40,7 +40,7 @@ public class ArcanaCombusterBlockEntity extends BlockEntity implements IHaveGogg
     private HeatLevel burn() {
         if (level.hasNeighborSignal(worldPosition)) return HeatLevel.NONE;
         if (power.drawAll(level, worldPosition, cost(SkillsConfig.SUPERHEAT_SOURCE.get()), DRAW_TICKS, core -> core.count(CoreUpgrade.SUPERHEAT) > 0)) return HeatLevel.SEETHING;
-        return power.drawAll(level, worldPosition, cost(SkillsConfig.COMBUSTER_SOURCE.get()), DRAW_TICKS, core -> true) ? HeatLevel.KINDLED : HeatLevel.NONE;
+        return power.drawAll(level, worldPosition, cost(SkillsConfig.COMBUSTER_SOURCE.get()), DRAW_TICKS) ? HeatLevel.KINDLED : HeatLevel.NONE;
     }
 
     private static float cost(double perSecond) {

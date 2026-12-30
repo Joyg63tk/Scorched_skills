@@ -9,12 +9,12 @@
   "heat_requirement": "heated",
   "ingredients": [
     {
-      "item": "scorched_skills:arcana_gem"
+      "tag": "scorched_skills:source_gems"
     }
   ],
   "results": [
     {
-      "amount": 1000,
+      "amount": 500,
       "id": "sauce:source_fluid"
     }
   ]

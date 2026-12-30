@@ -91,7 +91,7 @@ public class InterceptorBlockEntity extends DeviceBlockEntity {
         if (status != Status.READY || cooldown > 0) return;
         Vec3 muzzle = Vehicles.toWorld(level, Vec3.atCenterOf(worldPosition).add(Vec3.atLowerCornerOf(getBlockState().getValue(InterceptorBlock.FACING).getNormal()).scale(MUZZLE)));
         Entity shot = incoming(level, muzzle);
-        if (shot != null && power.drawAll(level, worldPosition, cost, SHOT_TICKS, core -> true)) shootDown((ServerLevel) level, muzzle, shot);
+        if (shot != null && power.drawAll(level, worldPosition, cost, SHOT_TICKS)) shootDown((ServerLevel) level, muzzle, shot);
     }
 
     /** The closest one that comes nearer and is in sight. */

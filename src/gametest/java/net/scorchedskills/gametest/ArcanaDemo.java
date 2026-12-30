@@ -1,5 +1,6 @@
 package net.scorchedskills.gametest;
 
+import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.Item;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodProjectile;
@@ -79,7 +80,6 @@ import net.scorchedskills.fuel.RefineryBlockEntity;
 import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.fuel.RefineryShape;
 import net.scorchedskills.event.PlayerEvents;
-import net.scorchedskills.item.ModItems;
 import net.scorchedskills.lift.LiftContent;
 import net.neoforged.fml.ModList;
 import net.scorchedskills.machine.Extractor;
@@ -186,7 +186,7 @@ public final class ArcanaDemo {
             ItemStack gun = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "defender_pistol")));
             CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putInt("AmmoCount", 1));
             p.setItemInHand(InteractionHand.MAIN_HAND, gun);
-            p.getInventory().add(new ItemStack(ModItems.ARCANA_GEM.get(), 3));
+            p.getInventory().add(new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 3));
         }));
         then(40, () -> {
             expect("full mana", Mana.amount(Minecraft.getInstance().player) >= 100);
@@ -313,10 +313,12 @@ public final class ArcanaDemo {
                 p.level().setBlockAndUpdate(at, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
                 p.level().setBlockAndUpdate(at.relative(p.getDirection().getClockWise(), 2), SoulCoreContent.LIQUID_SOURCE_BLOCK.get().defaultBlockState());
                 soulCore = (SoulCoreBlockEntity) p.level().getBlockEntity(at);
-                soulCore.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                soulCore.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 12));
                 soulCore.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.EFFICIENCY_UPGRADE.get()));
                 soulCore.items().setStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE, new ItemStack(SoulCoreContent.LINK_UPGRADE.get()));
                 soulCore.items().setStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE + 1, new ItemStack(SoulCoreContent.ARMOR_UPGRADE.get()));
+                soulCore.items().setStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE + 2, new ItemStack(SoulCoreContent.INVENTORY_UPGRADE.get()));
+                soulCore.items().setStackInSlot(SoulCoreBlockEntity.EXTRA_FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 64));
                 soulCore.liquidInput().fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 2500), IFluidHandler.FluidAction.EXECUTE);
                 soulCore.damage(40);
                 p.getInventory().add(new ItemStack(SoulCoreContent.SOUL_LINK.get()));
@@ -345,7 +347,7 @@ public final class ArcanaDemo {
             Minecraft.getInstance().setScreen(null);
         });
         then(10, () -> picture("soul_core_block_disabled"));
-        // The machines: leyline, extractor, core, pipes, collector and, with Create, a Dyno.
+        // The machines: leyline, extractor, core, collector and, with Create, a Dyno.
         then(1, () -> server(p -> {
             // Level enough to have the Combusters on top in the picture.
             p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getDirection().toYRot(), 5);
@@ -356,7 +358,7 @@ public final class ArcanaDemo {
                 p.level().setBlockAndUpdate(at.relative(right, i).below(2), MachineContent.LEYLINE.get().defaultBlockState());
             }
             p.level().setBlockAndUpdate(at, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
-            ((SoulCoreBlockEntity) p.level().getBlockEntity(at)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+            ((SoulCoreBlockEntity) p.level().getBlockEntity(at)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 12));
             p.level().setBlockAndUpdate(at.relative(right, -1), MachineGameTests.facing(MachineContent.EXTRACTOR.get(), Direction.DOWN));
             p.level().setBlockAndUpdate(at.relative(right, -2), MachineContent.SOUL_COLLECTOR.get().defaultBlockState());
             p.level().setBlockAndUpdate(at.relative(right, -2).above(), MachineContent.LEYLINE_COMPASS.get().defaultBlockState().setValue(BlockStateProperties.FACING, p.getDirection().getOpposite()));
@@ -365,17 +367,16 @@ public final class ArcanaDemo {
                 Block block = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_dyno"));
                 p.level().setBlockAndUpdate(dyno, MachineGameTests.facing(block, Direction.UP));
                 p.level().setBlockAndUpdate(dyno.above(), BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "shaft")).defaultBlockState());
-                // One Combuster on each core: plain heat on the pipes, superheat on a core of its own.
+                // One Combuster on each core: plain heat, superheat on a core of its own.
                 Block combuster = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_combuster"));
-                p.level().setBlockAndUpdate(at.relative(right, 1).above(), combuster.defaultBlockState());
+                p.level().setBlockAndUpdate(at.relative(right, 1), combuster.defaultBlockState());
                 BlockPos hot = at.relative(right, -3);
                 p.level().setBlockAndUpdate(hot, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
                 SoulCoreBlockEntity hotCore = (SoulCoreBlockEntity) p.level().getBlockEntity(hot);
-                hotCore.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                hotCore.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 12));
                 hotCore.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.SUPERHEAT_UPGRADE.get()));
                 p.level().setBlockAndUpdate(hot.above(), combuster.defaultBlockState());
             }
-            for (int i = 1; i <= 2; i++) p.level().setBlockAndUpdate(at.relative(right, i), Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at.relative(right, i)));
         }));
         then(60, () -> picture("machines"));
         // An empty hand, so that the gun does not cover the lamp.
@@ -397,7 +398,7 @@ public final class ArcanaDemo {
             for (Block block : List.of(SoulCoreContent.SOUL_CORE_MARK_2.get(), SoulCoreContent.SOUL_CORE_MARK_3.get())) {
                 BlockPos to = up.relative(right, block == SoulCoreContent.SOUL_CORE_MARK_2.get() ? 1 : 3);
                 p.level().setBlockAndUpdate(to, block.defaultBlockState());
-                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 12));
             }
         }));
         then(40, () -> picture("hull_blocks"));
@@ -438,15 +439,14 @@ public final class ArcanaDemo {
                 p.level().setBlockAndUpdate(c.offset(4, -1, 0), MachineContent.SOUL_COLLECTOR.get().defaultBlockState());
                 p.level().setBlockAndUpdate(c, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
                 core[0] = (SoulCoreBlockEntity) p.level().getBlockEntity(c);
-                for (int x : new int[]{-2, -1, 1, 2}) pipe(p, c.offset(x, 0, 0));
                 if (!MachineContent.CREATE) return;
                 p.level().setBlockAndUpdate(c.offset(3, 0, 0), MachineGameTests.facing(BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_dyno")), Direction.EAST));
-                p.level().setBlockAndUpdate(c.offset(1, 1, 0), BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_combuster")).defaultBlockState());
+                p.level().setBlockAndUpdate(c.offset(1, 0, 0), BuiltInRegistries.BLOCK.get(ScorchedSkills.id("arcana_combuster")).defaultBlockState());
             });
         });
         then(60, () -> {
             picture("machines_idle");
-            server(p -> core[0].items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 32)));
+            server(p -> core[0].items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 32)));
         });
         for (int i = 1; i <= 3; i++) {
             String name = "machines_running_" + i;
@@ -456,18 +456,6 @@ public final class ArcanaDemo {
         then(20, () -> picture("core_close"));
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 1.5, at[0].getY() - 1.3, at[0].getZ() + 2.4, 140, 15)));
         then(20, () -> picture("extractor_close"));
-        if (MachineContent.CREATE) {
-            // Encased pipes, one of them with an open end, in a wall of casings.
-            then(1, () -> server(p -> {
-                Block casing = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "copper_casing"));
-                Block encased = BuiltInRegistries.BLOCK.get(ScorchedSkills.id("encased_arcana_pipe"));
-                for (int x = 1; x <= 2; x++) p.level().setBlockAndUpdate(at[0].offset(x, 0, 0), encased.withPropertiesOf(p.level().getBlockState(at[0].offset(x, 0, 0))));
-                p.level().setBlockAndUpdate(at[0].offset(2, 0, 0), p.level().getBlockState(at[0].offset(2, 0, 0)).setValue(BlockStateProperties.SOUTH, true));
-                for (int x = 1; x <= 2; x++) p.level().setBlockAndUpdate(at[0].offset(x, -1, 0), casing.defaultBlockState());
-                p.connection.teleport(at[0].getX() + 2.2, at[0].getY() - 0.9, at[0].getZ() + 3.4, 180, 15);
-            }));
-            then(30, () -> picture("encased_pipes"));
-        }
         // The three marks side by side, working.
         then(1, () -> server(p -> {
             BlockPos c = at[0].above(4);
@@ -475,7 +463,7 @@ public final class ArcanaDemo {
             for (int i = 0; i < 3; i++) {
                 BlockPos to = c.east(i * 2 - 2);
                 p.level().setBlockAndUpdate(to, marks[i].defaultBlockState());
-                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 12));
             }
             p.connection.teleport(c.getX() + 0.5, c.getY() - 0.6, c.getZ() + 4, 180, 12);
         }));
@@ -509,8 +497,7 @@ public final class ArcanaDemo {
                 BlockPos c = at[0].offset(0, 1, 12);
                 expect("the frame joined", p.level().getBlockState(c).getValue(Extractor.FORMED));
                 p.level().setBlockAndUpdate(c.above(2), SoulCoreContent.SOUL_CORE_MARK_2.get().defaultBlockState());
-                pipe(p, c.above());
-                ((SoulCoreBlockEntity) p.level().getBlockEntity(c.above(2))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(c.above(2))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 12));
             });
         });
         for (int i = 1; i <= 3; i++) {
@@ -569,7 +556,7 @@ public final class ArcanaDemo {
                     BlockPos c = at[0].offset(0, 1, 12);
                     for (int x : new int[]{-4, 0}) {
                         p.level().setBlockAndUpdate(c.offset(x, -2, -1), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
-                        ((SoulCoreBlockEntity) p.level().getBlockEntity(c.offset(x, -2, -1))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                        ((SoulCoreBlockEntity) p.level().getBlockEntity(c.offset(x, -2, -1))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 12));
                     }
                 });
             });
@@ -602,7 +589,7 @@ public final class ArcanaDemo {
                     p.level().setBlockAndUpdate(c.offset(-3, -3, 1), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
                     for (BlockPos b : BlockPos.betweenClosed(c.offset(0, -3, -1), c.offset(2, -3, 1))) p.level().setBlockAndUpdate(b, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
                     for (BlockPos b : BlockPos.betweenClosed(c.offset(-3, -3, -1), c.offset(2, -3, 1))) {
-                        if (p.level().getBlockEntity(b) instanceof SoulCoreBlockEntity soul) soul.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
+                        if (p.level().getBlockEntity(b) instanceof SoulCoreBlockEntity soul) soul.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 12));
                     }
                 });
             });
@@ -639,7 +626,7 @@ public final class ArcanaDemo {
             p.level().setBlockAndUpdate(c.east(3).above(), FuelContent.REFINER.get().defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
             for (int x : new int[]{1, 2}) {
                 p.level().setBlockAndUpdate(c.east(x), SoulCoreContent.SOUL_CORE_MARK_2.get().defaultBlockState());
-                ((SoulCoreBlockEntity) p.level().getBlockEntity(c.east(x))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 32));
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(c.east(x))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 32));
             }
             // Close enough to look at the Refinery block, which shows what is missing. Spectators only see the first picture of it that way.
             p.setGameMode(GameType.CREATIVE);
@@ -675,38 +662,10 @@ public final class ArcanaDemo {
         if (ModList.get().isLoaded("sable") && plays("lifts")) lifts(at);
         if (plays("defense")) defense(at);
         if (plays("weapons")) weapons(at);
-        if (plays("ports")) ports(at);
     }
 
     private static boolean plays(String part) {
         return ONLY.isEmpty() || ONLY.contains(part);
-    }
-
-    /** Every kind of machine with a pipe at a side, from close by, so that the ports can be seen to meet the pipes. */
-    private static void ports(BlockPos[] at) {
-        Block[] machines = {SoulCoreContent.SOUL_CORE_MARK_3.get(), MachineContent.EXTRACTOR.get(), DefenseContent.VEIL.get(), DefenseContent.INTERCEPTOR.get(), DefenseContent.BARRIER.get(),
-                FuelContent.REFINER.get(), LiftContent.SKID.get(), LiftContent.KEEL.get()};
-        then(1, () -> server(p -> {
-            BlockPos c = at[0].above(80);
-            p.serverLevel().setDayTime(6000);
-            p.setGameMode(GameType.SPECTATOR);
-            for (int x = -2; x <= machines.length * 3; x++) for (int z = -4; z <= 4; z++) p.level().setBlockAndUpdate(c.offset(x, -1, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-            for (int i = 0; i < machines.length; i++) {
-                BlockPos to = c.offset(i * 3, 0, 0);
-                p.level().setBlockAndUpdate(to, machines[i].defaultBlockState());
-                if (machines[i] == FuelContent.REFINER.get()) {
-                    p.level().setBlockAndUpdate(to.above(), machines[i].defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
-                }
-                pipe(p, to.west());
-                p.level().setBlockAndUpdate(to.west(2), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
-                ((SoulCoreBlockEntity) p.level().getBlockEntity(to.west(2))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 8));
-            }
-        }));
-        for (int i = 0; i < machines.length; i += 2) {
-            int first = i;
-            then(i == 0 ? 60 : 1, () -> server(p -> p.connection.teleport(at[0].getX() + first * 3 + 1.4, at[0].getY() + 80.3, at[0].getZ() + 4.4, 180, 18)));
-            then(20, () -> picture("ports_" + (first / 2 + 1)));
-        }
     }
 
     /** A ship on a Lift Keel and a sled on Hover Skids, both in the air. */
@@ -718,17 +677,13 @@ public final class ArcanaDemo {
             for (BlockPos pos : BlockPos.betweenClosed(c.offset(-6, 1, -1), c.offset(-2, 1, 1))) p.level().setBlockAndUpdate(pos, Blocks.SPRUCE_PLANKS.defaultBlockState());
             for (int x = -6; x <= -2; x++) p.level().setBlockAndUpdate(c.offset(x, 0, 0), LiftContent.KEEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
             p.level().setBlockAndUpdate(c.offset(-4, 0, -1), Blocks.REDSTONE_BLOCK.defaultBlockState());
-            // Pipes at a side and at the front end, with room for the end pictures.
-            for (BlockPos pos : new BlockPos[]{c.offset(-3, 0, 1), c.offset(-1, 0, 0)}) {
-                p.level().setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), pos));
-            }
             // So that it stays where it is on a full signal.
             SkillsConfig.KEEL_HEIGHT.set(Mth.clamp((c.getY() + 0.5 - KeelBlockEntity.seaLevel(p.level())) / 5, 0.1, 1000));
             for (BlockPos pos : BlockPos.betweenClosed(c.offset(2, 1, -1), c.offset(5, 1, 1))) p.level().setBlockAndUpdate(pos, MagitekContent.CONDUIT_PLATE.get().defaultBlockState());
             for (int x : new int[]{2, 5}) for (int z : new int[]{-1, 1}) p.level().setBlockAndUpdate(c.offset(x, 0, z), LiftContent.SKID.get().defaultBlockState());
             for (BlockPos to : new BlockPos[]{c.offset(-4, 1, 0), c.offset(3, 2, 0)}) {
                 p.level().setBlockAndUpdate(to, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
-                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 32));
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 32));
             }
             p.connection.teleport(c.getX() + 0.5, c.getY() + 1.5, c.getZ() + 8.5, 180, 10);
         }));
@@ -752,7 +707,7 @@ public final class ArcanaDemo {
             String name = "lift_keel_close" + (i == 1 ? "" : "_" + i);
             then(i == 1 ? 20 : 7, () -> picture(name));
         }
-        // Its two ends, one with a pipe.
+        // Its two ends.
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() + 1.6, at[0].getY() + 18.9, at[0].getZ() + 2.0, 125, 0)));
         then(20, () -> picture("lift_keel_front"));
         then(1, () -> server(p -> p.connection.teleport(at[0].getX() - 7.9, at[0].getY() + 18.9, at[0].getZ() + 0.5, -90, 0)));
@@ -776,7 +731,7 @@ public final class ArcanaDemo {
             for (int x : new int[]{0, 3, -3}) {
                 BlockPos to = c.offset(x, 0, x == 0 ? -1 : -2);
                 p.level().setBlockAndUpdate(to, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
-                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 32));
+                ((SoulCoreBlockEntity) p.level().getBlockEntity(to)).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 32));
             }
             p.connection.teleport(c.getX() + 5.5, c.getY() + 2.5, c.getZ() + 10.5, 150, 5);
         }));
@@ -816,7 +771,7 @@ public final class ArcanaDemo {
             for (int[] to : new int[][]{{-2, 0}, {2, 0}, {5, -4}, {-6, -2}, {0, -2}}) {
                 // In the floor, since weapons take Arcana from below.
                 level.setBlockAndUpdate(c.offset(to[0], -1, to[1]), SoulCoreContent.SOUL_CORE.get().defaultBlockState());
-                ((SoulCoreBlockEntity) level.getBlockEntity(c.offset(to[0], -1, to[1]))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 64));
+                ((SoulCoreBlockEntity) level.getBlockEntity(c.offset(to[0], -1, to[1]))).items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ItemsRegistry.SOURCE_GEM.get(), 64));
             }
             p.connection.teleport(c.getX() + 7.5, c.getY() + 3, c.getZ() + 6.5, 135, 12);
             // Their undersides, high above.
@@ -892,10 +847,6 @@ public final class ArcanaDemo {
         Barriers.Crossing wall = Barriers.between(p.level(), from, from.add(0, 0, -6));
         if (wall != null) wall.absorb(damage);
         else ScorchedSkills.LOGGER.error("DEMO there is no wall to hit");
-    }
-
-    private static void pipe(ServerPlayer p, BlockPos at) {
-        p.level().setBlockAndUpdate(at, Block.updateFromNeighbourShapes(MachineContent.ARCANA_PIPE.get().defaultBlockState(), p.level(), at));
     }
 
     private static void finish() {

@@ -124,11 +124,6 @@ public final class ClientSetup {
         }
 
         @SubscribeEvent
-        public static void onBakedModels(ModelEvent.ModifyBakingResult event) {
-            if (MachineContent.CREATE) CreateClient.wrapModels(event);
-        }
-
-        @SubscribeEvent
         public static void onParticles(RegisterParticleProvidersEvent event) {
             event.registerSpriteSet(ArcanaParticles.MOTE.get(), ArcanaMoteParticle.Provider::new);
         }

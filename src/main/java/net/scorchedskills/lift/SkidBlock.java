@@ -23,14 +23,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.arcana.ArcanaParticles;
-import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.PortShapes;
 
 /** An emitter ring on a strut under a ground vehicle. Several of them float it over land and water. */
-public class SkidBlock extends BaseEntityBlock implements ArcanaPort {
+public class SkidBlock extends BaseEntityBlock {
     public static final MapCodec<SkidBlock> CODEC = simpleCodec(SkidBlock::new);
     /** While it pushes. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape SHAPE = Shapes.or(box(1, 2, 1, 15, 8, 15), box(4, 8, 4, 12, 16, 12), ArcanaPort.portsAround(Direction.Axis.Y));
+    private static final VoxelShape SHAPE = Shapes.or(box(1, 2, 1, 15, 8, 15), box(4, 8, 4, 12, 16, 12), PortShapes.portsAround(Direction.Axis.Y));
 
     public SkidBlock(Properties properties) {
         super(properties);
@@ -55,11 +55,6 @@ public class SkidBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != Direction.DOWN;
     }
 
     @Override
