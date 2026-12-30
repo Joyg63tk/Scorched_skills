@@ -1,5 +1,6 @@
 package net.scorchedskills.enchant;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -132,7 +133,16 @@ public final class EnchantBonuses {
                 && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(e.bonus().item());
     }
 
-    /** Level of one enchantment on this stack with talents counted. */
+    /** The level this stack has of an enchantment, with talents counted. Needs no registry lookup. */
+    public static int level(ItemStack stack, ResourceKey<Enchantment> enchantment) {
+        int level = 0;
+        for (Holder<Enchantment> holder : stack.getEnchantments().keySet()) {
+            if (holder.is(enchantment)) level = stack.getEnchantments().getLevel(holder);
+        }
+        return apply(level, stack, enchantment);
+    }
+
+    /** The level given, plus what talents add to it on this stack. */
     public static int apply(int level, ItemStack stack, ResourceKey<Enchantment> enchantment) {
         if (enchantment == null) return level;
         HeldBonus.Bonus b = forStack(stack).get(enchantment.location());

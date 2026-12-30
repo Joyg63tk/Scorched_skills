@@ -731,6 +731,7 @@
   "enchantment.scorched_skills.arcana_feed": "Arcana Feed",
   "enchantment.scorched_skills.arcana_feed.desc": "Reloads with your mana instead of ammo. Stronger ammo and bigger magazines cost more, higher levels cost less. Without enough mana, it reloads with ammo you carry.",
   "tooltip.scorched_skills.arcana_feed": "Full reload: %s mana (%s)",
+  "tooltip.scorched_skills.gun_spell": "Gun hits cast its spell: %1$s mana, every %2$s s at most",
   "message.scorched_skills.arcana_feed.lacking": "Not enough mana to reload %1$s (%3$s/%2$s)",
   "message.scorched_skills.arcana_feed.uses_ammo": "Not enough mana to reload %1$s (%3$s/%2$s), using ammo",
   "loot_category.scorched_skills.pistol": "Pistol",

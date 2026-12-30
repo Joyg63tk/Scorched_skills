@@ -6,6 +6,7 @@
   "mixins": [
     "AnimatedGunItemAccessor",
     "compat.BasinBlockEntityMixin",
+    "compat.ReactiveEventsMixin",
     "EjectCasingMixin",
     "EnchantmentHelperMixin",
     "GroundPathNavigationMixin",

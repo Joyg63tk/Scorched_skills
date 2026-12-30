@@ -2,7 +2,6 @@ package net.scorchedskills.gun;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -60,11 +59,7 @@ public final class ArcanaRounds {
     }
 
     public static int level(ItemStack stack) {
-        int level = 0;
-        for (Holder<Enchantment> enchantment : stack.getEnchantments().keySet()) {
-            if (enchantment.is(ENCHANTMENT)) level = stack.getEnchantments().getLevel(enchantment);
-        }
-        return EnchantBonuses.apply(level, stack, ENCHANTMENT);
+        return EnchantBonuses.level(stack, ENCHANTMENT);
     }
 
     /** Arcana for one round of this ammo in this gun, or 0 if the gun does not reload with Arcana. */

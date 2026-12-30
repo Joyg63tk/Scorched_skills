@@ -27,6 +27,7 @@ import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.gun.GunAttributes;
+import net.scorchedskills.gun.GunSpells;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -213,10 +214,12 @@ public final class CombatEvents {
         if (dead.level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == dead) return;
         ItemStack weapon = ScorchedGunsCompat.weaponFor(event.getSource(), player);
-        if (weapon.isEmpty() && !event.getSource().is(WeaponShots.MOUNTED)) return;
+        // A gun's spell gives skill XP for its kills, but sets off no talents.
+        boolean spell = weapon.isEmpty() && GunSpells.isCasting();
+        if (weapon.isEmpty() && !spell && !event.getSource().is(WeaponShots.MOUNTED)) return;
 
         List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
-        if (!effects.isEmpty()) {
+        if (!spell && !effects.isEmpty()) {
             Set<String> keywords = Keywords.forAttack(player, dead, event.getSource(), effects);
             if (!keywords.isEmpty()) Triggers.fire(Trigger.ON_KILL, player, keywords, dead, weapon, effects, player.getRandom());
         }

@@ -1,5 +1,6 @@
 package net.scorchedskills.client;
 
+import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -11,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -38,6 +40,7 @@ import net.scorchedskills.enchant.EnchantBonuses;
 import net.minecraft.util.Mth;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.gun.ArcanaRounds;
+import net.scorchedskills.gun.GunSpells;
 import net.scorchedskills.fuel.FuelContent;
 import net.scorchedskills.machine.MachineContent;
 import org.lwjgl.glfw.GLFW;
@@ -192,6 +195,11 @@ public final class ClientSetup {
             if (arcana > 0) {
                 event.getToolTip().add(Component.translatable("tooltip.scorched_skills.arcana_feed",
                         Mth.ceil(arcana), new ItemStack(ScorchedGunsCompat.reloadAmmo(stack)).getHoverName()).withStyle(ChatFormatting.AQUA));
+            }
+            Spell spell = GunSpells.castable(GunSpells.spell(stack));
+            if (!spell.isEmpty()) {
+                event.getToolTip().add(Component.translatable("tooltip.scorched_skills.gun_spell", spell.getCost(),
+                        ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(GunSpells.seconds(stack))).withStyle(ChatFormatting.AQUA));
             }
             var bonuses = EnchantBonuses.forStack(stack);
             var registries = event.getContext().registries();
