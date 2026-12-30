@@ -90,6 +90,12 @@ neoForge {
             gameDirectory = project.file('run/demo')
             systemProperty 'scorched_skills.demo', 'ponder'
         }
+        // Aims through the vision scopes at night, saves pictures and closes: gradlew runScopeDemo
+        scopeDemo {
+            client()
+            gameDirectory = project.file('run/demo')
+            systemProperty 'scorched_skills.demo', 'scopes'
+        }
         server {
             server()
             gameDirectory = project.file('run')

@@ -75,6 +75,20 @@ Parchment, and can write another spell onto the gun later.
   enemy within 8 blocks of the kill. Self and other forms are cast from you; with no enemy near, Projectile and Touch cast nothing and cost nothing.
 - **Kills** by a spell give skill XP if it kills right away. Spell damage sets off no gun talents.
 
+## Vision scopes
+
+Two scopes for Scorched Guns that change what you see while you aim, and only for you. They take mana as long as you
+aim, starting right away; out of mana they go dark until you aim anew. Creative players use them for free.
+
+| Scope | While aiming | Mana per second | Made in Ars Nouveau's Enchanting Apparatus from |
+|---|---|---|---|
+| **Seeker Scope** | outlines creatures within 64 blocks, even behind walls: enemies red, players blue, others yellow | 10 | a Long Scope, with the Sense Magic and Conjure Magelight glyphs, 2 Focus Lenses, an Arcana Coil, 2 Soul Iron and 2000 Source |
+| **Nightwatch Scope** | night vision with a green tint | 7 | a Medium Scope, with the Conjure Magelight glyph, 2 Focus Lenses, an Arcana Coil, 2 Soul Iron and 1000 Source |
+
+They zoom and handle like the scope they are made from. Invisible creatures are not outlined. The `scopes` section of
+the server config has the mana, the range and whether the Seeker Scope sees through walls (turn that off for PvP).
+Their models and textures come from `python3 tools/scope_models.py`.
+
 ## Apotheosis (optional)
 
 With [Apotheosis](https://github.com/Shadows-of-Fire/Apotheosis) 8.9.1 or newer (it needs NeoForge 21.1.235), guns drop with
@@ -483,7 +497,7 @@ highlighted keyword to see its definition, or click it to keep the definition op
 ## Testing
 
 `./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. `./gradlew runArcanaDemo` plays a short check
-of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. `./gradlew runPonderDemo`
+of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. `./gradlew runScopeDemo` does the same for the vision scopes. `./gradlew runPonderDemo`
 does the same for every ponder scene, or with `-Ponly=lift_keel,hover_skid` for some of them. `./gradlew runMachinesDemo`
 pictures the machines, or with `-Ponly=lifts` one part of them (`lifts`, `defense`, `weapons`). The scenes start
 from structures that `python3 tools/ponder_schematics.py` writes. Gradle brings Ars Nouveau, Sauce, Curios

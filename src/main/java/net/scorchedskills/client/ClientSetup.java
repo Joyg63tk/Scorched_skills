@@ -147,6 +147,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onGuiLayers(RegisterGuiLayersEvent event) {
             event.registerAbove(VanillaGuiLayers.HOTBAR, ScorchedSkills.id("arcana"), ArcanaHud::render);
+            event.registerBelowAll(ScorchedSkills.id("scope_tint"), ScopeVision::renderTint);
         }
     }
 
@@ -155,6 +156,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onTick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
+            ScopeVision.tick(mc);
             while (OPEN_SKILLS.consumeClick()) {
                 if (mc.player != null && mc.screen == null) mc.setScreen(new SkillTreeScreen());
             }
@@ -180,6 +182,7 @@ public final class ClientSetup {
         public static void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
             EnchantBonuses.clearClient();
             ClientSkillSlots.clear();
+            ScopeVision.clear();
         }
 
         /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */

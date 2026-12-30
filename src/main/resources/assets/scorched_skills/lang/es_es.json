@@ -1128,5 +1128,11 @@
   "scorched_skills.ponder.veil_projector.text_3": "Disparar desde a bordo delata al vehículo durante un rato. También lo delata el Arcanojet supercalentado en sus propulsores",
   "scorched_skills.ponder.veil_projector.text_4": "Una señal de redstone lo detiene",
   "scorched_skills.ponder.tag.arcana_machines": "Máquinas de Arcana",
-  "scorched_skills.ponder.tag.arcana_machines.description": "Máquinas que producen o usan Fuente"
+  "scorched_skills.ponder.tag.arcana_machines.description": "Máquinas que producen o usan Fuente",
+  "item.scorched_skills.seeker_scope": "Mira buscadora",
+  "item.scorched_skills.seeker_scope.desc": "Resalta a las criaturas mientras apuntas, incluso tras una cobertura",
+  "item.scorched_skills.nightwatch_scope": "Mira de vigía nocturno",
+  "item.scorched_skills.nightwatch_scope.desc": "Ilumina la oscuridad mientras apuntas",
+  "tooltip.scorched_skills.scope_mana": "%s de maná por segundo al apuntar",
+  "message.scorched_skills.scope_no_mana": "No tienes suficiente maná para la mira"
 }

@@ -1128,5 +1128,11 @@
   "scorched_skills.ponder.veil_projector.text_3": "Shooting from on board gives the vehicle away for a while. So does superheat Arcanojet in its thrusters",
   "scorched_skills.ponder.veil_projector.text_4": "A redstone signal stops it",
   "scorched_skills.ponder.tag.arcana_machines": "Arcana Machines",
-  "scorched_skills.ponder.tag.arcana_machines.description": "Machines that make or run on Source"
+  "scorched_skills.ponder.tag.arcana_machines.description": "Machines that make or run on Source",
+  "item.scorched_skills.seeker_scope": "Seeker Scope",
+  "item.scorched_skills.seeker_scope.desc": "Outlines creatures while you aim, even behind cover",
+  "item.scorched_skills.nightwatch_scope": "Nightwatch Scope",
+  "item.scorched_skills.nightwatch_scope.desc": "Lights up the dark while you aim",
+  "tooltip.scorched_skills.scope_mana": "%s mana per second while aiming",
+  "message.scorched_skills.scope_no_mana": "Not enough mana for the scope"
 }

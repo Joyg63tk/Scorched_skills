@@ -26,9 +26,13 @@
   "client": [
     "client.AnimatedGunItemMixin",
     "client.AnimatedGunRendererMixin",
+    "client.EntityMixin",
+    "client.GameRendererMixin",
     "client.GunMixin",
     "client.GunRenderingHandlerMixin",
     "client.HUDRenderHandlerMixin",
+    "client.LivingEntityVisionMixin",
+    "client.MinecraftMixin",
     "client.RecoilHandlersMixin",
     "client.ReloadHandlerMixin",
     "client.ShootingHandlerMixin"
