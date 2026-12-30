@@ -5,7 +5,6 @@ import struct
 from pathlib import Path
 
 OUT = Path("src/main/resources/assets/scorched_skills/ponder")
-SIDES = ("north", "east", "south", "west", "up", "down")
 
 
 class Scene:
@@ -27,13 +26,6 @@ class Scene:
             for y in ys:
                 for z in zs:
                     self.put(x, y, z, name, **state)
-
-    def pipe(self, x, y, z, *sides):
-        self.put(x, y, z, "arcana_pipe", lit=False, **{s: s in sides for s in SIDES})
-
-    def encased(self, x, y, z, *sides):
-        """A powered pipe in a casing, which can carry blocks and levers."""
-        self.put(x, y, z, "soul_iron_encased_arcana_pipe", lit=True, **{s: s in sides for s in SIDES})
 
     def tank(self, x, y, z):
         self.put(x, y, z, "create:fluid_tank", top=True, bottom=True, shape="window")
@@ -74,7 +66,6 @@ def soul_core():
     s = Scene(5)
     s.put(1, 1, 2, "soul_core", lit=False)
     s.put(1, 2, 2, "minecraft:hopper", facing="down", enabled=True)
-    s.pipe(2, 1, 2, "east", "west")
     s.put(3, 1, 2, "arcana_dyno", facing="east", part="single", lit=False)
     s.put(4, 1, 2, "create:shaft", axis="x")
     s.save("soul_core")
@@ -88,16 +79,6 @@ def soul_core_vehicle():
     s.fill([5], [3], range(2, 5), "arcana_glass")
     s.put(3, 3, 3, "soul_core", lit=True)
     s.save("soul_core_vehicle")
-
-
-def arcana_pipe():
-    s = Scene(5)
-    s.put(3, 1, 3, "soul_core", lit=True)
-    s.pipe(2, 1, 3, "east", "west")
-    s.pipe(1, 1, 3, "east", "north")
-    s.pipe(1, 1, 2, "south", "north")
-    s.put(1, 1, 1, "arcana_combuster", blaze="none")
-    s.save("arcana_pipe")
 
 
 def arcana_dyno():
@@ -196,10 +177,10 @@ def fire_control():
     s.put(1, 2, 3, "fire_control", facing="east", lit=False)
     s.put(1, 1, 3, "soul_core", lit=True)
     # Weapons take Arcana from below.
-    s.encased(2, 1, 3, "west", "east")
-    s.encased(3, 1, 3, "west", "north", "south")
+    s.put(2, 1, 3, "soul_iron_casing")
+    s.put(3, 1, 3, "soul_iron_casing")
     for z, side in (2, "south"), (4, "north"):
-        s.encased(3, 1, z, side, "up")
+        s.put(3, 1, z, "soul_iron_casing")
         s.put(3, 2, z, "soul_repeater", facing="up", front="east", lit=False)
     s.save("fire_control")
 
@@ -209,12 +190,12 @@ def soul_repeater():
     # Seen from the northwest, so the wall is behind the others.
     s.fill([2, 3], range(1, 4), [4], "soul_iron_casing")
     # From the core down to one, and to the back of the other.
-    s.encased(3, 3, 4, "up", "north", "west")
-    s.encased(2, 3, 4, "east", "down")
-    s.encased(2, 2, 4, "up", "down")
-    s.encased(2, 1, 4, "up", "north")
-    s.encased(2, 1, 3, "south", "north")
-    s.encased(2, 1, 2, "south", "up")
+    s.put(3, 3, 4, "soul_iron_casing")
+    s.put(2, 3, 4, "soul_iron_casing")
+    s.put(2, 2, 4, "soul_iron_casing")
+    s.put(2, 1, 4, "soul_iron_casing")
+    s.put(2, 1, 3, "soul_iron_casing")
+    s.put(2, 1, 2, "soul_iron_casing")
     s.put(2, 2, 2, "soul_repeater", facing="up", front="east", lit=False)
     s.put(3, 3, 3, "soul_repeater", facing="north", front="east", lit=False)
     s.put(3, 4, 4, "soul_core", lit=True)
@@ -258,7 +239,7 @@ def veil_projector():
 
 def arcana_extractor():
     s = Scene(5)
-    s.fill(range(1, 4), [1], range(1, 4), "crystallized_arcana")
+    s.fill(range(1, 4), [1], range(1, 4), "ars_nouveau:sourcestone")
     s.fill(range(1, 4), [1], [2], "arcane_leyline", charged=True)
     s.put(2, 3, 2, "arcana_extractor", facing="down", formed=False, lit=False)
     s.put(3, 2, 2, "soul_iron_casing")
@@ -272,7 +253,7 @@ def arcana_extractor():
 
 def extractor_rig():
     s = Scene(7)
-    s.fill(range(1, 6), [1], range(1, 6), "crystallized_arcana")
+    s.fill(range(1, 6), [1], range(1, 6), "ars_nouveau:sourcestone")
     s.fill(range(1, 6), [1], [3], "arcane_leyline", charged=True)
     for x in (2, 4):
         for z in (2, 4):
@@ -366,7 +347,7 @@ def hover_skid():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for build in (soul_core, soul_core_vehicle, arcana_pipe, arcana_dyno, dyno_turbine, arcana_combuster, combuster_bed, soul_collector, collector_pylons,
+    for build in (soul_core, soul_core_vehicle, arcana_dyno, dyno_turbine, arcana_combuster, combuster_bed, soul_collector, collector_pylons,
                   arcana_extractor, extractor_rig, leyline_compass, arcana_refiner, arcanojet_refinery, lift_keel, hover_skid,
                   barrier_projector, interceptor, veil_projector,
                   fire_control, soul_repeater, arcana_lance, gravity_mortar):

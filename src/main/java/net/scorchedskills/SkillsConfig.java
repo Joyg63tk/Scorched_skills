@@ -41,7 +41,7 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue HOLY_CRIT;
     public static final ModConfigSpec.BooleanValue HOLY_HEALS_PLAYERS;
 
-    public static final ModConfigSpec.IntValue MANA_PER_GEM;
+    public static final ModConfigSpec.IntValue SOURCE_RANGE;
     public static final ModConfigSpec.DoubleValue MANA_DRAIN_HEALTH_CAP;
     public static final ModConfigSpec.DoubleValue MANA_DRAIN_SPAWNER;
     public static final ModConfigSpec.DoubleValue MANA_FEED_PER_DAMAGE;
@@ -168,7 +168,6 @@ public final class SkillsConfig {
         b.pop();
 
         b.push("mana");
-        MANA_PER_GEM = b.comment("Mana a player gets from one Arcana Gem.").defineInRange("manaPerGem", 100, 1, 100_000);
         MANA_DRAIN_HEALTH_CAP = b.comment("Drain talents count at most this much of a dead mob's max health, so bosses do not fill you at once.").defineInRange("drainHealthCap", 100.0, 0.0, 100_000.0);
         MANA_DRAIN_SPAWNER = b.comment("Mana and Source from mobs that came from a spawner, compared to others (0.25 = a quarter).").defineInRange("drainFromSpawnerMobs", 0.25, 0.0, 1.0);
         MANA_FEED_PER_DAMAGE = b.comment("Mana that Arcana Feed I takes per round for each point of the round's damage. The data map scorched_skills:arcana_ammo multiplies this for each type of ammo.").defineInRange("arcanaFeedManaPerDamage", 0.5, 0.0, 1000.0);
@@ -190,26 +189,27 @@ public final class SkillsConfig {
         CORE_EFFICIENCY = b.comment("Extra Source from fuel with an Efficiency Upgrade (0.25 = 25%).").defineInRange("efficiencyUpgradeBonus", 0.25, 0.0, 100.0);
         CORE_REPAIR = b.comment("Health each Repair Upgrade restores per second while the core works.").defineInRange("repairPerSecond", 1.0, 0.0, 1000.0);
         CORE_REPAIR_COST = b.comment("Source a Repair Upgrade spends per point of health.").defineInRange("repairSourcePerHealth", 10.0, 0.0, 10000.0);
-        CORE_REPAIR_PER_GEM = b.comment("Health restored by using an Arcana Gem on a damaged core.").defineInRange("repairPerGem", 25.0, 0.0, 30000.0);
+        CORE_REPAIR_PER_GEM = b.comment("Health restored by using a source gem on a damaged core.").defineInRange("repairPerGem", 25.0, 0.0, 30000.0);
         SHIELD_UPKEEP = b.comment("Source per second a core spends to shield a vehicle. Cores that are not on a vehicle spend none.").defineInRange("shieldSourcePerSecond", 5.0, 0.0, 10000.0);
         LINK_RANGE = b.comment("How many blocks away a Soul Link still reaches its core.").defineInRange("linkRange", 64.0, 1.0, 1024.0);
         HULL_FLAT_PER_HARDNESS = b.comment("Damage taken off a hit on the hull for each point of the hit block's hardness. Hardness counts up to 10.").defineInRange("hitLessPerHardness", 0.7, 0.0, 100.0);
         HULL_SHARE_PER_HARDNESS = b.comment("Then, the share taken off for each point of hardness (0.05 = 5%).").defineInRange("hitShareLessPerHardness", 0.05, 0.0, 1.0);
         BLAST_ON_SOFT_HULL = b.comment("How much more explosions hurt a core through blocks of no hardness (2 = twice).").defineInRange("blastOnSoftHull", 2.0, 0.0, 100.0);
         BLAST_LESS_PER_HARDNESS = b.comment("How much that drops for each point of hardness.").defineInRange("blastLessPerHardness", 0.15, 0.0, 10.0);
-        SOURCE_PER_GEM = b.comment("Source a Soul Core gets from one Arcana Gem. It takes 1,000 mB of liquid Source, worth 1,000 Source, to press one.").defineInRange("sourcePerGem", 1000, 1, 1_000_000);
+        SOURCE_PER_GEM = b.comment("Source a Soul Core gets from one of Ars Nouveau's source gems. It takes 500 Source to make one there.").defineInRange("sourcePerSourceGem", 500, 1, 1_000_000);
         SOURCE_PER_MANA = b.comment("Source a Soul Core gets for each point of mana of the player linked to it.").defineInRange("sourcePerMana", 1.0, 0.01, 1000.0);
         CORE_FRIENDLY_FIRE = b.comment("Whether a core's owner, their team and the linked player can hurt it.").define("friendlyFire", false);
         MOBS_TARGET_VEHICLES = b.comment("Whether monsters attack vehicles with a working core.").define("mobsAttackVehicles", true);
         b.pop();
 
         b.push("machines");
+        SOURCE_RANGE = b.comment("Blocks within which machines and weapons draw Source from Soul Cores and Source Jars. On a vehicle they reach all of them on board.").defineInRange("sourceRange", 10, 1, 32);
         DYNO_SPEED = b.comment("Speed of an Arcana Dyno, in RPM. Create's own limit is 256.").defineInRange("dynoSpeed", 64.0, 1.0, 256.0);
         DYNO_STRESS = b.comment("Stress capacity (SU) an Arcana Dyno provides at that speed.").defineInRange("dynoStress", 2048.0, 1.0, 1000000.0);
         DYNO_SOURCE = b.comment("Source per second a running Dyno uses.").defineInRange("dynoSourcePerSecond", 5.0, 0.0, 10000.0);
         COMBUSTER_SOURCE = b.comment("Source per second a burning Arcana Combuster uses.").defineInRange("combusterSourcePerSecond", 10.0, 0.0, 10000.0);
         SUPERHEAT_SOURCE = b.comment("Source per second it uses to superheat, when its Soul Core has a Superheat Upgrade.").defineInRange("superheatSourcePerSecond", 30.0, 0.0, 10000.0);
-        EXTRACTOR_RATE = b.comment("Liquid Source (mB) an Arcana Extractor takes from a leyline per second, at 64 RPM or on live Source.").defineInRange("extractorRate", 50.0, 1.0, 100000.0);
+        EXTRACTOR_RATE = b.comment("Liquid Source (mB) an Arcana Extractor takes from a leyline per second, at 64 RPM or on Source.").defineInRange("extractorRate", 50.0, 1.0, 100000.0);
         EXTRACTOR_STRESS = b.comment("Stress impact of an Extractor per RPM (8 = 512 SU at 64 RPM).").defineInRange("extractorStress", 8.0, 0.0, 10000.0);
         EXTRACTOR_SOURCE = b.comment("Source per second an Extractor uses when no rotation drives it.").defineInRange("extractorSourcePerSecond", 10.0, 0.0, 10000.0);
         EXTRACTOR_HEALTH = b.comment("How much damage from monsters an Extractor takes before it breaks. On a vehicle with a working Soul Core the core takes it.").defineInRange("extractorHealth", 100.0, 1.0, 30000.0);

@@ -3,7 +3,6 @@ package net.scorchedskills.core;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -33,11 +32,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.ArcanaParticles;
-import net.scorchedskills.item.ModItems;
-import net.scorchedskills.machine.ArcanaPort;
 import org.jetbrains.annotations.Nullable;
 
-public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
+public class SoulCoreBlock extends BaseEntityBlock {
     public static final MapCodec<SoulCoreBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             CoreTier.CODEC.fieldOf("tier").forGetter(SoulCoreBlock::tier), propertiesCodec()).apply(i, SoulCoreBlock::new));
     /** On while the core works. */
@@ -68,11 +65,6 @@ public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return true;
     }
 
     @Override
@@ -111,7 +103,7 @@ public class SoulCoreBlock extends BaseEntityBlock implements ArcanaPort {
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (stack.is(ModItems.ARCANA_GEM.get())) {
+        if (stack.is(SoulCoreBlockEntity.SOURCE_GEMS)) {
             // Only the server knows the core's health. On a healthy core the gem opens the screen like anything else.
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
             if (core.repair(SkillsConfig.CORE_REPAIR_PER_GEM.get().floatValue()) > 0) {

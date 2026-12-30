@@ -1,5 +1,7 @@
 package net.scorchedskills.gametest;
 
+import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
+import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
@@ -35,7 +37,6 @@ import net.scorchedskills.core.SoulCoreBlockEntity.LinkStatus;
 import net.scorchedskills.core.SoulCoreBlockEntity.Status;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.core.SoulLinkItem;
-import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.material.MagitekContent;
@@ -61,7 +62,7 @@ public final class SoulCoreGameTests {
     }
 
     static ItemStack gems(int n) {
-        return new ItemStack(ModItems.ARCANA_GEM.get(), n);
+        return new ItemStack(ItemsRegistry.SOURCE_GEM.get(), n);
     }
 
     private static SoulCoreBlockEntity core(GameTestHelper t) {
@@ -91,13 +92,13 @@ public final class SoulCoreGameTests {
         near(t, core.draw(10, false), 0, "power from an empty core");
         fill(core, 1000);
         core.items().setStackInSlot(FUEL, gems(2));
-        near(t, core.draw(10000, true), 3000, "a bucket and two gems hold");
+        near(t, core.draw(10000, true), 2000, "a bucket and two gems hold");
         near(t, core.draw(400, false), 400, "power drawn");
         same(t, core.tank().getFluidAmount(), 600, "liquid left");
         near(t, core.draw(800, false), 800, "power drawn");
         same(t, core.tank().getFluidAmount(), 0, "liquid left");
         same(t, core.items().getStackInSlot(FUEL).getCount(), 1, "gems left");
-        near(t, core.draw(10000, false), 1800, "all that was left");
+        near(t, core.draw(10000, false), 800, "all that was left");
         same(t, core.status(), Status.NO_FUEL, "after burning everything");
         t.succeed();
     }
@@ -130,16 +131,18 @@ public final class SoulCoreGameTests {
         same(t, items.insertItem(0, new ItemStack(SoulCoreContent.ARMOR_UPGRADE.get()), false).isEmpty(), false, "upgrades stay out");
         same(t, items.extractItem(0, 1, false).isEmpty(), true, "nothing comes out");
         same(t, liquid.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), FluidAction.EXECUTE), 0, "water");
-        same(t, liquid.fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 9000), FluidAction.EXECUTE), 4000, "liquid Source");
+        same(t, liquid.fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 19000), FluidAction.EXECUTE), 10000, "liquid Source");
         same(t, liquid.drain(1000, FluidAction.EXECUTE).isEmpty(), true, "no liquid comes out");
-        same(t, core.tank().getFluidAmount(), 4000, "in the tank");
+        same(t, core.tank().getFluidAmount(), 10000, "in the tank");
         core.draw(1000, false);
         var source = t.getLevel().getCapability(CapabilityRegistry.SOURCE_CAPABILITY, pos, null);
         t.assertTrue(source != null, "Ars Nouveau's relays find no Source input");
         same(t, source.receiveSource(5000, true), 1000, "Source a relay could bring");
         same(t, source.receiveSource(600, false), 600, "Source from a relay");
-        same(t, source.getSource(), 3600, "Source in the core");
-        same(t, source.canProvideSource(1) || source.extractSource(100, false) > 0, false, "relays take Source out");
+        same(t, source.getSource(), 9600 + 3 * 500, "Source in the core, with that of its gems");
+        same(t, source.extractSource(9700, false), 9700, "Source a relay takes");
+        same(t, core.gems(), 2, "gems after that");
+        same(t, source.getSource(), 1400, "Source left");
         t.succeed();
     }
 
@@ -148,18 +151,74 @@ public final class SoulCoreGameTests {
         SoulCoreBlockEntity core = core(t);
         put(core, EFFICIENCY, SoulCoreContent.EFFICIENCY_UPGRADE);
         core.items().setStackInSlot(FUEL, gems(1));
-        near(t, core.draw(10000, true), 1250, "a gem with an Efficiency Upgrade");
+        near(t, core.draw(10000, true), 625, "a gem with an Efficiency Upgrade");
         put(core, UPGRADE, SoulCoreContent.ARMOR_UPGRADE);
         put(core, UPGRADE + 1, SoulCoreContent.ARMOR_UPGRADE);
         put(core, UPGRADE + 2, SoulCoreContent.CAPACITY_UPGRADE);
         near(t, core.maxHealth(), 200, "health with two Armor Upgrades");
         near(t, core.health(), 200, "an unused core is full");
         near(t, core.armor(), 2, "armor with two Armor Upgrades");
-        same(t, core.tank().getCapacity(), 8000, "tank with a Capacity Upgrade");
-        fill(core, 8000);
+        same(t, core.tank().getCapacity(), 20000, "tank with a Capacity Upgrade");
+        fill(core, 18000);
         core.items().setStackInSlot(UPGRADE + 2, ItemStack.EMPTY);
         fill(core, 1000);
-        same(t, core.tank().getFluidAmount(), 8000, "liquid kept without the upgrade");
+        same(t, core.tank().getFluidAmount(), 18000, "liquid kept without the upgrade");
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void inventoryUpgradesAddGemSlots(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        var input = core.fuelInput();
+        int extra = SoulCoreBlockEntity.EXTRA_FUEL;
+        same(t, input.insertItem(1, gems(64), false).getCount(), 64, "gems an extra slot refuses without the upgrade");
+        put(core, UPGRADE, SoulCoreContent.INVENTORY_UPGRADE);
+        for (int slot = 0; slot < 3; slot++) same(t, input.insertItem(slot, gems(64), false).isEmpty(), true, "gems go in slot " + slot);
+        same(t, input.insertItem(3, gems(1), false).getCount(), 1, "gems for a second upgrade's slot");
+        same(t, core.items().isItemValid(extra, new ItemStack(SoulCoreContent.ARMOR_UPGRADE.get())), false, "upgrades in a gem slot");
+        near(t, core.draw(1_000_000, true), 192 * 500, "Source in three stacks");
+        core.items().setStackInSlot(UPGRADE, ItemStack.EMPTY);
+        same(t, core.gems(), 192, "gems kept without the upgrade");
+        same(t, input.insertItem(1, gems(1), false).getCount(), 1, "but no more go in");
+        near(t, core.draw(70 * 500, false), 70 * 500, "Source out of several slots");
+        same(t, core.gems(), 122, "gems left");
+        same(t, core.items().getStackInSlot(FUEL).getCount(), 64, "the first slot is used last");
+        t.succeed();
+    }
+
+    /** Cores saved before the Inventory Upgrade had five slots, and gems that were our own. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void oldCoresAndGemsLoad(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        core.items().setStackInSlot(FUEL, gems(7));
+        var registries = t.getLevel().registryAccess();
+        CompoundTag saved = core.saveWithFullMetadata(registries);
+        saved.getCompound("items").putInt("Size", 5);
+        saved.getCompound("items").getList("Items", 10).getCompound(0).putString("id", "scorched_skills:arcana_gem");
+        SoulCoreBlockEntity loaded = new SoulCoreBlockEntity(t.absolutePos(AT), t.getBlockState(AT));
+        loaded.loadWithComponents(saved, registries);
+        same(t, loaded.items().getSlots(), SoulCoreBlockEntity.SLOTS, "slots");
+        same(t, loaded.gems(), 7, "gems");
+        t.succeed();
+    }
+
+    /** What an Efficiency Upgrade adds stays with the machines, or a core and an Imbuement Chamber would make fuel out of nothing. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void arsBlocksUseTheCoreLikeAJar(GameTestHelper t) {
+        SoulCoreBlockEntity core = core(t);
+        put(core, EFFICIENCY, SoulCoreContent.EFFICIENCY_UPGRADE);
+        core.items().setStackInSlot(FUEL, gems(2));
+        BlockPos near = t.absolutePos(AT.east(2));
+        t.assertTrue(SourceUtil.takeSourceMultiple(near, t.getLevel(), 3, 500) != null, "Ars Nouveau finds no Source");
+        same(t, core.gems(), 1, "gems after taking 500 Source");
+        near(t, core.draw(10000, true), 625, "Source left for machines");
+        t.assertTrue(SourceUtil.takeSourceMultiple(near, t.getLevel(), 3, 600) == null, "Ars Nouveau took more than there is");
+        fill(core, 10000);
+        core.items().setStackInSlot(FUEL, gems(3));
+        t.assertTrue(SourceUtil.takeSourceMultiple(near, t.getLevel(), 3, 20000) == null, "Ars Nouveau took more than a full core holds");
+        near(t, core.draw(100000, true), 11500 * 1.25, "Source in a full core that could not give enough");
+        core.damage(1000);
+        t.assertTrue(SourceUtil.takeSourceMultiple(near, t.getLevel(), 3, 100) == null, "Ars Nouveau took Source from a disabled core");
         t.succeed();
     }
 
@@ -265,7 +324,7 @@ public final class SoulCoreGameTests {
         same(t, loaded.coreId(), core.coreId(), "id");
         same(t, loaded.items().getStackInSlot(FUEL).getCount(), 7, "gems");
         same(t, loaded.tank().getFluidAmount(), 6000, "liquid");
-        same(t, loaded.tank().getCapacity(), 8000, "tank");
+        same(t, loaded.tank().getCapacity(), 20000, "tank");
         near(t, loaded.health(), 60, "health");
 
         SoulCoreBlockEntity placed = new SoulCoreBlockEntity(t.absolutePos(AT), t.getBlockState(AT));
@@ -331,7 +390,7 @@ public final class SoulCoreGameTests {
         t.runAfterDelay(30, () -> {
             same(t, core.isWorking(), true, "working");
             t.assertTrue(core.target() == null, "mobs have nothing to aim at");
-            near(t, core.draw(10000, true), 1000, "no upkeep in a base");
+            near(t, core.draw(10000, true), 500, "no upkeep in a base");
             CoreShield.hullHit(t.getLevel(), t.absolutePos(AT), t.spawn(net.minecraft.world.entity.EntityType.ARROW, AT.above()), null, 50);
             near(t, core.health(), 100, "health after a hit in a base");
             t.succeed();
@@ -382,7 +441,7 @@ public final class SoulCoreGameTests {
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void soulCoreRecipesLoad(GameTestHelper t) {
         for (String name : List.of("soul_core", "soul_link", "efficiency_upgrade", "link_upgrade", "capacity_upgrade", "repair_upgrade",
-                "armor_upgrade", "liquid_arcana_bucket", "arcana_gem_from_bucket")) {
+                "armor_upgrade", "inventory_upgrade", "liquid_source_bucket")) {
             t.assertTrue(t.getLevel().getRecipeManager().byKey(ScorchedSkills.id(name)).isPresent(), "no recipe " + name);
         }
         t.succeed();

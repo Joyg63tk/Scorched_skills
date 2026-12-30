@@ -17,7 +17,6 @@ import net.scorchedskills.fuel.FuelContent;
 import net.scorchedskills.lift.LiftContent;
 import net.scorchedskills.lift.VehiclePhysics;
 import net.scorchedskills.machine.MachineContent;
-import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.weapon.WeaponContent;
 
 /**
@@ -45,8 +44,6 @@ public final class ArcanaPonders implements PonderPlugin {
         scenes.forComponents(SoulCoreContent.SOUL_CORE.get(), SoulCoreContent.SOUL_CORE_MARK_2.get(), SoulCoreContent.SOUL_CORE_MARK_3.get())
                 .addStoryBoard("soul_core", CoreScenes::soulCore, ARCANA)
                 .addStoryBoard("soul_core_vehicle", CoreScenes::vehicle);
-        scenes.forComponents(MachineContent.ARCANA_PIPE.get(), MagitekContent.CONDUIT_PLATE.get())
-                .addStoryBoard("arcana_pipe", CoreScenes::pipe, ARCANA);
         scenes.forComponents(CreateContent.ARCANA_DYNO.get())
                 .addStoryBoard("arcana_dyno", MachineScenes::dyno, ARCANA, AllCreatePonderTags.KINETIC_SOURCES)
                 .addStoryBoard("dyno_turbine", MachineScenes::turbine);
@@ -83,11 +80,10 @@ public final class ArcanaPonders implements PonderPlugin {
     @Override
     public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
         helper.registerTag(ARCANA).addToIndex().item(SoulCoreContent.SOUL_CORE.get(), true, false)
-                .title("Arcana Machines").description("Machines that make, carry or run on live Arcana").register();
+                .title("Arcana Machines").description("Machines that make or run on Source").register();
         PonderTagRegistrationHelper<ItemLike> tags = helper.withKeyFunction(ArcanaPonders::id);
         MultiTagBuilder.Tag<ItemLike> arcana = tags.addToTag(ARCANA)
                 .add(SoulCoreContent.SOUL_CORE.get()).add(SoulCoreContent.SOUL_CORE_MARK_2.get()).add(SoulCoreContent.SOUL_CORE_MARK_3.get())
-                .add(MachineContent.ARCANA_PIPE.get()).add(MagitekContent.CONDUIT_PLATE.get())
                 .add(CreateContent.ARCANA_DYNO.get()).add(CreateContent.ARCANA_COMBUSTER.get())
                 .add(MachineContent.SOUL_COLLECTOR.get()).add(MachineContent.EXTRACTOR.get()).add(MachineContent.LEYLINE_COMPASS.get())
                 .add(FuelContent.REFINER.get()).add(FuelContent.REFINERY.get())

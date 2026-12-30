@@ -11,12 +11,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.scorchedskills.machine.ArcanaGlow;
-import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.SourceLit;
 
-/** A hull block with an Arcana Pipe inside, which carries live Arcana to all sides. */
-public class ConduitPlateBlock extends Block implements ArcanaPort {
+/** A hull block with a light inside that shines while there is Source for machines here. */
+public class ConduitPlateBlock extends Block implements SourceLit {
     public static final MapCodec<ConduitPlateBlock> CODEC = simpleCodec(ConduitPlateBlock::new);
-    /** On while a working Soul Core feeds it. */
+    /** On while a Soul Core or Source Jar in reach has Source. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     public ConduitPlateBlock(Properties properties) {
@@ -32,16 +32,6 @@ public class ConduitPlateBlock extends Block implements ArcanaPort {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return true;
-    }
-
-    @Override
-    public boolean carriesArcana() {
-        return true;
     }
 
     @Override

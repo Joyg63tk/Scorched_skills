@@ -27,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /** The Arcana Extractor without Create. See Extractor. */
-public class ExtractorBlock extends BaseEntityBlock implements ArcanaPort, Turnable {
+public class ExtractorBlock extends BaseEntityBlock implements Turnable {
     public static final MapCodec<ExtractorBlock> CODEC = simpleCodec(ExtractorBlock::new);
     /** Where its drill points. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -70,11 +70,6 @@ public class ExtractorBlock extends BaseEntityBlock implements ArcanaPort, Turna
     @Override
     public boolean turn(Level level, BlockPos pos, BlockState state, Direction clicked) {
         return level.setBlockAndUpdate(pos, state.setValue(FACING, Turnable.turned(state.getValue(FACING), clicked)));
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != state.getValue(FACING);
     }
 
     @Override

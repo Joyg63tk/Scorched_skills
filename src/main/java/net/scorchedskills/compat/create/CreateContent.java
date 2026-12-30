@@ -2,20 +2,15 @@ package net.scorchedskills.compat.create;
 
 import com.simibubi.create.api.boiler.BoilerHeater;
 import com.simibubi.create.api.stress.BlockStressValues;
-import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -33,12 +28,10 @@ import net.scorchedskills.fuel.RefineryBlockEntity;
 import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.lift.KeelBlockEntity;
 import net.scorchedskills.lift.SkidBlockEntity;
-import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.LeylineCompassBlockEntity;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.RigPartBlock;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
-import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.weapon.FireControlBlockEntity;
 import net.scorchedskills.weapon.LanceBlockEntity;
 import net.scorchedskills.weapon.MortarBlockEntity;
@@ -60,24 +53,11 @@ public final class CreateContent {
     public static final Supplier<BlockEntityType<ArcanaCombusterBlockEntity>> ARCANA_COMBUSTER_ENTITY = MachineContent.BLOCK_ENTITIES.register("arcana_combuster",
             () -> BlockEntityType.Builder.of(ArcanaCombusterBlockEntity::new, ARCANA_COMBUSTER.get()).build(null));
 
-    /** An Arcana Pipe in a Copper Casing. It has no item: a casing used on a pipe makes it. */
-    public static final DeferredBlock<EncasedArcanaPipeBlock> ENCASED_ARCANA_PIPE = MachineContent.BLOCKS.register("encased_arcana_pipe",
-            () -> new EncasedArcanaPipeBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion(),
-                    () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "copper_casing"))));
-
-    /** The same in a Soul Iron Casing. */
-    public static final DeferredBlock<EncasedArcanaPipeBlock> SOUL_IRON_ENCASED_ARCANA_PIPE = MachineContent.BLOCKS.register("soul_iron_encased_arcana_pipe",
-            () -> new EncasedArcanaPipeBlock(MachineContent.machine().noOcclusion(), MagitekContent.SOUL_IRON_CASING::get));
-
     private CreateContent() {}
 
     public static void register(IEventBus modBus) {
         modBus.addListener(CreateContent::setup);
         modBus.addListener(CreateContent::addToCreativeTabs);
-    }
-
-    public static ArcanaPipeBlock pipe(BlockBehaviour.Properties properties) {
-        return new EncasableArcanaPipeBlock(properties);
     }
 
     public static Block extractor(BlockBehaviour.Properties properties) {
@@ -159,9 +139,6 @@ public final class CreateContent {
     /** Create counts stress per RPM. It may ask before a world, and with it the config, is loaded. */
     private static void setup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            EncasableArcanaPipeBlock pipe = (EncasableArcanaPipeBlock) MachineContent.ARCANA_PIPE.get();
-            EncasingRegistry.addVariant(pipe, ENCASED_ARCANA_PIPE.get());
-            EncasingRegistry.addVariant(pipe, SOUL_IRON_ENCASED_ARCANA_PIPE.get());
             BoilerHeater.REGISTRY.register(ARCANA_COMBUSTER.get(), BoilerHeater.BLAZE_BURNER);
             BlockStressValues.CAPACITIES.register(ARCANA_DYNO.get(), () -> SkillsConfig.SPEC.isLoaded()
                     ? SkillsConfig.DYNO_STRESS.get() / SkillsConfig.DYNO_SPEED.get()

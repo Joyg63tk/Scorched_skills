@@ -61,7 +61,7 @@ public class RepeaterBlockEntity extends WeaponBlockEntity {
             if (level.getGameTime() % WORK_TICKS == 0 || status == Status.FIRING) status = power.canDraw(level, worldPosition, cost, SHOT_TICKS) ? Status.READY : Status.NO_ARCANA;
         } else if (cooldown == 0) {
             cooldown = SHOT_TICKS;
-            status = power.drawAll(level, worldPosition, cost, SHOT_TICKS, core -> true) ? Status.FIRING : Status.NO_ARCANA;
+            status = power.drawAll(level, worldPosition, cost, SHOT_TICKS) ? Status.FIRING : Status.NO_ARCANA;
             if (status == Status.FIRING) shoot(level);
         }
         BlockState state = getBlockState();

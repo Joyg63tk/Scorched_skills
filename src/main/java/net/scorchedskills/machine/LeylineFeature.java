@@ -2,6 +2,7 @@ package net.scorchedskills.machine;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -20,7 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Lays a winding leyline in the surface, both ways from its middle. A geode of crystallized Arcana opens around it. */
+/** Lays a winding leyline in the surface, both ways from its middle. A geode of Sourcestone and amethyst opens around it. */
 public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
     /** Steps each way. Features may only reach one chunk past their own. */
     private static final int MIN_REACH = 7, MAX_REACH = 13;
@@ -76,7 +77,7 @@ public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
         if (ground == null) {
             // Water may be next to it: a wall keeps it out.
             for (int y = surface - 2; y <= surface; y++) {
-                if (!level.getFluidState(column.atY(y)).isEmpty()) plan.put(column.atY(y), crystal(random));
+                if (!level.getFluidState(column.atY(y)).isEmpty()) plan.put(column.atY(y), shell(random));
             }
             return;
         }
@@ -93,7 +94,7 @@ public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
             BlockState state;
             if (away == 0 && y == top) state = MachineContent.LEYLINE.get().defaultBlockState();
             else if (outer && y >= surface) state = rim(random);
-            else if (y >= surface - 1 || away == 0 && y == surface - 2) state = crystal(random);
+            else if (y >= surface - 1 || away == 0 && y == surface - 2) state = shell(random);
             else state = (y == surface - 2 ? Blocks.CALCITE : Blocks.SMOOTH_BASALT).defaultBlockState();
             put(level, plan, column.atY(y), state);
         }
@@ -119,15 +120,15 @@ public class LeylineFeature extends Feature<NoneFeatureConfiguration> {
         return bud.defaultBlockState();
     }
 
-    static BlockState crystal(RandomSource random) {
-        return random.nextInt(4) == 0 ? Blocks.AMETHYST_BLOCK.defaultBlockState() : MachineContent.CRYSTALLIZED_ARCANA.get().defaultBlockState();
+    static BlockState shell(RandomSource random) {
+        return random.nextInt(4) == 0 ? Blocks.AMETHYST_BLOCK.defaultBlockState() : BuiltInRegistries.BLOCK.get(MachineContent.SOURCESTONE).defaultBlockState();
     }
 
     private static BlockState rim(RandomSource random) {
         return switch (random.nextInt(4)) {
             case 0 -> Blocks.CALCITE.defaultBlockState();
             case 1 -> Blocks.SMOOTH_BASALT.defaultBlockState();
-            default -> crystal(random);
+            default -> shell(random);
         };
     }
 

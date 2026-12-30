@@ -100,7 +100,7 @@ public class FireControlBlockEntity extends DeviceBlockEntity {
         List<WeaponBlockEntity> weapons = WeaponBlockEntity.reachedBy(this);
         linked = weapons.size();
         if (isManned()) {
-            status = power.drawAll(level, worldPosition, cost, WORK_TICKS, core -> true) ? Status.WORKING : Status.NO_ARCANA;
+            status = power.drawAll(level, worldPosition, cost, WORK_TICKS) ? Status.WORKING : Status.NO_ARCANA;
             if (seat.tickCount > REPORT_AFTER) seat.gunner().displayClientMessage(report(weapons), true);
         } else {
             seat = null;

@@ -51,7 +51,7 @@ final class DefenseScenes {
         // Ponder draws blocks over the wall, so outline it. Until it breaks:
         outline(s, 432);
         Vec3 wall = util.vector().of(0, 5, 3.5);
-        s.say(70, wall, "With live Arcana it holds up a wall in front of it");
+        s.say(70, wall, "With Source it holds up a wall in front of it");
         s.mob(EntityType.SKELETON, util.vector().topOf(6, 0, 0), 20);
         s.scene.idle(10);
         hit(s, middle, util.vector().of(6.5, 2.5, 0.5));
@@ -110,7 +110,7 @@ final class DefenseScenes {
         s.scene.idle(10);
         intercept(s, interceptor, util.vector().of(1, 5, 0), util.vector().of(2, 4.2, 2));
         s.say(70, util.vector().topOf(interceptor), "Interceptors shoot rockets, grenades and fireballs out of the air");
-        s.say(70, util.vector().topOf(interceptor), "Each shot takes live Arcana, and then it needs a moment to reload");
+        s.say(70, util.vector().topOf(interceptor), "Each shot takes Source, and then it needs a moment to reload");
         intercept(s, interceptor, util.vector().of(6, 5, 0), util.vector().of(5, 4.2, 2));
         s.say(70, util.vector().topOf(interceptor), "They ignore bullets and beams, and can't shoot at what they don't see");
         s.say(80, util.vector().topOf(interceptor), "The shots of the player who placed one, and of that player's team, are safe from it");

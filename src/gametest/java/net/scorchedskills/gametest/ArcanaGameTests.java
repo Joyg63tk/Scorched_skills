@@ -47,7 +47,6 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Movement;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.event.Triggers;
-import net.scorchedskills.item.ModItems;
 import net.scorchedskills.gadget.BoilerPlate;
 import net.scorchedskills.gadget.ClockworkSentry;
 import net.scorchedskills.gadget.SatchelCharge;
@@ -573,20 +572,6 @@ public final class ArcanaGameTests {
         PlayerSkills.get(p).reset();
         ActiveSkills.dropLostSkills(p);
         same(t, slots.slots(), List.of("", "", "", ""), "slots after a reset");
-        t.succeed();
-    }
-
-    @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void gemRestoresManaUnlessFull(GameTestHelper t) {
-        FakePlayer p = player(t, new ItemStack(ModItems.ARCANA_GEM.get(), 2));
-        ItemStack gems = p.getMainHandItem();
-        Mana.set(p, 100);
-        gems.use(t.getLevel(), p, InteractionHand.MAIN_HAND);
-        same(t, gems.getCount(), 2, "gems when full");
-        Mana.set(p, 10);
-        gems.use(t.getLevel(), p, InteractionHand.MAIN_HAND);
-        same(t, gems.getCount(), 1, "gems after using one");
-        near(t, Mana.amount(p), Math.min(100, 10 + SkillsConfig.MANA_PER_GEM.get()), "mana after a gem");
         t.succeed();
     }
 

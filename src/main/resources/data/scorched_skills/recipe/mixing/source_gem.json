@@ -5,17 +5,25 @@
       "modid": "create"
     }
   ],
-  "type": "create:compacting",
+  "type": "create:mixing",
   "ingredients": [
+    [
+      {
+        "item": "minecraft:amethyst_shard"
+      },
+      {
+        "item": "minecraft:lapis_lazuli"
+      }
+    ],
     {
       "type": "neoforge:single",
-      "amount": 1000,
+      "amount": 500,
       "fluid": "sauce:source_fluid"
     }
   ],
   "results": [
     {
-      "id": "scorched_skills:arcana_gem"
+      "id": "ars_nouveau:source_gem"
     }
   ]
 }

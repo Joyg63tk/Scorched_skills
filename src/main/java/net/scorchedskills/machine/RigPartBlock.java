@@ -40,7 +40,7 @@ import java.util.function.UnaryOperator;
  * A block in the frame of an Extractor rig. Its place in the frame says what it was before and where the Extractor is,
  * so it needs no memory of its own.
  */
-public class RigPartBlock extends Block implements ArcanaPort {
+public class RigPartBlock extends Block implements SourceLit {
     public static final MapCodec<RigPartBlock> CODEC = simpleCodec(RigPartBlock::new);
     /** Where the Extractor points. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -149,17 +149,6 @@ public class RigPartBlock extends Block implements ArcanaPort {
     private static BlockState moved(BlockState state, Direction facing, UnaryOperator<Vec3i> move) {
         Vec3i place = RigShape.turnBack(facing, move.apply(offset(state)));
         return state.setValue(FACING, facing).setValue(X, place.getX() + 1).setValue(Y, place.getY() + 1).setValue(Z, place.getZ() + 1);
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return true;
-    }
-
-    /** From pipes at any side to the Extractor. */
-    @Override
-    public boolean carriesArcana() {
-        return true;
     }
 
     @Override

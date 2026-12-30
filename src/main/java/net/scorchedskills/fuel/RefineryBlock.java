@@ -2,7 +2,6 @@ package net.scorchedskills.fuel;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -22,11 +21,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.scorchedskills.arcana.ArcanaParticles;
-import net.scorchedskills.machine.ArcanaPort;
 import org.jetbrains.annotations.Nullable;
 
 /** The middle of the bottom layer of an Arcanojet Refinery. It joins the blocks around it once they are all there, see RefineryShape. */
-public class RefineryBlock extends BaseEntityBlock implements ArcanaPort {
+public class RefineryBlock extends BaseEntityBlock {
     public static final MapCodec<RefineryBlock> CODEC = simpleCodec(RefineryBlock::new);
     /** Whether the blocks around it are joined to it. */
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
@@ -51,11 +49,6 @@ public class RefineryBlock extends BaseEntityBlock implements ArcanaPort {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return state.getValue(FORMED) && RefineryShape.takesArcana(0, side);
     }
 
     @Override

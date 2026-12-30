@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -37,8 +37,8 @@ import net.scorchedskills.core.Vehicles;
 import net.scorchedskills.defense.BarrierBlock;
 import net.scorchedskills.defense.BarrierBlockEntity;
 import net.scorchedskills.defense.DefenseContent;
-import net.scorchedskills.machine.ArcanaPort;
-import net.scorchedskills.machine.MachineContent;
+import net.scorchedskills.material.MagitekContent;
+import net.scorchedskills.machine.ArcanaInput;
 import net.scorchedskills.machine.DeviceBlockEntity.Status;
 import net.scorchedskills.machine.PowerPriority;
 import net.scorchedskills.player.PlayerSkills;
@@ -55,8 +55,8 @@ import net.scorchedskills.weapon.RepeaterBlockEntity;
 import net.scorchedskills.weapon.WeaponContent;
 
 import org.jetbrains.annotations.Nullable;
-import java.util.List;
 import java.util.UUID;
+import java.util.List;
 
 import static net.scorchedskills.gametest.MachineGameTests.core;
 import static net.scorchedskills.gametest.SoulCoreGameTests.near;
@@ -371,8 +371,6 @@ public final class WeaponGameTests {
         LiftGameTests.onVehicle(t, new BlockPos(-2, 0, -2), new BlockPos(2, 2, 2), at -> {
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, 0, -2), at.offset(2, 0, 2))) t.setBlock(p, Blocks.IRON_BLOCK);
             repeater(t, at.offset(0, 1, 1));
-            // In the deck, from the core to the bases of the repeater and the Fire Control.
-            for (BlockPos p : List.of(at.offset(0, 0, -1), at, at.offset(0, 0, 1), at.offset(1, 0, -1))) t.setBlock(p, MachineContent.ARCANA_PIPE.get());
             t.setBlock(at.offset(1, 1, -1), WeaponContent.FIRE_CONTROL.get().defaultBlockState().setValue(FireControlBlock.FACING, Direction.SOUTH));
         }, new BlockPos(0, 1, -1), SoulCoreContent.SOUL_CORE.get(), ship -> {
             Level level = t.getLevel();
@@ -415,28 +413,24 @@ public final class WeaponGameTests {
         });
     }
 
-    /** Weapons only connect under their base, and to the blocks they are joined to. */
-    @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void weaponsConnectUnderTheirBase(GameTestHelper t) {
-        for (Direction side : Direction.values()) {
-            ports(t, WeaponContent.FIRE_CONTROL.get().defaultBlockState(), side, side == Direction.DOWN);
-            for (Direction facing : Direction.values()) {
-                ports(t, WeaponContent.REPEATER.get().defaultBlockState().setValue(RepeaterBlock.FACING, facing), side, side == facing.getOpposite());
-                BlockState lance = WeaponContent.LANCE.get().defaultBlockState().setValue(LanceBlock.FACING, facing);
-                boolean under = side == (facing.getAxis().isVertical() ? facing.getOpposite() : Direction.DOWN);
-                ports(t, lance, side, under);
-                ports(t, lance.setValue(LanceBlock.PART, LanceBlock.Part.BREECH), side, under || side == facing);
-                ports(t, lance.setValue(LanceBlock.PART, LanceBlock.Part.MUZZLE), side, under || side == facing.getOpposite());
-            }
-            // Facing north, the front left block has the others behind it and to its right.
-            BlockState mortar = WeaponContent.MORTAR.get().defaultBlockState();
-            ports(t, mortar, side, side == Direction.DOWN);
-            ports(t, mortar.setValue(MortarBlock.PART, MortarBlock.Part.FRONT_LEFT), side, side == Direction.DOWN || side == Direction.SOUTH || side == Direction.EAST);
-        }
-        t.succeed();
-    }
-
-    private static void ports(GameTestHelper t, BlockState state, Direction side, boolean expected) {
-        same(t, ((ArcanaPort) state.getBlock()).hasArcanaPort(state, side), expected, "a port at the " + side + " of " + state);
+    /** Machines reach every core on board, however long the ship is, and none that is not on it. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 600)
+    public static void machinesReachTheirWholeVehicle(GameTestHelper t) {
+        LiftGameTests.onVehicle(t, new BlockPos(-1, 0, -1), new BlockPos(9, 1, 1), at -> {
+            for (int x = 0; x <= 9; x++) t.setBlock(at.offset(x, 0, 0), Blocks.IRON_BLOCK);
+            t.setBlock(at.offset(9, 1, 0), MagitekContent.CONDUIT_PLATE.get());
+        }, new BlockPos(0, 1, 0), SoulCoreContent.SOUL_CORE.get(), ship -> {
+            Level level = t.getLevel();
+            BlockPos end = ship.origin().offset(9, 1, 0), core = ship.origin().offset(0, 1, 0);
+            same(t, ArcanaInput.findCores(level, end), List.of(core), "cores for a machine at the other end");
+            BlockPos ground = ship.floor().above(2);
+            t.setBlock(ground, SoulCoreContent.SOUL_CORE.get());
+            same(t, ArcanaInput.findCores(level, end), List.of(core), "cores with one on the ground close to the ship");
+            same(t, ArcanaInput.findCores(level, t.absolutePos(ground.above())).contains(core), false, "a machine on the ground reaches the ship");
+            t.runAfterDelay(10, () -> {
+                same(t, level.getBlockState(end).getValue(BlockStateProperties.LIT), true, "a Conduit Plate at the other end glows");
+                t.succeed();
+            });
+        });
     }
 }

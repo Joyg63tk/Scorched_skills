@@ -1,6 +1,9 @@
 {
   "values": [
     "ars_nouveau:source_gem",
-    "scorched_skills:arcana_gem"
+    {
+      "id": "#c:gems/source",
+      "required": false
+    }
   ]
 }

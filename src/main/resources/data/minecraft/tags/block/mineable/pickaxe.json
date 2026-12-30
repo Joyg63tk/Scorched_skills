@@ -1,27 +1,17 @@
 {
   "values": [
     "scorched_skills:soul_core",
-    "scorched_skills:arcana_pipe",
     "scorched_skills:soul_collector",
     "scorched_skills:soul_pylon",
     "scorched_skills:arcana_extractor",
     "scorched_skills:leyline_compass",
     "scorched_skills:arcane_leyline",
-    "scorched_skills:crystallized_arcana",
     {
       "id": "scorched_skills:arcana_dyno",
       "required": false
     },
     {
       "id": "scorched_skills:arcana_combuster",
-      "required": false
-    },
-    {
-      "id": "scorched_skills:encased_arcana_pipe",
-      "required": false
-    },
-    {
-      "id": "scorched_skills:soul_iron_encased_arcana_pipe",
       "required": false
     },
     "scorched_skills:soul_iron_casing",

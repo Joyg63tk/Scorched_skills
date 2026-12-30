@@ -26,13 +26,12 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.scorchedskills.arcana.ArcanaParticles;
-import net.scorchedskills.machine.ArcanaPort;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
 /** Turns live Arcana into heat for what is on top of it, in place of a Blaze Burner. A redstone signal stops it. Those under one boiler look like a single bed of coals, but each still works on its own. */
-public class ArcanaCombusterBlock extends Block implements IBE<ArcanaCombusterBlockEntity>, IWrenchable, ArcanaPort {
+public class ArcanaCombusterBlock extends Block implements IBE<ArcanaCombusterBlockEntity>, IWrenchable {
     /** Create's own property: basins and fans read the heat of any block that has it. */
     public static final EnumProperty<HeatLevel> HEAT = BlazeBurnerBlock.HEAT_LEVEL;
 
@@ -80,12 +79,6 @@ public class ArcanaCombusterBlock extends Block implements IBE<ArcanaCombusterBl
         BlockState turned = state;
         for (Direction side : Direction.Plane.HORIZONTAL) turned = turned.setValue(JOINED.get(mirror.mirror(side)), state.getValue(JOINED.get(side)));
         return turned;
-    }
-
-    /** Everything but the top, where the heat comes out. */
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != Direction.UP;
     }
 
     /** Tells a basin that its heat changed, which may let a recipe start. Boilers notice by themselves. */

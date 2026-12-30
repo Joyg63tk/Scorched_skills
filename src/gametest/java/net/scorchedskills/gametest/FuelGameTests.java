@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -37,7 +36,6 @@ import net.scorchedskills.fuel.RefineryBlock;
 import net.scorchedskills.fuel.RefineryBlockEntity;
 import net.scorchedskills.fuel.RefineryPartBlock;
 import net.scorchedskills.fuel.RefineryShape;
-import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.material.MagitekContent;
 
 import java.util.List;
@@ -85,18 +83,18 @@ public final class FuelGameTests {
     public static void refinerMakesArcanojet(GameTestHelper t) {
         BlockPos at = new BlockPos(2, HIGH, 2);
         RefinerBlockEntity refiner = refiner(t, at);
-        SoulCoreBlockEntity core = core(t, at.west(2), 2);
+        SoulCoreBlockEntity core = core(t, at.west(2), 0);
         int[] made = new int[1];
         t.startSequence()
                 .thenExecuteAfter(15, () -> {
                     same(t, refiner.status(), Status.NO_ARCANA, "status without power");
-                    t.setBlock(at.west(), MachineContent.ARCANA_PIPE.get());
+                    core.items().setStackInSlot(SoulCoreBlockEntity.FUEL, gems(2));
                 })
                 .thenExecuteAfter(100, () -> {
                     same(t, refiner.status(), Status.WORKING, "status with power");
                     same(t, t.getBlockState(at).getValue(RefinerBlock.LIT) && t.getBlockState(at.above()).getValue(RefinerBlock.LIT), true, "both halves glow");
                     made[0] = refiner.output().amount();
-                    float used = 2000 - core.draw(10000, true);
+                    float used = 1000 - core.draw(10000, true);
                     t.assertTrue(made[0] >= 70 && made[0] <= 100, "mB in about 4 to 5 seconds: " + made[0]);
                     t.assertTrue(Math.abs(used - made[0]) < 1, "1 mB for each Source: " + made[0] + " mB from " + used);
                     same(t, tank(t, at.above(), Direction.NORTH).getFluidInTank(0).getAmount(), made[0], "the upper half leads to the same tank");
@@ -140,7 +138,6 @@ public final class FuelGameTests {
         t.setBlock(at.west(3), SoulCoreContent.SOUL_CORE_MARK_2.get());
         SoulCoreBlockEntity core = t.getBlockEntity(at.west(3));
         core.items().setStackInSlot(SoulCoreBlockEntity.FUEL, gems(10));
-        t.setBlock(at.west(2), MachineContent.ARCANA_PIPE.get());
         int[] in = new int[1], out = new int[1];
         t.startSequence()
                 .thenExecuteAfter(15, () -> {
@@ -166,7 +163,7 @@ public final class FuelGameTests {
                     out[0] = refinery.output().amount();
                     t.assertTrue(in[0] >= 160 && in[0] <= 220, "Arcanojet used in about 5 seconds: " + in[0]);
                     same(t, out[0] * 4, in[0] * 3, "three quarters come out");
-                    float used = 10000 - core.draw(100000, true);
+                    float used = 5000 - core.draw(100000, true);
                     t.assertTrue(Math.abs(used - in[0] * 2) < 5, "80 Source for 40 mB: " + used + " for " + in[0]);
                     t.getLevel().destroyBlock(t.absolutePos(glass), true);
                     same(t, count(t, glass, MagitekContent.ARCANA_GLASS.get().asItem()), 1, "the part drops the glass it was");
@@ -195,7 +192,7 @@ public final class FuelGameTests {
                 .thenSucceed();
     }
 
-    /** From live Arcana to superheat fuel without pipes for the liquids: each machine fills the next. */
+    /** From Source to superheat fuel without pipes for the liquids: each machine fills the next. */
     @GameTest(template = TEMPLATE, templateNamespace = NS, timeoutTicks = 300)
     public static void refinerFeedsRefinery(GameTestHelper t) {
         BlockPos at = new BlockPos(3, HIGH, 3);

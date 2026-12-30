@@ -38,9 +38,9 @@ Press **K** in game to open the skill screen.
   at a talent and pressing **1** to **4** works too. There are only four slots, however many you learn.
   **Alt+1** to **Alt+4** use the slots (rebindable under Options, Controls, Key Binds). A talent that would do nothing, such as filling a
   gun that is already full, costs nothing.
-- **Arcana Gems** restore 100 mana when used. Talents such as *Soul Siphon* drain mana from deaths nearby.
+- Talents such as *Soul Siphon* drain mana from deaths nearby.
 
-The server config section `mana` sets the gem's amount, how much max health a drain counts at most, and how much less spawner
+The server config section `mana` sets how much max health a drain counts at most, and how much less spawner
 mobs give. The maximum and regeneration are Ars Nouveau's player attributes `ars_nouveau:ars_nouveau.perk.max_mana` and
 `ars_nouveau:ars_nouveau.perk.mana_regen` (per second).
 
@@ -169,11 +169,16 @@ and a grenade doesn't hurt with every tick that it touches something. Poison, Wi
 
 ## Soul Core
 
-The Soul Core turns fuel into **Source**, power for machines. On a
+The Soul Core gives **Source** to machines and mounted weapons, like an Ars Nouveau Sourcelink that has to be fed. On a
 [Create: Aeronautics](https://github.com/Creators-of-Aeronautics/Simulated-Project) vehicle it also shields the hull.
 
-- **Fuel.** Arcana Gems (by hand, hopper, chute or funnel) or liquid Source (by bucket or pipe). Liquid burns first. A gem or a
-  bucket gives 1,000 Source. Ars Nouveau's Source Relays can fill a core too. Crafting turns one into the other.
+- **Fuel.** Ars Nouveau's source gems (by hand, hopper, chute or funnel) or liquid Source (by bucket or pipe). Liquid burns first. A gem
+  gives 500 Source, which is what the Imbuement Chamber takes to make one, and a bucket gives 1,000. The tank holds 10 buckets, as much as a
+  Source Jar. Sourcelinks nearby and Source Relays can fill it too.
+- **Reach.** Machines need no pipes. They draw from the Soul Cores within 10 blocks (`sourceRange` in the config), nearest first, and then from
+  Source Jars within that range. On a vehicle they reach every core and jar on board, but nothing outside of it.
+- **Ars Nouveau's blocks** nearby, such as an Enchanting Apparatus, use a core like a Source Jar, and relays can take from it. They get what the fuel is
+  worth without the Efficiency Upgrade.
 - **Marks.** Better cores give more Source at a time and withstand more. A core is upgraded by crafting, and keeps its liquid and its damage.
 
   | Core | Output | Health |
@@ -183,15 +188,16 @@ The Soul Core turns fuel into **Source**, power for machines. On a
   | Mark III | 400 Source per second | 500 |
 
   Its machines share that output, together with its shield and its repairs. When they need more, the ones that started last
-  get nothing. Connect more cores to add up their output.
+  get nothing. Several cores in reach add up their output.
 - **Slots.** One for an Efficiency or Superheat Upgrade and three for any mix of the others. Only the Link Upgrade is limited to one:
 
   | Upgrade | Effect |
   |---|---|
   | Efficiency | +25% Source from fuel |
-  | Superheat | Arcana Combusters on the core superheat, for 30 Source per second each (needs Create) |
+  | Superheat | Arcana Combusters in reach of the core superheat, for 30 Source per second each (needs Create) |
   | Link | lets one player bind a **Soul Link**, worn as a charm or carried, which feeds that player's mana to the core within 64 blocks |
-  | Capacity | +4 buckets of tank space |
+  | Capacity | +10 buckets of tank space |
+  | Inventory | +2 slots for source gems. The core has 1 without it |
   | Repair | 1 health per second for 10 Source each, only while the core works |
   | Armor | +50 health, and 1 less damage from every hit |
 
@@ -199,7 +205,7 @@ The Soul Core turns fuel into **Source**, power for machines. On a
   Hard blocks let less through: a hit loses 0.7 damage and then 5% per point of the block's hardness (up to 10), and explosions
   do twice their damage on the softest blocks and half on obsidian. The shield costs 5 Source per second.
 - **Target.** Monsters attack a vehicle while its core works. A core in a base is left alone and costs nothing while idle.
-- **Repair.** At 0 health the core stops until it is repaired. Using an Arcana Gem on it restores 25 health, and it starts again
+- **Repair.** At 0 health the core stops until it is repaired. Using a source gem on it restores 25 health, and it starts again
   at half.
 
 The server config section `soul_core` has all these numbers and a friendly fire switch. The block data map
@@ -207,50 +213,46 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 
 ## Magitek materials
 
-- **Soul Iron.** Four iron ingots and an Arcana Gem by hand, or in a heated mixer with soul sand and liquid Source for half the gems.
-- **Parts.** Focus Lens (cut from Crystallized Arcana), Arcana Coil and Regulator.
+- **Soul Iron.** Four iron ingots and a source gem by hand, or in a heated mixer with soul sand and liquid Source for half the gems.
+- **Parts.** Focus Lens (two cut from a block of source gems), Arcana Coil and Regulator.
 - **Leyline Shard.** An Arcana Extractor gives one for every 90,000 mB it draws from a leyline, about 30 minutes at 64 RPM. It goes into a
   container that touches the Extractor, or drops out of its back. A Mark III core needs two.
 - **Hull blocks.** Warplate, also as stairs and slabs (hardness 8 as a hull), Arcana Glass (hardness 4) and the Conduit Plate, a hull block that
-  carries Source like a pipe. Soul Iron Casing, Panels, Stairs, Slabs, Grates and Lamps are for building.
+  glows while there is Source for machines in its place. Soul Iron Casing, Panels, Stairs, Slabs, Grates and Lamps are for building.
 
 ## Arcana machines
 
-- **Arcana Pipe.** Carries Source from Soul Cores to machines. A machine that touches a core needs no pipe. Pipes glow while a
-  working core powers them. With Create, using a Copper Casing or Soul Iron Casing on a pipe encases it: it keeps its connections, pipes placed later
-  don't connect to its closed sides, and a wrench takes the casing off. Casings are not used up.
 - **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns Source into rotation: 64 RPM and 2,048 SU for
   5 Source per second. A redstone signal stops it.
 - **Dyno turbine.** Up to three Dynos in a line that face the same way join into one turbine with a single shaft. Each still adds its own 2,048 SU
-  for its own 5 Source per second. Power at any of them feeds all of them, and a redstone signal at any of them stops all of them.
+  for its own 5 Source per second. Source for any of them feeds all of them, and a redstone signal at any of them stops all of them.
 - **Arcana Combuster** (needs Create). Turns Source into heat for a boiler or basin on top of it, or for a fan that blasts through
-  it, like a Blaze Burner. It uses 10 Source per second. A core with a Superheat Upgrade makes it superheat for 30 per second, and it
+  it, like a Blaze Burner. It uses 10 Source per second. A core in reach with a Superheat Upgrade makes it superheat for 30 per second, and it
   falls back to plain heat when there is too little. A redstone signal stops it. Combusters under the same boiler look like one bed of coals. Each still
-  needs its own power and adds its own heat.
+  uses its own Source and adds its own heat.
 - **Soul Collector.** Makes liquid Source from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
 - **Soul Pylons.** Four pylons around a Collector, at the corners of a 5x5 area, widen its reach to 16 blocks (`pylonRadius` in the config). Each is a
   Soul Iron Lamp on top of a Soul Iron Casing that stands level with the Collector. They join by themselves once all four are there. Hold a casing or
   lamp and look at the Collector to see where they go.
-- **Arcane Leylines** run through geodes of **Crystallized Arcana** and amethyst in the Overworld. Most are underground and closed on all
+- **Arcane Leylines** run through geodes of Sourcestone and amethyst in the Overworld. Most are underground and closed on all
   sides, and a very few lie open on the surface. A whole leyline holds 7,776 buckets (7,776,000 mB) and
   never refills. That runs a full boiler on nine Combusters without superheat for 24 hours.
   Only a powered Arcana Extractor gets them out. Its blocks are as hard as bedrock until they run dry, and breaking one gives nothing.
-  Crystallized Arcana breaks into 1 to 4 Arcana Gems, up to one more per level of Fortune. With Silk Touch it drops itself.
 - **Leyline Compass.** A block with a needle that points to the nearest full leyline, also on a moving vehicle. The sides
   toward it give a redstone signal, up to 15 for the one that faces it. It knows the land that was generated so far,
-  and forgets a leyline as soon as anything is drawn from it. Its recipe needs Crystallized Arcana.
+  and forgets a leyline as soon as anything is drawn from it. Its recipe needs Sourcestone.
 - **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
   from the whole leyline for 10 Source per second. With Create, rotation on its back can drive it instead, and faster rotation
   extracts faster. It fills cores and tanks that touch it, and Ars Nouveau's Source Relays can take from it.
 - **Extractor rig.** Build a 3x3x3 frame around an Extractor and it becomes a rig that does the work of four (`rigSize` in the config), for the
   power of four, with four times the tank and health. The frame takes 20 Soul Iron Casings, and 4 Soul Iron Grates on the sides that touch the
   Extractor. The places in front of it and behind it stay free, for the claw and for a shaft or pipe. Hold a casing or grate and look at
-  the Extractor to see where blocks are missing. The frame joins by itself, takes Source and gives liquid at any block, and
+  the Extractor to see where blocks are missing. The frame joins by itself, gives liquid at any block, and
   comes apart into the same blocks when one of them is broken.
 - **Leyline frenzy.** While an extractor works, monsters within 24 blocks, flying ones too, move faster and attack it. It breaks after 100 damage, and
   the liquid in it is lost. On a vehicle with a working core, the core takes the damage.
 - **Arcana Refiner.** Two blocks tall. Turns 20 Source per second into 20 mB of **Arcanojet**, a fuel for the thrusters of
-  [Create Propulsion: Simulated](https://modrinth.com/mod/create-propulsion-simulated). Pipes go to its lower half.
+  [Create Propulsion: Simulated](https://modrinth.com/mod/create-propulsion-simulated). Fluid pipes go to its lower half.
 - **Arcanojet Refinery.** Turns 40 mB of Arcanojet and 80 Source per second into 30 mB of **superheat Arcanojet**. That is more than a
   Mark I core and a pair of Refiners can share, so plan for a Mark II or a second core. The Refinery block goes in the middle of the bottom of a
   3x3 structure, 4 high, and joins the blocks around it by itself once they are all there. Look at it to see small copies of the missing ones.
@@ -262,7 +264,7 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   | 2 and 3 | Arcana Glass | Soul Iron Grate | Conduit Plate |
   | 4 | Soul Iron Casing | Soul Iron Grate | Soul Iron Casing |
 
-  Pipes with Source go to the bottom layer, and liquids go in and out anywhere. Both machines fill tanks, thrusters and each other when
+  Liquids go in and out anywhere. Both machines fill tanks, thrusters and each other when
   they touch, and stop on a redstone signal. Without Create Propulsion they still work, but nothing burns the fuel.
 - **Fuels in a thruster.** Arcanojet gives 125% thrust and burns 16 mB per second in a single thruster at full throttle, superheat Arcanojet
   230% and 12 mB. A data pack can change that in `data/scorched_skills/thruster_fuels`.
@@ -302,12 +304,10 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   any machine with Create's wrench.
 - **Turning machines.** A click with a wrench turns machines that have a direction, a quarter around the side that was clicked. A joined Barrier Projector
   turns around its own line, a joined mortar turns as one, and a joined lance swaps its ends. On a Lift Keel it only turns the block that was clicked.
-- **Ports.** Glowing ports show where pipes for Source or liquid Source meet a machine. Weapons and the Fire Control only have one,
-  under their base. For an Arcana Lance that points up or down, it is at the back.
 - **Ponder.** With Create, hold W over any of these blocks to watch how it is built and used. They are also listed under Arcana Machines in
   Create's ponder index.
-- **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Source into an Arcana Gem. A heated mixer turns a gem back.
-  A superheated mixer melts a block of Crystallized Arcana into 9,000 mB.
+- **Create recipes.** A heated mixer melts a source gem into 500 mB of liquid Source. A mixer turns an amethyst shard or lapis lazuli and 500 mB of
+  liquid Source into a source gem, for the same price as in an Imbuement Chamber.
 
 The numbers are in the server config: `soul_core` (with `fuelEfficiency`, the base efficiency of every core), `machines` and `leylines`.
 How rare leylines are is set by the placed features `scorched_skills:buried_leyline` (one in 50 chunks by default) and `scorched_skills:arcane_leyline` (the
@@ -483,7 +483,7 @@ highlighted keyword to see its definition, or click it to keep the definition op
 `./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. `./gradlew runArcanaDemo` plays a short check
 of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. `./gradlew runPonderDemo`
 does the same for every ponder scene, or with `-Ponly=lift_keel,hover_skid` for some of them. `./gradlew runMachinesDemo`
-pictures the machines, or with `-Ponly=ports` one part of them (`lifts`, `defense`, `weapons`, `ports`). The scenes start
+pictures the machines, or with `-Ponly=lifts` one part of them (`lifts`, `defense`, `weapons`). The scenes start
 from structures that `python3 tools/ponder_schematics.py` writes. Gradle brings Ars Nouveau, Sauce, Curios
 and GeckoLib along; put any other mod to test with into `run/mods/`.
 

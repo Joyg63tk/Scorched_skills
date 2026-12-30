@@ -2,18 +2,16 @@ package net.scorchedskills.machine;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Arrays;
 
-/** A block that live Arcana can pass into or out of: Soul Cores, Arcana Pipes and the machines they feed. */
-public interface ArcanaPort {
-    boolean hasArcanaPort(BlockState state, Direction side);
+/** Outlines of the glowing sockets that the models of machines have on their sides. */
+public final class PortShapes {
+    private PortShapes() {}
 
-    /** The outline of the ports for pipes that a model has on these sides. */
-    static VoxelShape ports(Direction... sides) {
+    public static VoxelShape ports(Direction... sides) {
         VoxelShape all = Shapes.empty();
         for (Direction side : sides) {
             all = Shapes.or(all, switch (side) {
@@ -28,18 +26,8 @@ public interface ArcanaPort {
         return all;
     }
 
-    /** The four ports around this axis. */
-    static VoxelShape portsAround(Direction.Axis axis) {
+    /** The four around this axis. */
+    public static VoxelShape portsAround(Direction.Axis axis) {
         return ports(Arrays.stream(Direction.values()).filter(d -> d.getAxis() != axis).toArray(Direction[]::new));
-    }
-
-    /** Whether live Arcana passes through it to the next block, as in a pipe. Such a block has LIT, see ArcanaGlow. */
-    default boolean carriesArcana() {
-        return false;
-    }
-
-    /** Whether it is joined to the same kind of machine on this side, so that what feeds one feeds them all. */
-    default boolean sharesArcana(BlockState state, Direction side) {
-        return false;
     }
 }

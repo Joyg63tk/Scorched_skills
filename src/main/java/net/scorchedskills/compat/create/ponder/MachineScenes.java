@@ -1,5 +1,6 @@
 package net.scorchedskills.compat.create.ponder;
 
+import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
@@ -22,30 +23,29 @@ import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.compat.create.ArcanaCombusterBlock;
 import net.scorchedskills.compat.create.ArcanaDynoBlock;
 import net.scorchedskills.core.SoulCoreContent;
-import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.PylonBlock;
 import net.scorchedskills.machine.SoulCollectorBlock;
 
-/** Machines that run on live Arcana together with Create, and the Soul Collector. */
+/** Machines that run on Source together with Create, and the Soul Collector. */
 final class MachineScenes {
     private static final float RPM = 64;
 
     private MachineScenes() {}
 
     static void dyno(SceneBuilder builder, SceneBuildingUtil util) {
-        Stage s = new Stage(builder, util, "arcana_dyno", "Turning live Arcana into rotation", 5);
+        Stage s = new Stage(builder, util, "arcana_dyno", "Turning Source into rotation", 5);
         BlockPos core = s.at(0, 1, 2), dyno = s.at(1, 1, 2), lever = s.at(1, 2, 2);
         Selection train = util.select().fromTo(1, 1, 2, 3, 1, 2);
         s.show(s.only(dyno), Direction.DOWN);
         s.show(util.select().fromTo(2, 1, 2, 3, 1, 2), Direction.WEST);
-        s.say(60, util.vector().topOf(dyno), "Arcana Dynos turn live Arcana into rotation");
+        s.say(60, util.vector().topOf(dyno), "Arcana Dynos turn Source into rotation");
         s.show(s.only(core), Direction.EAST);
         s.motes(s.only(core), 400);
         s.lit(s.only(dyno), true);
         s.scene.world().setKineticSpeed(train, RPM);
         s.scene.effects().rotationDirectionIndicator(s.at(3, 1, 2));
         s.scene.idle(15);
-        s.say(70, util.vector().blockSurface(core, Direction.WEST), "They need a Soul Core that touches them, or one at the other end of an Arcana Pipe");
+        s.say(70, util.vector().blockSurface(core, Direction.WEST), "They need a Soul Core or a filled Source Jar within 10 blocks, or anywhere on the same vehicle");
         s.say(70, util.vector().topOf(dyno), "Their speed is always the same, however much stress there is, up to their limit");
         s.show(lever);
         s.lever(lever);
@@ -79,7 +79,7 @@ final class MachineScenes {
         s.scene.world().setKineticSpeed(train, RPM);
         s.scene.effects().rotationDirectionIndicator(s.at(1, 1, 3));
         s.scene.idle(15);
-        s.say(70, util.vector().topOf(back), "Live Arcana that reaches any one of them feeds them all");
+        s.say(70, util.vector().topOf(back), "Source for any one of them feeds them all");
         s.say(80, util.vector().centerOf(1, 1, 3), "It turns no faster than a single Dyno, but every Dyno adds its own stress capacity and uses its own Arcana");
         s.show(lever);
         s.lever(lever);
@@ -94,19 +94,19 @@ final class MachineScenes {
     }
 
     static void combuster(SceneBuilder builder, SceneBuildingUtil util) {
-        Stage s = new Stage(builder, util, "arcana_combuster", "Heating with live Arcana", 5);
+        Stage s = new Stage(builder, util, "arcana_combuster", "Heating with Source", 5);
         BlockPos core = s.at(3, 1, 2), combuster = s.at(2, 1, 2), basin = s.at(2, 2, 2), mixer = s.at(2, 4, 2), lever = s.at(1, 1, 2);
         s.show(combuster);
         s.show(s.only(core), Direction.WEST);
         s.motes(s.only(core).add(s.only(combuster)), 700);
         heat(s, combuster, HeatLevel.KINDLED);
-        s.say(70, util.vector().blockSurface(combuster, Direction.WEST), "Arcana Combusters turn live Arcana into heat, like a Blaze Burner that needs no fuel items");
+        s.say(70, util.vector().blockSurface(combuster, Direction.WEST), "Arcana Combusters turn Source into heat, like a Blaze Burner that needs no fuel items");
         s.show(basin);
         s.show(util.select().fromTo(2, 1, 3, 2, 4, 3).add(s.only(mixer)), Direction.DOWN);
         s.scene.world().setKineticSpeed(util.select().fromTo(2, 1, 3, 2, 4, 3), 32);
         s.scene.world().setKineticSpeed(s.only(mixer), -32);
         s.scene.idle(5);
-        s.scene.world().createItemOnBeltLike(basin, Direction.UP, new ItemStack(ModItems.ARCANA_GEM.get()));
+        s.scene.world().createItemOnBeltLike(basin, Direction.UP, new ItemStack(ItemsRegistry.SOURCE_GEM.get()));
         s.scene.world().modifyBlockEntity(mixer, MechanicalMixerBlockEntity.class, MechanicalMixerBlockEntity::startProcessingBasin);
         s.say(70, util.vector().blockSurface(basin, Direction.WEST), "They heat the basin or boiler above them, and fans that blow through them");
         s.click(util.vector().topOf(core), Pointing.DOWN, SoulCoreContent.SUPERHEAT_UPGRADE.get(), 50);
@@ -146,7 +146,7 @@ final class MachineScenes {
         s.scene.world().setKineticSpeed(shafts, RPM);
         s.motes(s.only(core).add(combusters), 500);
         s.scene.idle(10);
-        s.say(80, util.vector().blockSurface(s.at(1, 1, 3), Direction.WEST), "Each one still needs its own live Arcana. A floor of Conduit Plates reaches them all");
+        s.say(80, util.vector().blockSurface(s.at(1, 1, 3), Direction.WEST), "Each one uses its own Source, from the same core or jar");
         s.say(80, util.vector().blockSurface(s.at(1, 4, 3), Direction.WEST), "Each one adds its own heat, so a bigger bed can drive more Steam Engines");
         s.show(util.select().fromTo(lever.below(), lever), Direction.EAST);
         s.lever(lever);
@@ -170,7 +170,7 @@ final class MachineScenes {
         BlockPos collector = s.at(2, 1, 2), tank = s.at(3, 1, 2);
         s.show(collector);
         s.motes(s.only(collector), 500);
-        s.say(70, util.vector().topOf(collector), "Soul Collectors make liquid Arcana out of deaths nearby");
+        s.say(70, util.vector().topOf(collector), "Soul Collectors make liquid Source out of deaths nearby");
         s.show(s.only(tank), Direction.WEST);
         die(s, EntityType.ZOMBIE, util.vector().topOf(0, 0, 1), collector);
         s.fill(tank, SoulCoreContent.LIQUID_SOURCE.get(), 400, 4);

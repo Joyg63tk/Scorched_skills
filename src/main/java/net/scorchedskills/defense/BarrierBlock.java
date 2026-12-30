@@ -28,12 +28,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.machine.ArcanaGlow;
-import net.scorchedskills.machine.ArcanaPort;
+import net.scorchedskills.machine.SourceLit;
 import net.scorchedskills.machine.DeviceBlockEntity;
 import net.scorchedskills.machine.Turnable;
 
 /** Three of these side by side make a Barrier Projector, which holds up a wall that stops shots from in front. */
-public class BarrierBlock extends BaseEntityBlock implements ArcanaPort, Turnable {
+public class BarrierBlock extends BaseEntityBlock implements SourceLit, Turnable {
     public static final MapCodec<BarrierBlock> CODEC = simpleCodec(BarrierBlock::new);
 
     public enum Part implements StringRepresentable {
@@ -138,16 +138,6 @@ public class BarrierBlock extends BaseEntityBlock implements ArcanaPort, Turnabl
             BlockState there = level.getBlockState(at);
             if (there.is(this) && there.getValue(FACING) == facing && there.getValue(ROW) == row) level.setBlockAndUpdate(at, facing(there, to, row).setValue(PART, Part.NONE));
         }
-        return true;
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return side != state.getValue(FACING);
-    }
-
-    @Override
-    public boolean carriesArcana() {
         return true;
     }
 

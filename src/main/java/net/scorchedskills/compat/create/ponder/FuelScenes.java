@@ -23,7 +23,7 @@ final class FuelScenes {
         BlockPos refiner = s.at(2, 1, 2), core = s.at(2, 1, 3), tank = s.at(1, 1, 2), lever = s.at(3, 1, 2);
         Selection both = util.select().fromTo(refiner, refiner.above());
         s.show(both, Direction.DOWN);
-        s.say(70, util.vector().topOf(refiner.above()), "Arcana Refiners condense live Arcana into Arcanojet, a fuel for thrusters");
+        s.say(70, util.vector().topOf(refiner.above()), "Arcana Refiners condense Source into Arcanojet, a fuel for thrusters");
         s.show(s.only(core), Direction.NORTH);
         s.lit(both, true);
         s.motes(both.copy().add(s.only(core)), 600);
@@ -31,7 +31,7 @@ final class FuelScenes {
             s.scene.world().modifyBlockEntity(refiner, RefinerBlockEntity.class, be -> be.output().make(800));
             s.scene.idle(6);
         }
-        s.say(70, util.vector().blockSurface(refiner, Direction.NORTH), "Arcana Pipes and fluid pipes connect to the lower half");
+        s.say(70, util.vector().blockSurface(refiner, Direction.NORTH), "Fluid pipes connect to the lower half");
         s.show(s.only(tank), Direction.EAST);
         s.fill(tank, FuelContent.ARCANOJET.still().get(), 700, 6);
         s.say(70, util.vector().topOf(tank), "It fills tanks, thrusters and Arcanojet Refineries that touch it");
@@ -69,7 +69,7 @@ final class FuelScenes {
         s.lit(whole.copy().add(refiners), true);
         s.motes(s.only(middle).add(s.only(core)).add(refiners), 500);
         pour(s, middle, 1200, 5);
-        s.say(80, util.vector().blockSurface(core, Direction.NORTH), "Live Arcana goes in at the bottom layer. It needs a lot, so use a Mark II core or several cores");
+        s.say(80, util.vector().blockSurface(core, Direction.NORTH), "It also draws Source from Soul Cores and Source Jars nearby. It needs a lot, so use a Mark II core or several cores");
         s.say(70, util.vector().blockSurface(refiner.above(), Direction.WEST), "Arcanojet goes in anywhere, from pipes or from Refiners that touch it");
         for (int i = 0; i < 5; i++) {
             s.scene.world().modifyBlockEntity(middle, RefineryBlockEntity.class, be -> be.output().make(1500));

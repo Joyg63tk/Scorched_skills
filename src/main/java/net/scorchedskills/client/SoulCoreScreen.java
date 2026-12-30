@@ -13,7 +13,7 @@ public class SoulCoreScreen extends AbstractContainerScreen<SoulCoreMenu> {
     private static final int BORDER = 0xFF8A5CD6, PANEL = 0xF0181222, SLOT = 0xFF2B2338, SLOT_EDGE = 0xFF4A3D61, TEXT = 0xFFE6DDF5, DIM = 0xFFA79BBD;
     private static final int HEALTH = 0xFFC23B4A, DEAD = 0xFF5A5560, LIQUID = 0xFFB05CFF, GOOD = 0xFF7BE0A5, BAD = 0xFFFF7A7A, WAIT = 0xFFFFC66B;
     private static final int BAR_X = 8, BAR_Y = 18, BAR_W = 160, BAR_H = 10;
-    private static final int TANK_X = 8, TANK_Y = 44, TANK_W = 14, TANK_H = 42;
+    private static final int TANK_X = 8, TANK_Y = 44, TANK_W = 14, TANK_H = 56;
 
     public SoulCoreScreen(SoulCoreMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -34,7 +34,7 @@ public class SoulCoreScreen extends AbstractContainerScreen<SoulCoreMenu> {
     }
 
     private static String slotName(int slot) {
-        return "gui.scorched_skills.core." + (slot == SoulCoreBlockEntity.FUEL ? "fuel" : slot == SoulCoreBlockEntity.EFFICIENCY ? "efficiency" : "upgrade");
+        return "gui.scorched_skills.core." + (SoulCoreBlockEntity.isFuel(slot) ? "fuel" : slot == SoulCoreBlockEntity.EFFICIENCY ? "efficiency" : "upgrade");
     }
 
     @Override
@@ -43,7 +43,8 @@ public class SoulCoreScreen extends AbstractContainerScreen<SoulCoreMenu> {
         g.fill(x, y, x + imageWidth, y + imageHeight, PANEL);
         g.renderOutline(x, y, imageWidth, imageHeight, BORDER);
         for (Slot slot : menu.slots) {
-            int edge = slot.index == SoulCoreBlockEntity.FUEL ? LIQUID : slot.index == SoulCoreBlockEntity.EFFICIENCY ? WAIT : SLOT_EDGE;
+            if (!slot.isActive()) continue;
+            int edge = slot.index < SoulCoreBlockEntity.SLOTS && SoulCoreBlockEntity.isFuel(slot.index) ? LIQUID : slot.index == SoulCoreBlockEntity.EFFICIENCY ? WAIT : SLOT_EDGE;
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, edge);
             g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, SLOT);
         }
@@ -76,7 +77,7 @@ public class SoulCoreScreen extends AbstractContainerScreen<SoulCoreMenu> {
                 menu.data(8) > 0 && menu.data(7) >= menu.data(8) ? WAIT : DIM, false);
         var link = menu.linkStatus();
         if (link != SoulCoreBlockEntity.LinkStatus.NO_UPGRADE) {
-            g.drawString(font, Component.translatable("gui.scorched_skills.core.link." + link.name().toLowerCase(java.util.Locale.ROOT)), 34, 80,
+            g.drawString(font, Component.translatable("gui.scorched_skills.core.link." + link.name().toLowerCase(java.util.Locale.ROOT)), 34, 104,
                     link == SoulCoreBlockEntity.LinkStatus.LINKED ? GOOD : DIM, false);
         }
     }

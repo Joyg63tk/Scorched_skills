@@ -33,11 +33,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.scorchedskills.arcana.ArcanaParticles;
-import net.scorchedskills.machine.ArcanaPort;
 import org.jetbrains.annotations.Nullable;
 
 /** Turns live Arcana into Arcanojet in a glass drum, two blocks tall. The lower half does the work and takes the pipes. */
-public class RefinerBlock extends BaseEntityBlock implements ArcanaPort {
+public class RefinerBlock extends BaseEntityBlock {
     public static final MapCodec<RefinerBlock> CODEC = simpleCodec(RefinerBlock::new);
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     /** While it works. */
@@ -112,11 +111,6 @@ public class RefinerBlock extends BaseEntityBlock implements ArcanaPort {
             level.setBlock(lower, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
         }
         return super.playerWillDestroy(level, pos, state, player);
-    }
-
-    @Override
-    public boolean hasArcanaPort(BlockState state, Direction side) {
-        return state.getValue(HALF) == DoubleBlockHalf.LOWER && side != Direction.UP;
     }
 
     @Nullable

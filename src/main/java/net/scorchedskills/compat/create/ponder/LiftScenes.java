@@ -38,7 +38,7 @@ final class LiftScenes {
         signal(s, lever, 7, -1);
         s.scene.world().moveSection(hull, new Vec3(0, 1, 0), 40);
         s.scene.idle(45);
-        s.say(90, util.vector().blockSurface(front, Direction.WEST), "With live Arcana and a redstone signal it lifts a vehicle, keeps it level and stops it from drifting");
+        s.say(90, util.vector().blockSurface(front, Direction.WEST), "With Source and a redstone signal it lifts a vehicle, keeps it level and stops it from drifting");
         signal(s, lever, 15, 0);
         s.scene.world().moveSection(hull, new Vec3(0, 1, 0), 40);
         s.scene.idle(45);
@@ -90,7 +90,7 @@ final class LiftScenes {
         s.motes(hull, ship, 900);
         s.scene.world().moveSection(hull, new Vec3(0, 2, 0), 30);
         s.scene.idle(35);
-        s.say(70, util.vector().blockSurface(skid.above(2), Direction.WEST), "They run on live Arcana, here through Conduit Plates");
+        s.say(70, util.vector().blockSurface(skid.above(2), Direction.WEST), "They run on Source from the core on board");
         s.say(70, util.vector().blockSurface(s.at(1, 3, 4), Direction.WEST), "Put several under a vehicle and spread them out, so that it stays level");
         s.scene.world().moveSection(hull, new Vec3(2, 1, 0), 40);
         s.scene.idle(45);

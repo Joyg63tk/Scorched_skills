@@ -127,7 +127,7 @@ public class KeelBlockEntity extends LiftBlockEntity {
             reserve = RESERVE_TICKS;
             return Status.NO_VEHICLE;
         }
-        if (signal > 0 && power.drawAll(level, worldPosition, (float) costPerSecond(blocks) * WORK_TICKS / 20, WORK_TICKS, core -> true)) {
+        if (signal > 0 && power.drawAll(level, worldPosition, (float) costPerSecond(blocks) * WORK_TICKS / 20, WORK_TICKS)) {
             reserve = Math.min(RESERVE_TICKS, reserve + WORK_TICKS);
             return load > capacity() ? Status.TOO_HEAVY : Status.WORKING;
         }

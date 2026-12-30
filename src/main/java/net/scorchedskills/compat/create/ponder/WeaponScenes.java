@@ -118,7 +118,7 @@ final class WeaponScenes {
         volley(s, ahead, floor);
         s.say(70, util.vector().centerOf(lever), "Without a gunner, a redstone signal makes one fire straight ahead");
         volley(s, ahead, floor);
-        s.say(60, util.vector().topOf(core), "It takes live Arcana only while it fires");
+        s.say(60, util.vector().topOf(core), "It takes Source only while it fires");
         s.scene.world().toggleRedstonePower(s.only(lever));
         for (Vec3 at : new Vec3[]{util.vector().of(3.5, 7, 0), util.vector().of(0, 5, 6), util.vector().of(6.5, 1.8, 6.5)}) {
             aim(s, floor, at);
@@ -186,7 +186,7 @@ final class WeaponScenes {
         s.lit(square, true);
         s.motes(square.copy().add(s.only(core)), 600);
         status(s, corner, Status.CHARGING);
-        s.say(MortarBlockEntity.LOAD_TICKS, util.vector().of(1, 4, 5), "With live Arcana it loads a shell and keeps it until it fires");
+        s.say(MortarBlockEntity.LOAD_TICKS, util.vector().of(1, 4, 5), "With Source it loads a shell and keeps it until it fires");
         status(s, corner, Status.READY);
         s.show(util.select().fromTo(4, 1, 3, 4, 2, 6), Direction.DOWN);
         ElementLink<EntityElement> first = s.mob(EntityType.ZOMBIE, util.vector().topOf(6, 0, 3), 90), second = s.mob(EntityType.ZOMBIE, util.vector().topOf(8, 0, 6), 90);

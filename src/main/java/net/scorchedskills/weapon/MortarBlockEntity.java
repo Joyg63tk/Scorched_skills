@@ -120,7 +120,7 @@ public class MortarBlockEntity extends WeaponBlockEntity {
         if (load < LOAD_TICKS) {
             if (paid > 0) paid--;
             else if (level.getGameTime() % STEP != 0) return;
-            else if (power.drawAll(level, worldPosition, SkillsConfig.MORTAR_SOURCE.get().floatValue() * STEP / 20f, STEP, core -> true)) paid = STEP - 1;
+            else if (power.drawAll(level, worldPosition, SkillsConfig.MORTAR_SOURCE.get().floatValue() * STEP / 20f, STEP)) paid = STEP - 1;
             else {
                 status = Status.NO_ARCANA;
                 return;

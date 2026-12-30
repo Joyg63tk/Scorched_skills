@@ -1,5 +1,6 @@
 package net.scorchedskills.gametest;
 
+import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.simibubi.create.api.boiler.BoilerHeater;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -38,10 +40,7 @@ import net.scorchedskills.defense.BarrierBlock;
 import net.scorchedskills.defense.DefenseContent;
 import net.scorchedskills.lift.KeelBlock;
 import net.scorchedskills.lift.LiftContent;
-import net.scorchedskills.item.ModItems;
-import net.scorchedskills.machine.ArcanaPipeBlock;
 import net.scorchedskills.machine.Extractor;
-import net.scorchedskills.material.MagitekContent;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.weapon.LanceBlock;
 import net.scorchedskills.weapon.LanceBlockEntity;
@@ -82,7 +81,6 @@ final class CreateChecks {
         t.setBlock(dyno.east(), shaft(Direction.Axis.X));
         t.runAfterDelay(20, () -> {
             near(t, speed(t, dyno.east()), 0, "shaft without power");
-            t.setBlock(dyno.west(), MachineContent.ARCANA_PIPE.get());
             SoulCoreBlockEntity core = core(t, dyno.west(2), 1);
             t.runAfterDelay(60, () -> {
                 near(t, speed(t, dyno.east()), 64, "shaft with power");
@@ -90,7 +88,7 @@ final class CreateChecks {
                 KineticBlockEntity entity = (KineticBlockEntity) t.getBlockEntity(dyno);
                 near(t, entity.calculateAddedStressCapacity() * 64, 2048, "stress capacity");
                 float left = core.draw(10000, true);
-                t.assertTrue(left > 975 && left < 995, "Source left after two to three seconds: " + left);
+                t.assertTrue(left > 475 && left < 495, "Source left after two to three seconds: " + left);
                 t.setBlock(dyno.above(), Blocks.REDSTONE_BLOCK);
                 t.runAfterDelay(15, () -> {
                     near(t, speed(t, dyno.east()), 0, "shaft with a redstone signal");
@@ -104,7 +102,7 @@ final class CreateChecks {
         });
     }
 
-    /** Four in a line: the first three from the front join, and share one shaft and one pipe. */
+    /** Four in a line: the first three from the front join, and share one shaft and their Source. */
     static void dynosJoinIntoTurbines(GameTestHelper t) {
         BlockPos front = new BlockPos(5, HIGH, 2), shaft = front.east();
         t.setBlock(shaft, shaft(Direction.Axis.X));
@@ -116,8 +114,8 @@ final class CreateChecks {
             near(t, speed(t, shaft), 64, "the shaft of a turbine");
             near(t, capacity(t, shaft), 3 * 2048, "its stress capacity");
             for (int i = 0; i < 3; i++) same(t, t.getBlockState(front.west(i)).getValue(ArcanaDynoBlock.LIT), true, "Dyno " + i + " glows");
-            same(t, t.getBlockState(front.west(3)).getValue(ArcanaDynoBlock.LIT), false, "the fourth glows");
-            near(t, core.load(), 15, "Source per second it takes");
+            same(t, t.getBlockState(front.west(3)).getValue(ArcanaDynoBlock.LIT), true, "the fourth glows");
+            near(t, core.load(), 20, "Source per second it takes");
             // A signal at the back stops all three.
             t.setBlock(front.west(2).below(), Blocks.REDSTONE_BLOCK);
             t.runAfterDelay(25, () -> {
@@ -338,67 +336,6 @@ final class CreateChecks {
         });
     }
 
-    /** A casing on a pipe keeps its connections and closes the other sides, and a wrench takes it off again. */
-    static void casingsGoOnPipes(GameTestHelper t) {
-        BlockPos dyno = new BlockPos(2, HIGH, 2), pipe = dyno.west();
-        t.setBlock(dyno, facing(CreateContent.ARCANA_DYNO.get(), Direction.EAST));
-        t.setBlock(pipe, MachineContent.ARCANA_PIPE.get());
-        core(t, pipe.west(), 5);
-        ServerPlayer p = player(t);
-        p.setPos(t.absoluteVec(Vec3.atCenterOf(pipe.above(3))));
-        t.startSequence()
-                .thenExecuteAfter(15, () -> {
-                    same(t, t.getBlockState(dyno).getValue(ArcanaDynoBlock.LIT), true, "the Dyno runs on a pipe");
-                    use(t, p, item("copper_casing"), pipe, Direction.UP);
-                    BlockState state = t.getBlockState(pipe);
-                    same(t, state.is(CreateContent.ENCASED_ARCANA_PIPE.get()), true, "a casing encases the pipe");
-                    same(t, state.getValue(ArcanaPipeBlock.WEST) && state.getValue(ArcanaPipeBlock.EAST) && !state.getValue(ArcanaPipeBlock.UP), true, "it keeps its connections");
-                    same(t, t.getBlockState(pipe.above()).isAir(), true, "no casing was placed next to it");
-                    t.setBlock(pipe.above(), MachineContent.ARCANA_PIPE.get());
-                })
-                .thenExecuteAfter(25, () -> {
-                    same(t, t.getBlockState(dyno).getValue(ArcanaDynoBlock.LIT), true, "the Dyno runs on an encased pipe");
-                    same(t, t.getBlockState(pipe).getValue(ArcanaPipeBlock.LIT), true, "the encased pipe glows");
-                    same(t, t.getBlockState(pipe.above()).getValue(ArcanaPipeBlock.DOWN), false, "a pipe does not connect to a closed side");
-                    same(t, t.getBlockState(pipe.above()).getValue(ArcanaPipeBlock.LIT), false, "and gets no power from it");
-                    List<ItemStack> drops = Block.getDrops(t.getBlockState(pipe), t.getLevel(), t.absolutePos(pipe), null);
-                    same(t, drops.size() == 1 && drops.getFirst().is(MachineContent.ARCANA_PIPE_ITEM.get()), true, "it drops a pipe: " + drops);
-                    use(t, p, item("wrench"), pipe, Direction.SOUTH);
-                    same(t, t.getBlockState(pipe).is(MachineContent.ARCANA_PIPE.get()), true, "a wrench takes the casing off");
-                    same(t, t.getBlockState(pipe).getValue(ArcanaPipeBlock.UP), true, "then it connects to the pipe above");
-                })
-                .thenExecuteAfter(5, () -> {
-                    same(t, t.getBlockState(pipe.above()).getValue(ArcanaPipeBlock.LIT), true, "which now has power");
-                    use(t, p, new ItemStack(MagitekContent.SOUL_IRON_CASING.get()), pipe, Direction.SOUTH);
-                    same(t, t.getBlockState(pipe).is(CreateContent.SOUL_IRON_ENCASED_ARCANA_PIPE.get()), true, "a Soul Iron Casing goes on it too");
-                    p.discard();
-                })
-                .thenSucceed();
-    }
-
-    static void pressMakesGems(GameTestHelper t) {
-        BlockPos basin = new BlockPos(2, HIGH, 2);
-        t.setBlock(basin.below(), Blocks.STONE);
-        t.setBlock(basin, create("basin"));
-        t.setBlock(basin.above(2), create("mechanical_press").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-        t.setBlock(basin.above(2).west(), facing(CreateContent.ARCANA_DYNO.get(), Direction.EAST));
-        core(t, basin.above(2).west(2), 5);
-        // The press may take its shaft along the other axis.
-        BlockPos press = basin.above(2);
-        t.setBlock(press.north(), facing(CreateContent.ARCANA_DYNO.get(), Direction.SOUTH));
-        core(t, press.north(2), 5);
-        t.runAfterDelay(20, () -> {
-            var tank = t.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, t.absolutePos(basin), Direction.UP);
-            same(t, tank.fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 1000), FluidAction.EXECUTE), 1000, "mB in the basin");
-            t.succeedWhen(() -> {
-                var items = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, t.absolutePos(basin), Direction.UP);
-                int gems = 0;
-                for (int i = 0; i < items.getSlots(); i++) if (items.getStackInSlot(i).is(ModItems.ARCANA_GEM.get())) gems += items.getStackInSlot(i).getCount();
-                same(t, gems, 1, "gems in the basin");
-            });
-        });
-    }
-
     private static void heat(GameTestHelper t, BlockPos combuster, HeatLevel heat, int boiler, String when) {
         BlockState state = t.getBlockState(combuster);
         BlockPos pos = t.absolutePos(combuster);
@@ -411,17 +348,13 @@ final class CreateChecks {
     static void combusterHeats(GameTestHelper t) {
         BlockPos at = new BlockPos(2, HIGH, 2);
         t.setBlock(at, CreateContent.ARCANA_COMBUSTER.get());
-        t.setBlock(at.west(), MachineContent.ARCANA_PIPE.get());
-        // Its top takes no power, so this core does not count.
-        core(t, at.above(), 5);
         t.runAfterDelay(25, () -> {
             heat(t, at, HeatLevel.NONE, -1, "without power");
-            t.setBlock(at.above(), Blocks.AIR);
             SoulCoreBlockEntity core = core(t, at.west(2), 2);
             t.runAfterDelay(60, () -> {
                 heat(t, at, HeatLevel.KINDLED, 1, "with power");
                 float before = core.draw(10000, true);
-                t.assertTrue(before >= 1970 && before <= 1990, "Source left after two to three seconds: " + before);
+                t.assertTrue(before >= 970 && before <= 990, "Source left after two to three seconds: " + before);
                 core.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.SUPERHEAT_UPGRADE.get()));
                 t.runAfterDelay(40, () -> {
                     heat(t, at, HeatLevel.SEETHING, 2, "with the upgrade");
@@ -491,7 +424,7 @@ final class CreateChecks {
                     same(t, state.getValue(ArcanaCombusterBlock.JOINED.get(side)), inside, "joined to the " + side + " at " + p.subtract(at));
                     for (Rotation r : Rotation.values()) same(t, state.rotate(r).getValue(ArcanaCombusterBlock.JOINED.get(r.rotate(side))), inside, "joined after " + r);
                 }
-                same(t, state.getValue(ArcanaCombusterBlock.HEAT), HeatLevel.NONE, "heat without power of its own");
+                same(t, state.getValue(ArcanaCombusterBlock.HEAT), HeatLevel.KINDLED, "heat");
             }
             same(t, t.getBlockState(other).getValue(ArcanaCombusterBlock.JOINED.get(Direction.WEST)), false, "one without a boiler joined");
             same(t, t.getBlockState(other).getValue(ArcanaCombusterBlock.HEAT), HeatLevel.KINDLED, "heat of the one with power");
@@ -504,41 +437,45 @@ final class CreateChecks {
         });
     }
 
-    static void mixerMeltsGems(GameTestHelper t) {
-        mixerMelts(t, new ItemStack(ModItems.ARCANA_GEM.get()), false, 1000);
-    }
-
-    static void superheatedMixerMeltsCrystals(GameTestHelper t) {
-        mixerMelts(t, new ItemStack(MachineContent.CRYSTALLIZED_ARCANA_ITEM.get()), true, 9000);
-    }
-
-    /** With superheat, it first checks that plain heat is not enough. */
-    private static void mixerMelts(GameTestHelper t, ItemStack stack, boolean superheat, int mb) {
-        BlockPos at = new BlockPos(2, HIGH, 2);
-        t.setBlock(at, CreateContent.ARCANA_COMBUSTER.get());
-        BlockPos basin = at.above();
+    private static BlockPos mixer(GameTestHelper t, BlockPos basin) {
         t.setBlock(basin, create("basin"));
         t.setBlock(basin.above(2), create("mechanical_mixer"));
         BlockPos cog = basin.above(2).west();
         t.setBlock(cog, create("cogwheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
         t.setBlock(cog.above(), facing(CreateContent.ARCANA_DYNO.get(), Direction.DOWN));
-        core(t, cog.above(2), 5);
+        // Too far up to heat a Combuster under the basin.
+        core(t, cog.above(MachineGameTests.RANGE - 1), 5);
+        return basin.above(2);
+    }
+
+    static void mixerMeltsGems(GameTestHelper t) {
+        BlockPos at = new BlockPos(2, HIGH, 2), basin = at.above(), mixer = mixer(t, basin);
+        t.setBlock(at, CreateContent.ARCANA_COMBUSTER.get());
         t.runAfterDelay(20, () -> {
             var items = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, t.absolutePos(basin), Direction.UP);
-            t.assertTrue(items.insertItem(0, stack, false).isEmpty(), "the basin takes no " + stack);
+            t.assertTrue(items.insertItem(0, new ItemStack(ItemsRegistry.SOURCE_GEM.get()), false).isEmpty(), "the basin takes no gem");
             t.runAfterDelay(200, () -> {
-                t.assertTrue(speed(t, basin.above(2)) > 0, "the mixer does not turn");
+                t.assertTrue(speed(t, mixer) > 0, "the mixer does not turn");
                 same(t, liquid(t, basin), 0, "mB without heat");
-                SoulCoreBlockEntity core = core(t, at.west(), 5);
-                if (!superheat) {
-                    t.succeedWhen(() -> same(t, liquid(t, basin), mb, "mB in the basin"));
-                    return;
-                }
-                t.runAfterDelay(200, () -> {
-                    same(t, liquid(t, basin), 0, "mB with plain heat");
-                    core.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.SUPERHEAT_UPGRADE.get()));
-                    t.succeedWhen(() -> same(t, liquid(t, basin), mb, "mB in the basin"));
-                });
+                core(t, at.west(), 5);
+                t.succeedWhen(() -> same(t, liquid(t, basin), 500, "mB in the basin"));
+            });
+        });
+    }
+
+    static void mixerMakesGems(GameTestHelper t) {
+        BlockPos basin = new BlockPos(2, HIGH + 1, 2);
+        mixer(t, basin);
+        t.runAfterDelay(20, () -> {
+            var items = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, t.absolutePos(basin), Direction.UP);
+            var tank = t.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, t.absolutePos(basin), Direction.UP);
+            same(t, tank.fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 1000), FluidAction.EXECUTE), 1000, "mB in the basin");
+            t.assertTrue(items.insertItem(0, new ItemStack(Items.AMETHYST_SHARD), false).isEmpty(), "the basin takes no shard");
+            t.succeedWhen(() -> {
+                int gems = 0;
+                for (int i = 0; i < items.getSlots(); i++) if (items.getStackInSlot(i).is(ItemsRegistry.SOURCE_GEM.get())) gems += items.getStackInSlot(i).getCount();
+                same(t, gems, 1, "gems in the basin");
+                same(t, liquid(t, basin), 500, "mB left");
             });
         });
     }

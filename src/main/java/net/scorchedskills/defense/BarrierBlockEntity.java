@@ -131,11 +131,11 @@ public class BarrierBlockEntity extends DeviceBlockEntity {
         }
         float share = WORK_TICKS / 20f;
         if (health() < maxHealth() && level.getGameTime() - lastHit >= CALM_TICKS
-                && power.drawAll(level, worldPosition, SkillsConfig.BARRIER_RECHARGE_SOURCE.get().floatValue() * share, WORK_TICKS, core -> true)) {
+                && power.drawAll(level, worldPosition, SkillsConfig.BARRIER_RECHARGE_SOURCE.get().floatValue() * share, WORK_TICKS)) {
             health = Math.min(maxHealth(), health() + SkillsConfig.BARRIER_RECHARGE.get().floatValue() * share);
             return Status.RECHARGING;
         }
-        return power.drawAll(level, worldPosition, SkillsConfig.BARRIER_SOURCE.get().floatValue() * share, WORK_TICKS, core -> true) ? Status.WORKING : Status.NO_ARCANA;
+        return power.drawAll(level, worldPosition, SkillsConfig.BARRIER_SOURCE.get().floatValue() * share, WORK_TICKS) ? Status.WORKING : Status.NO_ARCANA;
     }
 
     /** Something hit the wall here, in blocks from its middle. Even the hit that breaks it goes no further. */

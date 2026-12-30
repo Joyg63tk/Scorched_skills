@@ -123,7 +123,7 @@ public class LanceBlockEntity extends WeaponBlockEntity {
         }
         if (paid > 0) paid--;
         else if (level.getGameTime() % STEP != 0) return;
-        else if (power.drawAll(level, worldPosition, cost, STEP, core -> true)) paid = STEP - 1;
+        else if (power.drawAll(level, worldPosition, cost, STEP)) paid = STEP - 1;
         else {
             status = Status.NO_ARCANA;
             charge = Math.max(0, charge - 2 * STEP);

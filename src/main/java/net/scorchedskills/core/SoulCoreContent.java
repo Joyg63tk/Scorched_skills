@@ -96,6 +96,7 @@ public final class SoulCoreContent {
     public static final DeferredItem<CoreUpgradeItem> SUPERHEAT_UPGRADE = upgrade(CoreUpgrade.SUPERHEAT);
     public static final DeferredItem<CoreUpgradeItem> LINK_UPGRADE = upgrade(CoreUpgrade.LINK);
     public static final DeferredItem<CoreUpgradeItem> CAPACITY_UPGRADE = upgrade(CoreUpgrade.CAPACITY);
+    public static final DeferredItem<CoreUpgradeItem> INVENTORY_UPGRADE = upgrade(CoreUpgrade.INVENTORY);
     public static final DeferredItem<CoreUpgradeItem> REPAIR_UPGRADE = upgrade(CoreUpgrade.REPAIR);
     public static final DeferredItem<CoreUpgradeItem> ARMOR_UPGRADE = upgrade(CoreUpgrade.ARMOR);
 
@@ -110,6 +111,7 @@ public final class SoulCoreContent {
         FLUIDS.addAlias(ScorchedSkills.id("flowing_liquid_arcana"), sauce("source_fluid_flowing"));
         BLOCKS.addAlias(ScorchedSkills.id("liquid_arcana"), sauce("source_fluid_block"));
         ModItems.ITEMS.addAlias(ScorchedSkills.id("liquid_arcana_bucket"), sauce("source_fluid_bucket"));
+        ModItems.ITEMS.addAlias(ScorchedSkills.id("arcana_gem"), ResourceLocation.fromNamespaceAndPath("ars_nouveau", "source_gem"));
     }
 
     private static ResourceLocation sauce(String path) {
@@ -166,7 +168,7 @@ public final class SoulCoreContent {
     private static void addCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SOUL_CORE_ENTITY.get(), (core, side) -> core.fuelInput());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, SOUL_CORE_ENTITY.get(), (core, side) -> core.liquidInput());
-        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, SOUL_CORE_ENTITY.get(), (core, side) -> core.sourceInput());
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, SOUL_CORE_ENTITY.get(), (core, side) -> core.source());
     }
 
     private static void addDataMaps(RegisterDataMapTypesEvent event) {
@@ -183,7 +185,7 @@ public final class SoulCoreContent {
             event.accept(SOUL_LINK);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            for (DeferredItem<?> item : List.of(EFFICIENCY_UPGRADE, LINK_UPGRADE, CAPACITY_UPGRADE, REPAIR_UPGRADE, ARMOR_UPGRADE)) event.accept(item);
+            for (DeferredItem<?> item : List.of(EFFICIENCY_UPGRADE, LINK_UPGRADE, CAPACITY_UPGRADE, INVENTORY_UPGRADE, REPAIR_UPGRADE, ARMOR_UPGRADE)) event.accept(item);
         }
     }
 }

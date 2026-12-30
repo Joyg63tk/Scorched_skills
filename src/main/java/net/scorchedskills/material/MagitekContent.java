@@ -15,7 +15,6 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.scorchedskills.item.ModItems;
-import net.scorchedskills.machine.DescribedBlockItem;
 import net.scorchedskills.machine.MachineContent;
 
 import java.util.ArrayList;
