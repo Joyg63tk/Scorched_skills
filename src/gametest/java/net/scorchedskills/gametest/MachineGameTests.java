@@ -36,7 +36,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.core.SoulCoreBlockEntity;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.item.ModItems;
@@ -105,8 +105,8 @@ public final class MachineGameTests {
         BlockState pipe = t.getBlockState(machine.east(2));
         t.assertTrue(pipe.getValue(ArcanaPipeBlock.EAST) && pipe.getValue(ArcanaPipeBlock.WEST) && pipe.getValue(ArcanaPipeBlock.UP)
                 && !pipe.getValue(ArcanaPipeBlock.DOWN), "pipe arms: " + pipe);
-        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 15, 20), 15, "power from two cores that give 10 per second");
-        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 30, 20), 20, "all that two cores can give in a second");
+        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 150, 20), 150, "power from two cores that give 100 per second");
+        near(t, new ArcanaInput().draw(t.getLevel(), t.absolutePos(machine), 300, 20), 200, "all that two cores can give in a second");
         t.setBlock(machine.east(1), Blocks.AIR);
         same(t, ArcanaInput.findCores(t.getLevel(), t.absolutePos(machine)).size(), 0, "cores with the pipe cut");
         // The side the drill is on takes no power.
@@ -140,7 +140,7 @@ public final class MachineGameTests {
                 })
                 .thenExecuteAfter(5, () -> {
                     lit(t, at.east(5), true, "after mending it");
-                    core.draw(1000, false);
+                    core.draw(10000, false);
                 })
                 .thenExecuteAfter(5, () -> {
                     lit(t, at.east(1), false, "once the fuel is gone");
@@ -175,17 +175,17 @@ public final class MachineGameTests {
     public static void machinesShareWhatACoreGives(GameTestHelper t) {
         SoulCoreBlockEntity core = core(t, new BlockPos(0, HIGH, 0), 10);
         BlockPos a = new BlockPos(1, 0, 0), b = new BlockPos(2, 0, 0), c = new BlockPos(3, 0, 0);
-        near(t, core.supply(a, 3, 10, PowerPriority.MACHINES, false), 3, "the first machine, 6 per second");
-        near(t, core.supply(b, 3, 10, PowerPriority.MACHINES, false), 2, "the second gets the other 4 per second");
-        near(t, core.supply(c, 3, 10, PowerPriority.MACHINES, false), 0, "nothing is left for a third");
-        near(t, core.load(), 10, "load");
-        near(t, core.supply(a, 5, 10, PowerPriority.MACHINES, false), 3, "the first cannot take from the second");
-        near(t, core.supply(b, 1, 10, PowerPriority.MACHINES, false), 1, "the second asks for less");
-        near(t, core.supply(c, 3, 10, PowerPriority.MACHINES, true), 1, "that goes to the third");
-        near(t, core.draw(1000, true), 991, "Arcana left of ten gems");
+        near(t, core.supply(a, 30, 10, PowerPriority.MACHINES, false), 30, "the first machine, 60 per second");
+        near(t, core.supply(b, 30, 10, PowerPriority.MACHINES, false), 20, "the second gets the other 40 per second");
+        near(t, core.supply(c, 30, 10, PowerPriority.MACHINES, false), 0, "nothing is left for a third");
+        near(t, core.load(), 100, "load");
+        near(t, core.supply(a, 50, 10, PowerPriority.MACHINES, false), 30, "the first cannot take from the second");
+        near(t, core.supply(b, 10, 10, PowerPriority.MACHINES, false), 10, "the second asks for less");
+        near(t, core.supply(c, 30, 10, PowerPriority.MACHINES, true), 10, "that goes to the third");
+        near(t, core.draw(100000, true), 9910, "Source left of ten gems");
         t.runAfterDelay(30, () -> {
             near(t, core.load(), 0, "load after all of them stopped");
-            near(t, core.supply(c, 9, 10, PowerPriority.MACHINES, false), 5, "then the third gets it all");
+            near(t, core.supply(c, 90, 10, PowerPriority.MACHINES, false), 50, "then the third gets it all");
             t.succeed();
         });
     }
@@ -215,7 +215,7 @@ public final class MachineGameTests {
         t.runAfterDelay(5, () -> {
             Zombie near = t.spawn(EntityType.ZOMBIE, at.above());
             near.hurt(t.getLevel().damageSources().genericKill(), 1000);
-            // 20% of 20 health is 4 Arcana.
+            // 20% of 20 health is 40 Source.
             same(t, collector.output().amount(), 40, "mB from a zombie");
             Zombie far = t.spawn(EntityType.ZOMBIE, at.above(12));
             far.hurt(t.getLevel().damageSources().genericKill(), 1000);
@@ -252,8 +252,8 @@ public final class MachineGameTests {
     /** Raul's rule for its size, with a core that has no upgrades. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void leylineRunsAFullBoilerForADay(GameTestHelper t) {
-        double arcana = 9 * SkillsConfig.COMBUSTER_ARCANA.get() * 24 * 60 * 60;
-        near(t, SkillsConfig.LEYLINE_CAPACITY.get() / 1000f * SkillsConfig.ARCANA_PER_BUCKET.get(), (float) arcana, "Arcana in a leyline");
+        double source = 9 * SkillsConfig.COMBUSTER_SOURCE.get() * 24 * 60 * 60;
+        near(t, SkillsConfig.LEYLINE_CAPACITY.get(), source, "mB in a leyline");
         t.succeed();
     }
 
@@ -312,9 +312,9 @@ public final class MachineGameTests {
         p.setPos(t.absoluteVec(Vec3.atCenterOf(at.above())));
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(t.absolutePos(at)), Direction.UP, t.absolutePos(at), false);
-        PlayerArcana.get(p).set(10);
+        Mana.set(p, 10);
         t.getBlockState(at).useWithoutItem(t.getLevel(), p, hit);
-        near(t, PlayerArcana.get(p).amount(p), 10, "Arcana after using a leyline");
+        near(t, Mana.amount(p), 10, "mana after using a leyline");
         same(t, Leylines.left(t.getLevel(), t.absolutePos(at)), FULL, "mB left");
         p.discard();
         t.succeed();

@@ -1,7 +1,11 @@
 # Scorched Skills
 
 A NeoForge 1.21.1 addon for [Scorched Guns](https://github.com/sadeast69/ScorchedGunsNeoforge) that adds
-four skill trees covering every gun type, linked together by a **keyword system**.
+four skill trees covering every gun type, linked together by a **keyword system**. Active talents run on the mana of
+[Ars Nouveau](https://github.com/baileyholl/Ars-Nouveau), and the mod's machines on its Source.
+
+It needs Scorched Guns, Ars Nouveau 5.14.0 or newer, Sauce (`sauce`, the library of Starbunclemania and Ars Elemental) and Curios.
+The version with its own Arcana, without Ars Nouveau, is on the branch `arcana`.
 
 Press **K** in game to open the skill screen.
 
@@ -24,34 +28,34 @@ Press **K** in game to open the skill screen.
 - **Skill points.** Killing mobs with a gun gives skill XP (by default 1 XP per point of the mob's max health).
   Every skill level gives a point, up to level 100. Filling one whole tree takes 83 to 92 points. Resetting refunds all points for a few vanilla XP levels (configurable).
 
-## Arcana and active talents
+## Mana and active talents
 
-- **Arcana** is the energy active talents spend. Players start with 100 and regain 1 per second. The bar is on the
-  left edge of the screen; it hides while Arcana is full and no active talent is in a slot.
+- Active talents spend **Ars Nouveau's mana**, the same mana its spells use. Players start with a maximum of 100 and regain 5 per second.
+  Ars Nouveau's gear, perks and potions count for talents, and our talents and gun affixes count for spells. The four skill slots
+  are on the left edge of the screen, with the mana you have above them, once an active talent is in a slot.
 - **Active talents** have a marked corner on the skill screen. A newly learned one goes in the first free skill
   slot. The slots are below the trees: click one to pick any learned active talent from a menu, or to empty it. Pointing
   at a talent and pressing **1** to **4** works too. There are only four slots, however many you learn.
   **Alt+1** to **Alt+4** use the slots (rebindable under Options, Controls, Key Binds). A talent that would do nothing, such as filling a
   gun that is already full, costs nothing.
-- **Arcana Gems** restore 100 Arcana when used. Talents such as *Soul Siphon* drain Arcana from deaths nearby.
-- Players respawn with half of their maximum Arcana.
+- **Arcana Gems** restore 100 mana when used. Talents such as *Soul Siphon* drain mana from deaths nearby.
 
-The server config section `arcana` sets the gem's amount, the share kept after dying, how much max health a drain
-counts at most, and how much less spawner mobs give. The player attributes `scorched_skills:max_arcana` and
-`scorched_skills:arcana_regen` (per second) can be changed by talents, gear and other mods.
+The server config section `mana` sets the gem's amount, how much max health a drain counts at most, and how much less spawner
+mobs give. The maximum and regeneration are Ars Nouveau's player attributes `ars_nouveau:ars_nouveau.perk.max_mana` and
+`ars_nouveau:ars_nouveau.perk.mana_regen` (per second).
 
 ## Arcana Feed
 
-An enchantment for any gun (levels I to III, not together with Phantom Rounds). Reloading takes the player's Arcana instead of ammo.
+An enchantment for any gun (levels I to III, not together with Phantom Rounds). Reloading takes the player's mana instead of ammo.
 
-- **Cost.** Each missing round costs its damage x 0.2 x the strength of its ammo type, 25% less for each level after the first. Copper
+- **Cost.** Each missing round costs its damage x 0.5 x the strength of its ammo type, 25% less for each level after the first. Copper
   rounds have strength 1, advanced rounds 1.5, Krahg rounds 3 and rockets 5. The tooltip shows what a full reload costs.
-- **Not enough Arcana** for all missing rounds: a message says so, and the gun reloads with ammo from the inventory, if there is any.
-- **Ammo types.** Guns that can switch ammo can switch to any type the player has the Arcana for.
-- **Unloading** turns these rounds back into Arcana, not into items, and they leave no casings to collect. In a mixed magazine real
+- **Not enough mana** for all missing rounds: a message says so, and the gun reloads with ammo from the inventory, if there is any.
+- **Ammo types.** Guns that can switch ammo can switch to any type the player has the mana for.
+- **Unloading** turns these rounds back into mana, not into items, and they leave no casings to collect. In a mixed magazine real
   rounds are fired first.
 
-The server config section `arcana` has the cost per damage and the discount per level. The strength of each ammo type is the item data
+The server config section `mana` has the cost per damage and the discount per level. The strength of each ammo type is the item data
 map `scorched_skills:arcana_ammo`, which data packs can change. Ammo that is not listed has strength 1.5.
 
 ## Apotheosis (optional)
@@ -60,7 +64,7 @@ With [Apotheosis](https://github.com/Shadows-of-Fire/Apotheosis) 8.9.1 or newer 
 affixes, can be reforged and salvaged, and take gems.
 
 - **Categories.** One loot category per weapon type, such as `scorched_skills:rifle`, for use in affixes, gems and data packs.
-- **Affixes.** Each type draws from its own list. Every type can roll damage, max Arcana, Arcana regeneration, ammo or Arcana from
+- **Affixes.** Each type draws from its own list. Every type can roll damage, max mana, mana regeneration, ammo or mana from
   kills. What sets them apart:
 
   | Type | Attributes |
@@ -150,18 +154,18 @@ and a grenade doesn't hurt with every tick that it touches something. Poison, Wi
 
 ## Soul Core
 
-The Soul Core turns fuel into **live Arcana**, power for machines that cannot be stored. On a
+The Soul Core turns fuel into **Source**, power for machines. On a
 [Create: Aeronautics](https://github.com/Creators-of-Aeronautics/Simulated-Project) vehicle it also shields the hull.
 
-- **Fuel.** Arcana Gems (by hand, hopper, chute or funnel) or liquid Arcana (by bucket or pipe). Liquid burns first. A gem or a
-  bucket gives 100 Arcana. Crafting turns one into the other.
-- **Marks.** Better cores give more Arcana at a time and withstand more. A core is upgraded by crafting, and keeps its liquid and its damage.
+- **Fuel.** Arcana Gems (by hand, hopper, chute or funnel) or liquid Source (by bucket or pipe). Liquid burns first. A gem or a
+  bucket gives 1,000 Source. Ars Nouveau's Source Relays can fill a core too. Crafting turns one into the other.
+- **Marks.** Better cores give more Source at a time and withstand more. A core is upgraded by crafting, and keeps its liquid and its damage.
 
   | Core | Output | Health |
   |---|---|---|
-  | Soul Core (Mark I) | 10 Arcana per second | 100 |
-  | Mark II | 20 Arcana per second | 250 |
-  | Mark III | 40 Arcana per second | 500 |
+  | Soul Core (Mark I) | 100 Source per second | 100 |
+  | Mark II | 200 Source per second | 250 |
+  | Mark III | 400 Source per second | 500 |
 
   Its machines share that output, together with its shield and its repairs. When they need more, the ones that started last
   get nothing. Connect more cores to add up their output.
@@ -169,16 +173,16 @@ The Soul Core turns fuel into **live Arcana**, power for machines that cannot be
 
   | Upgrade | Effect |
   |---|---|
-  | Efficiency | +25% Arcana from fuel |
-  | Superheat | Arcana Combusters on the core superheat, for 3 Arcana per second each (needs Create) |
-  | Link | lets one player bind a **Soul Link**, worn as a charm or carried, which feeds that player's Arcana to the core within 64 blocks |
+  | Efficiency | +25% Source from fuel |
+  | Superheat | Arcana Combusters on the core superheat, for 30 Source per second each (needs Create) |
+  | Link | lets one player bind a **Soul Link**, worn as a charm or carried, which feeds that player's mana to the core within 64 blocks |
   | Capacity | +4 buckets of tank space |
-  | Repair | 1 health per second for 1 Arcana each, only while the core works |
+  | Repair | 1 health per second for 10 Source each, only while the core works |
   | Armor | +50 health, and 1 less damage from every hit |
 
 - **Shield.** While a core on a vehicle has fuel, hits on the hull cost the core health and explosions break no hull blocks.
   Hard blocks let less through: a hit loses 0.7 damage and then 5% per point of the block's hardness (up to 10), and explosions
-  do twice their damage on the softest blocks and half on obsidian. The shield costs 0.5 Arcana per second.
+  do twice their damage on the softest blocks and half on obsidian. The shield costs 5 Source per second.
 - **Target.** Monsters attack a vehicle while its core works. A core in a base is left alone and costs nothing while idle.
 - **Repair.** At 0 health the core stops until it is repaired. Using an Arcana Gem on it restores 25 health, and it starts again
   at half.
@@ -188,27 +192,27 @@ The server config section `soul_core` has all these numbers and a friendly fire 
 
 ## Magitek materials
 
-- **Soul Iron.** Four iron ingots and an Arcana Gem by hand, or in a heated mixer with soul sand and liquid Arcana for half the Arcana.
+- **Soul Iron.** Four iron ingots and an Arcana Gem by hand, or in a heated mixer with soul sand and liquid Source for half the gems.
 - **Parts.** Focus Lens (cut from Crystallized Arcana), Arcana Coil and Regulator.
 - **Leyline Shard.** An Arcana Extractor gives one for every 90,000 mB it draws from a leyline, about 30 minutes at 64 RPM. It goes into a
   container that touches the Extractor, or drops out of its back. A Mark III core needs two.
 - **Hull blocks.** Warplate, also as stairs and slabs (hardness 8 as a hull), Arcana Glass (hardness 4) and the Conduit Plate, a hull block that
-  carries live Arcana like a pipe. Soul Iron Casing, Panels, Stairs, Slabs, Grates and Lamps are for building.
+  carries Source like a pipe. Soul Iron Casing, Panels, Stairs, Slabs, Grates and Lamps are for building.
 
 ## Arcana machines
 
-- **Arcana Pipe.** Carries live Arcana from Soul Cores to machines. A machine that touches a core needs no pipe. Pipes glow while a
+- **Arcana Pipe.** Carries Source from Soul Cores to machines. A machine that touches a core needs no pipe. Pipes glow while a
   working core powers them. With Create, using a Copper Casing or Soul Iron Casing on a pipe encases it: it keeps its connections, pipes placed later
   don't connect to its closed sides, and a wrench takes the casing off. Casings are not used up.
-- **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns live Arcana into rotation: 64 RPM and 2,048 SU for
-  0.5 Arcana per second. A redstone signal stops it.
+- **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns Source into rotation: 64 RPM and 2,048 SU for
+  5 Source per second. A redstone signal stops it.
 - **Dyno turbine.** Up to three Dynos in a line that face the same way join into one turbine with a single shaft. Each still adds its own 2,048 SU
-  for its own 0.5 Arcana per second. Power at any of them feeds all of them, and a redstone signal at any of them stops all of them.
-- **Arcana Combuster** (needs Create). Turns live Arcana into heat for a boiler or basin on top of it, or for a fan that blasts through
-  it, like a Blaze Burner. It uses 1 Arcana per second. A core with a Superheat Upgrade makes it superheat for 3 per second, and it
+  for its own 5 Source per second. Power at any of them feeds all of them, and a redstone signal at any of them stops all of them.
+- **Arcana Combuster** (needs Create). Turns Source into heat for a boiler or basin on top of it, or for a fan that blasts through
+  it, like a Blaze Burner. It uses 10 Source per second. A core with a Superheat Upgrade makes it superheat for 30 per second, and it
   falls back to plain heat when there is too little. A redstone signal stops it. Combusters under the same boiler look like one bed of coals. Each still
   needs its own power and adds its own heat.
-- **Soul Collector.** Makes liquid Arcana from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
+- **Soul Collector.** Makes liquid Source from deaths within 8 blocks, worth 20% of the dead's max health. Spawner mobs give less.
 - **Soul Pylons.** Four pylons around a Collector, at the corners of a 5x5 area, widen its reach to 16 blocks (`pylonRadius` in the config). Each is a
   Soul Iron Lamp on top of a Soul Iron Casing that stands level with the Collector. They join by themselves once all four are there. Hold a casing or
   lamp and look at the Collector to see where they go.
@@ -221,18 +225,18 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   toward it give a redstone signal, up to 15 for the one that faces it. It knows the land that was generated so far,
   and forgets a leyline as soon as anything is drawn from it. Its recipe needs Crystallized Arcana.
 - **Arcana Extractor.** Point its drill at a leyline, up to 5 blocks away, from the ground or from a vehicle. It takes 50 mB per second
-  from the whole leyline for 1 live Arcana per second. With Create, rotation on its back can drive it instead, and faster rotation
-  extracts faster. It fills cores and tanks that touch it.
+  from the whole leyline for 10 Source per second. With Create, rotation on its back can drive it instead, and faster rotation
+  extracts faster. It fills cores and tanks that touch it, and Ars Nouveau's Source Relays can take from it.
 - **Extractor rig.** Build a 3x3x3 frame around an Extractor and it becomes a rig that does the work of four (`rigSize` in the config), for the
   power of four, with four times the tank and health. The frame takes 20 Soul Iron Casings, and 4 Soul Iron Grates on the sides that touch the
   Extractor. The places in front of it and behind it stay free, for the claw and for a shaft or pipe. Hold a casing or grate and look at
-  the Extractor to see where blocks are missing. The frame joins by itself, takes live Arcana and gives liquid at any block, and
+  the Extractor to see where blocks are missing. The frame joins by itself, takes Source and gives liquid at any block, and
   comes apart into the same blocks when one of them is broken.
 - **Leyline frenzy.** While an extractor works, monsters within 24 blocks, flying ones too, move faster and attack it. It breaks after 100 damage, and
   the liquid in it is lost. On a vehicle with a working core, the core takes the damage.
-- **Arcana Refiner.** Two blocks tall. Turns 2 live Arcana per second into 20 mB of **Arcanojet**, a fuel for the thrusters of
+- **Arcana Refiner.** Two blocks tall. Turns 20 Source per second into 20 mB of **Arcanojet**, a fuel for the thrusters of
   [Create Propulsion: Simulated](https://modrinth.com/mod/create-propulsion-simulated). Pipes go to its lower half.
-- **Arcanojet Refinery.** Turns 40 mB of Arcanojet and 8 live Arcana per second into 30 mB of **superheat Arcanojet**. That is more than a
+- **Arcanojet Refinery.** Turns 40 mB of Arcanojet and 80 Source per second into 30 mB of **superheat Arcanojet**. That is more than a
   Mark I core and a pair of Refiners can share, so plan for a Mark II or a second core. The Refinery block goes in the middle of the bottom of a
   3x3 structure, 4 high, and joins the blocks around it by itself once they are all there. Look at it to see small copies of the missing ones.
   From the bottom up:
@@ -243,7 +247,7 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   | 2 and 3 | Arcana Glass | Soul Iron Grate | Conduit Plate |
   | 4 | Soul Iron Casing | Soul Iron Grate | Soul Iron Casing |
 
-  Pipes with live Arcana go to the bottom layer, and liquids go in and out anywhere. Both machines fill tanks, thrusters and each other when
+  Pipes with Source go to the bottom layer, and liquids go in and out anywhere. Both machines fill tanks, thrusters and each other when
   they touch, and stop on a redstone signal. Without Create Propulsion they still work, but nothing burns the fuel.
 - **Fuels in a thruster.** Arcanojet gives 125% thrust and burns 16 mB per second in a single thruster at full throttle, superheat Arcanojet
   230% and 12 mB. A data pack can change that in `data/scorched_skills/thruster_fuels`.
@@ -251,31 +255,31 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   and lift a vehicle, with no balloon to shoot at. They also level it and stop it from drifting. A redstone signal at any of the blocks sets the
   height, like the output of a Hot Air Burner: with a full signal the vehicle rises 10 blocks above sea level for every keel block it has, which is
   height 93 in the Overworld for three. Half the signal gives half of that. Every block carries 100 weight, where most blocks weigh 1. Several rows add up
-  in height and weight, each with its own signal. Three blocks use 1 Arcana per second for every 50 weight of the vehicle, and each further block adds a third
+  in height and weight, each with its own signal. Three blocks use 10 Source per second for every 50 weight of the vehicle, and each further block adds a third
   of that. Without a signal or power the vehicle sinks slowly for 5 seconds, then falls.
-- **Hover Skid** (needs Sable). Floats a vehicle 2 blocks above land or water for 0.5 Arcana per second and carries up to 60 weight. Put
+- **Hover Skid** (needs Sable). Floats a vehicle 2 blocks above land or water for 5 Source per second and carries up to 60 weight. Put
   several under a vehicle, spread out. A redstone signal sets the height, from 1 to 4 blocks. Skids lose their grip over deep drops, so they can't fly.
 - **Barrier Projector.** Three side by side join by themselves and hold up a wall of 9 by 9 blocks, 2 blocks in front of them, the way you
   looked when you placed them. The wall has 100 health and stops arrows, bullets, beams, rockets and blasts from in front. Shots from behind pass out through
-  it, and creatures walk through. It uses 1 Arcana per second, and 4 while it recovers 5 health per second, starting 3 seconds after the last hit.
+  it, and creatures walk through. It uses 10 Source per second, and 40 while it recovers 5 health per second, starting 3 seconds after the last hit.
   A broken wall stays down for 10 seconds and comes back with a quarter of its health. A redstone signal lowers it.
-- **Interceptor.** Shoots rockets, grenades and fireballs out of the air within 16 blocks, one per second for 2 Arcana. It needs to see them,
+- **Interceptor.** Shoots rockets, grenades and fireballs out of the air within 16 blocks, one per second for 20 Source. It needs to see them,
   ignores bullets and beams, and leaves the shots of whoever placed it and their team alone. A redstone signal stops it. Data packs can change
   what it shoots at with the entity type tag `scorched_skills:interceptable`.
-- **Veil Projector** (needs Sable). Mobs notice its vehicle and those on board only from a quarter of the usual distance, for 2 Arcana per second. It
+- **Veil Projector** (needs Sable). Mobs notice its vehicle and those on board only from a quarter of the usual distance, for 20 Source per second. It
   drops for 10 seconds when someone on board shoots or a thruster burns superheat Arcanojet. Mobs that already attack keep on.
 - **Fire Control.** A gunner's seat. Use it with an empty hand to sit down. All weapons on the same vehicle, or in a base those within 16 blocks, aim where
-  you look and fire while you hold the attack button. The gun in your hand stays silent meanwhile. It uses 0.5 Arcana per second while someone sits there.
+  you look and fire while you hold the attack button. The gun in your hand stays silent meanwhile. It uses 5 Source per second while someone sits there.
   Hits count as the gunner's, also for skill XP and for talents about a damage type. Shots pass through the gunner, whoever placed the weapon, their
   allies and everyone seated on the same vehicle, and never hurt the vehicle's own core.
 - **Without a gunner**, mounted weapons fire straight ahead while they get a redstone signal.
-- **Soul Repeater.** Goes on any side of a block. Five soul bolts per second for 5 magic damage each, up to 48 blocks, for 3 Arcana per second while it fires.
-- **Arcana Lance.** Five in a row join by themselves. It charges for 3 seconds at 8 Arcana per second while the trigger is held, then fires a beam for 60 plasma damage
+- **Soul Repeater.** Goes on any side of a block. Five soul bolts per second for 5 magic damage each, up to 48 blocks, for 30 Source per second while it fires.
+- **Arcana Lance.** Five in a row join by themselves. It charges for 3 seconds at 80 Source per second while the trigger is held, then fires a beam for 60 plasma damage
   through every creature within 96 blocks. Armor does nothing against it, nor do hard hull blocks. Only a Soul Core's own armor does. A gunner
   can aim it 20 degrees to each side.
-- **Gravity Mortar.** Four in a square join by themselves. It loads a shell in 3 seconds at 4 Arcana per second and lobs it up to about 60 blocks, over walls.
+- **Gravity Mortar.** Four in a square join by themselves. It loads a shell in 3 seconds at 40 Source per second and lobs it up to about 60 blocks, over walls.
   The shell pulls enemies together for a second, then bursts with a power of 3. It breaks no blocks. Interceptors can shoot it down.
-- **When a core is overloaded**, weapons go without Arcana first, then barriers and the other defenses, then machines and thruster fuel, and lifts last. Among
+- **When a core is overloaded**, weapons go without Source first, then barriers and the other defenses, then machines and thruster fuel, and lifts last. Among
   equals, whatever started last stops first.
 - **Beams and cores.** Beams now hurt the core when they hit the hull of its vehicle, as bullets do.
 - **Reading machines.** With Create, its goggles show what the Soul Core, Extractor, Collector, Compass, Refiner and Refinery are doing, and right clicks stay
@@ -283,11 +287,11 @@ The server config section `soul_core` has all these numbers and a friendly fire 
   any machine with Create's wrench.
 - **Turning machines.** A click with a wrench turns machines that have a direction, a quarter around the side that was clicked. A joined Barrier Projector
   turns around its own line, a joined mortar turns as one, and a joined lance swaps its ends. On a Lift Keel it only turns the block that was clicked.
-- **Ports.** Glowing ports show where pipes for live or liquid Arcana meet a machine. Weapons and the Fire Control only have one,
+- **Ports.** Glowing ports show where pipes for Source or liquid Source meet a machine. Weapons and the Fire Control only have one,
   under their base. For an Arcana Lance that points up or down, it is at the back.
 - **Ponder.** With Create, hold W over any of these blocks to watch how it is built and used. They are also listed under Arcana Machines in
   Create's ponder index.
-- **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Arcana into an Arcana Gem. A heated mixer turns a gem back.
+- **Create recipes.** A mechanical press over a basin turns 1,000 mB of liquid Source into an Arcana Gem. A heated mixer turns a gem back.
   A superheated mixer melts a block of Crystallized Arcana into 9,000 mB.
 
 The numbers are in the server config: `soul_core` (with `fuelEfficiency`, the base efficiency of every core), `machines` and `leylines`.
@@ -347,8 +351,8 @@ replace any specialization. Example node:
 - Each effect can have `when` (all of these keywords), `when_any` (at least one) and `unless` (none of these).
   `when_any` can also be a list of lists, such as `[["pistol", "magnum"], ["from:rifle", "from:sniper"]]`: one
   keyword from each list.
-- `"active": { "arcana": 40, "cooldown": 20 }` on a node makes it an active talent: used from a skill slot, for that
-  much Arcana, with that many seconds of cooldown. It needs at least one effect with the `on_use` trigger, and may
+- `"active": { "mana": 55, "cooldown": 20 }` on a node makes it an active talent: used from a skill slot, for that
+  much mana, with that many seconds of cooldown. It needs at least one effect with the `on_use` trigger, and may
   have passive effects too. For a timed boost, give a status `on_use` and make the boost need that status.
 - `per_stack` (a status name) multiplies a numeric effect by that status's stacks; with no stacks it does nothing.
 - Numbers scale with rank: a 3-rank node with `"value": 0.04` gives 12% at rank 3.
@@ -378,13 +382,13 @@ replace any specialization. Example node:
 | `extra_reload_rounds` | `value` | guns that reload a few rounds at a time load `value` more per rank each time, from your inventory. |
 | `flip_hip_spread` | none | while aiming, `attribute` effects that raise `scguns:spread_multiplier` only when you `hip_fire` lower it instead. |
 | `blast` | `value`, `radius` (default 6) | damages every enemy within `radius` of you by `value` per rank and throws them back (a trigger effect, default `on_use`). |
-| `arcana_drain` | `value`, `radius` (default 12) | when a mob or player dies within `radius` of you, gain Arcana equal to `value` per rank times its max health. |
+| `arcana_drain` | `value`, `radius` (default 12) | when a mob or player dies within `radius` of you, gain mana equal to `value` per rank times its max health. |
 | `extend_status` | `status`, `duration` (ticks), `effects` | a status you have lasts that much longer, and so do these mob effects on you, up to the full duration of a fresh one (a trigger effect, default `on_kill`). |
 | `mark` | `value`, `duration` (ticks), `arcana`, `range` (default 64) | the enemy you look at glows, takes `value` more damage per rank from every source, and pays you `arcana` when it dies (`on_use` only). |
 | `launch` | `value`, `lift` (blocks per tick), `mode` | throws you up and forward (`"look"`, the default) or the way you walk (`"move"`), without fall damage (`on_use` only). |
 | `charge` | `value`, `range` (default 8), `radius` (default 2) | you charge `range` blocks ahead; enemies within `radius` on the way take `value` damage per rank and are thrown aside (`on_use` only). |
 | `blink` | `range` (default 10) | moves you up to `range` blocks to where you look, never into or through blocks (`on_use` only). |
-| `arcana_shield` | `value`, `status` | while you have the status, damage costs `value` Arcana per point instead of health. |
+| `arcana_shield` | `value`, `status` | while you have the status, damage costs `value` mana per point instead of health. |
 | `free_ammo` | none | shots use up no round. Tests only the gun, its ammo and your statuses, not `grant_keywords`. Never covers arrows. |
 | `fan` | `duration` (ticks), `range` (default 20) | fires every round in the held gun within `duration`, each at an enemy in view (`on_use` only, no beam guns). |
 | `strike` | `value`, `duration` (ticks), `range` (default 40), `radius` (default 4) | after `duration`, an explosion where you aim deals `value` damage per rank to enemies within `radius`; breaks no blocks (`on_use` only). |
@@ -455,7 +459,7 @@ highlighted keyword to see its definition, or click it to keep the definition op
 - `/scskills info [player]`
 - `/scskills points add <players> <amount>` (op)
 - `/scskills xp add <players> <amount>` (op)
-- `/scskills arcana set <players> <amount>` (op)
+- `/scskills mana set <players> <amount>` (op)
 - `/scskills reset <players>` (op, free)
 
 ## Testing

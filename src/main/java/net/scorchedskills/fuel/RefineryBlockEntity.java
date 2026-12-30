@@ -84,7 +84,7 @@ public class RefineryBlockEntity extends FuelMachineBlockEntity {
 
     @Override
     protected float arcana() {
-        return SkillsConfig.REFINERY_ARCANA.get().floatValue();
+        return SkillsConfig.REFINERY_SOURCE.get().floatValue();
     }
 
     @Override

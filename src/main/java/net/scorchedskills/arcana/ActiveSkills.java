@@ -36,7 +36,7 @@ import java.util.Set;
 
 /** Using active talents from the skill slots. Server side, except for {@link #node}. */
 public final class ActiveSkills {
-    public enum Result { OK, EMPTY_SLOT, COOLDOWN, NOT_ENOUGH_ARCANA, NO_EFFECT }
+    public enum Result { OK, EMPTY_SLOT, COOLDOWN, NOT_ENOUGH_MANA, NO_EFFECT }
 
     private ActiveSkills() {}
 
@@ -56,16 +56,16 @@ public final class ActiveSkills {
 
     /** Empties slots whose talent the player no longer has, such as after a reset. */
     public static void dropLostSkills(Player player) {
-        PlayerArcana arcana = PlayerArcana.get(player);
-        for (String key : arcana.slots()) {
-            if (!key.isEmpty() && (rank(player, key) <= 0 || node(SkillTrees.SERVER, key) == null)) arcana.clear(key);
+        SkillSlots slots = SkillSlots.get(player);
+        for (String key : slots.slots()) {
+            if (!key.isEmpty() && (rank(player, key) <= 0 || node(SkillTrees.SERVER, key) == null)) slots.clear(key);
         }
     }
 
     /** Puts a learned active talent in a slot; an empty key clears it. Returns false if the player can't use that talent. */
     public static boolean assign(Player player, int slot, String key) {
         if (!key.isEmpty() && (rank(player, key) <= 0 || node(SkillTrees.SERVER, key) == null)) return false;
-        PlayerArcana.get(player).setSlot(slot, key);
+        SkillSlots.get(player).setSlot(slot, key);
         return true;
     }
 
@@ -75,7 +75,7 @@ public final class ActiveSkills {
         if (result == Result.OK) {
             player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.2f);
-            ModNetwork.syncArcana(player);
+            ModNetwork.syncSlots(player);
         } else {
             player.displayClientMessage(Component.translatable("message.scorched_skills.use."
                     + result.name().toLowerCase(Locale.ROOT)), true);
@@ -83,8 +83,8 @@ public final class ActiveSkills {
     }
 
     public static Result tryUse(ServerPlayer player, int slot) {
-        PlayerArcana arcana = PlayerArcana.get(player);
-        String key = arcana.slot(slot);
+        SkillSlots slots = SkillSlots.get(player);
+        String key = slots.slot(slot);
         SkillNode node = key.isEmpty() ? null : node(SkillTrees.SERVER, key);
         int rank = node == null ? 0 : rank(player, key);
         if (rank <= 0) return Result.EMPTY_SLOT;
@@ -92,16 +92,16 @@ public final class ActiveSkills {
         // The second press sets off a charge that is already in place, for free.
         if (node.effects().stream().anyMatch(e -> e.type() == EffectType.SATCHEL) && SatchelCharge.detonate(player)) return Result.OK;
         long now = player.level().getGameTime();
-        if (arcana.onCooldown(key, now)) return Result.COOLDOWN;
+        if (slots.onCooldown(key, now)) return Result.COOLDOWN;
 
         ItemStack held = player.getMainHandItem();
         List<PlayerSkills.ActiveEffect> all = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
         Set<String> keywords = ScorchedGunsCompat.isGun(held) ? Keywords.forHeld(player, held, all) : Set.of();
         // Nothing is spent when it would do nothing, such as a gun talent without a gun in hand.
         if (node.effects().stream().noneMatch(e -> wouldWork(player, e, held, keywords))) return Result.NO_EFFECT;
-        if (!player.isCreative() && !arcana.spend(player, node.active().arcana())) return Result.NOT_ENOUGH_ARCANA;
+        if (!player.isCreative() && !Mana.spend(player, node.active().mana())) return Result.NOT_ENOUGH_MANA;
 
-        arcana.startCooldown(key, now, node.active().cooldown());
+        slots.startCooldown(key, now, node.active().cooldown());
         List<PlayerSkills.ActiveEffect> own = node.effects().stream().map(e -> new PlayerSkills.ActiveEffect(e, rank)).toList();
         Triggers.fire(Trigger.ON_USE, player, keywords, null, held, own, player.getRandom());
         return Result.OK;

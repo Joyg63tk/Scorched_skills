@@ -48,7 +48,7 @@ final class LeylineScenes {
         s.lit(s.only(extractor), true);
         s.say(70, util.vector().centerOf(2, 5, 2), "...or on rotation at its back. Faster rotation extracts faster");
         s.show(util.select().fromTo(2, 2, 3, 2, 3, 3), Direction.NORTH);
-        s.fill(tank, SoulCoreContent.LIQUID_ARCANA.get(), 700, 6);
+        s.fill(tank, SoulCoreContent.LIQUID_SOURCE.get(), 700, 6);
         s.say(70, util.vector().topOf(tank), "The liquid Arcana goes into tanks and Soul Cores that touch it, or out through pipes");
         ElementLink<EntityElement> zombie = s.mob(EntityType.ZOMBIE, util.vector().topOf(0, 0, 1), -70);
         ElementLink<EntityElement> spider = s.mob(EntityType.SPIDER, util.vector().topOf(3, 0, 0), 20);
@@ -92,7 +92,7 @@ final class LeylineScenes {
         s.lit(util.select().fromTo(2, 3, 2, 4, 5, 4), true);
         s.motes(s.only(extractor).add(s.only(core)), 400);
         s.show(util.select().fromTo(1, 2, 3, 1, 3, 3), Direction.EAST);
-        s.fill(s.at(1, 3, 3), SoulCoreContent.LIQUID_ARCANA.get(), 700, 6);
+        s.fill(s.at(1, 3, 3), SoulCoreContent.LIQUID_SOURCE.get(), 700, 6);
         s.say(80, util.vector().blockSurface(s.at(1, 3, 3), Direction.WEST), "Any block of the frame takes live Arcana and gives out the liquid");
         s.say(80, util.vector().topOf(2, 5, 2), "A rig does the work of several Extractors, and needs the power of as many");
         s.hold(util.vector().topOf(3, 5, 2), MagitekContent.SOUL_IRON_CASING.get(), 70);

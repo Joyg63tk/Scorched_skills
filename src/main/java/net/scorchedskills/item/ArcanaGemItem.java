@@ -13,12 +13,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.scorchedskills.SkillsConfig;
-import net.scorchedskills.arcana.PlayerArcana;
-import net.scorchedskills.network.ModNetwork;
+import net.scorchedskills.arcana.Mana;
 
 import java.util.List;
 
-/** Crystallized Arcana: using one restores Arcana. */
+/** Crystallized Arcana: using one restores mana. */
 public class ArcanaGemItem extends Item {
     private static final int COOLDOWN = 20;
 
@@ -30,14 +29,13 @@ public class ArcanaGemItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!(player instanceof ServerPlayer p)) return InteractionResultHolder.consume(stack);
-        if (PlayerArcana.get(p).add(p, SkillsConfig.ARCANA_PER_GEM.get()) <= 0) {
-            p.displayClientMessage(Component.translatable("message.scorched_skills.arcana_full"), true);
+        if (Mana.add(p, SkillsConfig.MANA_PER_GEM.get()) <= 0) {
+            p.displayClientMessage(Component.translatable("message.scorched_skills.mana_full"), true);
             return InteractionResultHolder.fail(stack);
         }
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1f, 1f);
         p.getCooldowns().addCooldown(this, COOLDOWN);
         stack.consume(1, p);
-        ModNetwork.syncArcana(p);
         return InteractionResultHolder.consume(stack);
     }
 
@@ -45,7 +43,7 @@ public class ArcanaGemItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         // The amount is a server setting, unknown until a world is open.
         if (SkillsConfig.SPEC.isLoaded()) {
-            lines.add(Component.translatable("item.scorched_skills.arcana_gem.desc", SkillsConfig.ARCANA_PER_GEM.get()).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("item.scorched_skills.arcana_gem.desc", SkillsConfig.MANA_PER_GEM.get()).withStyle(ChatFormatting.GRAY));
         }
     }
 }

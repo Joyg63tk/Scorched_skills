@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.ArcanaEvents;
 import net.scorchedskills.core.Vehicles;
@@ -144,13 +143,13 @@ public class SoulCollectorBlockEntity extends BlockEntity {
     }
 
     private int absorb(ServerLevel level, LivingEntity dead) {
-        float arcana = ArcanaEvents.worth(dead, SkillsConfig.COLLECTOR_SHARE.get());
-        rest += arcana * FluidType.BUCKET_VOLUME / SkillsConfig.ARCANA_PER_BUCKET.get();
+        float source = ArcanaEvents.worth(dead, SkillsConfig.COLLECTOR_SHARE.get());
+        rest += source;
         int whole = Math.min((int) rest, output.room());
         rest -= (int) rest;
         output.make(whole);
         setChanged();
-        if (arcana > 0) ArcanaEvents.trail(level, dead.getBoundingBox().getCenter(), Vehicles.toWorld(level, Vec3.atCenterOf(worldPosition)));
+        if (source > 0) ArcanaEvents.trail(level, dead.getBoundingBox().getCenter(), Vehicles.toWorld(level, Vec3.atCenterOf(worldPosition)));
         return whole;
     }
 

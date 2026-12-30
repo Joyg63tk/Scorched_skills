@@ -17,7 +17,7 @@
       "item": "minecraft:copper_ingot"
     },
     "G": {
-      "item": "scorched_skills:arcana_gem"
+      "tag": "scorched_skills:source_gems"
     },
     "D": {
       "item": "minecraft:diamond"

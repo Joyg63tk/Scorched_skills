@@ -15,7 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.ActiveSkills;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.keyword.KeywordText;
 import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
@@ -151,7 +151,7 @@ public class SkillTreeScreen extends Screen {
         }
         g.disableScissor();
         renderFooter(g, skills);
-        for (int slot = 0; slot < PlayerArcana.SLOTS; slot++) renderSlot(g, slot, mouseX, mouseY);
+        for (int slot = 0; slot < SkillSlots.SLOTS; slot++) renderSlot(g, slot, mouseX, mouseY);
         g.renderOutline(left, top, panelW, panelH, 0xFF444444);
         if (openSlot >= 0) renderMenu(g, mouseX, mouseY);
         renderTooltips(g, skills, hovered, mouseX, mouseY);
@@ -194,8 +194,8 @@ public class SkillTreeScreen extends Screen {
 
     /** Where a skill slot is drawn. */
     public ScreenRectangle slotArea(int slot) {
-        int room = panelW - 2 * PAD, x = left + PAD + room * slot / PlayerArcana.SLOTS;
-        return new ScreenRectangle(x + 1, viewBottom() + 2, room / PlayerArcana.SLOTS - 2, SLOT_ROW - 4);
+        int room = panelW - 2 * PAD, x = left + PAD + room * slot / SkillSlots.SLOTS;
+        return new ScreenRectangle(x + 1, viewBottom() + 2, room / SkillSlots.SLOTS - 2, SLOT_ROW - 4);
     }
 
     /** Where the open slot's menu is drawn. It opens upwards, over the trees. */
@@ -233,7 +233,7 @@ public class SkillTreeScreen extends Screen {
     }
 
     private int slotAt(double mouseX, double mouseY) {
-        for (int slot = 0; slot < PlayerArcana.SLOTS; slot++) if (contains(slotArea(slot), mouseX, mouseY)) return slot;
+        for (int slot = 0; slot < SkillSlots.SLOTS; slot++) if (contains(slotArea(slot), mouseX, mouseY)) return slot;
         return -1;
     }
 
@@ -245,7 +245,7 @@ public class SkillTreeScreen extends Screen {
         openSlot = slot;
         menuScroll = 0;
         if (slot < 0) return;
-        int current = menuOptions().indexOf(ClientArcana.slots().get(slot));
+        int current = menuOptions().indexOf(ClientSkillSlots.slots().get(slot));
         scrollMenu(Math.max(0, current - visibleOptions() + 1));
     }
 
@@ -262,7 +262,7 @@ public class SkillTreeScreen extends Screen {
     private void renderSlot(GuiGraphics g, int slot, int mouseX, int mouseY) {
         ScreenRectangle a = slotArea(slot);
         boolean lit = openSlot == slot || contains(a, mouseX, mouseY) && optionAt(mouseX, mouseY) < 0;
-        SkillNode node = ActiveSkills.node(SkillTrees.CLIENT, ClientArcana.slots().get(slot));
+        SkillNode node = ActiveSkills.node(SkillTrees.CLIENT, ClientSkillSlots.slots().get(slot));
         g.fill(a.left(), a.top(), a.right(), a.bottom(), lit ? 0xFF3A3A44 : 0xFF18181B);
         g.renderOutline(a.left(), a.top(), a.width(), a.height(), node != null || lit ? 0xFF000000 | ACTIVE : 0xFF555555);
         if (node != null) g.renderItem(icon(node.icon()), a.left() + 2, a.top() + 2);
@@ -278,7 +278,7 @@ public class SkillTreeScreen extends Screen {
     private void renderMenu(GuiGraphics g, int mouseX, int mouseY) {
         scrollMenu(0); // a reset can shorten the list while it is open
         List<String> options = menuOptions();
-        List<String> slots = ClientArcana.slots();
+        List<String> slots = ClientSkillSlots.slots();
         ScreenRectangle a = menuArea();
         int shown = visibleOptions(), over = optionAt(mouseX, mouseY);
         g.pose().pushPose();
@@ -406,14 +406,14 @@ public class SkillTreeScreen extends Screen {
         addLore(lines, node.lore());
         lines.add(Component.translatable("gui.scorched_skills.cost", node.cost()).withStyle(ChatFormatting.DARK_AQUA).getVisualOrderText());
         if (node.active() != null) {
-            lines.add(Component.translatable("gui.scorched_skills.active", node.active().arcana(), node.active().cooldown() / 20)
+            lines.add(Component.translatable("gui.scorched_skills.active", node.active().mana(), node.active().cooldown() / 20)
                     .withStyle(s -> s.withColor(ACTIVE)).getVisualOrderText());
             if (rank > 0) {
-                int slot = ClientArcana.slots().indexOf(PlayerSkills.key(tree.id(), node.id()));
+                int slot = ClientSkillSlots.slots().indexOf(PlayerSkills.key(tree.id(), node.id()));
                 lines.add((slot < 0 ? Component.translatable("gui.scorched_skills.slot_none")
                         : Component.translatable("gui.scorched_skills.slot", slot + 1, ClientSetup.USE_SKILL[slot].getTranslatedKeyMessage()))
                         .withStyle(ChatFormatting.GRAY).getVisualOrderText());
-                lines.addAll(font.split(Component.translatable("gui.scorched_skills.slot_hint", PlayerArcana.SLOTS).withStyle(ChatFormatting.DARK_GRAY), TOOLTIP_W));
+                lines.addAll(font.split(Component.translatable("gui.scorched_skills.slot_hint", SkillSlots.SLOTS).withStyle(ChatFormatting.DARK_GRAY), TOOLTIP_W));
             }
         }
         if (!skills.requirementMet(tree, node)) {
@@ -526,7 +526,7 @@ public class SkillTreeScreen extends Screen {
         if (locked) octagon(g, x + 1, y + 1, size - 2, Math.max(0, cut - 1), 0x99000000);
         if (active) {
             // Once it is in a skill slot, the corner shows which.
-            int slot = ClientArcana.slots().indexOf(PlayerSkills.key(tree.id(), node.id()));
+            int slot = ClientSkillSlots.slots().indexOf(PlayerSkills.key(tree.id(), node.id()));
             if (slot >= 0) {
                 float scale = size >= 16 ? 1 : 0.5f;
                 g.pose().pushPose();
@@ -563,7 +563,7 @@ public class SkillTreeScreen extends Screen {
         if (openSlot >= 0 || slot >= 0 && button == 0) {
             if (option >= 0) {
                 String key = menuOptions().get(option);
-                if (!key.equals(ClientArcana.slots().get(openSlot))) ModNetwork.sendAssignSkill(openSlot, key);
+                if (!key.equals(ClientSkillSlots.slots().get(openSlot))) ModNetwork.sendAssignSkill(openSlot, key);
             }
             // A click anywhere else closes the menu; one on another slot opens that slot's menu.
             openMenu(option < 0 && slot != openSlot ? slot : -1);
@@ -596,10 +596,10 @@ public class SkillTreeScreen extends Screen {
         }
         int slot = keyCode - GLFW.GLFW_KEY_1;
         Target target = pinned != null ? pinned : hoverAt(mouseAtX, mouseAtY);
-        if (slot >= 0 && slot < PlayerArcana.SLOTS && target != null && target.node() != null) {
+        if (slot >= 0 && slot < SkillSlots.SLOTS && target != null && target.node() != null) {
             String key = PlayerSkills.key(target.tree(), target.node());
             if (ActiveSkills.node(SkillTrees.CLIENT, key) != null && ClientSkillData.skills().rank(target.tree(), target.node()) > 0) {
-                ModNetwork.sendAssignSkill(slot, key.equals(ClientArcana.slots().get(slot)) ? "" : key);
+                ModNetwork.sendAssignSkill(slot, key.equals(ClientSkillSlots.slots().get(slot)) ? "" : key);
                 return true;
             }
         }
@@ -659,7 +659,7 @@ public class SkillTreeScreen extends Screen {
         boolean inMenu = openSlot >= 0 && contains(menuArea(), mouseX, mouseY);
         int slot = slotAt(mouseX, mouseY), option = optionAt(mouseX, mouseY);
         if (!inMenu && slot < 0) return openSlot >= 0 ? null : targetAt(mouseX, mouseY);
-        String key = option >= 0 ? menuOptions().get(option) : inMenu ? "" : ClientArcana.slots().get(slot);
+        String key = option >= 0 ? menuOptions().get(option) : inMenu ? "" : ClientSkillSlots.slots().get(slot);
         SkillNode node = ActiveSkills.node(SkillTrees.CLIENT, key);
         return node == null ? null : new Target(ResourceLocation.parse(key.substring(0, key.indexOf('#'))), node.id());
     }

@@ -13,15 +13,12 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Marks;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.machine.SoulCollectorBlockEntity;
-import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.EffectType;
 import net.scorchedskills.skill.SkillEffect;
@@ -30,32 +27,10 @@ import net.scorchedskills.skill.SkillTrees;
 import java.util.List;
 import java.util.Set;
 
-/** Arcana regeneration, draining from nearby deaths, and what is left after dying. */
+/** What nearby deaths give: mana for drain talents and bounties, and Arcana for Soul Collectors. */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class ArcanaEvents {
     private ArcanaEvents() {}
-
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) regenerate(player);
-    }
-
-    /** One second of regeneration. Also trims Arcana above the maximum, once talents have had time to raise it after login. */
-    public static void regenerate(ServerPlayer player) {
-        if (!player.isAlive()) return;
-        PlayerArcana arcana = PlayerArcana.get(player);
-        float before = arcana.amount(player);
-        arcana.add(player, (float) player.getAttributeValue(ArcanaAttributes.ARCANA_REGEN));
-        if (arcana.amount(player) > PlayerArcana.max(player)) arcana.set(PlayerArcana.max(player));
-        if (arcana.amount(player) != before) ModNetwork.syncArcana(player);
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onClone(PlayerEvent.Clone event) {
-        if (!event.isWasDeath()) return;
-        double kept = PlayerArcana.max(event.getOriginal()) * SkillsConfig.ARCANA_AFTER_DEATH.get();
-        PlayerArcana.get(event.getEntity()).set((float) kept);
-    }
 
     /** Lowest priority, so deaths that another mod or a totem prevents give nothing. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -64,13 +39,13 @@ public final class ArcanaEvents {
         if (!(dead.level() instanceof ServerLevel level) || !(dead instanceof Mob || dead instanceof Player)) return;
         for (ServerPlayer player : level.players()) {
             if (player == dead || !player.isAlive() || player.isSpectator()) continue;
-            if (drain(player, dead) > 0) ModNetwork.syncArcana(player);
+            drain(player, dead);
         }
         Marks.payBounty(dead);
         SoulCollectorBlockEntity.collect(level, dead);
     }
 
-    /** Gives a player with a drain talent Arcana for a death within its radius. Returns how much they got. */
+    /** Gives a player with a drain talent mana for a death within its radius. Returns how much they got. */
     public static float drain(ServerPlayer player, LivingEntity dead) {
         List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
         double share = 0;
@@ -86,16 +61,16 @@ public final class ArcanaEvents {
             share += e.value() * a.rank();
         }
         if (share <= 0) return 0;
-        float gained = PlayerArcana.get(player).add(player, worth(dead, share));
+        float gained = Mana.add(player, worth(dead, share));
         if (gained > 0) trail(player.serverLevel(), dead.getBoundingBox().getCenter(), player.getBoundingBox().getCenter());
         return gained;
     }
 
     /** The Arcana in a death, as a share of the dead's maximum health. */
     public static float worth(LivingEntity dead, double share) {
-        double amount = share * Math.min(dead.getMaxHealth(), SkillsConfig.ARCANA_DRAIN_HEALTH_CAP.get());
+        double amount = share * Math.min(dead.getMaxHealth(), SkillsConfig.MANA_DRAIN_HEALTH_CAP.get());
         if (dead instanceof Mob mob && (mob.getSpawnType() == MobSpawnType.SPAWNER || mob.getSpawnType() == MobSpawnType.TRIAL_SPAWNER)) {
-            amount *= SkillsConfig.ARCANA_DRAIN_SPAWNER.get();
+            amount *= SkillsConfig.MANA_DRAIN_SPAWNER.get();
         }
         return (float) amount;
     }

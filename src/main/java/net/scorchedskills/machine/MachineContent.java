@@ -1,5 +1,6 @@
 package net.scorchedskills.machine;
 
+import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -156,11 +157,18 @@ public final class MachineContent {
 
     private static void addCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, SOUL_COLLECTOR_ENTITY.get(), (entity, side) -> entity.output());
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, SOUL_COLLECTOR_ENTITY.get(), (entity, side) -> new SourceTank(entity.output()));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, EXTRACTOR_ENTITY.get(),
                 (entity, side) -> entity instanceof Extractor.Holder h ? h.extractor().output() : null);
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, EXTRACTOR_ENTITY.get(),
+                (entity, side) -> entity instanceof Extractor.Holder h ? new SourceTank(h.extractor().output()) : null);
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, entity, side) -> {
             Extractor extractor = Extractor.at(level, pos);
             return extractor == null ? null : extractor.output();
+        }, RIG_PART.get());
+        event.registerBlock(CapabilityRegistry.SOURCE_CAPABILITY, (level, pos, state, entity, side) -> {
+            Extractor extractor = Extractor.at(level, pos);
+            return extractor == null ? null : new SourceTank(extractor.output());
         }, RIG_PART.get());
     }
 

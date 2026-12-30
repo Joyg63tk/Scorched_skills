@@ -30,7 +30,7 @@ public abstract class BasinBlockEntityMixin {
         if (target != outputTank.getCapability()) return;
         SmartFluidTank tank = outputTank.getPrimaryHandler();
         for (FluidStack output : outputs) {
-            if (output.is(SoulCoreContent.LIQUID_ARCANA.get()) && output.getAmount() > tank.getCapacity()) tank.setCapacity(output.getAmount());
+            if (output.is(SoulCoreContent.LIQUID_SOURCE.get()) && output.getAmount() > tank.getCapacity()) tank.setCapacity(output.getAmount());
         }
     }
 }

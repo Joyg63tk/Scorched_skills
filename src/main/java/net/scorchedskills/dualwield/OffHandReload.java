@@ -56,8 +56,8 @@ public final class OffHandReload {
         if (!needsAmmo(player)) {
             // Neither gun of the pair can reload. Say so if Arcana would have done it.
             ItemStack main = player.getMainHandItem();
-            if (ArcanaRounds.lacksArcana(player, main)) ArcanaRounds.tellLacking(player, main, false);
-            else if (ArcanaRounds.lacksArcana(player, gun)) ArcanaRounds.tellLacking(player, gun, false);
+            if (ArcanaRounds.lacksMana(player, main)) ArcanaRounds.tellLacking(player, main, false);
+            else if (ArcanaRounds.lacksMana(player, gun)) ArcanaRounds.tellLacking(player, gun, false);
             return;
         }
         RELOADS.put(player, new OffHandReload(gun, duration(player, gun, isManual(gun) ? FIRST_ROUND : MAGAZINE)));

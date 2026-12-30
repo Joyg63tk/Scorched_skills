@@ -89,8 +89,8 @@ final class CreateChecks {
                 same(t, t.getBlockState(dyno).getValue(ArcanaDynoBlock.LIT), true, "the Dyno glows");
                 KineticBlockEntity entity = (KineticBlockEntity) t.getBlockEntity(dyno);
                 near(t, entity.calculateAddedStressCapacity() * 64, 2048, "stress capacity");
-                float left = core.draw(1000, true);
-                t.assertTrue(left > 97.5 && left < 99.5, "Arcana left after two to three seconds: " + left);
+                float left = core.draw(10000, true);
+                t.assertTrue(left > 975 && left < 995, "Source left after two to three seconds: " + left);
                 t.setBlock(dyno.above(), Blocks.REDSTONE_BLOCK);
                 t.runAfterDelay(15, () -> {
                     near(t, speed(t, dyno.east()), 0, "shaft with a redstone signal");
@@ -117,7 +117,7 @@ final class CreateChecks {
             near(t, capacity(t, shaft), 3 * 2048, "its stress capacity");
             for (int i = 0; i < 3; i++) same(t, t.getBlockState(front.west(i)).getValue(ArcanaDynoBlock.LIT), true, "Dyno " + i + " glows");
             same(t, t.getBlockState(front.west(3)).getValue(ArcanaDynoBlock.LIT), false, "the fourth glows");
-            near(t, core.load(), 1.5f, "Arcana per second it takes");
+            near(t, core.load(), 15, "Source per second it takes");
             // A signal at the back stops all three.
             t.setBlock(front.west(2).below(), Blocks.REDSTONE_BLOCK);
             t.runAfterDelay(25, () -> {
@@ -389,7 +389,7 @@ final class CreateChecks {
         core(t, press.north(2), 5);
         t.runAfterDelay(20, () -> {
             var tank = t.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, t.absolutePos(basin), Direction.UP);
-            same(t, tank.fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), 1000), FluidAction.EXECUTE), 1000, "mB in the basin");
+            same(t, tank.fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 1000), FluidAction.EXECUTE), 1000, "mB in the basin");
             t.succeedWhen(() -> {
                 var items = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, t.absolutePos(basin), Direction.UP);
                 int gems = 0;
@@ -420,16 +420,16 @@ final class CreateChecks {
             SoulCoreBlockEntity core = core(t, at.west(2), 2);
             t.runAfterDelay(60, () -> {
                 heat(t, at, HeatLevel.KINDLED, 1, "with power");
-                float before = core.draw(1000, true);
-                t.assertTrue(before >= 197 && before <= 199, "Arcana left after two to three seconds: " + before);
+                float before = core.draw(10000, true);
+                t.assertTrue(before >= 1970 && before <= 1990, "Source left after two to three seconds: " + before);
                 core.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.SUPERHEAT_UPGRADE.get()));
                 t.runAfterDelay(40, () -> {
                     heat(t, at, HeatLevel.SEETHING, 2, "with the upgrade");
-                    near(t, core.draw(1000, true), before - 6, "Arcana left after two seconds of superheat");
-                    // Half a second of superheat costs 1.5 Arcana.
-                    core.draw(core.draw(1000, true) - 1.2f, false);
+                    near(t, core.draw(10000, true), before - 60, "Source left after two seconds of superheat");
+                    // Half a second of superheat costs 15 Source.
+                    core.draw(core.draw(10000, true) - 12, false);
                     t.runAfterDelay(10, () -> {
-                        heat(t, at, HeatLevel.KINDLED, 1, "with too little Arcana to superheat");
+                        heat(t, at, HeatLevel.KINDLED, 1, "with too little Source to superheat");
                         core.items().setStackInSlot(SoulCoreBlockEntity.FUEL, SoulCoreGameTests.gems(2));
                         t.setBlock(at.south(), Blocks.REDSTONE_BLOCK);
                         t.runAfterDelay(11, () -> {
@@ -546,7 +546,7 @@ final class CreateChecks {
     private static int liquid(GameTestHelper t, BlockPos basin) {
         var tank = t.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, t.absolutePos(basin), Direction.UP);
         int mb = 0;
-        for (int i = 0; i < tank.getTanks(); i++) if (tank.getFluidInTank(i).is(SoulCoreContent.LIQUID_ARCANA.get())) mb += tank.getFluidInTank(i).getAmount();
+        for (int i = 0; i < tank.getTanks(); i++) if (tank.getFluidInTank(i).is(SoulCoreContent.LIQUID_SOURCE.get())) mb += tank.getFluidInTank(i).getAmount();
         return mb;
     }
 

@@ -1,5 +1,6 @@
 package net.scorchedskills.core;
 
+import com.hollingsworth.arsnouveau.api.source.ISourceCap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,13 +33,13 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.scorchedskills.SkillsConfig;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.item.ModItems;
 import net.scorchedskills.machine.ArcanaGlow;
 import net.scorchedskills.machine.MachineContent;
 import net.scorchedskills.machine.PowerPriority;
+import net.scorchedskills.machine.SourceTank;
 import net.scorchedskills.machine.Spin;
-import net.scorchedskills.network.ModNetwork;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -82,7 +83,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         }
     };
 
-    private final FluidTank tank = new FluidTank(TANK_BUCKETS * FluidType.BUCKET_VOLUME, f -> f.is(SoulCoreContent.LIQUID_ARCANA.get())) {
+    private final FluidTank tank = new FluidTank(TANK_BUCKETS * FluidType.BUCKET_VOLUME, f -> f.is(SoulCoreContent.LIQUID_SOURCE.get())) {
         @Override
         public int fill(FluidStack resource, FluidAction action) {
             // Taking out a Capacity Upgrade can leave more in the tank than it holds. Keep it, but take no more.
@@ -97,6 +98,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
 
     private final IItemHandler fuelInput = new FuelInput();
     private final IFluidHandler liquidInput = new LiquidInput();
+    private final ISourceCap sourceInput = new SourceTank(liquidInput);
 
     private UUID coreId = UUID.randomUUID();
     @Nullable
@@ -110,7 +112,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     private float live;
 
     private final CoreLoad machines = new CoreLoad();
-    /** Arcana it spent on its shield and repairs in the last second. */
+    /** Source it spent on its shield and repairs in the last second. */
     private float ownUse;
 
     /** What goggles show. On the server what was sent last, on the client what came in. */
@@ -215,9 +217,14 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         return fuelInput;
     }
 
-    /** For pipes and buckets: liquid Arcana goes in, nothing comes out. */
+    /** For pipes and buckets: liquid Source goes in, nothing comes out. */
     public IFluidHandler liquidInput() {
         return liquidInput;
+    }
+
+    /** For Ars Nouveau's relays: Source goes in, nothing comes out. */
+    public ISourceCap sourceInput() {
+        return sourceInput;
     }
 
     public ContainerData screenData() {
@@ -231,18 +238,19 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
     }
 
     /**
-     * Takes live Arcana for a machine, burning liquid Arcana, then gems, then the linked player's own Arcana.
+     * Takes live Source for a machine, burning liquid Source, then gems, then the linked player's mana.
      * Returns how much there was, up to the amount asked for. A disabled core gives nothing. Machines go through
      * {@link #supply}, which keeps to the core's output.
      */
     public float draw(float amount, boolean simulate) {
         if (disabled || amount <= 0) return 0f;
-        float perMb = SkillsConfig.ARCANA_PER_BUCKET.get() * fuelFactor() / FluidType.BUCKET_VOLUME;
-        float perGem = SkillsConfig.ARCANA_PER_GEM.get() * fuelFactor();
+        float perMb = fuelFactor();
+        float perGem = SkillsConfig.SOURCE_PER_GEM.get() * fuelFactor();
+        float perMana = SkillsConfig.SOURCE_PER_MANA.get().floatValue();
         Player from = link;
         if (simulate) {
             float all = live + tank.getFluidAmount() * perMb + items.getStackInSlot(FUEL).getCount() * perGem;
-            if (from != null) all += PlayerArcana.get(from).amount(from);
+            if (from != null) all += Mana.amount(from) * perMana;
             return Math.min(amount, all);
         }
         if (live < amount && !tank.isEmpty()) {
@@ -256,12 +264,8 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         float given = Math.min(amount, live);
         live -= given;
         if (given < amount && from != null) {
-            PlayerArcana arcana = PlayerArcana.get(from);
-            float part = Math.min(amount - given, arcana.amount(from));
-            if (part > 0 && arcana.spend(from, part)) {
-                given += part;
-                if (from instanceof net.minecraft.server.level.ServerPlayer p) ModNetwork.syncArcana(p);
-            }
+            float mana = Math.min((amount - given) / perMana, Mana.amount(from));
+            if (mana > 0 && Mana.spend(from, mana)) given += mana * perMana;
         }
         setChanged();
         return given;
@@ -278,7 +282,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         return given;
     }
 
-    /** Arcana per second that goes to machines, its shield and its repairs. */
+    /** Source per second that goes to machines, its shield and its repairs. */
     public float load() {
         return level == null ? 0f : ownUse + machines.total(level.getGameTime());
     }
@@ -611,7 +615,7 @@ public class SoulCoreBlockEntity extends BlockEntity implements MenuProvider, Cl
         health = state.health();
         disabled = state.disabled();
         live = state.live();
-        tank.setFluid(state.liquid() <= 0 ? FluidStack.EMPTY : new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), state.liquid()));
+        tank.setFluid(state.liquid() <= 0 ? FluidStack.EMPTY : new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), state.liquid()));
     }
 
     /**

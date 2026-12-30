@@ -56,7 +56,7 @@ public class RepeaterBlockEntity extends WeaponBlockEntity {
     @Override
     protected void work(Level level) {
         if (cooldown > 0) cooldown--;
-        float cost = SkillsConfig.REPEATER_ARCANA.get().floatValue() * SHOT_TICKS / 20f;
+        float cost = SkillsConfig.REPEATER_SOURCE.get().floatValue() * SHOT_TICKS / 20f;
         if (!isTriggered(level)) {
             if (level.getGameTime() % WORK_TICKS == 0 || status == Status.FIRING) status = power.canDraw(level, worldPosition, cost, SHOT_TICKS) ? Status.READY : Status.NO_ARCANA;
         } else if (cooldown == 0) {

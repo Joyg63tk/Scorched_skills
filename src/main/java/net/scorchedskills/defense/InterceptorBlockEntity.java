@@ -80,7 +80,7 @@ public class InterceptorBlockEntity extends DeviceBlockEntity {
     @Override
     protected void serverTick(Level level) {
         if (cooldown > 0) cooldown--;
-        float cost = SkillsConfig.INTERCEPTOR_ARCANA.get().floatValue();
+        float cost = SkillsConfig.INTERCEPTOR_SOURCE.get().floatValue();
         if (level.getGameTime() % WORK_TICKS == 0) {
             // While it reloads, its core is still busy with the last shot.
             if (level.hasNeighborSignal(worldPosition)) status = Status.STOPPED;

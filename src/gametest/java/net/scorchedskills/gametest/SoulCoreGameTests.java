@@ -1,5 +1,6 @@
 package net.scorchedskills.gametest;
 
+import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.core.CoreShield;
 import net.scorchedskills.core.CoreState;
 import net.scorchedskills.core.HullDamage;
@@ -80,7 +81,7 @@ public final class SoulCoreGameTests {
     }
 
     private static void fill(SoulCoreBlockEntity core, int mb) {
-        core.liquidInput().fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), mb), FluidAction.EXECUTE);
+        core.liquidInput().fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), mb), FluidAction.EXECUTE);
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
@@ -90,13 +91,13 @@ public final class SoulCoreGameTests {
         near(t, core.draw(10, false), 0, "power from an empty core");
         fill(core, 1000);
         core.items().setStackInSlot(FUEL, gems(2));
-        near(t, core.draw(1000, true), 300, "a bucket and two gems hold");
-        near(t, core.draw(40, false), 40, "power drawn");
+        near(t, core.draw(10000, true), 3000, "a bucket and two gems hold");
+        near(t, core.draw(400, false), 400, "power drawn");
         same(t, core.tank().getFluidAmount(), 600, "liquid left");
-        near(t, core.draw(80, false), 80, "power drawn");
+        near(t, core.draw(800, false), 800, "power drawn");
         same(t, core.tank().getFluidAmount(), 0, "liquid left");
         same(t, core.items().getStackInSlot(FUEL).getCount(), 1, "gems left");
-        near(t, core.draw(1000, false), 180, "all that was left");
+        near(t, core.draw(10000, false), 1800, "all that was left");
         same(t, core.status(), Status.NO_FUEL, "after burning everything");
         t.succeed();
     }
@@ -129,9 +130,16 @@ public final class SoulCoreGameTests {
         same(t, items.insertItem(0, new ItemStack(SoulCoreContent.ARMOR_UPGRADE.get()), false).isEmpty(), false, "upgrades stay out");
         same(t, items.extractItem(0, 1, false).isEmpty(), true, "nothing comes out");
         same(t, liquid.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), FluidAction.EXECUTE), 0, "water");
-        same(t, liquid.fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), 9000), FluidAction.EXECUTE), 4000, "liquid Arcana");
+        same(t, liquid.fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 9000), FluidAction.EXECUTE), 4000, "liquid Source");
         same(t, liquid.drain(1000, FluidAction.EXECUTE).isEmpty(), true, "no liquid comes out");
         same(t, core.tank().getFluidAmount(), 4000, "in the tank");
+        core.draw(1000, false);
+        var source = t.getLevel().getCapability(CapabilityRegistry.SOURCE_CAPABILITY, pos, null);
+        t.assertTrue(source != null, "Ars Nouveau's relays find no Source input");
+        same(t, source.receiveSource(5000, true), 1000, "Source a relay could bring");
+        same(t, source.receiveSource(600, false), 600, "Source from a relay");
+        same(t, source.getSource(), 3600, "Source in the core");
+        same(t, source.canProvideSource(1) || source.extractSource(100, false) > 0, false, "relays take Source out");
         t.succeed();
     }
 
@@ -140,7 +148,7 @@ public final class SoulCoreGameTests {
         SoulCoreBlockEntity core = core(t);
         put(core, EFFICIENCY, SoulCoreContent.EFFICIENCY_UPGRADE);
         core.items().setStackInSlot(FUEL, gems(1));
-        near(t, core.draw(1000, true), 125, "a gem with an Efficiency Upgrade");
+        near(t, core.draw(10000, true), 1250, "a gem with an Efficiency Upgrade");
         put(core, UPGRADE, SoulCoreContent.ARMOR_UPGRADE);
         put(core, UPGRADE + 1, SoulCoreContent.ARMOR_UPGRADE);
         put(core, UPGRADE + 2, SoulCoreContent.CAPACITY_UPGRADE);
@@ -301,9 +309,9 @@ public final class SoulCoreGameTests {
         same(t, core.bind(p, link), true, "binding");
         same(t, core.linkStatus(), LinkStatus.LINKED, "bound");
         same(t, SoulLinkItem.coreOf(p), core.coreId(), "the player's core");
-        PlayerArcana.get(p).set(50);
+        Mana.set(p, 50);
         near(t, core.draw(20, false), 20, "power from the player");
-        near(t, PlayerArcana.get(p).amount(p), 30, "the player's Arcana");
+        near(t, Mana.amount(p), 30, "the player's mana");
         same(t, CoreShield.canHurt(core, p), false, "the linked player hurting the core");
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         core.checkLink();
@@ -323,7 +331,7 @@ public final class SoulCoreGameTests {
         t.runAfterDelay(30, () -> {
             same(t, core.isWorking(), true, "working");
             t.assertTrue(core.target() == null, "mobs have nothing to aim at");
-            near(t, core.draw(1000, true), 100, "no upkeep in a base");
+            near(t, core.draw(10000, true), 1000, "no upkeep in a base");
             CoreShield.hullHit(t.getLevel(), t.absolutePos(AT), t.spawn(net.minecraft.world.entity.EntityType.ARROW, AT.above()), null, 50);
             near(t, core.health(), 100, "health after a hit in a base");
             t.succeed();
@@ -332,14 +340,14 @@ public final class SoulCoreGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void betterCoresGiveAndTakeMore(GameTestHelper t) {
-        float[][] expected = {{10, 100}, {20, 250}, {40, 500}};
+        float[][] expected = {{100, 100}, {200, 250}, {400, 500}};
         int i = 0;
         for (Block block : List.of(SoulCoreContent.SOUL_CORE.get(), SoulCoreContent.SOUL_CORE_MARK_2.get(), SoulCoreContent.SOUL_CORE_MARK_3.get())) {
             t.setBlock(AT, Blocks.AIR);
             t.setBlock(AT, block);
             SoulCoreBlockEntity core = t.getBlockEntity(AT);
             core.items().setStackInSlot(FUEL, gems(5));
-            near(t, core.supply(AT, 1000, 20, PowerPriority.MACHINES, true), expected[i][0], "Arcana in a second from " + block);
+            near(t, core.supply(AT, 1000, 20, PowerPriority.MACHINES, true), expected[i][0], "Source in a second from " + block);
             near(t, core.maxHealth(), expected[i][1], "health of " + block);
             t.assertTrue(HullDamage.hardness(t.getLevel(), t.absolutePos(AT)) > 0, "hardness of " + block);
             i++;

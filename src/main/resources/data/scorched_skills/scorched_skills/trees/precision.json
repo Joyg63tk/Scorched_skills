@@ -186,7 +186,7 @@
     },
     {
       "id": "ace_in_the_hole", "icon": "minecraft:spectral_arrow", "x": 0, "y": 2, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 40, "cooldown": 20 },
+      "active": { "mana": 55, "cooldown": 20 },
       "effects": [
         { "type": "grant_status", "trigger": "on_use", "status": "ace_in_the_hole", "until": "shot", "duration": 200, "when": ["gun"] },
         { "type": "damage_percent", "value": 1.0, "when": ["gun", "ace_in_the_hole"] }
@@ -194,21 +194,21 @@
     },
     {
       "id": "wanted_poster", "icon": "minecraft:paper", "x": 3, "y": 2, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 35, "cooldown": 25 },
+      "active": { "mana": 50, "cooldown": 25 },
       "effects": [
-        { "type": "mark", "value": 0.2, "duration": 300, "arcana": 20, "range": 64 }
+        { "type": "mark", "value": 0.2, "duration": 300, "arcana": 40, "range": 64 }
       ]
     },
     {
       "id": "rocket_jump", "icon": "minecraft:firework_rocket", "x": 3, "y": 0, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 25, "cooldown": 12 },
+      "active": { "mana": 35, "cooldown": 12 },
       "effects": [
         { "type": "launch", "value": 0.9, "lift": 1.1 }
       ]
     },
     {
       "id": "sand_in_the_eyes", "icon": "minecraft:sand", "x": 3, "y": 1, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 30, "cooldown": 15 },
+      "active": { "mana": 40, "cooldown": 15 },
       "effects": [
         { "type": "apply_effect", "trigger": "on_use", "target": "nearby", "effect": "minecraft:blindness", "duration": 60, "radius": 4 },
         { "type": "apply_effect", "trigger": "on_use", "target": "nearby", "effect": "minecraft:slowness", "duration": 60, "amplifier": 1, "radius": 4 },
@@ -217,7 +217,7 @@
     },
     {
       "id": "fan_the_hammer", "icon": "minecraft:fire_charge", "x": 0, "y": 5, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 60, "cooldown": 45 },
+      "active": { "mana": 85, "cooldown": 45 },
       "effects": [
         { "type": "fan", "duration": 20, "range": 20, "when_any": ["pistol", "magnum"] }
       ]

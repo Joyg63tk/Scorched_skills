@@ -262,7 +262,7 @@ public final class Extractor implements AttackTarget.Owner {
         if (output.room() <= 0) return Status.FULL;
         float pace = rpm / NORMAL_RPM;
         if (rpm <= 0) {
-            float cost = SkillsConfig.EXTRACTOR_ARCANA.get().floatValue() * size() * WORK_TICKS / 20f;
+            float cost = SkillsConfig.EXTRACTOR_SOURCE.get().floatValue() * size() * WORK_TICKS / 20f;
             pace = cost <= 0 ? 1f : power.draw(level, pos, cost, WORK_TICKS) / cost;
         }
         if (pace <= 0) return Status.NO_POWER;

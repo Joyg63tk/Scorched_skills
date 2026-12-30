@@ -11,64 +11,32 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A player's Arcana, the active talents in their skill slots and the cooldowns of those talents.
+ * The active talents in a player's skill slots and the cooldowns of those talents. The mana they cost is in {@link Mana}.
  * Talents are named by their PlayerSkills key, "tree_id#node_id".
  */
-public class PlayerArcana {
+public class SkillSlots {
     public static final int SLOTS = 4;
 
-    public static final Codec<PlayerArcana> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Codec.FLOAT.optionalFieldOf("amount", -1f).forGetter(a -> a.amount),
-            Codec.STRING.listOf().optionalFieldOf("slots", List.of()).forGetter(PlayerArcana::slots),
+    public static final Codec<SkillSlots> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.listOf().optionalFieldOf("slots", List.of()).forGetter(SkillSlots::slots),
             Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("ready_at", Map.of()).forGetter(a -> a.readyAt)
-    ).apply(i, PlayerArcana::new));
+    ).apply(i, SkillSlots::new));
 
-    /** -1 until it is first used, which counts as full. */
-    private float amount;
     private final String[] slots = new String[SLOTS];
     /** Game time at which each talent can be used again. */
     private final Map<String, Long> readyAt;
 
-    public PlayerArcana() {
-        this(-1f, List.of(), Map.of());
+    public SkillSlots() {
+        this(List.of(), Map.of());
     }
 
-    private PlayerArcana(float amount, List<String> slots, Map<String, Long> readyAt) {
-        this.amount = amount;
+    private SkillSlots(List<String> slots, Map<String, Long> readyAt) {
         this.readyAt = new HashMap<>(readyAt);
         for (int i = 0; i < SLOTS; i++) this.slots[i] = i < slots.size() ? slots.get(i) : "";
     }
 
-    public static PlayerArcana get(Player player) {
-        return player.getData(ModAttachments.ARCANA);
-    }
-
-    public static float max(Player player) {
-        return (float) player.getAttributeValue(ArcanaAttributes.MAX_ARCANA);
-    }
-
-    public float amount(Player player) {
-        return amount < 0 ? max(player) : amount;
-    }
-
-    public void set(float value) {
-        amount = Math.max(0f, value);
-    }
-
-    /** Adds Arcana up to the maximum and returns how much was added. Never lowers it. */
-    public float add(Player player, float value) {
-        float now = amount(player);
-        float added = Math.max(0f, Math.min(value, max(player) - now));
-        amount = now + added;
-        return added;
-    }
-
-    /** Spends Arcana if there is enough. */
-    public boolean spend(Player player, float cost) {
-        float now = amount(player);
-        if (now < cost) return false;
-        amount = now - cost;
-        return true;
+    public static SkillSlots get(Player player) {
+        return player.getData(ModAttachments.SKILL_SLOTS);
     }
 
     public List<String> slots() {

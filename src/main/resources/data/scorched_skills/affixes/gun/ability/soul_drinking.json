@@ -11,13 +11,13 @@
   "effect": "kill_arcana",
   "values": {
     "apotheosis:epic": {
-      "min": 3,
-      "max": 6,
+      "min": 8,
+      "max": 15,
       "step": 0.5
     },
     "apotheosis:mythic": {
-      "min": 5,
-      "max": 10,
+      "min": 13,
+      "max": 25,
       "step": 0.5
     }
   },

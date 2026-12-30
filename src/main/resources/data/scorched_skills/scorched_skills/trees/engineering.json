@@ -105,67 +105,67 @@
     {
       "id": "arcana_reserve", "icon": "minecraft:amethyst_cluster", "x": 4, "y": 0, "max_rank": 5, "cost": 1,
       "effects": [
-        { "type": "attribute", "attribute": "scorched_skills:max_arcana", "value": 10, "operation": "add_value" }
+        { "type": "attribute", "attribute": "ars_nouveau:ars_nouveau.perk.max_mana", "value": 30, "operation": "add_value" }
       ]
     },
     {
       "id": "steady_current", "icon": "minecraft:clock", "x": 6, "y": 0, "max_rank": 5, "cost": 1,
       "effects": [
-        { "type": "attribute", "attribute": "scorched_skills:arcana_regen", "value": 0.2, "operation": "add_value" }
+        { "type": "attribute", "attribute": "ars_nouveau:ars_nouveau.perk.mana_regen", "value": 1, "operation": "add_value" }
       ]
     },
     {
       "id": "soul_siphon", "icon": "minecraft:soul_lantern", "x": 5, "y": 1, "max_rank": 3, "cost": 1, "requires": ["arcana_reserve", "steady_current"],
       "effects": [
-        { "type": "arcana_drain", "value": 0.1, "radius": 12 }
+        { "type": "arcana_drain", "value": 0.25, "radius": 12 }
       ]
     },
     {
       "id": "field_fabricator", "icon": "minecraft:crafter", "x": 5, "y": 3, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 50, "cooldown": 45 },
+      "active": { "mana": 70, "cooldown": 45 },
       "effects": [
         { "type": "load_ammo", "trigger": "on_use", "value": 1000, "when": ["gun"] }
       ]
     },
     {
       "id": "blink_drive", "icon": "minecraft:ender_pearl", "x": 6, "y": 2, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 40, "cooldown": 12 },
+      "active": { "mana": 55, "cooldown": 12 },
       "effects": [
         { "type": "blink", "range": 10 }
       ]
     },
     {
       "id": "arcana_shield", "icon": "minecraft:shield", "x": 6, "y": 3, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 30, "cooldown": 30 },
+      "active": { "mana": 40, "cooldown": 30 },
       "effects": [
         { "type": "grant_status", "trigger": "on_use", "status": "arcana_shield", "duration": 160 },
-        { "type": "arcana_shield", "status": "arcana_shield", "value": 2 }
+        { "type": "arcana_shield", "status": "arcana_shield", "value": 3 }
       ]
     },
     {
       "id": "core_surge", "icon": "minecraft:heart_of_the_sea", "x": 4, "y": 5, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 60, "cooldown": 60 },
+      "active": { "mana": 85, "cooldown": 60 },
       "effects": [
         { "type": "core_surge", "value": 0.25, "duration": 160 }
       ]
     },
     {
       "id": "soul_tether", "icon": "minecraft:chain", "x": 6, "y": 5, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 45, "cooldown": 25 },
+      "active": { "mana": 65, "cooldown": 25 },
       "effects": [
         { "type": "tether", "duration": 60, "amplifier": 2, "range": 24, "radius": 6 }
       ]
     },
     {
       "id": "clockwork_sentry", "icon": "minecraft:clock", "x": 5, "y": 6, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 60, "cooldown": 60 },
+      "active": { "mana": 85, "cooldown": 60 },
       "effects": [
         { "type": "sentry", "value": 4, "duration": 400, "range": 16 }
       ]
     },
     {
       "id": "tin_double", "icon": "minecraft:armor_stand", "x": 6, "y": 6, "max_rank": 1, "cost": 1,
-      "active": { "arcana": 45, "cooldown": 35 },
+      "active": { "mana": 65, "cooldown": 35 },
       "effects": [
         { "type": "decoy", "value": 15, "duration": 160, "range": 16, "radius": 4 }
       ]

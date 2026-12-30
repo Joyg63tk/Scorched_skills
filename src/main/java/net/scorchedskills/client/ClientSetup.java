@@ -31,7 +31,7 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.ArcanaParticles;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.compat.create.CreateClient;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.enchant.EnchantBonuses;
@@ -59,7 +59,7 @@ public final class ClientSetup {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.scorched_skills");
 
     /** One per skill slot: Alt with 1 to 4, since Scorched Guns already uses most of the letters nearby. */
-    public static final KeyMapping[] USE_SKILL = new KeyMapping[PlayerArcana.SLOTS];
+    public static final KeyMapping[] USE_SKILL = new KeyMapping[SkillSlots.SLOTS];
 
     static {
         for (int i = 0; i < USE_SKILL.length; i++) {
@@ -132,16 +132,13 @@ public final class ClientSetup {
 
         @SubscribeEvent
         public static void onClientExtensions(RegisterClientExtensionsEvent event) {
-            event.registerFluidType(LiquidArcanaLook.LIQUID_ARCANA, SoulCoreContent.LIQUID_ARCANA_TYPE.get());
-            for (FuelContent.Fuel fuel : FuelContent.FUELS) event.registerFluidType(new LiquidArcanaLook(0xF0000000 | fuel.color()), fuel.type().get());
+            for (FuelContent.Fuel fuel : FuelContent.FUELS) event.registerFluidType(new FuelLook(0xF0000000 | fuel.color()), fuel.type().get());
         }
 
         @SubscribeEvent
         public static void onSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
                 if (MachineContent.CREATE) CreateClient.setUp();
-                ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.LIQUID_ARCANA.get(), RenderType.translucent());
-                ItemBlockRenderTypes.setRenderLayer(SoulCoreContent.FLOWING_LIQUID_ARCANA.get(), RenderType.translucent());
                 for (FuelContent.Fuel fuel : FuelContent.FUELS) {
                     ItemBlockRenderTypes.setRenderLayer(fuel.still().get(), RenderType.translucent());
                     ItemBlockRenderTypes.setRenderLayer(fuel.flowing().get(), RenderType.translucent());
@@ -168,7 +165,7 @@ public final class ClientSetup {
             }
             for (int i = 0; i < USE_SKILL.length; i++) {
                 while (USE_SKILL[i].consumeClick()) {
-                    if (mc.player != null && mc.screen == null && !ClientArcana.slots().get(i).isEmpty()) {
+                    if (mc.player != null && mc.screen == null && !ClientSkillSlots.slots().get(i).isEmpty()) {
                         net.scorchedskills.network.ModNetwork.sendUseSkill(i);
                     }
                 }
@@ -184,7 +181,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
             EnchantBonuses.clearClient();
-            ClientArcana.clear();
+            ClientSkillSlots.clear();
         }
 
         /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */

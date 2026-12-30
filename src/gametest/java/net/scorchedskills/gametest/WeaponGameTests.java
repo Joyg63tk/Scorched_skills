@@ -142,12 +142,12 @@ public final class WeaponGameTests {
                     .thenWaitUntil(() -> same(t, repeater.status(), Status.READY, "status without a signal"))
                     .thenExecuteAfter(20, () -> {
                         near(t, lost(first), 0, "damage without a signal");
-                        near(t, core.load(), 0, "Arcana it takes while idle");
+                        near(t, core.load(), 0, "Source it takes while idle");
                         t.setBlock(at.north(), Blocks.REDSTONE_BLOCK);
                     })
                     .thenExecuteAfter(41, () -> {
                         same(t, repeater.status(), Status.FIRING, "status with a signal");
-                        near(t, core.load(), 3, "Arcana per second while it fires");
+                        near(t, core.load(), 30, "Source per second while it fires");
                         // Ten shots of 5, give or take one. A leather helmet takes a little off.
                         t.assertTrue(lost(first) > 35 && lost(first) < 70, "damage in 2 seconds: " + lost(first));
                         near(t, lost(behind), 0, "damage to the one behind");
@@ -196,7 +196,7 @@ public final class WeaponGameTests {
                     })
                     .thenExecuteAfter(40, () -> {
                         same(t, lance.status(), Status.CHARGING, "status with a signal");
-                        near(t, core.load(), 8, "Arcana per second while it charges");
+                        near(t, core.load(), 80, "Source per second while it charges");
                         near(t, lost(first), 0, "damage before it is charged");
                     })
                     .thenExecuteAfter(35, () -> {
@@ -245,11 +245,11 @@ public final class WeaponGameTests {
                     .thenExecuteAfter(10, () -> {
                         same(t, t.getBlockState(corner).getValue(MortarBlock.PART), MortarBlock.Part.BACK_LEFT, "the back left block");
                         same(t, t.getBlockState(at.south()).getValue(MortarBlock.PART), MortarBlock.Part.FRONT_RIGHT, "the front right block");
-                        near(t, core.load(), 4, "Arcana per second while it loads");
+                        near(t, core.load(), 40, "Source per second while it loads");
                     })
                     .thenWaitUntil(() -> same(t, mortar.status(), Status.READY, "status once it is loaded"))
                     .thenExecuteAfter(15, () -> {
-                        near(t, core.load(), 0, "Arcana it takes to stay loaded");
+                        near(t, core.load(), 0, "Source it takes to stay loaded");
                         t.setBlock(corner.east(), Blocks.REDSTONE_BLOCK);
                     })
                     .thenExecuteAfter(3, () -> {
@@ -349,16 +349,16 @@ public final class WeaponGameTests {
             SoulCoreBlockEntity core = core(t, muzzle.north(4).below(), 20);
             LanceBlockEntity lance = t.getBlockEntity(muzzle);
             t.setBlock(muzzle.below(), Blocks.REDSTONE_BLOCK);
-            // A machine that starts later than the lance. The core gives 10 per second, and the lance takes 8.
+            // A machine that starts later than the lance. The core gives 100 per second, and the lance takes 80.
             BlockPos machine = t.absolutePos(floor.offset(0, 10, 0));
             boolean[] on = {false};
             t.onEachTick(() -> {
-                if (on[0] && t.getLevel().getGameTime() % 10 == 0) near(t, core.supply(machine, 2.5f, 10, PowerPriority.MACHINES, false), 2.5f, "what the machine gets");
+                if (on[0] && t.getLevel().getGameTime() % 10 == 0) near(t, core.supply(machine, 25, 10, PowerPriority.MACHINES, false), 25, "what the machine gets");
             });
             t.startSequence()
                     .thenWaitUntil(() -> same(t, lance.status(), Status.CHARGING, "status of the lance"))
                     .thenExecuteAfter(5, () -> on[0] = true)
-                    .thenExecuteAfter(25, () -> same(t, lance.status(), Status.NO_ARCANA, "status of the lance next to a machine that needs 5"))
+                    .thenExecuteAfter(25, () -> same(t, lance.status(), Status.NO_ARCANA, "status of the lance next to a machine that needs 50"))
                     .thenExecute(() -> on[0] = false)
                     .thenWaitUntil(() -> same(t, lance.status(), Status.CHARGING, "status of the lance after the machine stopped"))
                     .thenSucceed();

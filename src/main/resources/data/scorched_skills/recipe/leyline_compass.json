@@ -11,7 +11,7 @@
       "item": "scorched_skills:crystallized_arcana"
     },
     "G": {
-      "item": "scorched_skills:arcana_gem"
+      "tag": "scorched_skills:source_gems"
     },
     "C": {
       "item": "minecraft:compass"

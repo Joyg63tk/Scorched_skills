@@ -8,32 +8,32 @@
       "quality": 0.1
     }
   },
-  "attribute": "scorched_skills:max_arcana",
+  "attribute": "ars_nouveau:ars_nouveau.perk.max_mana",
   "operation": "add_value",
   "values": {
     "apotheosis:common": {
-      "min": 5,
-      "max": 10,
-      "step": 1
-    },
-    "apotheosis:uncommon": {
-      "min": 10,
-      "max": 15,
-      "step": 1
-    },
-    "apotheosis:rare": {
       "min": 15,
       "max": 25,
       "step": 1
     },
-    "apotheosis:epic": {
+    "apotheosis:uncommon": {
       "min": 20,
       "max": 35,
       "step": 1
     },
-    "apotheosis:mythic": {
+    "apotheosis:rare": {
       "min": 30,
       "max": 50,
+      "step": 1
+    },
+    "apotheosis:epic": {
+      "min": 45,
+      "max": 65,
+      "step": 1
+    },
+    "apotheosis:mythic": {
+      "min": 60,
+      "max": 85,
       "step": 1
     }
   },

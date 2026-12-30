@@ -117,7 +117,7 @@ public final class LiftGameTests {
 
         void cutPower() {
             core.items().setStackInSlot(SoulCoreBlockEntity.FUEL, ItemStack.EMPTY);
-            core.draw(100000, false);
+            core.draw(1000000, false);
         }
     }
 
@@ -270,7 +270,7 @@ public final class LiftGameTests {
     public static void eachKeelBlockCostsMore(GameTestHelper t) {
         keelShip(t, 1, ship -> {
             KeelBlockEntity small = front(ship, 0, 1);
-            near(t, small.costPerSecond(3), Math.min(small.load(), small.capacity()) / SkillsConfig.KEEL_WEIGHT_PER_ARCANA.get(), 0.001, "cost of three blocks");
+            near(t, small.costPerSecond(3), Math.min(small.load(), small.capacity()) / SkillsConfig.KEEL_WEIGHT_PER_SOURCE.get(), 0.001, "cost of three blocks");
             near(t, small.costPerSecond(6), 2 * small.costPerSecond(3), 0.001, "cost of six blocks");
             t.succeed();
         });

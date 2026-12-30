@@ -41,7 +41,7 @@ public enum CoreUpgrade implements StringRepresentable {
         String key = "item.scorched_skills." + id + "_upgrade.desc";
         return switch (this) {
             case EFFICIENCY -> Component.translatable(key, Math.round(SkillsConfig.CORE_EFFICIENCY.get() * 100));
-            case SUPERHEAT -> Component.translatable(key, number(SkillsConfig.SUPERHEAT_ARCANA.get()), number(SkillsConfig.COMBUSTER_ARCANA.get()));
+            case SUPERHEAT -> Component.translatable(key, number(SkillsConfig.SUPERHEAT_SOURCE.get()), number(SkillsConfig.COMBUSTER_SOURCE.get()));
             case LINK -> Component.translatable(key);
             case CAPACITY -> Component.translatable(key, SoulCoreBlockEntity.TANK_BUCKETS);
             case REPAIR -> Component.translatable(key, number(SkillsConfig.CORE_REPAIR.get()), number(SkillsConfig.CORE_REPAIR_COST.get()));
