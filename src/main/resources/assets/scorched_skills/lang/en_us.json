@@ -27,6 +27,7 @@
   "message.scorched_skills.fire_mode.auto": "Fire mode: full auto",
   "message.scorched_skills.fire_mode.semi": "Fire mode: semi-auto",
   "message.scorched_skills.fire_mode.unavailable": "No talent lets this gun switch fire mode",
+  "message.scorched_skills.conflict.create_ars_nouveau": "[Scorched Skills] Create Ars Nouveau (Create Ars Compact) is installed. It breaks recipes: the Sourcelinks of Ars Nouveau can no longer be crafted, many other recipes change, and source gems become cheap enough for endless Source. Please remove it.",
   "message.scorched_skills.reset_cost": "Resetting costs %s experience levels.",
   "message.scorched_skills.cannot_allocate.max_rank": "That skill is already at max rank.",
   "message.scorched_skills.cannot_allocate.not_enough_points": "Not enough skill points.",

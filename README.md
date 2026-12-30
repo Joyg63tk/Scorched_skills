@@ -5,6 +5,8 @@ four skill trees covering every gun type, linked together by a **keyword system*
 [Ars Nouveau](https://github.com/baileyholl/Ars-Nouveau), and the mod's machines on its Source.
 
 It needs Scorched Guns, Ars Nouveau 5.14.0 or newer, Sauce (`sauce`, the library of Starbunclemania and Ars Elemental) and Curios.
+Leave out [Create Ars Nouveau](https://modrinth.com/mod/create-ars-nouveau) (Create Ars Compact in the mod list): it turns off the recipes of Ars Nouveau's
+Sourcelinks and changes many others. The world's owner and operators get a chat warning while it is installed.
 The version with its own Arcana, without Ars Nouveau, is on the branch `arcana`.
 
 Press **K** in game to open the skill screen.

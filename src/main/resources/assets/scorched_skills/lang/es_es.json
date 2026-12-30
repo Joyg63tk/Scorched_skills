@@ -27,6 +27,7 @@
   "message.scorched_skills.fire_mode.auto": "Modo de disparo: automático",
   "message.scorched_skills.fire_mode.semi": "Modo de disparo: semiautomático",
   "message.scorched_skills.fire_mode.unavailable": "Ningún talento permite cambiar el modo de disparo de esta arma",
+  "message.scorched_skills.conflict.create_ars_nouveau": "[Scorched Skills] Create Ars Nouveau (Create Ars Compact) está instalado. Rompe recetas: los Sourcelinks de Ars Nouveau ya no se pueden fabricar, cambian muchas otras recetas y las gemas de Fuente salen tan baratas que dan Fuente sin fin. Quítalo, por favor.",
   "message.scorched_skills.reset_cost": "Reiniciar cuesta %s niveles de experiencia.",
   "message.scorched_skills.cannot_allocate.max_rank": "Esa habilidad ya está al rango máximo.",
   "message.scorched_skills.cannot_allocate.not_enough_points": "No tienes suficientes puntos de habilidad.",
