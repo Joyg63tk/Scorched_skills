@@ -25,7 +25,7 @@ final class LeylineScenes {
     private LeylineScenes() {}
 
     static void extractor(SceneBuilder builder, SceneBuildingUtil util) {
-        Stage s = new Stage(builder, util, "arcana_extractor", "Drawing Arcana from a leyline", 5);
+        Stage s = new Stage(builder, util, "arcana_extractor", "Drawing Source from a leyline", 5);
         BlockPos extractor = s.at(2, 3, 2), core = s.at(3, 3, 2), tank = s.at(2, 3, 3), vein = s.at(1, 1, 2);
         Selection leyline = util.select().fromTo(1, 1, 2, 3, 1, 2), drive = util.select().fromTo(2, 4, 2, 2, 5, 2);
         s.show(util.select().fromTo(1, 1, 1, 3, 1, 3), Direction.UP);

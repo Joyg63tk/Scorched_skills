@@ -55,10 +55,10 @@ final class LiftScenes {
         s.scene.world().moveSection(hull, new Vec3(0, 1.5, 0), 50);
         s.scene.idle(55);
         s.say(100, util.vector().centerOf(added).add(0, 1.5, 0), "Every keel block on the vehicle adds to the height it can reach and the weight it can carry. Several rows add up");
-        s.say(80, util.vector().centerOf(3, 3, 4).add(0, 1.5, 0), "Each one also makes it use more Arcana, and so does a heavier vehicle");
+        s.say(80, util.vector().centerOf(3, 3, 4).add(0, 1.5, 0), "Each one also makes it use more Source, and so does a heavier vehicle");
         s.lit(ship.copy().add(s.only(added)), false);
         s.scene.world().moveSection(hull, new Vec3(0, -1, 0), 92);
-        s.say(80, util.vector().blockSurface(front, Direction.WEST), "Without Arcana or a signal the vehicle sinks slowly for a few seconds, and then it falls");
+        s.say(80, util.vector().blockSurface(front, Direction.WEST), "Without Source or a signal the vehicle sinks slowly for a few seconds, and then it falls");
         s.scene.world().moveSection(hull, new Vec3(0, -1.5, 0), 8);
         s.scene.idle(20);
         s.end();

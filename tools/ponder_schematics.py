@@ -176,7 +176,7 @@ def fire_control():
     s = Scene(7)
     s.put(1, 2, 3, "fire_control", facing="east", lit=False)
     s.put(1, 1, 3, "soul_core", lit=True)
-    # Weapons take Arcana from below.
+    # A stand for the weapons.
     s.put(2, 1, 3, "soul_iron_casing")
     s.put(3, 1, 3, "soul_iron_casing")
     for z, side in (2, "south"), (4, "north"):
@@ -189,7 +189,7 @@ def soul_repeater():
     s = Scene(7)
     # Seen from the northwest, so the wall is behind the others.
     s.fill([2, 3], range(1, 4), [4], "soul_iron_casing")
-    # From the core down to one, and to the back of the other.
+    # A stand for one, and a wall for the other.
     s.put(3, 3, 4, "soul_iron_casing")
     s.put(2, 3, 4, "soul_iron_casing")
     s.put(2, 2, 4, "soul_iron_casing")

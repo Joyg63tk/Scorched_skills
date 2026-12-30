@@ -62,7 +62,7 @@ final class DefenseScenes {
         s.fly(yours, behind, out, 20);
         s.remove(yours);
         s.say(80, wall, "Your own shots pass out through it from behind. Creatures can walk through both ways");
-        s.say(80, wall, "Every hit costs it health. When it was not hit for a moment, it recovers for extra Arcana");
+        s.say(80, wall, "Every hit costs it health. When it was not hit for a moment, it recovers for extra Source");
         hit(s, middle, util.vector().of(6.5, 2.5, 0.5));
         status(s, middle, Status.BROKEN);
         s.scene.idle(15);

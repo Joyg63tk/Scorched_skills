@@ -51,7 +51,7 @@ final class MachineScenes {
         s.lever(lever);
         s.lit(s.only(dyno), false);
         s.scene.world().setKineticSpeed(train, 0);
-        s.say(70, util.vector().topOf(dyno), "A redstone signal stops a Dyno, and it uses no Arcana while it stands still");
+        s.say(70, util.vector().topOf(dyno), "A redstone signal stops a Dyno, and it uses no Source while it stands still");
         s.lever(lever);
         s.lit(s.only(dyno), true);
         s.scene.world().setKineticSpeed(train, RPM);
@@ -80,7 +80,7 @@ final class MachineScenes {
         s.scene.effects().rotationDirectionIndicator(s.at(1, 1, 3));
         s.scene.idle(15);
         s.say(70, util.vector().topOf(back), "Source for any one of them feeds them all");
-        s.say(80, util.vector().centerOf(1, 1, 3), "It turns no faster than a single Dyno, but every Dyno adds its own stress capacity and uses its own Arcana");
+        s.say(80, util.vector().centerOf(1, 1, 3), "It turns no faster than a single Dyno, but every Dyno adds its own stress capacity and uses its own Source");
         s.show(lever);
         s.lever(lever);
         s.lit(dynos, false);
@@ -111,7 +111,7 @@ final class MachineScenes {
         s.say(70, util.vector().blockSurface(basin, Direction.WEST), "They heat the basin or boiler above them, and fans that blow through them");
         s.click(util.vector().topOf(core), Pointing.DOWN, SoulCoreContent.SUPERHEAT_UPGRADE.get(), 50);
         heat(s, combuster, HeatLevel.SEETHING);
-        s.say(80, util.vector().blockSurface(combuster, Direction.WEST), "With a Superheat Upgrade in the Soul Core they superheat, for more Arcana");
+        s.say(80, util.vector().blockSurface(combuster, Direction.WEST), "With a Superheat Upgrade in the Soul Core they superheat, for more Source");
         heat(s, combuster, HeatLevel.KINDLED);
         s.say(70, util.vector().blockSurface(combuster, Direction.WEST), "If there is too little for that, they fall back to normal heat");
         s.show(lever);
@@ -166,7 +166,7 @@ final class MachineScenes {
     }
 
     static void collector(SceneBuilder builder, SceneBuildingUtil util) {
-        Stage s = new Stage(builder, util, "soul_collector", "Collecting Arcana from the dead", 5);
+        Stage s = new Stage(builder, util, "soul_collector", "Collecting Source from the dead", 5);
         BlockPos collector = s.at(2, 1, 2), tank = s.at(3, 1, 2);
         s.show(collector);
         s.motes(s.only(collector), 500);
@@ -177,7 +177,7 @@ final class MachineScenes {
         s.say(70, util.vector().blockSurface(tank, Direction.NORTH), "They fill tanks and Soul Cores that touch them. Pipes and buckets can empty them too");
         die(s, EntityType.CREEPER, util.vector().topOf(1, 0, 0), collector);
         s.fill(tank, SoulCoreContent.LIQUID_SOURCE.get(), 500, 4);
-        s.say(70, util.vector().topOf(collector), "The more health a creature had, the more Arcana it leaves");
+        s.say(70, util.vector().topOf(collector), "The more health a creature had, the more Source it leaves");
         s.say(60, util.vector().topOf(collector), "Creatures from spawners give less");
         s.end();
     }
