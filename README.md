@@ -68,6 +68,9 @@ Parchment, and can write another spell onto the gun later.
 - **Projectile, Touch and spells without a form** act on whatever was hit, unless the hit killed it.
 - **Self and other forms** are cast from the shooter as usual, also when the hit kills. Self with Heal heals you when you land a shot.
 - **Mana.** Each cast costs what Ars Nouveau asks for the spell. With too little mana nothing is cast and the gun still fires as usual.
+- **Talents** (Arcanotech) cast it at other moments too, for the same mana and without the wait. *Loaded Phrase* casts it when you finish a
+  reload, on the nearest enemy in view within 16 blocks. *Unfinished Business* casts it on a kill, 50% of the time per rank, on the nearest
+  enemy within 8 blocks of the kill. Self and other forms are cast from you; with no enemy near, Projectile and Touch cast nothing and cost nothing.
 - **Kills** by a spell give skill XP if it kills right away. Spell damage sets off no gun talents.
 
 ## Apotheosis (optional)
@@ -411,19 +414,20 @@ replace any specialization. Example node:
 | `tether` | `duration` (ticks), `amplifier`, `range` (default 24), `radius` (default 6) | pulls enemies around where you aim together and slows them. |
 | `core_surge` | `value`, `duration` (ticks) | repairs your linked Soul Core by `value` (0.25 is a quarter) per rank and halves the damage it takes. |
 | `decoy` | `value`, `duration` (ticks), `range` (default 16), `radius` (default 4) | leaves a copy that monsters within `range` attack, which then explodes for `value` damage per rank. |
+| `cast_spell` | `chance`, `radius` (default 8), `range` (default 16) | casts the Ars Nouveau spell on the gun, for its mana but without the wait between hits (a trigger effect, default `on_kill`; also `on_reload` and `on_swap`). Projectile and Touch land on the nearest enemy within `radius` of the kill, or in view within `range` after a reload or a swap. |
 
 The effects from `mark` to `decoy` are for active talents: except for `arcana_shield` and `free_ammo`, they only work `on_use`.
 
 ### Triggers
 
 `apply_effect`, `ignite`, `load_ammo`, `grant_status`, `explode`, `ricochet`, `fragment`, `blast`,
-`extend_status`, `mark`, `launch`, `charge`, `blink`, `fan`, `strike` and the other active effects happen when their trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
+`extend_status`, `cast_spell`, `mark`, `launch`, `charge`, `blink`, `fan`, `strike` and the other active effects happen when their trigger does, each with `chance` per rank. Damage from `explode`, `ricochet`, `fragment` and `blast` sets off no further
 talents.
 
 | `trigger` | When | Keywords tested |
 |---|---|---|
 | `on_hit` (default for `apply_effect`, `ignite`) | a gun hit lands | the hit's |
-| `on_kill` (default for `load_ammo`, `extend_status`) | a gun hit kills | the killing hit's |
+| `on_kill` (default for `load_ammo`, `extend_status`, `cast_spell`) | a gun hit kills | the killing hit's |
 | `on_reload` | a reload of the held gun finishes and loaded at least one round | the held gun's |
 | `on_swap` | you switch from one gun straight to another | the new gun's, plus `from:<type>` for the old one |
 | `on_use` (default for `blast`, `mark`, `launch`, and the other active effects) | the player uses this active talent; only its own effects happen | the held gun's, or none without a gun |

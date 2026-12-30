@@ -40,6 +40,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.event.Triggers;
 import net.scorchedskills.gun.GunSpells;
 import net.scorchedskills.player.PlayerSkills;
 import top.ribs.scguns.common.network.ServerPlayHandler;
@@ -172,6 +173,87 @@ public final class GunSpellGameTests {
         p.setItemInHand(InteractionHand.MAIN_HAND, reactive(t, new ItemStack(Items.IRON_SWORD), 4, MethodSelf.INSTANCE, EffectHeal.INSTANCE));
         ReactiveEvents.castSpell(p, p.getMainHandItem());
         t.assertTrue(p.getHealth() > 5, "a sword does not cast any more");
+        t.succeed();
+    }
+
+    private static void learn(FakePlayer p, String node, int rank) {
+        PlayerSkills.get(p).ranks().put(PlayerSkills.key(ScorchedSkills.id("engineering"), node), rank);
+    }
+
+    /** The talent spreads the spell to the next enemy, even right after a hit cast it, and never on from there. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void unfinishedBusinessJumpsToTheNextEnemy(GameTestHelper t) {
+        ItemStack gun = reactive(t, pistol(), 1, MethodProjectile.INSTANCE, EffectHarm.INSTANCE);
+        FakePlayer p = player(t, gun);
+        int cost = GunSpells.spell(gun).getCost();
+        Zombie first = husk(t), second = husk(t), third = husk(t);
+        second.setPos(t.absoluteVec(new Vec3(5.5, 2, 4.5)));
+        third.setPos(t.absoluteVec(new Vec3(5.5, 2, 6.5)));
+        first.setHealth(5);
+        shoot(p, first);
+        near(t, second.getHealth(), 100, "the next enemy without the talent");
+        learn(p, "unfinished_business", 2);
+        shoot(p, third); // casts and starts the wait
+        near(t, third.getHealth(), 85, "the enemy that was shot");
+        first = husk(t);
+        first.setHealth(5);
+        second.setHealth(3);
+        shoot(p, first);
+        t.assertTrue(second.isDeadOrDying(), "the spell did not jump");
+        near(t, third.getHealth(), 85, "an enemy the spell must not jump on to");
+        near(t, Mana.amount(p), 100 - 2 * cost, "mana after two casts");
+        first = husk(t);
+        first.setHealth(5);
+        third.discard();
+        shoot(p, first);
+        near(t, Mana.amount(p), 100 - 2 * cost, "mana after a kill with nobody near");
+        t.succeed();
+    }
+
+    /** A Self spell that the killing shot cast already is not cast a second time. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void unfinishedBusinessCastsSelfSpellsOnce(GameTestHelper t) {
+        ItemStack gun = reactive(t, pistol(), 1, MethodSelf.INSTANCE, EffectHeal.INSTANCE);
+        FakePlayer p = player(t, gun);
+        learn(p, "unfinished_business", 2);
+        int cost = GunSpells.spell(gun).getCost();
+        p.setHealth(1);
+        Zombie z = husk(t);
+        z.setHealth(5);
+        shoot(p, z);
+        near(t, Mana.amount(p), 100 - cost, "mana after the kill");
+        t.runAfterDelay(5, () -> {
+            Mana.set(p, 100);
+            Zombie next = husk(t);
+            next.setHealth(5);
+            shoot(p, next);
+            near(t, Mana.amount(p), 100 - cost, "mana after a kill during the wait");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void loadedPhraseCastsAfterAReload(GameTestHelper t) {
+        ItemStack gun = reactive(t, pistol(), 1, MethodProjectile.INSTANCE, EffectHarm.INSTANCE);
+        FakePlayer p = player(t, gun);
+        int cost = GunSpells.spell(gun).getCost();
+        Zombie z = husk(t);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(0, 1, 0));
+        Triggers.reloadFinished(p);
+        near(t, z.getHealth(), 100, "health without the talent");
+        learn(p, "loaded_phrase", 1);
+        Triggers.reloadFinished(p);
+        near(t, z.getHealth(), 95, "health after a reload");
+        near(t, Mana.amount(p), 100 - cost, "mana after a reload");
+        near(t, shoot(p, z), 15, "a hit right after, which the talent must not delay");
+        Mana.set(p, 100);
+        p.setYRot(p.getYRot() + 180);
+        Triggers.reloadFinished(p);
+        near(t, Mana.amount(p), 100, "mana with no enemy in view");
+        p.setItemInHand(InteractionHand.MAIN_HAND, pistol());
+        p.setYRot(p.getYRot() + 180);
+        Triggers.reloadFinished(p);
+        near(t, Mana.amount(p), 100, "mana with a gun without a spell");
         t.succeed();
     }
 

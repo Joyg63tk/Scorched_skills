@@ -30,6 +30,7 @@ import net.scorchedskills.gadget.BoilerPlate;
 import net.scorchedskills.gadget.ClockworkSentry;
 import net.scorchedskills.gadget.SatchelCharge;
 import net.scorchedskills.gadget.TinDouble;
+import net.scorchedskills.gun.GunSpells;
 import net.scorchedskills.gun.HammerFan;
 import net.scorchedskills.keyword.Keywords;
 import net.scorchedskills.player.PlayerSkills;
@@ -132,6 +133,7 @@ public final class Triggers {
                     if (core != null) core.surge((float) e.value() * a.rank(), e.duration());
                 }
                 case DECOY -> TinDouble.setUp(player, e, a.rank());
+                case CAST_SPELL -> GunSpells.castFromTalent(player, weapon, target, e);
                 case FRAGMENT -> { if (target != null) fragment(player, target, e, damage); }
                 default -> {}
             }

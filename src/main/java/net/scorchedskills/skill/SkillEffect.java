@@ -20,13 +20,13 @@ import java.util.Set;
  * @param status    the status a grant_status effect gives, an extend_status effect extends or an arcana_shield effect needs
  * @param until     when that status ends early: "" (only its duration), "reload" or "shot"
  * @param maxStacks how many times that status can stack
- * @param radius    reach of nearby, explode, ricochet, fragment, blast, charge, strike, satchel, salvo, tether, decoy and arcana_drain
+ * @param radius    reach of nearby, explode, ricochet, fragment, blast, charge, strike, satchel, salvo, tether, decoy, cast_spell and arcana_drain
  * @param count     how many enemies fragment can hit, or how many rockets a salvo has
  * @param perStack  numeric effects are multiplied by the stacks of this status (empty: not)
  * @param effects   mob effects a vulnerability effect counts, or an extend_status effect extends
  * @param lift      upward speed of a launch
  * @param arcana    what a marked enemy's death pays
- * @param range     how far from the player an on_use effect reaches
+ * @param range     how far from the player an on_use effect, or cast_spell after a reload or a swap, reaches
  */
 public record SkillEffect(
         EffectType type,
@@ -78,7 +78,7 @@ public record SkillEffect(
 
         Trigger trigger = switch (type) {
             case APPLY_EFFECT, IGNITE, GRANT_STATUS, EXPLODE, RICOCHET, FRAGMENT -> Trigger.ON_HIT;
-            case LOAD_AMMO, EXTEND_STATUS -> Trigger.ON_KILL;
+            case LOAD_AMMO, EXTEND_STATUS, CAST_SPELL -> Trigger.ON_KILL;
             case BLAST, MARK, LAUNCH, CHARGE, BLINK, FAN, STRIKE, SENTRY, WALL, SATCHEL, SALVO, TETHER, CORE_SURGE, DECOY -> Trigger.ON_USE;
             default -> null;
         };
@@ -91,6 +91,9 @@ public record SkillEffect(
         }
         if (ONLY_ON_USE.contains(type) && trigger != Trigger.ON_USE) {
             throw new IllegalArgumentException(type + " only works on_use");
+        }
+        if (type == EffectType.CAST_SPELL && (trigger == Trigger.ON_HIT || trigger == Trigger.ON_USE)) {
+            throw new IllegalArgumentException("cast_spell only works on_kill, on_reload or on_swap");
         }
         // Nothing is left to hit after a kill, a reload or a swap, so those default to the player.
         String target = GsonHelper.getAsString(obj, "target", trigger == Trigger.ON_HIT ? "target" : "self").toLowerCase(Locale.ROOT);
@@ -115,6 +118,7 @@ public record SkillEffect(
             case STRIKE, DECOY -> 4.0;
             case SATCHEL -> 5.0;
             case TETHER -> 6.0;
+            case CAST_SPELL -> 8.0;
             default -> 3.0;
         };
         double defaultRange = switch (type) {
@@ -123,7 +127,7 @@ public record SkillEffect(
             case SALVO -> 32.0;
             case TETHER -> 24.0;
             case FAN, SATCHEL -> 20.0;
-            case SENTRY, DECOY -> 16.0;
+            case SENTRY, DECOY, CAST_SPELL -> 16.0;
             case CHARGE -> 8.0;
             default -> 10.0;
         };

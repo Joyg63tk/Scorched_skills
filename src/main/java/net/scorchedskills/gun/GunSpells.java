@@ -9,11 +9,13 @@ import com.hollingsworth.arsnouveau.common.spell.method.MethodProjectile;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodTouch;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.EnchantmentRegistry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -23,6 +25,8 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.skill.SkillEffect;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +42,8 @@ import java.util.WeakHashMap;
 public final class GunSpells {
     /** The game time at which each player's guns can cast again. Only touched on the server thread. */
     private static final Map<Player, Long> READY = new WeakHashMap<>();
+    /** The game time at which each player's gun last cast a spell from the player. Only touched on the server thread. */
+    private static final Map<Player, Long> CAST_FROM_SELF = new WeakHashMap<>();
     /** Whether a gun's spell is resolving right now. Only touched on the server thread. */
     private static boolean casting;
 
@@ -84,13 +90,47 @@ public final class GunSpells {
         if (cast(player, gun, spell, target)) READY.put(player, now + Math.round(seconds(gun) * 20));
     }
 
+    /**
+     * Casts the gun's spell for a cast_spell talent. It costs the usual mana, but neither needs nor starts the wait between hits.
+     *
+     * @param killed what the gun just killed; null after a reload or a swap
+     */
+    public static void castFromTalent(Player shooter, ItemStack gun, @Nullable LivingEntity killed, SkillEffect e) {
+        if (casting || !(shooter instanceof ServerPlayer player)) return;
+        Spell spell = castable(spell(gun));
+        if (spell.isEmpty()) return;
+        if (!landsOnTarget(spell)) {
+            // The shot that killed may have cast it already.
+            if (CAST_FROM_SELF.getOrDefault(player, -1L) != player.level().getGameTime()) cast(player, gun, spell, player);
+            return;
+        }
+        Vec3 from = killed == null ? player.getEyePosition() : killed.getBoundingBox().getCenter();
+        List<LivingEntity> near = killed == null ? Triggers.enemiesInView(player, e.range())
+                : Triggers.enemiesNear(player, killed.position(), e.radius(), killed).stream().filter(killed::hasLineOfSight).toList();
+        if (near.isEmpty() || !cast(player, gun, spell, near.get(0))) return;
+        Vec3 to = near.get(0).getBoundingBox().getCenter();
+        for (int i = 1; i <= 8; i++) {
+            Vec3 at = from.lerp(to, i / 8.0);
+            player.serverLevel().sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0);
+        }
+    }
+
+    /** Whether the bullet or the talent brings this spell to a creature. Other forms are cast from the shooter. */
+    private static boolean landsOnTarget(Spell spell) {
+        AbstractCastMethod form = spell.getCastMethod();
+        return form == MethodProjectile.INSTANCE || form == MethodTouch.INSTANCE;
+    }
+
     /** Casts the spell and takes its mana. Returns false, at no cost, if the player can't cast it or there is nothing left to hit. */
     private static boolean cast(ServerPlayer player, ItemStack gun, Spell spell, LivingEntity target) {
         SpellResolver resolver = new SpellResolver(SpellContext.fromEntity(spell, player, gun)).withSilent(true);
-        AbstractCastMethod form = spell.getCastMethod();
         casting = true;
         try {
-            if (form != MethodProjectile.INSTANCE && form != MethodTouch.INSTANCE) return resolver.onCast(gun, player.level());
+            if (!landsOnTarget(spell)) {
+                boolean cast = resolver.onCast(gun, player.level());
+                if (cast) CAST_FROM_SELF.put(player, player.level().getGameTime());
+                return cast;
+            }
             if (target.isDeadOrDying() || !resolver.canCast(player) || resolver.postEvent().isCanceled()) return false;
             resolver.expendMana();
             // The bullet that brought the spell has just hurt the target, and must not shield it from the spell.
