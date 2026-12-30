@@ -96,7 +96,7 @@ public class FireControlBlockEntity extends DeviceBlockEntity {
     }
 
     private void work(Level level) {
-        float cost = SkillsConfig.FIRE_CONTROL_ARCANA.get().floatValue() * WORK_TICKS / 20f;
+        float cost = SkillsConfig.FIRE_CONTROL_SOURCE.get().floatValue() * WORK_TICKS / 20f;
         List<WeaponBlockEntity> weapons = WeaponBlockEntity.reachedBy(this);
         linked = weapons.size();
         if (isManned()) {

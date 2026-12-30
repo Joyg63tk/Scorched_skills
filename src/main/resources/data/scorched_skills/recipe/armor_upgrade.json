@@ -11,7 +11,7 @@
       "item": "minecraft:iron_ingot"
     },
     "G": {
-      "item": "scorched_skills:arcana_gem"
+      "tag": "scorched_skills:source_gems"
     },
     "C": {
       "item": "minecraft:iron_block"

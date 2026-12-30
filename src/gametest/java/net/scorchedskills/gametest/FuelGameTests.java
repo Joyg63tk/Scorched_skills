@@ -96,9 +96,9 @@ public final class FuelGameTests {
                     same(t, refiner.status(), Status.WORKING, "status with power");
                     same(t, t.getBlockState(at).getValue(RefinerBlock.LIT) && t.getBlockState(at.above()).getValue(RefinerBlock.LIT), true, "both halves glow");
                     made[0] = refiner.output().amount();
-                    float used = 200 - core.draw(1000, true);
+                    float used = 2000 - core.draw(10000, true);
                     t.assertTrue(made[0] >= 70 && made[0] <= 100, "mB in about 4 to 5 seconds: " + made[0]);
-                    t.assertTrue(Math.abs(used * 10 - made[0]) < 1, "10 mB for each Arcana: " + made[0] + " mB from " + used);
+                    t.assertTrue(Math.abs(used - made[0]) < 1, "1 mB for each Source: " + made[0] + " mB from " + used);
                     same(t, tank(t, at.above(), Direction.NORTH).getFluidInTank(0).getAmount(), made[0], "the upper half leads to the same tank");
                     // A signal at the upper half counts too.
                     t.setBlock(at.above().east(), Blocks.REDSTONE_BLOCK);
@@ -155,7 +155,7 @@ public final class FuelGameTests {
                     same(t, t.getBlockState(glass).is(FuelContent.REFINERY_PART.get()), true, "the glass is a part now");
                     same(t, refinery.status(), Status.NO_FUEL, "status without Arcanojet");
                     IFluidHandler tank = tank(t, at.offset(1, 3, 0), Direction.UP);
-                    same(t, tank.fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), 1000), FluidAction.EXECUTE), 0, "liquid Arcana it takes");
+                    same(t, tank.fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 1000), FluidAction.EXECUTE), 0, "liquid Source it takes");
                     same(t, tank.fill(new FluidStack(FuelContent.ARCANOJET.still().get(), 1000), FluidAction.EXECUTE), 1000, "Arcanojet it takes");
                 })
                 .thenExecuteAfter(100, () -> {
@@ -166,8 +166,8 @@ public final class FuelGameTests {
                     out[0] = refinery.output().amount();
                     t.assertTrue(in[0] >= 160 && in[0] <= 220, "Arcanojet used in about 5 seconds: " + in[0]);
                     same(t, out[0] * 4, in[0] * 3, "three quarters come out");
-                    float used = 1000 - core.draw(10000, true);
-                    t.assertTrue(Math.abs(used - in[0] / 5f) < 0.5, "8 Arcana for 40 mB: " + used + " for " + in[0]);
+                    float used = 10000 - core.draw(100000, true);
+                    t.assertTrue(Math.abs(used - in[0] * 2) < 5, "80 Source for 40 mB: " + used + " for " + in[0]);
                     t.getLevel().destroyBlock(t.absolutePos(glass), true);
                     same(t, count(t, glass, MagitekContent.ARCANA_GLASS.get().asItem()), 1, "the part drops the glass it was");
                 })

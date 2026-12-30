@@ -14,7 +14,7 @@
       "item": "minecraft:redstone"
     },
     "G": {
-      "item": "scorched_skills:arcana_gem"
+      "tag": "scorched_skills:source_gems"
     }
   },
   "result": {

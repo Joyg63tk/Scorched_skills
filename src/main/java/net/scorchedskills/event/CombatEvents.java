@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.StatusEffects;
@@ -183,13 +183,11 @@ public final class CombatEvents {
         for (PlayerSkills.ActiveEffect a : PlayerSkills.get(player).activeEffects(SkillTrees.SERVER)) {
             SkillEffect e = a.effect();
             if (e.type() != EffectType.ARCANA_SHIELD || !statuses.contains(e.status())) continue;
-            PlayerArcana arcana = PlayerArcana.get(player);
             float price = (float) Math.max(0.01, e.value());
-            float blocked = Math.min(event.getNewDamage(), arcana.amount(player) / price);
+            float blocked = Math.min(event.getNewDamage(), Mana.amount(player) / price);
             if (blocked <= 0) return;
-            arcana.set(arcana.amount(player) - blocked * price);
+            Mana.set(player, Mana.amount(player) - blocked * price);
             event.setNewDamage(event.getNewDamage() - blocked);
-            ModNetwork.syncArcana(player);
             player.serverLevel().sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY(0.6), player.getZ(), 12, 0.4, 0.6, 0.4, 0.1);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.2f, 0.7f);
             return;

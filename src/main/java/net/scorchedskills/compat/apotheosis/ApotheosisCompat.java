@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.scorchedskills.ScorchedSkills;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
 import net.scorchedskills.network.ModNetwork;
@@ -126,7 +126,7 @@ public final class ApotheosisCompat {
         if (weapon.isEmpty()) return;
         ServerPlayer shooter = (ServerPlayer) event.getSource().getEntity();
         float arcana = ability(weapon, GunAbilityAffix.Ability.KILL_ARCANA);
-        if (arcana > 0 && PlayerArcana.get(shooter).add(shooter, arcana) > 0) ModNetwork.syncArcana(shooter);
+        if (arcana > 0) Mana.add(shooter, arcana);
         float share = ability(weapon, GunAbilityAffix.Ability.KILL_RELOAD);
         ItemStack held = ItemStack.isSameItem(shooter.getMainHandItem(), weapon) ? shooter.getMainHandItem() : shooter.getOffhandItem();
         if (share > 0 && ItemStack.isSameItem(held, weapon)) {

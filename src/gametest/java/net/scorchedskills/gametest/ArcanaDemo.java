@@ -61,8 +61,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.scorchedskills.ScorchedSkills;
-import net.scorchedskills.arcana.PlayerArcana;
-import net.scorchedskills.client.ClientArcana;
+import net.scorchedskills.arcana.Mana;
+import net.scorchedskills.arcana.SkillSlots;
+import net.scorchedskills.client.ClientSkillSlots;
 import net.scorchedskills.client.ClientSetup;
 import net.scorchedskills.client.SkillTreeScreen;
 import net.scorchedskills.client.SoulCoreScreen;
@@ -173,9 +174,10 @@ public final class ArcanaDemo {
             for (int i = 0; i < skills.length; i++) {
                 String key = PlayerSkills.key(ScorchedSkills.id(skills[i][0]), skills[i][1]);
                 PlayerSkills.get(p).ranks().put(key, 1);
-                PlayerArcana.get(p).setSlot(i, key);
+                SkillSlots.get(p).setSlot(i, key);
             }
             PlayerEvents.refreshAttributes(p);
+            Mana.set(p, 100);
             ModNetwork.syncSkills(p);
             ItemStack gun = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "defender_pistol")));
             CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putInt("AmmoCount", 1));
@@ -183,8 +185,8 @@ public final class ArcanaDemo {
             p.getInventory().add(new ItemStack(ModItems.ARCANA_GEM.get(), 3));
         }));
         then(40, () -> {
-            expect("full Arcana", ClientArcana.amount() >= 100);
-            expect("four slots", ClientArcana.slots().stream().noneMatch(String::isEmpty));
+            expect("full mana", Mana.amount(Minecraft.getInstance().player) >= 100);
+            expect("four slots", ClientSkillSlots.slots().stream().noneMatch(String::isEmpty));
             picture("hud_full");
         });
         // Alt is read from the real keyboard, so the demo moves the key to J without Alt, as a player would.
@@ -204,8 +206,9 @@ public final class ArcanaDemo {
         });
         then(2, ArcanaDemo::press);
         then(10, () -> {
-            expect("Field Fabricator spent 50 Arcana (" + ClientArcana.amount() + ")", ClientArcana.amount() >= 50 && ClientArcana.amount() < 53);
-            expect("on cooldown", ClientArcana.cooldownLeft(ClientArcana.slots().get(3), Minecraft.getInstance().level.getGameTime()) > 800);
+            float left = Mana.amount(Minecraft.getInstance().player);
+            expect("Field Fabricator spent 70 mana (" + left + ")", left >= 30 && left < 45);
+            expect("on cooldown", ClientSkillSlots.cooldownLeft(ClientSkillSlots.slots().get(3), Minecraft.getInstance().level.getGameTime()) > 800);
             picture("hud_used");
         });
         then(1, () -> { ClientSetup.USE_SKILL[3].setToDefault(); KeyMapping.resetMapping(); Minecraft.getInstance().options.save(); });
@@ -269,12 +272,12 @@ public final class ArcanaDemo {
         then(1, () -> clickOn(skillScreen().slotArea(0)));
         then(2, () -> clickOn(skillScreen().optionArea(skillScreen().menuOptions().indexOf(blast))));
         then(10, () -> {
-            expect("Backblast moved to slot 1 " + ClientArcana.slots(), ClientArcana.slots().get(0).equals(blast) && ClientArcana.slots().get(2).isEmpty());
+            expect("Backblast moved to slot 1 " + ClientSkillSlots.slots(), ClientSkillSlots.slots().get(0).equals(blast) && ClientSkillSlots.slots().get(2).isEmpty());
             picture("menu_picked");
             clickOn(skillScreen().slotArea(0));
         });
         then(2, () -> clickOn(skillScreen().optionArea(0)));
-        then(10, () -> expect("slot 1 emptied " + ClientArcana.slots(), ClientArcana.slots().get(0).isEmpty()));
+        then(10, () -> expect("slot 1 emptied " + ClientSkillSlots.slots(), ClientSkillSlots.slots().get(0).isEmpty()));
         // The slot keys in Minecraft's own Key Binds screen.
         then(1, () -> Minecraft.getInstance().setScreen(new KeyBindsScreen(null, Minecraft.getInstance().options)));
         then(5, () -> {
@@ -298,18 +301,18 @@ public final class ArcanaDemo {
                 p.setXRot(25);
                 p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getDirection().toYRot(), 25);
                 p.level().setBlockAndUpdate(at, SoulCoreContent.SOUL_CORE.get().defaultBlockState());
-                p.level().setBlockAndUpdate(at.relative(p.getDirection().getClockWise(), 2), SoulCoreContent.LIQUID_ARCANA_BLOCK.get().defaultBlockState());
+                p.level().setBlockAndUpdate(at.relative(p.getDirection().getClockWise(), 2), SoulCoreContent.LIQUID_SOURCE_BLOCK.get().defaultBlockState());
                 soulCore = (SoulCoreBlockEntity) p.level().getBlockEntity(at);
                 soulCore.items().setStackInSlot(SoulCoreBlockEntity.FUEL, new ItemStack(ModItems.ARCANA_GEM.get(), 12));
                 soulCore.items().setStackInSlot(SoulCoreBlockEntity.EFFICIENCY, new ItemStack(SoulCoreContent.EFFICIENCY_UPGRADE.get()));
                 soulCore.items().setStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE, new ItemStack(SoulCoreContent.LINK_UPGRADE.get()));
                 soulCore.items().setStackInSlot(SoulCoreBlockEntity.FIRST_UPGRADE + 1, new ItemStack(SoulCoreContent.ARMOR_UPGRADE.get()));
-                soulCore.liquidInput().fill(new FluidStack(SoulCoreContent.LIQUID_ARCANA.get(), 2500), IFluidHandler.FluidAction.EXECUTE);
+                soulCore.liquidInput().fill(new FluidStack(SoulCoreContent.LIQUID_SOURCE.get(), 2500), IFluidHandler.FluidAction.EXECUTE);
                 soulCore.damage(40);
                 p.getInventory().add(new ItemStack(SoulCoreContent.SOUL_LINK.get()));
                 p.getInventory().add(new ItemStack(SoulCoreContent.REPAIR_UPGRADE.get()));
                 p.getInventory().add(new ItemStack(SoulCoreContent.CAPACITY_UPGRADE.get()));
-                p.getInventory().add(new ItemStack(SoulCoreContent.LIQUID_ARCANA_BUCKET.get()));
+                p.getInventory().add(new ItemStack(SoulCoreContent.LIQUID_SOURCE_BUCKET.get()));
             });
         });
         then(40, () -> {

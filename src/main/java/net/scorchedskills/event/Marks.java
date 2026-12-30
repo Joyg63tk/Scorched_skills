@@ -19,8 +19,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.scorchedskills.arcana.ArcanaEvents;
-import net.scorchedskills.arcana.PlayerArcana;
-import net.scorchedskills.network.ModNetwork;
+import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.skill.SkillEffect;
 import org.jetbrains.annotations.Nullable;
 
@@ -85,9 +84,8 @@ public final class Marks {
         dead.getPersistentData().remove(TAG);
         Player owner = Triggers.applier(dead.level(), tag.getUUID("by"));
         if (!(owner instanceof ServerPlayer player) || !player.isAlive()) return 0;
-        float paid = PlayerArcana.get(player).add(player, (float) tag.getDouble("arcana"));
+        float paid = Mana.add(player, (float) tag.getDouble("arcana"));
         if (paid <= 0) return 0;
-        ModNetwork.syncArcana(player);
         if (dead.level() == player.level()) {
             ArcanaEvents.trail(player.serverLevel(), dead.getBoundingBox().getCenter(), player.getBoundingBox().getCenter());
         }

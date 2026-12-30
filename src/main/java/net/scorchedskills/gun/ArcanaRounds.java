@@ -19,12 +19,10 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
-import net.scorchedskills.arcana.PlayerArcana;
-import net.scorchedskills.client.ClientArcana;
+import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.dualwield.OffHandReload;
 import net.scorchedskills.enchant.EnchantBonuses;
-import net.scorchedskills.network.ModNetwork;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -74,8 +72,8 @@ public final class ArcanaRounds {
         int level = ScorchedGunsCompat.baseMagazineSize(stack) > 0 ? level(stack) : 0;
         if (level <= 0 || ammo == null) return 0;
         Float strength = ammo.builtInRegistryHolder().getData(AMMO_COST);
-        double share = Math.max(0.1, 1 - SkillsConfig.ARCANA_FEED_LESS_PER_LEVEL.get() * (level - 1));
-        return (float) (SkillsConfig.ARCANA_FEED_PER_DAMAGE.get() * share * (strength == null ? DEFAULT_AMMO_COST : strength)
+        double share = Math.max(0.1, 1 - SkillsConfig.MANA_FEED_LESS_PER_LEVEL.get() * (level - 1));
+        return (float) (SkillsConfig.MANA_FEED_PER_DAMAGE.get() * share * (strength == null ? DEFAULT_AMMO_COST : strength)
                 * Math.max(LEAST_DAMAGE, ScorchedGunsCompat.roundDamage(stack, ammo)));
     }
 
@@ -93,17 +91,13 @@ public final class ArcanaRounds {
         return Math.max(0, ScorchedGunsCompat.magazineSize(stack) - ScorchedGunsCompat.loadedAmmo(stack));
     }
 
-    private static float arcana(Player player) {
-        return player.level().isClientSide ? ClientArcana.amount() : PlayerArcana.get(player).amount(player);
-    }
-
     private static boolean usesArcana(Player player, ItemStack stack) {
         return level(stack) > 0 && ScorchedGunsCompat.baseMagazineSize(stack) > 0 && !ScorchedGunsCompat.hasFreeAmmo(player);
     }
 
     /** Whether this gun has Arcana Feed and its holder lacks the Arcana for all of the missing rounds. */
-    public static boolean lacksArcana(Player player, ItemStack stack) {
-        return usesArcana(player, stack) && arcana(player) < missingCost(stack);
+    public static boolean lacksMana(Player player, ItemStack stack) {
+        return usesArcana(player, stack) && Mana.amount(player) < missingCost(stack);
     }
 
     /** Whether the reload of this gun takes Arcana. Stays the same until the reload ends, even if the Arcana changes. */
@@ -111,7 +105,7 @@ public final class ArcanaRounds {
         boolean client = player.level().isClientSide;
         if (!client && loading == player) return true;
         if (!usesArcana(player, stack)) return false;
-        boolean enough = !lacksArcana(player, stack);
+        boolean enough = !lacksMana(player, stack);
         if (!isReloading(player)) return enough;
 
         Map<Player, Reload> reloads = client ? CLIENT : SERVER;
@@ -131,13 +125,13 @@ public final class ArcanaRounds {
     public static void tellLacking(Player player, ItemStack stack, boolean usesAmmo) {
         player.displayClientMessage(Component.translatable(
                 usesAmmo ? "message.scorched_skills.arcana_feed.uses_ammo" : "message.scorched_skills.arcana_feed.lacking",
-                stack.getHoverName(), Mth.ceil(missingCost(stack)), Mth.floor(arcana(player))).withStyle(ChatFormatting.RED), true);
+                stack.getHoverName(), Mth.ceil(missingCost(stack)), Mth.floor(Mana.amount(player))).withStyle(ChatFormatting.RED), true);
     }
 
     /** Whether the player could fill the emptied gun with this ammo from Arcana, for choosing the ammo type. */
     public static boolean couldLoad(Player player, ItemStack stack, Item ammo) {
         return usesArcana(player, stack)
-                && arcana(player) + returned(stack, arcanaRounds(stack)) >= roundCost(stack, ammo) * ScorchedGunsCompat.magazineSize(stack);
+                && Mana.amount(player) + returned(stack, arcanaRounds(stack)) >= roundCost(stack, ammo) * ScorchedGunsCompat.magazineSize(stack);
     }
 
     /** Scorched Guns puts rounds into the gun in the main hand. Takes the Arcana for them if this reload runs on it. */
@@ -152,7 +146,7 @@ public final class ArcanaRounds {
         int rounds = Math.min(missing(stack), ScorchedGunsCompat.roundsPerLoad(stack));
         float cost = roundCost(stack, ScorchedGunsCompat.reloadAmmo(stack));
         // Something else, such as a skill, may have used the Arcana since the reload began.
-        if (!PlayerArcana.get(player).spend(player, cost * rounds)) {
+        if (!Mana.spend(player, cost * rounds)) {
             SERVER.put(player, new Reload(stack.getItem(), false));
             boolean ammo = ScorchedGunsCompat.carriesReloadAmmo(player, stack);
             tellLacking(player, stack, ammo);
@@ -166,9 +160,8 @@ public final class ArcanaRounds {
             loading = null;
         }
         int added = Math.max(0, ScorchedGunsCompat.loadedAmmo(stack) - before);
-        if (added < rounds) PlayerArcana.get(player).add(player, cost * (rounds - added));
+        if (added < rounds) Mana.add(player, cost * (rounds - added));
         ScorchedGunsCompat.setArcanaRounds(stack, fromArcana + added);
-        ModNetwork.syncArcana(player);
     }
 
     /** Rounds in this gun that came from Arcana. The others are fired first. */
@@ -184,11 +177,10 @@ public final class ArcanaRounds {
     public static void takeOut(ServerPlayer player, ItemStack stack, int most) {
         int rounds = Math.min(most, arcanaRounds(stack));
         if (rounds <= 0) return;
-        PlayerArcana.get(player).add(player, returned(stack, rounds));
+        Mana.add(player, returned(stack, rounds));
         int left = arcanaRounds(stack) - rounds;
         ScorchedGunsCompat.removeRounds(stack, rounds);
         ScorchedGunsCompat.setArcanaRounds(stack, left);
-        ModNetwork.syncArcana(player);
     }
 
     /**
@@ -196,7 +188,7 @@ public final class ArcanaRounds {
      * Arcana. Counts them already, or the reload would fail for lack of Arcana that is on its way.
      */
     public static void expectReturned(Player player, ItemStack stack) {
-        ClientArcana.expect(returned(stack, arcanaRounds(stack)), PlayerArcana.max(player));
+        Mana.add(player, returned(stack, arcanaRounds(stack)));
     }
 
     public static void beforeShot(ItemStack stack) {

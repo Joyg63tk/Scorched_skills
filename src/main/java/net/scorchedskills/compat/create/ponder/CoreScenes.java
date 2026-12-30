@@ -35,7 +35,7 @@ final class CoreScenes {
         s.lit(s.only(core), true);
         s.motes(s.only(core), 600);
         s.say(60, front, "Put Arcana Gems into its fuel slot...");
-        s.click(util.vector().topOf(core), Pointing.DOWN, SoulCoreContent.LIQUID_ARCANA_BUCKET.get(), 50);
+        s.click(util.vector().topOf(core), Pointing.DOWN, SoulCoreContent.LIQUID_SOURCE_BUCKET.get(), 50);
         s.say(60, front, "...or fill it with liquid Arcana, from a bucket or a pipe");
         s.show(hopper);
         ElementLink<EntityElement> gem = s.scene.world().createItemEntity(util.vector().centerOf(hopper.above(2)), Vec3.ZERO, new ItemStack(ModItems.ARCANA_GEM.get()));

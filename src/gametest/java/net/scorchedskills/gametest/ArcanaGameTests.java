@@ -1,5 +1,6 @@
 package net.scorchedskills.gametest;
 
+import com.hollingsworth.arsnouveau.api.util.ManaUtil;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -40,7 +41,8 @@ import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.ActiveSkills;
 import net.scorchedskills.arcana.ActiveSkills.Result;
 import net.scorchedskills.arcana.ArcanaEvents;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.Mana;
+import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Movement;
 import net.scorchedskills.event.PlayerEvents;
@@ -65,7 +67,7 @@ import top.ribs.scguns.util.GunModifierHelper;
 import java.util.List;
 import java.util.UUID;
 
-/** Arcana, active talents and the Arcana Gem. Run with: gradlew runGameTestServer */
+/** Mana, active talents and the Arcana Gem. Run with: gradlew runGameTestServer */
 @GameTestHolder(ScorchedSkills.MODID)
 @PrefixGameTestTemplate(false)
 public final class ArcanaGameTests {
@@ -111,31 +113,30 @@ public final class ArcanaGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void arcanaRefillsUpToTheMaximum(GameTestHelper t) {
+    public static void talentsRaiseArsMana(GameTestHelper t) {
         FakePlayer p = player(t, ItemStack.EMPTY);
-        PlayerArcana arcana = PlayerArcana.get(p);
-        near(t, arcana.amount(p), 100, "a new player starts full");
-        arcana.set(98.5f);
-        ArcanaEvents.regenerate(p);
-        near(t, arcana.amount(p), 99.5, "after a second");
-        ArcanaEvents.regenerate(p);
-        near(t, arcana.amount(p), 100, "stops at the maximum");
+        near(t, Mana.max(p), 100, "Ars Nouveau's base maximum");
+        near(t, ManaUtil.getManaRegen(p), 5, "Ars Nouveau's base regeneration");
+        Mana.set(p, 98);
+        near(t, Mana.add(p, 5), 2, "added up to the maximum");
+        near(t, Mana.amount(p), 100, "full");
+        t.assertFalse(Mana.spend(p, 101), "spent more than there is");
+        near(t, Mana.amount(p), 100, "after spending too much");
 
         learn(p, key("engineering", "arcana_reserve"), 5);
         learn(p, key("engineering", "steady_current"), 5);
-        near(t, PlayerArcana.max(p), 150, "maximum with Arcana Reserve");
-        ArcanaEvents.regenerate(p);
-        near(t, arcana.amount(p), 102, "a second with Steady Current");
-        arcana.set(150);
+        near(t, Mana.max(p), 250, "maximum with Arcana Reserve");
+        near(t, ManaUtil.getManaRegen(p), 10, "regeneration with Steady Current");
+        Mana.set(p, 999);
+        near(t, Mana.amount(p), 250, "no more than the maximum");
         PlayerSkills.get(p).reset();
         PlayerEvents.refreshAttributes(p);
-        ArcanaEvents.regenerate(p);
-        near(t, arcana.amount(p), 100, "trimmed after losing the bonus");
+        near(t, Mana.max(p), 100, "maximum after a reset");
         t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void blastCostsArcanaAndGoesOnCooldown(GameTestHelper t) {
+    public static void blastCostsManaAndGoesOnCooldown(GameTestHelper t) {
         FakePlayer p = player(t, ItemStack.EMPTY);
         same(t, ActiveSkills.tryUse(p, 0), Result.EMPTY_SLOT, "empty slot");
         t.assertFalse(ActiveSkills.assign(p, 0, BACKBLAST), "assigned a talent that is not learned");
@@ -144,20 +145,19 @@ public final class ArcanaGameTests {
         t.assertFalse(ActiveSkills.assign(p, 1, key("engineering", "arcana_reserve")), "assigned a passive talent");
         t.assertTrue(ActiveSkills.assign(p, 0, BACKBLAST), "could not assign a learned talent");
 
-        PlayerArcana arcana = PlayerArcana.get(p);
         Zombie z = t.spawn(EntityType.ZOMBIE, 4, 2, 2);
         z.setNoAi(true);
         float health = z.getHealth();
-        arcana.set(39);
-        same(t, ActiveSkills.tryUse(p, 0), Result.NOT_ENOUGH_ARCANA, "39 Arcana");
-        near(t, z.getHealth(), health, "zombie untouched when there is too little Arcana");
-        arcana.set(100);
-        same(t, ActiveSkills.tryUse(p, 0), Result.OK, "100 Arcana");
-        near(t, arcana.amount(p), 60, "Arcana after using it");
+        Mana.set(p, 54);
+        same(t, ActiveSkills.tryUse(p, 0), Result.NOT_ENOUGH_MANA, "54 mana");
+        near(t, z.getHealth(), health, "zombie untouched when there is too little mana");
+        Mana.set(p, 100);
+        same(t, ActiveSkills.tryUse(p, 0), Result.OK, "100 mana");
+        near(t, Mana.amount(p), 45, "mana after using it");
         t.assertTrue(z.getHealth() < health, "the blast did not hurt the zombie");
         t.assertTrue(z.getDeltaMovement().x > 0, "the blast did not throw the zombie away");
         same(t, ActiveSkills.tryUse(p, 0), Result.COOLDOWN, "right after");
-        near(t, arcana.amount(p), 60, "Arcana after a refused use");
+        near(t, Mana.amount(p), 45, "mana after a refused use");
         z.discard();
         t.succeed();
     }
@@ -166,17 +166,18 @@ public final class ArcanaGameTests {
     public static void fabricatorFillsTheGunOnlyWhenItCan(GameTestHelper t) {
         FakePlayer p = player(t, ItemStack.EMPTY);
         learn(p, FABRICATOR, 1);
+        Mana.set(p, 100);
         ActiveSkills.assign(p, 3, FABRICATOR);
         same(t, ActiveSkills.tryUse(p, 3), Result.NO_EFFECT, "without a gun");
         ItemStack gun = pistol(0);
         int capacity = GunModifierHelper.getModifiedAmmoCapacity(gun, ((GunItem) gun.getItem()).getModifiedGun(gun));
         p.setItemInHand(InteractionHand.MAIN_HAND, pistol(capacity));
         same(t, ActiveSkills.tryUse(p, 3), Result.NO_EFFECT, "with a full gun");
-        near(t, PlayerArcana.get(p).amount(p), 100, "nothing was spent");
+        near(t, Mana.amount(p), 100, "nothing was spent");
         p.setItemInHand(InteractionHand.MAIN_HAND, gun);
         same(t, ActiveSkills.tryUse(p, 3), Result.OK, "with an empty gun");
         same(t, Gun.getAmmoCount(p.getMainHandItem()), capacity, "rounds");
-        near(t, PlayerArcana.get(p).amount(p), 50, "Arcana after using it");
+        near(t, Mana.amount(p), 30, "mana after using it");
         t.succeed();
     }
 
@@ -186,6 +187,7 @@ public final class ArcanaGameTests {
         for (String key : List.of(key("precision", "ace_in_the_hole"), key("assault", "overdrive"))) {
             learn(p, key, 1);
             ActiveSkills.assign(p, 0, key);
+            Mana.set(p, 100);
             same(t, ActiveSkills.tryUse(p, 0), Result.OK, key);
             String status = key.substring(key.indexOf('#') + 1);
             t.assertTrue(Keywords.forHeld(p, p.getMainHandItem(),
@@ -194,10 +196,10 @@ public final class ArcanaGameTests {
         t.succeed();
     }
 
-    /** Learns a talent and uses it from the first slot, with full Arcana. */
+    /** Learns a talent and uses it from the first slot, with 100 mana. */
     private static void use(GameTestHelper t, FakePlayer p, String key) {
         learn(p, key, 1);
-        PlayerArcana.get(p).set(100);
+        Mana.set(p, 100);
         t.assertTrue(ActiveSkills.assign(p, 0, key), "could not assign " + key);
         same(t, ActiveSkills.tryUse(p, 0), Result.OK, key);
     }
@@ -248,6 +250,7 @@ public final class ArcanaGameTests {
         String key = key("precision", "wanted_poster");
         learn(p, key, 1);
         ActiveSkills.assign(p, 0, key);
+        Mana.set(p, 100);
         Zombie z = t.spawn(EntityType.HUSK, 5, 2, 2);
         z.setNoAi(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, z.position().add(-10, 1, 0));
@@ -258,9 +261,9 @@ public final class ArcanaGameTests {
         float before = z.getHealth();
         z.hurt(t.getLevel().damageSources().magic(), 5);
         near(t, before - z.getHealth(), 6, "damage from any source");
-        PlayerArcana.get(p).set(10);
+        Mana.set(p, 10);
         z.kill();
-        near(t, PlayerArcana.get(p).amount(p), 30, "Arcana after its death");
+        near(t, Mana.amount(p), 50, "mana after its death");
         t.succeed();
     }
 
@@ -335,15 +338,15 @@ public final class ArcanaGameTests {
     public static void arcanaShieldPaysForDamage(GameTestHelper t) {
         FakePlayer p = player(t, ItemStack.EMPTY);
         use(t, p, key("engineering", "arcana_shield"));
-        PlayerArcana.get(p).set(10);
+        Mana.set(p, 15);
         // Fake players can't be hurt, so this goes straight to the event.
         DamageContainer hit = new DamageContainer(p.damageSources().generic(), 3);
         LivingDamageEvent.Pre event = NeoForge.EVENT_BUS.post(new LivingDamageEvent.Pre(p, hit));
-        near(t, event.getNewDamage(), 0, "damage with enough Arcana");
-        near(t, PlayerArcana.get(p).amount(p), 4, "Arcana left");
+        near(t, event.getNewDamage(), 0, "damage with enough mana");
+        near(t, Mana.amount(p), 6, "mana left");
         event = NeoForge.EVENT_BUS.post(new LivingDamageEvent.Pre(p, new DamageContainer(p.damageSources().generic(), 3)));
-        near(t, event.getNewDamage(), 1, "damage with Arcana for 2 points");
-        near(t, PlayerArcana.get(p).amount(p), 0, "Arcana left after both");
+        near(t, event.getNewDamage(), 1, "damage with mana for 2 points");
+        near(t, Mana.amount(p), 0, "mana left after both");
         t.succeed();
     }
 
@@ -371,6 +374,7 @@ public final class ArcanaGameTests {
         String key = key("precision", "fan_the_hammer");
         learn(p, key, 1);
         ActiveSkills.assign(p, 0, key);
+        Mana.set(p, 100);
         same(t, ActiveSkills.tryUse(p, 0), Result.NO_EFFECT, "with nobody in view");
         Zombie z = t.spawn(EntityType.HUSK, 5, 2, 2);
         z.setNoAi(true);
@@ -477,8 +481,8 @@ public final class ArcanaGameTests {
         SatchelCharge charge = only(t, SatchelCharge.class, p);
         t.runAfterDelay(10, () -> {
             near(t, z.getHealth(), 100, "health before the second press");
-            PlayerArcana.get(p).set(0);
-            same(t, ActiveSkills.tryUse(p, 0), Result.OK, "the second press, on cooldown and without Arcana");
+            Mana.set(p, 0);
+            same(t, ActiveSkills.tryUse(p, 0), Result.OK, "the second press, on cooldown and without mana");
             t.assertTrue(charge.isRemoved() && z.getHealth() < 85, "health after the second press: " + z.getHealth());
             same(t, ActiveSkills.tryUse(p, 0), Result.COOLDOWN, "the third press");
             t.succeed();
@@ -545,56 +549,59 @@ public final class ArcanaGameTests {
         FakePlayer p = player(t, ItemStack.EMPTY);
         learn(p, BACKBLAST, 1);
         learn(p, FABRICATOR, 1);
-        PlayerArcana arcana = PlayerArcana.get(p);
-        arcana.fillSlot(BACKBLAST);
-        arcana.fillSlot(FABRICATOR);
-        arcana.fillSlot(BACKBLAST);
-        same(t, arcana.slots(), List.of(BACKBLAST, FABRICATOR, "", ""), "filled slots");
+        SkillSlots slots = SkillSlots.get(p);
+        slots.fillSlot(BACKBLAST);
+        slots.fillSlot(FABRICATOR);
+        slots.fillSlot(BACKBLAST);
+        same(t, slots.slots(), List.of(BACKBLAST, FABRICATOR, "", ""), "filled slots");
         ActiveSkills.assign(p, 2, BACKBLAST);
-        same(t, arcana.slots(), List.of("", FABRICATOR, BACKBLAST, ""), "moved to another slot");
+        same(t, slots.slots(), List.of("", FABRICATOR, BACKBLAST, ""), "moved to another slot");
         ActiveSkills.assign(p, 9, BACKBLAST);
         same(t, ActiveSkills.tryUse(p, -1), Result.EMPTY_SLOT, "slot -1");
-        arcana.set(33);
-        arcana.startCooldown(BACKBLAST, 1000, 400);
+        slots.startCooldown(BACKBLAST, 1000, 400);
 
-        var saved = PlayerArcana.CODEC.encodeStart(NbtOps.INSTANCE, arcana).getOrThrow();
-        PlayerArcana loaded = PlayerArcana.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
-        near(t, loaded.amount(p), 33, "saved Arcana");
-        same(t, loaded.slots(), arcana.slots(), "saved slots");
+        var saved = SkillSlots.CODEC.encodeStart(NbtOps.INSTANCE, slots).getOrThrow();
+        SkillSlots loaded = SkillSlots.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        same(t, loaded.slots(), slots.slots(), "saved slots");
         t.assertTrue(loaded.onCooldown(BACKBLAST, 1399) && !loaded.onCooldown(BACKBLAST, 1400), "saved cooldown");
-        near(t, PlayerArcana.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow().amount(p), 100, "empty save");
+        // Saves from before the mod used Ars Nouveau's mana also hold an amount.
+        CompoundTag old = (CompoundTag) saved.copy();
+        old.putFloat("amount", 33);
+        same(t, SkillSlots.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow().slots(), slots.slots(), "slots of an old save");
+        same(t, SkillSlots.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow().slots(), List.of("", "", "", ""), "empty save");
 
         PlayerSkills.get(p).reset();
         ActiveSkills.dropLostSkills(p);
-        same(t, arcana.slots(), List.of("", "", "", ""), "slots after a reset");
+        same(t, slots.slots(), List.of("", "", "", ""), "slots after a reset");
         t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void gemRestoresArcanaUnlessFull(GameTestHelper t) {
+    public static void gemRestoresManaUnlessFull(GameTestHelper t) {
         FakePlayer p = player(t, new ItemStack(ModItems.ARCANA_GEM.get(), 2));
         ItemStack gems = p.getMainHandItem();
+        Mana.set(p, 100);
         gems.use(t.getLevel(), p, InteractionHand.MAIN_HAND);
         same(t, gems.getCount(), 2, "gems when full");
-        PlayerArcana.get(p).set(10);
+        Mana.set(p, 10);
         gems.use(t.getLevel(), p, InteractionHand.MAIN_HAND);
         same(t, gems.getCount(), 1, "gems after using one");
-        near(t, PlayerArcana.get(p).amount(p), Math.min(100, 10 + SkillsConfig.ARCANA_PER_GEM.get()), "Arcana after a gem");
+        near(t, Mana.amount(p), Math.min(100, 10 + SkillsConfig.MANA_PER_GEM.get()), "mana after a gem");
         t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void siphonDrainsNearbyDeaths(GameTestHelper t) {
         FakePlayer p = player(t, ItemStack.EMPTY);
-        PlayerArcana.get(p).set(0);
+        Mana.set(p, 0);
         Zombie z = t.spawn(EntityType.ZOMBIE, 4, 2, 2);
         near(t, ArcanaEvents.drain(p, z), 0, "without the talent");
         learn(p, key("engineering", "soul_siphon"), 2);
-        near(t, ArcanaEvents.drain(p, z), 4, "a 20 health zombie at rank 2");
+        near(t, ArcanaEvents.drain(p, z), 10, "a 20 health zombie at rank 2");
 
         Zombie caged = t.spawn(EntityType.ZOMBIE, 4, 2, 3);
         EventHooks.finalizeMobSpawn(caged, t.getLevel(), t.getLevel().getCurrentDifficultyAt(caged.blockPosition()), MobSpawnType.SPAWNER, null);
-        near(t, ArcanaEvents.drain(p, caged), caged.getMaxHealth() * 0.2 * SkillsConfig.ARCANA_DRAIN_SPAWNER.get(), "a spawner zombie");
+        near(t, ArcanaEvents.drain(p, caged), caged.getMaxHealth() * 0.5 * SkillsConfig.MANA_DRAIN_SPAWNER.get(), "a spawner zombie");
 
         z.setPos(z.position().add(40, 0, 0));
         near(t, ArcanaEvents.drain(p, z), 0, "a zombie out of range");

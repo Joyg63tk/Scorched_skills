@@ -10,7 +10,7 @@
     {
       "type": "neoforge:single",
       "amount": 1000,
-      "fluid": "scorched_skills:liquid_arcana"
+      "fluid": "sauce:source_fluid"
     }
   ],
   "results": [

@@ -7,20 +7,20 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.scorchedskills.arcana.ActiveSkills;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.Mana;
+import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTrees;
 
 import java.util.List;
 
 /**
- * An upright Arcana bar on the left edge with the skill slots beside it. It sits above the chat, clear of
- * the hotbar and both ammo counters, and hides while Arcana is full and no active talent is in a slot.
- * Screens too short for four slots above the chat get two rows of two instead.
+ * The skill slots on the left edge, with the player's mana as a number, since Ars Nouveau's bar shows none. They sit
+ * above the chat, clear of the hotbar and both ammo counters, and hide while no active talent is in a slot. Screens too short for four slots above the chat get two rows of two instead.
  */
 public final class ArcanaHud {
-    private static final int SLOT = 20, BAR = 5, X = 4;
-    private static final int HEIGHT = SLOT * PlayerArcana.SLOTS - 2;
+    private static final int SLOT = 20, X = 4;
+    private static final int HEIGHT = SLOT * SkillSlots.SLOTS - 2;
     /** Unfocused chat reaches this far up from the bottom of the screen. */
     private static final int CHAT_TOP = 135;
     private static final int COLOR = 0xFF9B6BFF, COLOR_LIGHT = 0xFFC7A8FF;
@@ -31,28 +31,25 @@ public final class ArcanaHud {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.options.hideGui || player.isSpectator()) return;
-        List<String> slots = ClientArcana.slots();
-        float max = PlayerArcana.max(player), amount = Math.min(ClientArcana.amount(), max);
-        if (max <= 0 || (amount >= max && slots.stream().allMatch(String::isEmpty))) return;
+        List<String> slots = ClientSkillSlots.slots();
+        if (slots.stream().allMatch(String::isEmpty)) return;
+        float mana = Mana.amount(player);
 
         boolean compact = g.guiHeight() < 14 + HEIGHT + CHAT_TOP;
-        int columns = compact ? 2 : 1, height = compact ? SLOT * PlayerArcana.SLOTS / 2 - 2 : HEIGHT;
+        int columns = compact ? 2 : 1, height = compact ? SLOT * SkillSlots.SLOTS / 2 - 2 : HEIGHT;
         int y = Math.max(compact ? 2 : 14, Math.min((g.guiHeight() - height) / 2, g.guiHeight() - CHAT_TOP - height));
-        g.drawString(mc.font, Integer.toString((int) amount), compact ? X + BAR + 4 + 2 * SLOT : X, compact ? y : y - 11, COLOR_LIGHT);
-        g.fill(X - 1, y - 1, X + BAR + 1, y + height + 1, 0xC0000000);
-        int filled = Math.round(height * amount / max);
-        g.fillGradient(X, y + height - filled, X + BAR, y + height, COLOR_LIGHT, COLOR);
+        g.drawString(mc.font, Integer.toString((int) mana), compact ? X + 2 * SLOT : X, compact ? y : y - 11, COLOR_LIGHT);
 
         long now = player.level().getGameTime();
         for (int i = 0; i < slots.size(); i++) {
             SkillNode node = slots.get(i).isEmpty() ? null : ActiveSkills.node(SkillTrees.CLIENT, slots.get(i));
-            if (node != null) renderSlot(g, mc.font, node, i, X + BAR + 4 + i % columns * SLOT, y + i / columns * SLOT, amount,
-                    ClientArcana.cooldownLeft(slots.get(i), now), compact);
+            if (node != null) renderSlot(g, mc.font, node, i, X + i % columns * SLOT, y + i / columns * SLOT, mana,
+                    ClientSkillSlots.cooldownLeft(slots.get(i), now), compact);
         }
     }
 
-    private static void renderSlot(GuiGraphics g, Font font, SkillNode node, int slot, int x, int y, float amount, int cooldown, boolean compact) {
-        boolean affordable = amount >= node.active().arcana();
+    private static void renderSlot(GuiGraphics g, Font font, SkillNode node, int slot, int x, int y, float mana, int cooldown, boolean compact) {
+        boolean affordable = mana >= node.active().mana();
         int size = SLOT - 2;
         g.fill(x, y, x + size, y + size, 0x90000000);
         g.renderOutline(x, y, size, size, cooldown > 0 || !affordable ? 0xFF555555 : COLOR);

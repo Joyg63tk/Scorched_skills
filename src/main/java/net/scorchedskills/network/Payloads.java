@@ -118,13 +118,12 @@ public final class Payloads {
     }
 
     /** Server to client: the player's Arcana, the talents in their skill slots, and the game time each cooldown ends. */
-    public record SyncArcana(float amount, List<String> slots, Map<String, Long> readyAt) implements CustomPacketPayload {
-        public static final Type<SyncArcana> TYPE = new Type<>(ScorchedSkills.id("sync_arcana"));
-        public static final StreamCodec<ByteBuf, SyncArcana> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.FLOAT, SyncArcana::amount,
-                ByteBufCodecs.stringUtf8(512).apply(ByteBufCodecs.list()), SyncArcana::slots,
-                ByteBufCodecs.<ByteBuf, String, Long, Map<String, Long>>map(HashMap::new, ByteBufCodecs.stringUtf8(512), ByteBufCodecs.VAR_LONG), SyncArcana::readyAt,
-                SyncArcana::new);
+    public record SyncSlots(List<String> slots, Map<String, Long> readyAt) implements CustomPacketPayload {
+        public static final Type<SyncSlots> TYPE = new Type<>(ScorchedSkills.id("sync_slots"));
+        public static final StreamCodec<ByteBuf, SyncSlots> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(512).apply(ByteBufCodecs.list()), SyncSlots::slots,
+                ByteBufCodecs.<ByteBuf, String, Long, Map<String, Long>>map(HashMap::new, ByteBufCodecs.stringUtf8(512), ByteBufCodecs.VAR_LONG), SyncSlots::readyAt,
+                SyncSlots::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() { return TYPE; }

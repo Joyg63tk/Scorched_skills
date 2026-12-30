@@ -51,7 +51,7 @@ public class ArcanaDynoBlockEntity extends GeneratingKineticBlockEntity {
     private boolean drawPower() {
         // A signal at any part stops the whole turbine.
         for (BlockPos pos : ArcanaDynoBlock.turbine(level, worldPosition, getBlockState())) if (level.hasNeighborSignal(pos)) return false;
-        float cost = SkillsConfig.DYNO_ARCANA.get().floatValue() * DRAW_TICKS / 20f;
+        float cost = SkillsConfig.DYNO_SOURCE.get().floatValue() * DRAW_TICKS / 20f;
         return cost <= 0 || power.drawAll(level, worldPosition, cost, DRAW_TICKS, core -> true);
     }
 

@@ -11,7 +11,7 @@
       "item": "minecraft:chain"
     },
     "G": {
-      "item": "scorched_skills:arcana_gem"
+      "tag": "scorched_skills:source_gems"
     },
     "E": {
       "item": "minecraft:ender_eye"

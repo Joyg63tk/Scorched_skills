@@ -29,7 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.scorchedskills.ScorchedSkills;
-import net.scorchedskills.arcana.PlayerArcana;
+import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.compat.apotheosis.ApotheosisCompat;
 import net.scorchedskills.event.PlayerEvents;
@@ -194,9 +194,9 @@ final class ApotheosisChecks {
                 "a kill loaded " + ScorchedGunsCompat.loadedAmmo(scavenger));
 
         FakePlayer drinker = holding(t, withAffix("defender_pistol", "ability/soul_drinking", "mythic"));
-        PlayerArcana.get(drinker).set(20);
+        Mana.set(drinker, 20);
         t.spawn(EntityType.ZOMBIE, 3, 2, 3).hurt(shot(drinker), 1000f);
-        near(t, PlayerArcana.get(drinker).amount(drinker), 30, "Arcana after a kill");
+        near(t, Mana.amount(drinker), 45, "mana after a kill");
         t.succeed();
     }
 
@@ -300,14 +300,14 @@ final class ApotheosisChecks {
         AffixHelper.applyAffix(stack, new AffixInstance(AffixRegistry.INSTANCE.holder(ScorchedSkills.id("gun/ability/soul_drinking")), 1f,
                 RarityRegistry.INSTANCE.holder(rarity("mythic")), stack));
         FakePlayer p = holding(t, stack);
-        PlayerArcana.get(p).set(20);
+        Mana.set(p, 20);
         var target = husk(t, 3);
         target.setHealth(4);
         target.hurt(shot(p), 1f);
         t.assertTrue(target.isAlive(), "the shot alone does not kill");
         t.runAfterDelay(2, () -> {
             t.assertTrue(target.isDeadOrDying(), "the fire damage kills");
-            near(t, PlayerArcana.get(p).amount(p), 30, "Arcana after one kill");
+            near(t, Mana.amount(p), 45, "mana after one kill");
             t.succeed();
         });
     }

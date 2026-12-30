@@ -28,7 +28,7 @@ public abstract class ReloadHandlerMixin {
             target = "Ltop/ribs/scguns/common/Gun;findReloadAmmo(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Ltop/ribs/scguns/common/Gun;)Ltop/ribs/scguns/common/AmmoContext;"))
     private AmmoContext scorched_skills$tellLackingArcana(Player player, ItemStack stack, Gun gun, Operation<AmmoContext> original) {
         AmmoContext found = original.call(player, stack, gun);
-        if (found.stack().isEmpty() && ArcanaRounds.lacksArcana(player, stack)) ArcanaRounds.tellLacking(player, stack, false);
+        if (found.stack().isEmpty() && ArcanaRounds.lacksMana(player, stack)) ArcanaRounds.tellLacking(player, stack, false);
         return found;
     }
 

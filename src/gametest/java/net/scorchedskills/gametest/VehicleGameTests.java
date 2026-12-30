@@ -265,7 +265,7 @@ public final class VehicleGameTests {
             t.runAfterDelay(80, () -> {
                 same(t, extractor.status(), Extractor.Status.WORKING, "the extractor on the vehicle");
                 t.assertTrue(Leylines.left(t.getLevel(), below) < MachineGameTests.FULL, "the leyline is still full");
-                t.assertTrue(v.core().tank().getFluidAmount() > 0, "the core got no liquid Arcana");
+                t.assertTrue(v.core().tank().getFluidAmount() > 0, "the core got no liquid Source");
                 // Monsters that go for the extractor hit the core that shields it.
                 Zombie zombie = t.spawn(EntityType.ZOMBIE, v.floor().offset(6, 1, 3));
                 float extractorHealth = extractor.health();

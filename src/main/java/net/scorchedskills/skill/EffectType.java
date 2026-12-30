@@ -50,7 +50,7 @@ public enum EffectType {
     FLIP_HIP_SPREAD,
     /** On its trigger (default on_use), deals "value" damage per rank to every enemy within "radius" of the player and throws them back. */
     BLAST,
-    /** Deaths within "radius" of the player give them Arcana: "value" per rank for each point of the victim's max health. */
+    /** Deaths within "radius" of the player give them mana: "value" per rank for each point of the victim's max health. */
     ARCANA_DRAIN,
     /** On its trigger (default on_kill), the status "status" lasts "duration" ticks longer, and so do the mob effects in "effects" on the player. Never longer than a fresh one. */
     EXTEND_STATUS,
@@ -65,7 +65,7 @@ public enum EffectType {
     CHARGE,
     /** On use: moves the player up to "range" blocks to where they look, never into or through blocks. */
     BLINK,
-    /** While the status "status" lasts, damage costs the player "value" Arcana per point instead of health, as long as they have any. */
+    /** While the status "status" lasts, damage costs the player "value" mana per point instead of health, as long as they have any. */
     ARCANA_SHIELD,
     /** Shots use up no round. Tests the gun, its ammo and the player's statuses, not keywords from other talents. */
     FREE_AMMO,

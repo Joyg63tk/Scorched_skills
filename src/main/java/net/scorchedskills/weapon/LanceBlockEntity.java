@@ -115,7 +115,7 @@ public class LanceBlockEntity extends WeaponBlockEntity {
     @Override
     protected void work(Level level) {
         if (cooldown > 0) cooldown--;
-        float cost = SkillsConfig.LANCE_ARCANA.get().floatValue() * STEP / 20f;
+        float cost = SkillsConfig.LANCE_SOURCE.get().floatValue() * STEP / 20f;
         if (cooldown > 0 || !isTriggered(level)) {
             charge = Math.max(0, charge - 2);
             if (cooldown == 0 && (status == Status.CHARGING || level.getGameTime() % WORK_TICKS == 0)) status = power.canDraw(level, worldPosition, cost, STEP) ? Status.READY : Status.NO_ARCANA;

@@ -119,7 +119,7 @@ public class KeelBlockEntity extends LiftBlockEntity {
 
     /** Arcana it uses while so many keel blocks help on its vehicle. The config gives the cost of the shortest keel. */
     public double costPerSecond(int blocks) {
-        return Math.min(load, capacity()) / SkillsConfig.KEEL_WEIGHT_PER_ARCANA.get() * blocks / KeelBlock.MIN_LENGTH;
+        return Math.min(load, capacity()) / SkillsConfig.KEEL_WEIGHT_PER_SOURCE.get() * blocks / KeelBlock.MIN_LENGTH;
     }
 
     private Status power(Level level, int blocks) {

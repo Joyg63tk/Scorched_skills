@@ -75,7 +75,7 @@ public class SkidBlockEntity extends LiftBlockEntity {
         load = share(level);
         int signal = level.getBestNeighborSignal(worldPosition);
         height = signal == 0 ? SkillsConfig.SKID_HEIGHT.get().floatValue() : LOWEST + (HIGHEST - LOWEST) * (signal - 1) / 14f;
-        float cost = SkillsConfig.SKID_ARCANA.get().floatValue() * WORK_TICKS / 20f;
+        float cost = SkillsConfig.SKID_SOURCE.get().floatValue() * WORK_TICKS / 20f;
         if (load <= 0) status = Status.NO_VEHICLE;
         else if (!power.drawAll(level, worldPosition, cost, WORK_TICKS, core -> true)) status = Status.NO_ARCANA;
         else if (load > capacity()) status = Status.TOO_HEAVY;

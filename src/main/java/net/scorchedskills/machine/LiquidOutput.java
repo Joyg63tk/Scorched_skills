@@ -24,7 +24,7 @@ public final class LiquidOutput implements IFluidHandler {
     private final Supplier<? extends Fluid> product;
 
     public LiquidOutput(int buckets, Runnable onChange) {
-        this(buckets, onChange, SoulCoreContent.LIQUID_ARCANA);
+        this(buckets, onChange, SoulCoreContent.LIQUID_SOURCE);
     }
 
     public LiquidOutput(int buckets, Runnable onChange, Supplier<? extends Fluid> product) {

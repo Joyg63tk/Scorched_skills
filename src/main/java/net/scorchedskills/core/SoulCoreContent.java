@@ -1,5 +1,6 @@
 package net.scorchedskills.core;
 
+import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.mojang.serialization.Codec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -7,28 +8,24 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
@@ -36,12 +33,10 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import net.scorchedskills.ScorchedSkills;
@@ -55,7 +50,7 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/** Everything the Soul Core adds to the game: the block, its upgrades, the Soul Link and liquid Arcana. */
+/** Everything the Soul Core adds to the game: the block, its upgrades, the Soul Link and what holds Source. */
 public final class SoulCoreContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ScorchedSkills.MODID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ScorchedSkills.MODID);
@@ -64,7 +59,6 @@ public final class SoulCoreContent {
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ScorchedSkills.MODID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, ScorchedSkills.MODID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ScorchedSkills.MODID);
-    private static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, ScorchedSkills.MODID);
 
     /** Hardness of a block as a hull, for blocks whose own hardness does not fit how tough they should be. */
     public static final DataMapType<Block, Float> HULL_HARDNESS =
@@ -105,14 +99,22 @@ public final class SoulCoreContent {
     public static final DeferredItem<CoreUpgradeItem> REPAIR_UPGRADE = upgrade(CoreUpgrade.REPAIR);
     public static final DeferredItem<CoreUpgradeItem> ARMOR_UPGRADE = upgrade(CoreUpgrade.ARMOR);
 
-    public static final Supplier<FluidType> LIQUID_ARCANA_TYPE = FLUID_TYPES.register("liquid_arcana",
-            () -> new FluidType(FluidType.Properties.create().lightLevel(10).viscosity(1500).rarity(Rarity.UNCOMMON)));
-    public static final Supplier<FlowingFluid> LIQUID_ARCANA = FLUIDS.register("liquid_arcana", () -> new BaseFlowingFluid.Source(fluid()));
-    public static final Supplier<FlowingFluid> FLOWING_LIQUID_ARCANA = FLUIDS.register("flowing_liquid_arcana", () -> new BaseFlowingFluid.Flowing(fluid()));
-    public static final DeferredBlock<LiquidBlock> LIQUID_ARCANA_BLOCK = BLOCKS.register("liquid_arcana",
-            () -> new LiquidBlock(LIQUID_ARCANA.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_PURPLE).lightLevel(s -> 10)));
-    public static final DeferredItem<BucketItem> LIQUID_ARCANA_BUCKET = ModItems.ITEMS.register("liquid_arcana_bucket",
-            () -> new BucketItem(LIQUID_ARCANA.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    /** Liquid Source comes from the Sauce library, which Starbunclemania brings along. 1 mB is 1 Source. */
+    public static final DeferredHolder<Fluid, Fluid> LIQUID_SOURCE = DeferredHolder.create(Registries.FLUID, sauce("source_fluid"));
+    public static final DeferredHolder<Block, Block> LIQUID_SOURCE_BLOCK = DeferredHolder.create(Registries.BLOCK, sauce("source_fluid_block"));
+    public static final DeferredHolder<Item, Item> LIQUID_SOURCE_BUCKET = DeferredHolder.create(Registries.ITEM, sauce("source_fluid_bucket"));
+
+    static {
+        // Worlds from before the mod used Ars Nouveau hold our own liquid Arcana. It loads as liquid Source.
+        FLUIDS.addAlias(ScorchedSkills.id("liquid_arcana"), sauce("source_fluid"));
+        FLUIDS.addAlias(ScorchedSkills.id("flowing_liquid_arcana"), sauce("source_fluid_flowing"));
+        BLOCKS.addAlias(ScorchedSkills.id("liquid_arcana"), sauce("source_fluid_block"));
+        ModItems.ITEMS.addAlias(ScorchedSkills.id("liquid_arcana_bucket"), sauce("source_fluid_bucket"));
+    }
+
+    private static ResourceLocation sauce(String path) {
+        return ResourceLocation.fromNamespaceAndPath("sauce", path);
+    }
 
     private SoulCoreContent() {}
 
@@ -148,14 +150,9 @@ public final class SoulCoreContent {
                 () -> new CoreUpgradeItem(type, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
     }
 
-    private static BaseFlowingFluid.Properties fluid() {
-        return new BaseFlowingFluid.Properties(LIQUID_ARCANA_TYPE, LIQUID_ARCANA, FLOWING_LIQUID_ARCANA)
-                .block(LIQUID_ARCANA_BLOCK).bucket(LIQUID_ARCANA_BUCKET);
-    }
-
     /** Call before ModItems registers, so that the items above are in its list. */
     public static void register(IEventBus modBus) {
-        for (DeferredRegister<?> r : List.of(COMPONENTS, FLUID_TYPES, FLUIDS, BLOCKS, BLOCK_ENTITIES, ENTITIES, MENUS, RECIPES)) r.register(modBus);
+        for (DeferredRegister<?> r : List.of(COMPONENTS, FLUIDS, BLOCKS, BLOCK_ENTITIES, ENTITIES, MENUS, RECIPES)) r.register(modBus);
         modBus.addListener(SoulCoreContent::addAttributes);
         modBus.addListener(SoulCoreContent::addCapabilities);
         modBus.addListener(SoulCoreContent::addDataMaps);
@@ -169,6 +166,7 @@ public final class SoulCoreContent {
     private static void addCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SOUL_CORE_ENTITY.get(), (core, side) -> core.fuelInput());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, SOUL_CORE_ENTITY.get(), (core, side) -> core.liquidInput());
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, SOUL_CORE_ENTITY.get(), (core, side) -> core.sourceInput());
     }
 
     private static void addDataMaps(RegisterDataMapTypesEvent event) {
@@ -183,7 +181,6 @@ public final class SoulCoreContent {
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(SOUL_LINK);
-            event.accept(LIQUID_ARCANA_BUCKET);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             for (DeferredItem<?> item : List.of(EFFICIENCY_UPGRADE, LINK_UPGRADE, CAPACITY_UPGRADE, REPAIR_UPGRADE, ARMOR_UPGRADE)) event.accept(item);

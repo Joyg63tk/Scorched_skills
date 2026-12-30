@@ -8,8 +8,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.ActiveSkills;
-import net.scorchedskills.arcana.PlayerArcana;
-import net.scorchedskills.client.ClientArcana;
+import net.scorchedskills.arcana.SkillSlots;
+import net.scorchedskills.client.ClientSkillSlots;
 import net.scorchedskills.client.ClientSkillData;
 import net.scorchedskills.client.DualWieldClient;
 import net.scorchedskills.dualwield.DualWield;
@@ -28,7 +28,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("8");
+        PayloadRegistrar r = event.registrar("9");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
@@ -37,13 +37,13 @@ public final class ModNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> EnchantBonuses.setClient(ctx.player(), p.bonus())));
         r.playToClient(Payloads.OffHandReloading.TYPE, Payloads.OffHandReloading.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> DualWieldClient.setOffHandReloading(p.reloading())));
-        r.playToClient(Payloads.SyncArcana.TYPE, Payloads.SyncArcana.STREAM_CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> ClientArcana.set(p.amount(), p.slots(), p.readyAt())));
+        r.playToClient(Payloads.SyncSlots.TYPE, Payloads.SyncSlots.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> ClientSkillSlots.set(p.slots(), p.readyAt())));
         r.playToServer(Payloads.UseSkill.TYPE, Payloads.UseSkill.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) ActiveSkills.use(player, p.slot());
         }));
         r.playToServer(Payloads.AssignSkill.TYPE, Payloads.AssignSkill.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer player && ActiveSkills.assign(player, p.slot(), p.skill())) syncArcana(player);
+            if (ctx.player() instanceof ServerPlayer player && ActiveSkills.assign(player, p.slot(), p.skill())) syncSlots(player);
         }));
         r.playToServer(Payloads.Allocate.TYPE, Payloads.Allocate.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> handleAllocate(p, ctx)));
@@ -71,12 +71,12 @@ public final class ModNetwork {
     public static void syncSkills(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new Payloads.SyncSkills(PlayerSkills.get(player)));
         ActiveSkills.dropLostSkills(player);
-        syncArcana(player);
+        syncSlots(player);
     }
 
-    public static void syncArcana(ServerPlayer player) {
-        PlayerArcana arcana = PlayerArcana.get(player);
-        PacketDistributor.sendToPlayer(player, new Payloads.SyncArcana(arcana.amount(player), arcana.slots(), Map.copyOf(arcana.readyAt())));
+    public static void syncSlots(ServerPlayer player) {
+        SkillSlots slots = SkillSlots.get(player);
+        PacketDistributor.sendToPlayer(player, new Payloads.SyncSlots(slots.slots(), Map.copyOf(slots.readyAt())));
     }
 
     public static void syncEnchantBonus(ServerPlayer player) {
@@ -93,7 +93,7 @@ public final class ModNetwork {
             player.displayClientMessage(Component.translatable("message.scorched_skills.cannot_allocate."
                     + result.name().toLowerCase(java.util.Locale.ROOT)), true);
         } else if (node.active() != null) {
-            PlayerArcana.get(player).fillSlot(PlayerSkills.key(tree.id(), node.id()));
+            SkillSlots.get(player).fillSlot(PlayerSkills.key(tree.id(), node.id()));
         }
         PlayerEvents.refreshAttributes(player);
         syncSkills(player);

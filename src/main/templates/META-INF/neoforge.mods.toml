@@ -34,8 +34,22 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
+modId="ars_nouveau"
+type="required"
+versionRange="[5.14.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="sauce"
+type="required"
+versionRange="[0.0.73,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
 modId="curios"
-type="optional"
+type="required"
 ordering="AFTER"
 side="BOTH"
 
