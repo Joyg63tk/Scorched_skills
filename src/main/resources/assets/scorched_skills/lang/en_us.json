@@ -1146,5 +1146,8 @@
   "item.scorched_skills.nightwatch_scope": "Nightwatch Scope",
   "item.scorched_skills.nightwatch_scope.desc": "Lights up the dark while you aim",
   "tooltip.scorched_skills.scope_mana": "%s mana per second while aiming",
-  "message.scorched_skills.scope_no_mana": "Not enough mana for the scope"
+  "message.scorched_skills.scope_no_mana": "Not enough mana for the scope",
+  "gui.scorched_skills.buildup": "%s %s%%",
+  "config.jade.plugin_scorched_skills": "Scorched Skills",
+  "config.jade.plugin_scorched_skills.status_buildup": "Status buildup"
 }

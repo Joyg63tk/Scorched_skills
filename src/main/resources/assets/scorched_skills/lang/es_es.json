@@ -1146,5 +1146,8 @@
   "item.scorched_skills.nightwatch_scope": "Mira de vigía nocturno",
   "item.scorched_skills.nightwatch_scope.desc": "Ilumina la oscuridad mientras apuntas",
   "tooltip.scorched_skills.scope_mana": "%s de maná por segundo al apuntar",
-  "message.scorched_skills.scope_no_mana": "No tienes suficiente maná para la mira"
+  "message.scorched_skills.scope_no_mana": "No tienes suficiente maná para la mira",
+  "gui.scorched_skills.buildup": "%s %s%%",
+  "config.jade.plugin_scorched_skills": "Scorched Skills",
+  "config.jade.plugin_scorched_skills.status_buildup": "Acumulación de estados"
 }

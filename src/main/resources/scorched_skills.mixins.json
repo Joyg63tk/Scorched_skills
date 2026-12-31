@@ -33,6 +33,7 @@
     "client.HUDRenderHandlerMixin",
     "client.LivingEntityVisionMixin",
     "client.MinecraftMixin",
+    "client.NeatHealthBarMixin",
     "client.RecoilHandlersMixin",
     "client.ReloadHandlerMixin",
     "client.ShootingHandlerMixin"
