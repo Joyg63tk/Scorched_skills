@@ -26,6 +26,8 @@ import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.client.GeoRenderProvider;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
@@ -36,6 +38,7 @@ import java.util.function.Consumer;
  * What the piece does besides is in the class of its set.
  */
 public class SetArmorItem extends ArmorItem implements SetPiece, GeoItem {
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final double MAX_MANA = 25, MANA_REGEN = 1;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -107,7 +110,9 @@ public class SetArmorItem extends ArmorItem implements SetPiece, GeoItem {
     }
 
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, 0, state -> state.setAndContinue(IDLE)));
+    }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {

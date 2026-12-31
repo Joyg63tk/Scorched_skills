@@ -279,11 +279,14 @@ Each armor piece also gives 25 max mana, 1 mana regeneration and a slot for an A
 | 4 pieces | allies within 8 blocks take 20% less damage, for 2 of your mana per point |
 | 6 pieces | you or an ally who would die inside Aegis survives with 30% health and the dome bursts with holy damage, once every 3 minutes each |
 
+The set shows on the wearer, also to others: two pieces grow small clockwork wings on the back, four unfold them, and six add the outer feathers, a second
+pair and a halo that turns over the head. They beat faster while running or in the air, and are only for looks.
+
 Allies are those that holy damage heals: other players (or your team), pets, villagers and golems.
 
 The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and abjuration essence. Enchantments stay, and the
-ExoSuit's modules go back to whoever picks the new piece up. The ring and the seal start from a Ring of Potential. The models, textures and icons are
-written by `tools/armor_models.py`.
+ExoSuit's modules go back to whoever picks the new piece up. The ring and the seal start from a Ring of Potential. The models, textures, animations and
+icons are written by `tools/armor_models.py`.
 
 ## Arcana machines
 

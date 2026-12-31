@@ -152,6 +152,20 @@ public final class ArmorGameTests {
         t.succeed();
     }
 
+    /** Each bonus adds to the wings, which only show with one. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void bonusesGrowWithPieces(GameTestHelper t) {
+        ServerPlayer p = player(t);
+        int[] want = {0, 1, 1, 2, 2, 3};
+        for (int i = 0; i < want.length; i++) {
+            wear(p, ArmorContent.PIECES.get(i));
+            near(t, ArmorSets.bonuses(p, ArmorSet.PALADIN), want[i], "bonuses with " + (i + 1) + " pieces");
+            t.assertTrue(ArmorSets.shown(p) == (want[i] > 0 ? ArmorSet.PALADIN : null), "the set shown with " + (i + 1) + " pieces");
+        }
+        p.discard();
+        t.succeed();
+    }
+
     /** Each piece gives mana and holds a thread. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void armorGivesManaAndHoldsThreads(GameTestHelper t) {

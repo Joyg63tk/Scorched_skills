@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Writes the GeckoLib models and textures of the elemental armor sets, the icons of their pieces, and the trinket slot's icon.
+"""Writes the GeckoLib models, textures and animations of the elemental armor sets and of what they add on the back and over the head, the icons of their pieces, and the trinket slot's icon.
 
 Run from the repository's root: python3 tools/armor_models.py (needs Pillow)
 
 Space is that of the player: feet at y = 0, the head from 24 to 32, the front at -z and the right hand at -x.
 """
 import json
+import math
 import random
 
 from PIL import Image
@@ -22,100 +23,350 @@ PIVOTS = {'armorHead': [0, 24, 0], 'armorBody': [0, 24, 0], 'armorRightArm': [-5
           'armorRightLeg': [-2, 12, 0], 'armorLeftLeg': [2, 12, 0], 'armorRightBoot': [-2, 12, 0], 'armorLeftBoot': [2, 12, 0]}
 
 
-class Armor(Gun):
+class GeoModel(Gun):
+    """A model of plates: big faces of armor get a brass edge, rivets, and an engraved mark."""
     size = 256
-    noise = 0.04
+    noise = 0.02
 
-    def __init__(self, name):
-        self.name = name
-        self.random = random.Random(name)
-        self.bones = [{'name': bone, 'pivot': pivot, 'cubes': []} for bone, pivot in PIVOTS.items()]
+    def __init__(self, name, folder, parts):
+        self.name, self.folder = name, folder
+        self.random = random.Random(name + folder)
+        self.bones = [{'name': bone, 'pivot': pivot, 'cubes': []} for bone, pivot in parts.items()]
         self.parts = {b['name']: b for b in self.bones}
         self.image = Image.new('RGBA', (self.size, self.size))
         self.x = self.y = self.row = 0
+        self.animations = {}
+        self.faces = {}
 
-    def sides(self, part, x, y, z, w, h, d, material, turn=None):
-        """The same cube on the right and, mirrored, on the left limb. "x" counts for the right one."""
-        self.cube(self.parts['armorRight' + part], x, y, z, w, h, d, material, turn)
-        self.cube(self.parts['armorLeft' + part], -x - w, y, z, w, h, d, material, turn and [turn[0], -turn[1], -turn[2]])
+    def bone(self, name, pivot, parent=None, turn=None):
+        bone = {'name': name, 'pivot': pivot, 'cubes': []}
+        if parent: bone['parent'] = parent
+        if turn: bone['rotation'] = turn
+        self.bones.append(bone)
+        self.parts[name] = bone
+        return bone
+
+    def face(self, w, h, material, light):
+        """Sides of the same size and material share their pixels."""
+        w, h = max(1, round(w * gun_models.PX)), max(1, round(h * gun_models.PX))
+        key = w, h, material, light
+        if key not in self.faces:
+            x, y = self.place(w, h)
+            for i in range(w):
+                for j in range(h): self.image.putpixel((x + i, y + j), self.pixel(i, j, w, h, material, light) + (255,))
+            self.faces[key] = {'uv': [x, y], 'uv_size': [w, h]}
+        return self.faces[key]
+
+    def pixel(self, i, j, w, h, material, light):
+        edge = min(i, j, w - 1 - i, h - 1 - j)
+        if material in gun_models.GLOWING:
+            # White-hot in the middle.
+            return MATERIALS[material][min(3, 1 + round(2 * edge / max(1, (min(w, h) - 1) / 2)))] if min(w, h) > 2 else MATERIALS[material][2]
+        if material == 'feather':
+            # A pale vane with barbs, that gets darker towards its root.
+            shade = 3 if edge == 0 and j else 2 - ((j + abs(i - w // 2)) % 4 == 0)
+            return MATERIALS['ivory'][max(0, min(3, shade - (j < h * 0.2) + light - 1))]
+        name, shade = material, light
+        if material == 'plate':
+            name = 'iron'
+            if min(w, h) >= 7:
+                corner = min(i, w - 1 - i) + min(j, h - 1 - j)
+                if edge == 0: return MATERIALS['brass'][3 if j == 0 else 1 if j == h - 1 else 2]
+                if edge == 1: return MATERIALS['iron'][0]
+                if corner == 4 and edge == 2: return MATERIALS['brass'][3]
+                # A cross in the middle.
+                x, y = abs(i - (w - 1) / 2), abs(j - (h - 1) / 2)
+                if min(w, h) >= 11 and (x < 1 and y < h * 0.24 or y < 1 and x < w * 0.18): return MATERIALS['brass'][2 if j < h / 2 else 1]
+                return MATERIALS['iron'][max(0, min(3, light + (edge == 2 and j == 2) + (j < h * 0.4) - (j > h * 0.8)))]
+        elif material == 'ivory':
+            # Folds of cloth.
+            return MATERIALS['ivory'][max(0, min(3, light + 1 - (i % 5 == 0) - (j == h - 1)))]
+        if min(w, h) > 2:
+            shade += (j == 0) - (j == h - 1) + (j < h * 0.3) * (name == 'iron')
+        if self.random.random() < self.noise: shade += self.random.choice((-1, 1))
+        return MATERIALS[name][max(0, min(3, shade))]
+
+    def circle(self, bone, center, radius, thick, depth, count, material, axis='z', start=0.0, part=1.0):
+        """A ring of boxes around an axis. "part" below 1 leaves gaps between them."""
+        cx, cy, cz = center
+        length = 2 * (radius + thick) * math.tan(math.pi / count) * part
+        for i in range(count):
+            turn = start + 360 * i / count
+            if axis == 'z': self.cube(bone, cx - length / 2, cy + radius, cz - depth / 2, length, thick, depth, material, [0, 0, turn], [cx, cy, cz])
+            else: self.cube(bone, cx - length / 2, cy - depth / 2, cz - radius - thick, length, depth, thick, material, [0, turn, 0], [cx, cy, cz])
+
+    def sides(self, part, x, y, z, w, h, d, material, turn=None, pivot=None):
+        """The same cube on the right and, mirrored, on the left limb. "x" counts for the right one. A "%" in the name is the side."""
+        right, left = (part.replace('%', s) if '%' in part else 'armor' + s + part for s in ('Right', 'Left'))
+        self.cube(self.parts[right], x, y, z, w, h, d, material, turn, pivot)
+        self.cube(self.parts[left], -x - w, y, z, w, h, d, material, turn and [turn[0], -turn[1], -turn[2]], pivot and [-pivot[0], *pivot[1:]])
+
+    def bones_on_sides(self, name, pivot, parent, turn=None):
+        """A pair of bones, named with a "%" for the side."""
+        for side, k in (('Right', 1), ('Left', -1)):
+            self.bone(name.replace('%', side), [k * pivot[0], *pivot[1:]], parent.replace('%', side), turn and [turn[0], k * turn[1], k * turn[2]])
+
+    def loop(self, name, length, channels):
+        """An endless animation. Each bone has a function from 0..1 to its value for each channel, or a full turn as a number of degrees."""
+        bones = {}
+        for bone, parts in channels.items():
+            bones[bone] = {}
+            for channel, value in parts.items():
+                steps = 8
+                bones[bone][channel] = {f'{length * i / steps:.4g}': {'post': [round(v, 3) for v in value(i / steps)], 'lerp_mode': 'linear' if channel == 'rotation' and value(1) != value(0) else 'catmullrom'}
+                                        for i in range(steps + 1)}
+        self.animations[name] = {'loop': True, 'animation_length': length, 'bones': bones}
 
     def save(self):
-        geo = OUT / f'geo/armor/{self.name}.geo.json'
+        geo = OUT / f'geo/{self.folder}/{self.name}.geo.json'
         geo.parent.mkdir(parents=True, exist_ok=True)
         geo.write_text(json.dumps({'format_version': '1.12.0', 'minecraft:geometry': [{'description': {
             'identifier': 'geometry.' + self.name, 'texture_width': self.size, 'texture_height': self.size, 'visible_bounds_width': 3,
             'visible_bounds_height': 3, 'visible_bounds_offset': [0, 1, 0]}, 'bones': self.bones}]}, separators=(',', ':')) + '\n')
+        moves = OUT / f'animations/{self.folder}/{self.name}.animation.json'
+        moves.parent.mkdir(parents=True, exist_ok=True)
+        moves.write_text(json.dumps({'format_version': '1.8.0', 'animations': self.animations}, separators=(',', ':')) + '\n')
         # The glowmask holds the pixels that shine in the dark.
         mask = Image.new('RGBA', self.image.size)
         shining = {c + (255,) for m in gun_models.GLOWING for c in MATERIALS[m]}
         for x in range(self.size):
             for y in range(self.size):
                 if self.image.getpixel((x, y)) in shining: mask.putpixel((x, y), self.image.getpixel((x, y)))
-        textures = OUT / 'textures/armor'
+        textures = OUT / f'textures/{self.folder}'
         textures.mkdir(parents=True, exist_ok=True)
         self.image.save(textures / f'{self.name}.png')
         mask.save(textures / f'{self.name}_glowmask.png')
 
 
+def wave(*size, phase=0.0, start=(0, 0, 0)):
+    """There and back once per loop."""
+    return lambda t: [a + s * math.sin(2 * math.pi * (t + phase)) for a, s in zip(start, size)]
+
+
+def spin(axis, degrees):
+    return lambda t: [degrees * t if i == axis else 0 for i in range(3)]
+
+
 def paladin():
-    a = Armor('paladin')
+    a = GeoModel('paladin', 'armor', PIVOTS)
     head, body = a.parts['armorHead'], a.parts['armorBody']
-    # A closed helmet: light behind a cross of brass.
-    a.mid(head, 23.7, -4.6, 9.2, 8.9, 9.2, 'iron')
-    a.mid(head, 27.4, -5.0, 7.0, 1.2, 0.6, 'gold')
-    a.pair(head, 0.9, 23.4, -5.4, 3.6, 3.8, 1.0, 'iron')           # cheeks
-    a.mid(head, 28.8, -5.4, 9.6, 1.2, 4.0, 'brass')                # brow
-    a.mid(head, 23.2, -5.9, 1.2, 9.0, 0.9, 'brass')                # nose guard
-    a.mid(head, 32.2, -5.4, 1.2, 1.3, 9.6, 'brass')                # crest
-    a.mid(head, 33.2, -3.6, 0.8, 1.2, 7.6, 'ivory')
-    a.mid(head, 25.6, 4.2, 1.2, 7.0, 0.9, 'brass')
-    a.mid(head, 23.0, 2.4, 9.8, 2.6, 2.6, 'iron')                  # neck
-    a.pair(head, 4.5, 26.2, -1.6, 0.8, 3.2, 3.2, 'brass')
-    a.pair(head, 5.0, 27.0, -0.8, 0.6, 1.6, 1.6, 'gold')
 
-    a.mid(body, 11.6, -2.35, 8.5, 12.3, 4.7, 'ivory')
-    a.mid(body, 16.2, -3.0, 9.0, 7.6, 6.0, 'iron')
-    a.pair(body, 0.9, 18.4, -3.6, 3.4, 4.6, 0.9, 'iron')
-    a.mid(body, 23.4, -3.2, 9.4, 1.1, 6.4, 'brass')                # collar
-    a.mid(body, 15.4, -3.2, 8.8, 0.9, 6.4, 'brass')
-    a.mid(body, 13.8, -2.7, 8.7, 1.5, 5.4, 'dark')
-    a.mid(body, 11.4, -3.0, 9.0, 1.7, 6.0, 'leather')              # belt
-    a.mid(body, 11.1, -3.4, 2.6, 2.2, 0.6, 'brass')
-    a.mid(body, 18.3, -4.0, 4.2, 4.2, 1.0, 'brass')                # core
-    a.mid(body, 19.2, -4.3, 2.4, 2.4, 1.0, 'gold')
-    a.mid(body, 16.4, -3.6, 0.7, 2.0, 0.8, 'gold')
-    a.mid(body, 17.0, 2.8, 5.4, 6.0, 1.3, 'dark')                  # back
-    a.pair(body, 0.9, 16.6, 3.6, 1.2, 6.6, 1.2, 'brass')
-    a.mid(body, 17.4, 3.4, 1.0, 5.0, 1.0, 'gold')
+    # Helmet: a pointed visor below a crowned brow, winged at the temples, with a plume.
+    a.mid(head, 24.2, -4.6, 9.2, 8.3, 9.2, 'plate')
+    a.mid(head, 32.3, -3.9, 7.4, 0.8, 7.8, 'iron')
+    a.mid(head, 33.0, -2.9, 5.2, 0.5, 6.0, 'iron')
+    a.mid(head, 27.7, -4.85, 7.4, 1.3, 0.5, 'gold')                         # eyes
+    a.mid(head, 23.4, -4.8, 8.4, 4.0, 0.4, 'dark')
+    for k in (1, -1):
+        x = -4.5 if k > 0 else 0.1
+        a.cube(head, x, 23.2, -6.1, 4.4, 4.4, 0.9, 'plate', [0, 16 * k, 0], [0, 25, -6.0])       # visor
+        for i in range(3): a.cube(head, (-1.9 - i * 0.9 if k > 0 else 1.4 + i * 0.9), 24.4, -6.5, 0.4, 1.8 - 0.3 * i, 0.5, 'gold', [0, 16 * k, 0], [0, 25, -6.0])
+        a.cube(head, (-5.1 if k > 0 else 0.1), 29.0, -5.5, 5.0, 1.3, 1.4, 'brass', [0, 0, 9 * k], [0, 29.5, -5])      # brow
+        a.cube(head, (-3.9 if k > 0 else 3.0), 30.2, -5.3, 0.9, 2.0, 0.6, 'brass', [0, 0, 14 * k])                     # crown
+        a.cube(head, (-2.4 if k > 0 else 1.5), 30.2, -5.4, 0.9, 2.9, 0.6, 'brass', [0, 0, 6 * k])
+    a.mid(head, 23.0, -6.9, 0.9, 6.4, 1.0, 'brass')                         # nose
+    a.mid(head, 28.9, -6.2, 1.6, 5.4, 1.0, 'brass')
+    a.mid(head, 30.4, -6.5, 0.8, 1.6, 0.6, 'gold')
+    for i in range(3): a.mid(head, 24.6 - i * 1.0, 3.6 + i * 0.7, 9.0 + i * 0.5, 1.5, 1.6, 'iron' if i % 2 else 'brass', turn=[-12 - 6 * i, 0, 0])   # neck
+    for i in range(4):
+        plume = a.bone(f'plume_{i + 1}', [0, 33.2, -2.6 + i * 1.9], 'armorHead', [-8 - 14 * i, 0, 0])
+        a.mid(plume, 32.8, -3.4 + i * 1.9, 0.9, 4.0 - 0.45 * i, 1.9, 'ivory')
+        a.mid(plume, 36.6 - 0.45 * i, -3.2 + i * 1.9, 0.6, 0.8, 1.5, 'gold')
+    a.mid(head, 32.6, -4.6, 1.3, 1.2, 8.6, 'brass')
+    a.bones_on_sides('helm_wing_%', [-4.7, 28.4, -0.4], 'armorHead', [0, 22, 0])
+    a.sides('helm_wing_%', -5.5, 27.0, -1.9, 0.9, 3.0, 3.0, 'brass')
+    a.sides('helm_wing_%', -5.8, 27.7, -1.2, 0.5, 1.6, 1.6, 'gold')
+    for i, (up, length) in enumerate(((62, 5.6), (38, 5.0), (14, 4.0))):
+        a.sides('helm_wing_%', -5.3 - 0.08 * i, 27.6, 0.4, 0.4, 1.5, length, 'feather', [-up, 0, 0], [-5, 28.4, -0.2])
 
-    a.sides('Arm', -8.25, 14.0, -2.25, 4.4, 9.6, 4.5, 'ivory')
-    a.sides('Arm', -9.3, 21.2, -3.2, 5.4, 3.9, 6.4, 'iron', [0, 0, -8])    # pauldron
-    a.sides('Arm', -9.9, 20.6, -3.5, 5.6, 1.0, 7.0, 'brass', [0, 0, -8])
-    a.sides('Arm', -8.9, 18.8, -2.8, 4.6, 2.2, 5.6, 'iron')
-    a.sides('Arm', -7.4, 24.7, -1.2, 2.4, 1.0, 2.4, 'brass')
-    a.sides('Arm', -7.0, 25.3, -0.8, 1.6, 0.7, 1.6, 'gold')
-    a.sides('Arm', -8.5, 11.7, -2.5, 4.9, 4.3, 5.0, 'iron')               # gauntlet
-    a.sides('Arm', -8.7, 15.6, -2.7, 5.2, 0.9, 5.4, 'brass')
-    a.sides('Arm', -8.9, 12.8, -0.9, 0.6, 1.8, 1.8, 'gold')
+    # Cuirass: angled chest plates around a turning core, over laminated plates.
+    a.mid(body, 11.6, -2.4, 8.8, 12.7, 4.8, 'dark')
+    a.mid(body, 16.8, -2.9, 8.8, 7.0, 5.8, 'iron')
+    for i in range(3): a.mid(body, 12.6 + i * 1.5, -3.0 - 0.15 * i, 8.0 + 0.3 * i, 1.7, 6.0 + 0.2 * i, 'iron' if i % 2 else 'brass')
+    for k in (1, -1):
+        a.cube(body, (-4.5 if k > 0 else 0.2), 17.0, -4.1, 4.3, 6.3, 1.4, 'plate', [0, 13 * k, 0], [0, 20, -3.6])
+        a.cube(body, (-4.9 if k > 0 else 0.5), 22.6, -3.7, 4.4, 1.3, 7.2, 'brass', [0, 0, 8 * k], [0, 23, 0])          # collar
+        a.cube(body, (-4.3 if k > 0 else 3.5), 23.0, 1.4, 0.8, 3.6, 2.4, 'plate', [0, 0, 14 * k])
+        a.cube(body, (-3.6 if k > 0 else 3.0), 21.4, -4.8, 0.6, 0.6, 1.6, 'gold')
+    a.mid(body, 23.2, 2.9, 7.6, 2.8, 0.8, 'plate', turn=[-14, 0, 0])
+    a.circle(body, (0, 20.0, -4.9), 1.9, 0.7, 1.0, 8, 'brass', start=22.5)
+    ring = a.bone('core_ring', [0, 20, -5.2], 'armorBody')
+    a.circle(ring, (0, 20.0, -5.35), 1.35, 0.45, 0.5, 6, 'iron', part=0.6)
+    a.circle(ring, (0, 20.0, -5.2), 2.7, 0.7, 0.45, 4, 'brass', part=0.22)
+    core = a.bone('core', [0, 20, -5.0], 'armorBody')
+    for turn in (None, [0, 0, 45]): a.mid(core, 19.0, -5.5 + (0.03 if turn else 0), 2.0, 2.0, 1.2, 'gold', turn=turn)
+    a.mid(body, 13.0, -3.75, 0.8, 4.0, 0.5, 'gold')
+    a.mid(body, 10.7, -3.1, 9.0, 1.9, 6.2, 'leather')                       # belt
+    a.mid(body, 10.4, -3.7, 3.0, 2.5, 0.8, 'brass')
+    a.mid(body, 11.0, -3.9, 1.3, 1.3, 0.5, 'gold')
+    a.mid(body, 15.4, 2.7, 6.4, 7.2, 1.0, 'plate')                          # back, where the wings sit
+    a.pair(body, 2.4, 14.6, 3.2, 0.9, 7.6, 0.9, 'brass')
+    a.pair(body, 1.2, 16.0, 3.5, 0.6, 5.4, 0.5, 'gold')
+    # A tome on the hip.
+    a.cube(body, 3.9, 8.6, -1.7, 1.6, 3.2, 3.0, 'leather', [0, 0, -6])
+    a.cube(body, 4.2, 8.8, -1.8, 1.0, 2.8, 2.9, 'ivory', [0, 0, -6])
+    a.cube(body, 5.4, 9.6, -0.7, 0.3, 1.1, 1.1, 'gold', [0, 0, -6])
 
-    a.sides('Leg', -4.2, 3.0, -2.2, 4.15, 9.0, 4.4, 'dark')
-    a.sides('Leg', -4.2, 6.6, -2.8, 3.9, 4.6, 0.9, 'iron')
-    a.sides('Leg', -3.9, 4.6, -3.3, 3.4, 2.4, 1.3, 'brass')               # knee
-    a.sides('Leg', -3.0, 5.2, -3.5, 1.6, 1.2, 0.5, 'gold')
-    a.sides('Leg', -5.0, 7.0, -2.3, 1.0, 5.0, 4.6, 'iron', [0, 0, -7])     # hips
-    a.sides('Leg', -5.3, 6.6, -2.5, 1.1, 0.7, 5.0, 'brass', [0, 0, -7])
-    a.sides('Leg', -2.3, 5.0, -3.8, 2.25, 6.9, 0.4, 'ivory')              # tabard, one half per leg
-    a.sides('Leg', -2.35, 4.4, -3.9, 2.3, 0.8, 0.6, 'brass')
-    a.sides('Leg', -3.6, 4.0, 2.4, 3.55, 7.9, 0.4, 'ivory')
-    a.sides('Leg', -3.65, 3.4, 2.3, 3.6, 0.8, 0.6, 'brass')
+    # Arms: pauldrons of three plates, the top one afloat.
+    a.sides('Arm', -8.4, 14.0, -2.4, 4.7, 10.4, 4.8, 'ivory')
+    a.sides('Arm', -8.8, 17.4, -2.9, 4.6, 2.6, 5.8, 'iron', [0, 0, -10])
+    a.sides('Arm', -9.6, 19.4, -3.4, 5.2, 2.8, 6.8, 'plate', [0, 0, -14])
+    a.sides('Arm', -9.8, 18.9, -3.6, 5.4, 0.8, 7.2, 'brass', [0, 0, -14])
+    a.bones_on_sides('pauldron_%', [-7, 23, 0], 'armor%Arm')
+    a.sides('pauldron_%', -10.6, 22.6, -3.8, 6.8, 2.6, 7.6, 'plate', [0, 0, -20])
+    a.sides('pauldron_%', -10.9, 22.1, -4.0, 7.2, 0.8, 8.0, 'brass', [0, 0, -20])
+    a.sides('pauldron_%', -11.0, 23.0, -1.0, 0.8, 2.0, 2.0, 'gold', [0, 0, -20], [-7.2, 23.9, 0])
+    a.sides('pauldron_%', -6.0, 24.9, -2.6, 0.9, 2.8, 5.2, 'brass', [0, 0, 12])          # guard beside the neck
+    a.sides('pauldron_%', -6.2, 25.6, -1.6, 0.4, 1.3, 3.2, 'gold', [0, 0, 12])
+    a.sides('Arm', -8.9, 14.8, -1.4, 1.0, 2.2, 2.8, 'brass')                             # elbow
+    a.sides('Arm', -9.1, 15.4, -0.6, 0.6, 1.1, 1.2, 'gold')
+    a.sides('Arm', -8.5, 11.7, -2.5, 4.9, 3.6, 5.0, 'plate')
+    a.sides('Arm', -8.9, 14.2, -2.8, 5.4, 1.0, 5.6, 'brass', [0, 0, -5])
+    a.sides('Arm', -9.1, 11.3, -1.9, 0.9, 3.6, 3.8, 'iron', [0, 0, -5])
+    a.sides('Arm', -9.4, 12.2, -0.3, 0.5, 2.2, 0.6, 'gold', [0, 0, -5])
 
-    a.sides('Boot', -4.4, 0.0, -2.5, 4.3, 5.0, 5.0, 'iron')
-    a.sides('Boot', -4.2, 0.0, -3.9, 3.9, 2.4, 1.6, 'iron')
-    a.sides('Boot', -4.3, 0.0, -4.1, 4.1, 0.8, 1.0, 'brass')
-    a.sides('Boot', -4.6, 4.5, -2.75, 4.5, 0.9, 5.5, 'brass')
-    a.sides('Boot', -4.8, 1.8, -0.8, 0.6, 1.6, 1.6, 'gold')
-    a.sides('Boot', -2.8, 2.4, -2.9, 1.1, 2.2, 0.6, 'brass')
+    # Legs: tassets, a tabard in front and behind.
+    a.sides('Leg', -4.3, 3.0, -2.35, 4.25, 9.0, 4.7, 'dark')
+    a.sides('Leg', -4.3, 6.8, -2.9, 3.8, 4.4, 1.0, 'plate', [4, 0, 0])
+    a.sides('Leg', -4.0, 4.4, -3.4, 3.5, 2.7, 1.6, 'brass', [0, 0, 0])
+    a.sides('Leg', -3.0, 6.7, -3.6, 1.5, 1.6, 0.8, 'brass', [-14, 0, 0])
+    a.sides('Leg', -2.9, 5.1, -3.7, 1.3, 1.3, 0.5, 'gold')
+    a.sides('Leg', -5.3, 6.4, -2.7, 1.0, 3.6, 5.4, 'plate', [0, 0, 12])
+    a.sides('Leg', -5.1, 8.9, -2.9, 1.1, 3.4, 5.8, 'plate', [0, 0, 7])
+    a.sides('Leg', -5.7, 6.0, -2.8, 1.1, 0.7, 5.6, 'brass', [0, 0, 12])
+    a.sides('Leg', -2.0, 3.4, -4.3, 1.95, 8.2, 0.35, 'ivory', [-3, 0, 0], [-1, 11.6, -3.4])
+    a.sides('Leg', -2.1, 2.8, -4.4, 2.05, 0.8, 0.55, 'brass', [-3, 0, 0], [-1, 11.6, -3.4])
+    a.sides('Leg', -0.5, 5.6, -4.45, 0.45, 4.4, 0.3, 'gold', [-3, 0, 0], [-1, 11.6, -3.4])
+    a.sides('Leg', -1.4, 8.0, -4.45, 0.9, 0.7, 0.3, 'gold', [-3, 0, 0], [-1, 11.6, -3.4])
+    a.sides('Leg', -4.2, 2.2, 2.6, 4.15, 9.4, 0.35, 'ivory', [5, 0, 0], [-2, 11.6, 2.6])
+    a.sides('Leg', -4.3, 1.6, 2.5, 4.25, 0.8, 0.55, 'brass', [5, 0, 0], [-2, 11.6, 2.6])
+
+    # Boots: overlapping plates, a pointed toe, and small wings at the ankles.
+    a.sides('Boot', -4.35, 0.0, -2.5, 4.25, 5.2, 5.0, 'iron')
+    a.sides('Boot', -4.5, 4.4, -2.9, 4.4, 1.6, 5.8, 'brass', [3, 0, 0])
+    a.sides('Boot', -3.4, 1.8, -3.1, 2.4, 4.4, 0.8, 'plate')
+    a.sides('Boot', -2.5, 3.2, -3.4, 0.6, 2.0, 0.5, 'gold')
+    a.sides('Boot', -4.15, 0.0, -3.7, 3.85, 2.6, 1.5, 'iron')
+    a.sides('Boot', -3.8, 0.0, -4.8, 3.15, 1.9, 1.4, 'brass')
+    a.sides('Boot', -3.0, 0.0, -5.6, 1.6, 1.2, 1.0, 'iron')
+    a.sides('Boot', -4.45, 0.0, -2.6, 4.4, 0.7, 5.2, 'dark')
+    a.sides('Boot', -3.3, 0.0, 2.3, 2.2, 2.2, 1.0, 'brass')
+    a.bones_on_sides('ankle_wing_%', [-4.5, 3.0, 0.6], 'armor%Boot', [0, 18, 0])
+    a.sides('ankle_wing_%', -5.0, 2.2, -0.3, 0.7, 1.7, 1.7, 'gold')
+    for i, (up, length) in enumerate(((52, 4.2), (24, 3.4))):
+        a.sides('ankle_wing_%', -4.95 - 0.08 * i, 2.5, 0.9, 0.35, 1.2, length, 'feather', [-up, 0, 0], [-4.8, 3.1, 0.6])
+
+    moves = {'core_ring': {'rotation': spin(2, 360)}, 'core': {'rotation': spin(2, -90), 'scale': wave(0.14, 0.14, 0.2, start=(1, 1, 1))}}
+    for side, k in (('Right', 1), ('Left', -1)):
+        moves['pauldron_' + side] = {'position': wave(0, 0.35, 0, phase=0.1 * k), 'rotation': wave(0, 0, 2.5 * k, phase=0.2)}
+        moves['helm_wing_' + side] = {'rotation': wave(3, 7 * k, 0, phase=0.3)}
+        moves['ankle_wing_' + side] = {'rotation': wave(4, 9 * k, 0)}
+    for i in range(4): moves[f'plume_{i + 1}'] = {'rotation': wave(3 + i, 0, 1.5, phase=-0.1 * i)}
+    a.loop('idle', 4.0, moves)
     a.save()
+
+
+FEATHERED = 3  # bonuses, each of which adds a part to the wings
+SWEEP = -24
+
+
+def paladin_wings():
+    """What a Paladin wears on the back: more of it with each bonus. The parts are the bones named tier_1 to tier_3."""
+    w = GeoModel('paladin_wings', 'regalia', {'root': [0, 20, 4]})
+    for tier in range(1, FEATHERED + 1): w.bone(f'tier_{tier}', [0, 19.5, 5], 'root')
+    pack = w.parts['tier_1']
+    w.mid(pack, 16.4, 3.8, 5.0, 6.4, 1.6, 'plate')
+    w.pair(pack, 2.2, 17.4, 3.9, 1.4, 4.4, 1.9, 'brass')
+    w.circle(pack, (0, 19.6, 5.6), 1.7, 0.7, 0.9, 8, 'brass', start=22.5)
+    for turn in (None, [0, 0, 45]): w.mid(pack, 18.6, 5.0 + (0.03 if turn else 0), 2.0, 2.0, 1.0, 'gold', turn=turn)
+    gear = w.bone('gear', [0, 19.6, 6.2], 'tier_1')
+    w.circle(gear, (0, 19.6, 6.3), 2.1, 0.5, 0.4, 8, 'iron')
+    w.circle(gear, (0, 19.6, 6.3), 2.6, 0.8, 0.4, 8, 'brass', part=0.35)
+    outer = w.bone('gear_2', [0, 19.6, 6.8], 'tier_2')
+    w.circle(outer, (0, 19.6, 6.9), 3.9, 0.45, 0.35, 12, 'brass')
+    w.circle(outer, (0, 19.6, 6.9), 4.3, 0.9, 0.35, 6, 'gold', part=0.16)
+
+    moves = {'gear': {'rotation': spin(2, 360)}, 'gear_2': {'rotation': spin(2, -120)}}
+    fast = {'gear': {'rotation': spin(2, 360)}, 'gear_2': {'rotation': spin(2, -360)}}
+
+    def blade(name, x, y, z, length, wide, parent, base, angle, phase):
+        """A feather that hangs from (x, y) at an angle outward from straight down. "base" is the angle of its parent."""
+        w.bones_on_sides(name, [-x, y, z], parent, [0, 0, angle - base])
+        w.sides(name, -x - wide / 2, y - length * 0.62, z - 0.2, wide, length * 0.62, 0.4, 'feather')
+        w.sides(name, -x - wide * 0.36, y - length * 0.88, z - 0.17, wide * 0.72, length * 0.28, 0.34, 'feather')
+        w.sides(name, -x - wide * 0.2, y - length, z - 0.14, wide * 0.4, length * 0.16, 0.28, 'gold')
+        w.sides(name, -x - 0.22, y - length * 0.8, z + 0.12, 0.44, length * 0.8, 0.3, 'brass')
+        w.sides(name, -x - 0.5, y - length * 0.2, z - 0.35, 1.0, length * 0.14, 0.8, 'gold')
+        for side, k in (('Right', 1), ('Left', -1)):
+            moves[name.replace('%', side)] = {'rotation': wave(1.5, 0, 2.2 * k, phase=phase)}
+            fast[name.replace('%', side)] = {'rotation': wave(3, 0, 5 * k, phase=phase, start=(0, 0, 6 * k))}
+
+    def arm(name, x, y, z, length, thick, parent, base, angle):
+        """A strut with a joint at its root. Returns nothing: its end is "length" below (x, y) before it is turned."""
+        w.bones_on_sides(name, [-x, y, z], parent, [0, 0, angle - base])
+        w.sides(name, -x - thick / 2, y - length, z - 0.6, thick, length, 1.2, 'iron')
+        w.sides(name, -x - thick / 2 - 0.25, y - length * 0.9, z - 0.35, 0.5, length * 0.8, 0.7, 'gold')
+        w.sides(name, -x + thick / 2 - 0.2, y - length * 0.95, z - 0.8, 0.6, length * 0.9, 1.6, 'brass')
+        w.sides(name, -x - 1.0, y - 1.0, z - 0.9, 2.0, 2.0, 1.8, 'brass')
+        w.sides(name, -x - 0.6, y - 0.6, z - 1.15, 1.2, 1.2, 2.3, 'gold')
+
+    # Swept back a little. Everything on the wing is built hanging straight down and then turned.
+    w.bones_on_sides('wing_%', [-2.4, 21, 4.8], 'root', [0, SWEEP, 0])
+    # A tier's own bone can't hold what hangs on the wing before it, so the names carry the tier.
+    arm('tier_1_arm_%', 2.4, 21.0, 5.2, 6.5, 1.1, 'wing_%', 0, 128)
+    for i, (along, length, angle) in enumerate(((2.0, 7.5, 16), (3.9, 9.0, 27), (5.8, 10.5, 38))):
+        blade(f'tier_1_feather_{i + 1}_%', 2.4, 21.0 - along, 5.7 + 0.22 * i, length, 2.3, 'tier_1_arm_%', 128, angle, -0.06 * i)
+    arm('tier_2_arm_%', 2.4, 14.5, 5.2, 8.0, 1.0, 'tier_1_arm_%', 128, 104)
+    for i, (along, length, angle) in enumerate(((1.4, 12.0, 46), (3.4, 13.4, 54), (5.4, 14.6, 62), (7.4, 15.4, 70))):
+        blade(f'tier_2_feather_{i + 1}_%', 2.4, 14.5 - along, 6.4 + 0.22 * i, length, 2.5, 'tier_2_arm_%', 104, angle, -0.2 - 0.06 * i)
+    for i, along in enumerate((0.8, 2.8, 4.8, 6.8)):                          # coverts
+        blade(f'tier_2_covert_{i + 1}_%', 2.4, 14.5 - along, 4.5 - 0.1 * i, 5.6, 2.1, 'tier_2_arm_%', 104, 48 + 7 * i, -0.1 * i)
+    arm('tier_3_arm_%', 2.4, 6.5, 5.2, 6.5, 0.9, 'tier_2_arm_%', 104, 136)
+    for i, (along, length, angle) in enumerate(((1.2, 16.4, 79), (2.8, 17.0, 89), (4.4, 16.6, 100), (6.0, 15.0, 112), (6.6, 12.0, 126))):
+        blade(f'tier_3_feather_{i + 1}_%', 2.4, 6.5 - along, 7.3 + 0.2 * i, length, 2.5, 'tier_3_arm_%', 136, angle, -0.45 - 0.06 * i)
+    arm('tier_3_low_%', 2.4, 17.0, 5.6, 4.5, 0.9, 'wing_%', 0, 74)             # a second, smaller pair
+    for i, (along, length, angle) in enumerate(((1.4, 8.0, 14), (2.9, 10.0, 30), (4.4, 11.5, 46))):
+        blade(f'tier_3_low_feather_{i + 1}_%', 2.4, 17.0 - along, 6.0 + 0.2 * i, length, 2.0, 'tier_3_low_%', 74, angle, 0.4 - 0.06 * i)
+
+    for side, k in (('Right', 1), ('Left', -1)):
+        moves['wing_' + side] = {'rotation': wave(0, 5 * k, 0, phase=0.25)}
+        fast['wing_' + side] = {'rotation': wave(0, 13 * k, 0, phase=0.25, start=(0, 10 * k, 0))}
+        for tier, size, phase in ((1, 3, 0), (2, 3.5, -0.12), (3, 4.5, -0.24)):
+            moves[f'tier_{tier}_arm_{side}'] = {'rotation': wave(0, 0, size * k, phase=phase)}
+            fast[f'tier_{tier}_arm_{side}'] = {'rotation': wave(0, 0, 2.2 * size * k, phase=phase, start=(0, 0, 4 * k))}
+        moves[f'tier_3_low_{side}'] = {'rotation': wave(0, 0, 5 * k, phase=0.5)}
+        fast[f'tier_3_low_{side}'] = {'rotation': wave(0, 0, 10 * k, phase=0.5)}
+    w.loop('idle', 5.0, moves)
+    w.loop('move', 1.6, fast)
+    # A part that has just been earned unfolds.
+    for tier in range(1, FEATHERED + 1):
+        bones = {}
+        for bone in w.bones:
+            if bone['name'].startswith(f'tier_{tier}') and 'cubes' in bone:
+                late = 0.12 * int(bone['name'].split('_')[3]) if 'feather' in bone['name'] and 'low' not in bone['name'] else 0
+                bones[bone['name']] = {'scale': {'0.0': [0.02, 0.02, 0.02], f'{late + 0.02:.4g}': [0.02, 0.02, 0.02],
+                                                 f'{late + 0.4:.4g}': {'post': [1.12, 1.12, 1.12], 'lerp_mode': 'catmullrom'}, f'{late + 0.6:.4g}': [1, 1, 1]}}
+        w.animations[f'unfold_{tier}'] = {'animation_length': 1.3, 'bones': bones}
+    w.save()
+
+
+def paladin_halo():
+    """Above the head, for the whole set: a ring of light, a crown of rays that turns the other way, and motes between them."""
+    h = GeoModel('paladin_halo', 'regalia', {'halo': [0, 38.5, 0]})
+    h.parts['halo']['rotation'] = [-8, 0, 0]
+    inner = h.bone('inner', [0, 38.5, 0], 'halo')
+    h.circle(inner, (0, 38.5, 0), 4.6, 0.7, 0.55, 16, 'gold', 'y')
+    h.circle(inner, (0, 38.5, 0), 4.35, 1.2, 0.9, 4, 'brass', 'y', part=0.16)
+    outer = h.bone('outer', [0, 38.5, 0], 'halo')
+    h.circle(outer, (0, 38.5, 0), 6.0, 0.35, 0.35, 16, 'brass', 'y')
+    h.circle(outer, (0, 38.5, 0), 6.2, 2.0, 0.4, 8, 'gold', 'y', part=0.1)
+    h.circle(outer, (0, 38.5, 0), 6.2, 1.1, 0.35, 8, 'gold', 'y', start=22.5, part=0.13)
+    motes = h.bone('motes', [0, 39.9, 0], 'halo')
+    h.circle(motes, (0, 39.9, 0), 3.2, 0.6, 0.6, 4, 'gold', 'y', part=0.09)
+    h.loop('idle', 8.0, {'halo': {'position': wave(0, 0.4, 0)}, 'inner': {'rotation': spin(1, 360)}, 'outer': {'rotation': spin(1, -360)},
+                         'motes': {'rotation': spin(1, 720), 'position': wave(0, 0.5, 0, phase=0.4)}})
+    h.animations['unfold'] = {'animation_length': 1.0, 'bones': {'halo': {'scale': {'0.0': [0.02, 0.02, 0.02], '0.7': {'post': [1.2, 1.2, 1.2], 'lerp_mode': 'catmullrom'}, '1.0': [1, 1, 1]}}}}
+    h.save()
 
 
 KEYS = {'.': None, 'k': (34, 28, 44), 'd': (58, 50, 72), 'm': (84, 75, 102), 'l': (116, 105, 140), 'h': (160, 148, 186), 'b': (110, 72, 34),
@@ -165,5 +416,7 @@ def pane():
 
 if __name__ == '__main__':
     paladin()
+    paladin_wings()
+    paladin_halo()
     icons()
     pane()

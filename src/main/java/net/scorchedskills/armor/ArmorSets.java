@@ -19,6 +19,7 @@ import net.scorchedskills.compat.CuriosCompat;
 import net.scorchedskills.network.ModNetwork;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +46,20 @@ public final class ArmorSets {
     /** Whether the player has the bonus that needs this many pieces. */
     public static boolean hasBonus(Player player, ArmorSet set, int pieces) {
         return parts(player, set).size() >= pieces;
+    }
+
+    /** How many bonuses of a set the player has. */
+    public static int bonuses(Player player, ArmorSet set) {
+        int worn = parts(player, set).size();
+        return (int) Arrays.stream(ArmorSet.BONUSES).filter(pieces -> worn >= pieces).count();
+    }
+
+    /** The set that shows on the player's back: the one with the most bonuses, or null without any. The chestplate decides between equals. */
+    @Nullable
+    public static ArmorSet shown(Player player) {
+        ArmorSet best = power(player);
+        for (ArmorSet set : ArmorSet.values()) if (best == null || bonuses(player, set) > bonuses(player, best)) best = set;
+        return bonuses(player, best) > 0 ? best : null;
     }
 
     /** The set whose power the player's chestplate gives, or null. */

@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -117,6 +118,14 @@ public final class ClientSetup {
             WeaponRenderers.register(event);
             event.registerBlockEntityRenderer(MachineContent.LEYLINE_COMPASS_ENTITY.get(), LeylineCompassRenderer::new);
             if (MachineContent.CREATE) CreateClient.registerRenderers(event);
+        }
+
+        /** On both player models, the one with wide arms and the one with slim arms. */
+        @SubscribeEvent
+        public static void onLayers(EntityRenderersEvent.AddLayers event) {
+            for (var skin : event.getSkins()) {
+                if (event.getSkin(skin) instanceof PlayerRenderer players) players.addLayer(new RegaliaLayer(players));
+            }
         }
 
         /** Models that belong to no block or item. */

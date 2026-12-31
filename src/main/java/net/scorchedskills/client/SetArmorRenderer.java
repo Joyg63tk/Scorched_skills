@@ -52,7 +52,6 @@ public final class SetArmorRenderer extends GeoArmorRenderer<SetArmorItem> {
             return texture;
         }
 
-        /** There is none, and it is never looked up, since the pieces have no animation controllers. */
         @Override
         public ResourceLocation getAnimationResource(SetArmorItem item) {
             return animation;

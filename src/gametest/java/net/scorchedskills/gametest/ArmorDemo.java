@@ -1,14 +1,18 @@
 package net.scorchedskills.gametest;
 
+import com.mojang.authlib.GameProfile;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.armor.Aegis;
@@ -19,6 +23,7 @@ import net.scorchedskills.client.ArmorVision;
 import net.scorchedskills.client.ClientSkillSlots;
 import net.scorchedskills.network.ModNetwork;
 
+import java.util.UUID;
 import java.util.stream.StreamSupport;
 
 import static net.scorchedskills.gametest.ArcanaDemo.expect;
@@ -56,24 +61,94 @@ final class ArmorDemo {
             Mana.set(p, 100);
         }));
         then(30, () -> {
-            expect("six pieces on the client", ArmorSets.parts(mc.player, ArmorSet.PALADIN).size() == 6);
             mc.getTutorial().setStep(TutorialSteps.NONE);
             mc.getToasts().clear();
             mc.gui.getChat().clearMessages(true);
             mc.options.hideGui = true;
-            mc.options.fov().set(35);
+            mc.options.fov().set(60);
+            expect("six pieces on the client", ArmorSets.parts(mc.player, ArmorSet.PALADIN).size() == 6);
             view(CameraType.THIRD_PERSON_FRONT, 180, 0);
         });
-        then(20, () -> {
+        then(40, () -> {
             picture("paladin_front");
             view(CameraType.THIRD_PERSON_BACK, 180, 0);
         });
         then(10, () -> {
             picture("paladin_back");
-            view(CameraType.THIRD_PERSON_FRONT, 140, 20);
+            // The camera stays behind while the body turns, which shows the side.
+            view(CameraType.THIRD_PERSON_BACK, 180, 35);
         });
         then(10, () -> {
-            picture("paladin_side");
+            picture("paladin_above");
+            mc.options.fov().set(30);
+            view(CameraType.THIRD_PERSON_FRONT, 180, 0);
+        });
+        then(10, () -> {
+            picture("paladin_close");
+            mc.options.fov().set(60);
+            // Someone else, who wears only the armor and not the curios. Only on this client.
+            RemotePlayer friend = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), "Friend"));
+            for (int i = 0; i < 4; i++) {
+                ItemStack stack = new ItemStack(ArmorContent.PIECES.get(i).get());
+                friend.setItemSlot(((ArmorItem) stack.getItem()).getEquipmentSlot(), stack);
+            }
+            friend.moveTo(mc.player.getX() + 3, mc.player.getY(), mc.player.getZ() - 1, 180, 0);
+            friend.setYBodyRot(180);
+            friend.setYHeadRot(180);
+            friend.setId(1_000_000);
+            mc.level.addEntity(friend);
+            view(CameraType.THIRD_PERSON_BACK, 180, 0);
+        });
+        then(40, () -> {
+            picture("two_players");
+            mc.level.removeEntity(1_000_000, Entity.RemovalReason.DISCARDED);
+            server(p -> p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY));
+            view(CameraType.THIRD_PERSON_BACK, 180, 0);
+        });
+        then(30, () -> {
+            picture("wings_4");
+            server(p -> {
+                p.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
+                p.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+            });
+        });
+        then(30, () -> {
+            picture("wings_2");
+            server(p -> ArmorGameTests.wear(p, ArmorContent.VIGIL_HELM, ArmorContent.OATH_GREAVES, ArmorContent.PILGRIM_SABATONS));
+        });
+        then(12, () -> server(p -> {
+            p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            p.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
+            p.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        }));
+        // A film of the wings as the pieces go on: every second tick, seen from behind and then from the front.
+        for (int i = 0; i < 80; i++) {
+            int frame = i;
+            then(i == 0 ? 30 : 2, () -> {
+                picture(String.format("film_%02d", frame));
+                if (frame == 10) server(p -> ArmorGameTests.wear(p, ArmorContent.OATH_GREAVES, ArmorContent.PILGRIM_SABATONS));
+                if (frame == 28) server(p -> ArmorGameTests.wear(p, ArmorContent.VIGIL_HELM));
+                if (frame == 54) view(CameraType.THIRD_PERSON_FRONT, 180, 0);
+            });
+        }
+        then(1, () -> {
+            view(CameraType.THIRD_PERSON_BACK, 180, 0);
+            server(p -> p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY));
+        });
+        then(10, () -> server(p -> ArmorGameTests.wear(p, ArmorContent.VIGIL_HELM)));
+        // Halfway through unfolding, then running.
+        then(12, () -> picture("wings_unfold"));
+        then(30, () -> mc.player.setSprinting(true));
+        then(3, () -> {
+            net.minecraft.client.KeyMapping.set(mc.options.keyUp.getKey(), true);
+            net.minecraft.client.KeyMapping.set(mc.options.keySprint.getKey(), true);
+        });
+        then(25, () -> {
+            picture("wings_run");
+            net.minecraft.client.KeyMapping.set(mc.options.keyUp.getKey(), false);
+            net.minecraft.client.KeyMapping.set(mc.options.keySprint.getKey(), false);
+        });
+        then(20, () -> {
             server(p -> p.serverLevel().setDayTime(18000));
             view(CameraType.THIRD_PERSON_FRONT, 180, 0);
         });
