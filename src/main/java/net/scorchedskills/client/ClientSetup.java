@@ -37,6 +37,7 @@ import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.armor.ArmorContent;
 import net.scorchedskills.armor.ArmorSets;
+import net.scorchedskills.armor.SetCharges;
 import net.scorchedskills.compat.create.CreateClient;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.enchant.EnchantBonuses;
@@ -166,6 +167,7 @@ public final class ClientSetup {
         public static void onGuiLayers(RegisterGuiLayersEvent event) {
             event.registerAbove(VanillaGuiLayers.HOTBAR, ScorchedSkills.id("arcana"), ArcanaHud::render);
             event.registerBelowAll(ScorchedSkills.id("scope_tint"), ScopeVision::renderTint);
+            event.registerAbove(VanillaGuiLayers.CROSSHAIR, ScorchedSkills.id("stalkers"), SetVision::renderStalkers);
         }
     }
 
@@ -175,6 +177,7 @@ public final class ClientSetup {
         public static void onTick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
             ScopeVision.tick(mc);
+            DoubleJump.tick(mc);
             while (OPEN_SKILLS.consumeClick()) {
                 if (mc.player != null && mc.screen == null) mc.setScreen(new SkillTreeScreen());
             }
@@ -205,6 +208,7 @@ public final class ClientSetup {
             ClientSkillSlots.clear();
             ScopeVision.clear();
             ArmorVision.clear();
+            SetCharges.setClient(0, 0);
         }
 
         /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */

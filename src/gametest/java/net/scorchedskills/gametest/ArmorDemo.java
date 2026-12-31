@@ -15,12 +15,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.arcana.Mana;
+import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.armor.Aegis;
 import net.scorchedskills.armor.ArmorContent;
 import net.scorchedskills.armor.ArmorSet;
 import net.scorchedskills.armor.ArmorSets;
 import net.scorchedskills.client.ArmorVision;
 import net.scorchedskills.client.ClientSkillSlots;
+import net.scorchedskills.client.SetVision;
 import net.scorchedskills.network.ModNetwork;
 
 import java.util.UUID;
@@ -121,16 +123,6 @@ final class ArmorDemo {
             p.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
             p.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
         }));
-        // A film of the wings as the pieces go on: every second tick, seen from behind and then from the front.
-        for (int i = 0; i < 80; i++) {
-            int frame = i;
-            then(i == 0 ? 30 : 2, () -> {
-                picture(String.format("film_%02d", frame));
-                if (frame == 10) server(p -> ArmorGameTests.wear(p, ArmorContent.OATH_GREAVES, ArmorContent.PILGRIM_SABATONS));
-                if (frame == 28) server(p -> ArmorGameTests.wear(p, ArmorContent.VIGIL_HELM));
-                if (frame == 54) view(CameraType.THIRD_PERSON_FRONT, 180, 0);
-            });
-        }
         then(1, () -> {
             view(CameraType.THIRD_PERSON_BACK, 180, 0);
             server(p -> p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY));
@@ -210,6 +202,7 @@ final class ArmorDemo {
                 p.getInventory().selected = 8;
             });
         });
+        otherSets();
         then(10, () -> {
             expect("outline gone without the helmet", StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).noneMatch(ArmorVision::isThreat));
             mc.setScreen(new InventoryScreen(mc.player) {
@@ -231,6 +224,142 @@ final class ArmorDemo {
         then(15, () -> {
             picture("curios");
             mc.player.closeContainer();
+        });
+    }
+
+    /** Takes everything off and puts on these: numbers of ArmorContent.PIECES. */
+    private static void dress(int... pieces) {
+        server(p -> {
+            for (EquipmentSlot slot : EquipmentSlot.values()) if (slot.isArmor()) p.setItemSlot(slot, ItemStack.EMPTY);
+            var curios = top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).orElseThrow();
+            for (String slot : new String[]{"ring", "trinket"}) for (int i = 0; i < 2; i++) curios.setEquippedCurio(slot, i, ItemStack.EMPTY);
+            int[] worn = {0, 0};
+            for (int i : pieces) {
+                ItemStack stack = new ItemStack(ArmorContent.PIECES.get(i).get());
+                if (stack.getItem() instanceof ArmorItem armor) p.setItemSlot(armor.getEquipmentSlot(), stack);
+                else ArmorGameTests.put(p, stack, worn[i % 6 - 4]++);
+            }
+        });
+    }
+
+    private static void look(String name, int... pieces) {
+        then(5, () -> {
+            dress(pieces);
+            view(CameraType.THIRD_PERSON_BACK, 180, 0);
+        });
+        then(32, () -> {
+            picture(name + "_back");
+            view(CameraType.THIRD_PERSON_BACK, 180, 40);
+        });
+        then(4, () -> {
+            picture(name + "_above");
+            view(CameraType.THIRD_PERSON_FRONT, 180, 0);
+        });
+        then(4, () -> picture(name + "_front"));
+    }
+
+    /** The Stoker is 6 to 11, the Stormrider 12 to 17. */
+    private static void otherSets() {
+        Minecraft mc = Minecraft.getInstance();
+        then(5, () -> {
+            mc.options.hideGui = true;
+            mc.options.fov().set(50);
+            server(p -> p.serverLevel().getAllEntities().forEach(e -> {
+                if (e instanceof Mob) e.discard();
+            }));
+        });
+        look("stoker", 6, 7, 8, 9, 10, 11);
+        look("stormrider", 12, 13, 14, 15, 16, 17);
+        look("stoker_4", 6, 7, 8, 9);
+        look("stormrider_4", 12, 13, 14, 15);
+        look("mix_paladin4_stoker4", 0, 1, 4, 5, 8, 9, 10, 11);
+        look("mix_paladin4_storm4", 0, 1, 4, 5, 14, 15, 16, 17);
+        look("mix_stoker4_storm4", 6, 7, 10, 11, 14, 15, 16, 17);
+        look("mix_paladin6_stoker2", 0, 1, 2, 3, 4, 5, 10, 11);
+        look("mix_paladin6_storm2", 0, 1, 2, 3, 4, 5, 16, 17);
+        look("mix_stoker6_storm2", 6, 7, 8, 9, 10, 11, 16, 17);
+        look("mix_stoker6_paladin2", 6, 7, 8, 9, 10, 11, 4, 5);
+        look("mix_storm6_stoker2", 12, 13, 14, 15, 16, 17, 10, 11);
+        look("mix_storm6_paladin2", 12, 13, 14, 15, 16, 17, 4, 5);
+        look("mix_three", 0, 1, 4, 5, 8, 9, 16, 17);
+        // Overpressure among husks, and what the mask outlines.
+        then(5, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+            dress(6, 7, 8, 9, 10, 11);
+            view(CameraType.THIRD_PERSON_BACK, 180, 15);
+            server(p -> {
+                Mana.set(p, 100);
+                SkillSlots.get(p).readyAt().clear();
+                for (int i = 0; i < 4; i++) {
+                    Mob husk = EntityType.HUSK.create(p.level());
+                    husk.moveTo(p.getX() - 3 + 2 * i, p.getY(), p.getZ() - 3.5, 0, 0);
+                    p.level().addFreshEntity(husk);
+                    husk.setNoAi(true);
+                }
+            });
+        });
+        then(20, ModNetwork::sendUseArmorPower);
+        then(4, () -> picture("overpressure"));
+        then(20, () -> {
+            long burning = StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).filter(SetVision::isBurningEnemy).count();
+            expect("four burning husks outlined: " + burning, burning == 4);
+            view(CameraType.FIRST_PERSON, 180, 5);
+        });
+        then(5, () -> {
+            picture("furnace_mask");
+            dress(12, 13, 14, 15, 16, 17);
+            server(p -> {
+                p.setInvulnerable(true);
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.serverLevel().getAllEntities().forEach(e -> {
+                    if (e instanceof Mob mob) mob.setTarget(p);
+                });
+            });
+            // Three of the four are out of view then.
+            view(CameraType.FIRST_PERSON, 40, 5);
+        });
+        double[] from = new double[3];
+        then(25, () -> {
+            expect("four stalkers on the client: " + ArmorVision.stalkers().size(), ArmorVision.stalkers().size() == 4);
+            picture("weathervane");
+            view(CameraType.THIRD_PERSON_BACK, 0, 10);
+            server(p -> {
+                Mana.set(p, 100);
+                SkillSlots.get(p).readyAt().clear();
+            });
+        });
+        then(10, () -> {
+            from[0] = mc.player.getX();
+            from[1] = mc.player.getZ();
+            ModNetwork.sendUseArmorPower();
+        });
+        then(4, () -> picture("arc_dash"));
+        then(8, () -> picture("eye_of_the_storm"));
+        then(20, () -> {
+            double far = Math.hypot(mc.player.getX() - from[0], mc.player.getZ() - from[1]);
+            expect("dashed about 8 blocks: " + far, far > 7 && far < 10);
+            from[2] = mc.player.getY();
+            mc.options.keyJump.setDown(true);
+        });
+        then(2, () -> mc.options.keyJump.setDown(false));
+        then(4, () -> mc.options.keyJump.setDown(true));
+        then(6, () -> {
+            mc.options.keyJump.setDown(false);
+            double high = mc.player.getY() - from[2];
+            expect("higher than one jump: " + high, high > 1.6);
+            picture("double_jump");
+        });
+        then(30, () -> {
+            expect("no fall damage", mc.player.getHealth() == mc.player.getMaxHealth());
+            server(p -> {
+                p.setInvulnerable(false);
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                p.serverLevel().getAllEntities().forEach(e -> {
+                    if (e instanceof Mob) e.discard();
+                });
+            });
+            dress(1, 2, 3, 4, 5);
         });
     }
 }

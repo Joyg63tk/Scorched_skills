@@ -9,6 +9,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.ActiveSkills;
 import net.scorchedskills.armor.ArmorSets;
+import net.scorchedskills.armor.SetCharges;
+import net.scorchedskills.armor.Stormrider;
 import net.scorchedskills.client.ArmorVision;
 import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.client.ClientSkillSlots;
@@ -47,6 +49,13 @@ public final class ModNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> ScopeVision.setPowered(p.on())));
         r.playToClient(Payloads.AllyThreats.TYPE, Payloads.AllyThreats.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ArmorVision.setThreats(p.ids())));
+        r.playToClient(Payloads.Stalkers.TYPE, Payloads.Stalkers.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> ArmorVision.setStalkers(p.ids())));
+        r.playToClient(Payloads.SyncSetCharges.TYPE, Payloads.SyncSetCharges.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> SetCharges.setClient(p.pressure(), p.thunder())));
+        r.playToServer(Payloads.DoubleJump.TYPE, Payloads.DoubleJump.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player) Stormrider.jumped(player);
+        }));
         r.playToServer(Payloads.UseArmorPower.TYPE, Payloads.UseArmorPower.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) ArmorSets.usePower(player);
         }));
@@ -92,6 +101,18 @@ public final class ModNetwork {
 
     public static void sendAllyThreats(ServerPlayer player, List<Integer> ids) {
         PacketDistributor.sendToPlayer(player, new Payloads.AllyThreats(ids));
+    }
+
+    public static void sendStalkers(ServerPlayer player, List<Integer> ids) {
+        PacketDistributor.sendToPlayer(player, new Payloads.Stalkers(ids));
+    }
+
+    public static void sendSetCharges(ServerPlayer player, int pressure, int thunder) {
+        PacketDistributor.sendToPlayer(player, new Payloads.SyncSetCharges(pressure, thunder));
+    }
+
+    public static void sendDoubleJump() {
+        PacketDistributor.sendToServer(new Payloads.DoubleJump());
     }
 
     public static void sendScopePower(ServerPlayer player, boolean on) {

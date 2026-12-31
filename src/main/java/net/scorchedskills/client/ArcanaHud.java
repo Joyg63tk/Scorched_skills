@@ -14,6 +14,9 @@ import net.scorchedskills.arcana.ActiveSkills;
 import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.armor.ArmorSet;
 import net.scorchedskills.armor.ArmorSets;
+import net.scorchedskills.armor.SetCharges;
+import net.scorchedskills.armor.Stoker;
+import net.scorchedskills.armor.Stormrider;
 import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTrees;
 
@@ -41,7 +44,10 @@ public final class ArcanaHud {
         LocalPlayer player = mc.player;
         if (player == null || mc.options.hideGui || player.isSpectator()) return;
         List<Usable> slots = usable(player);
-        if (slots.isEmpty()) return;
+        if (slots.isEmpty()) {
+            renderCharges(g, mc.font, Math.min(g.guiHeight() / 2, g.guiHeight() - CHAT_TOP - 20));
+            return;
+        }
         float mana = Mana.amount(player);
 
         boolean compact = g.guiHeight() < 14 + SLOT * slots.size() - 2 + CHAT_TOP;
@@ -51,6 +57,17 @@ public final class ArcanaHud {
         for (int i = 0; i < slots.size(); i++) {
             if (slots.get(i) != null) renderSlot(g, mc.font, slots.get(i), X + i % columns * SLOT, y + i / columns * SLOT, mana, compact);
         }
+        renderCharges(g, mc.font, y + height + 4);
+    }
+
+    /** What set bonuses have stored up, below the slots. Nothing while there is none. */
+    private static void renderCharges(GuiGraphics g, Font font, int y) {
+        int pressure = SetCharges.clientPressure(), thunder = SetCharges.clientThunder();
+        if (pressure > 0) {
+            g.drawString(font, Component.translatable("hud.scorched_skills.pressure", pressure, Stoker.MAX_PRESSURE), X, y, 0xFF000000 | ArmorSet.STOKER.color());
+            y += 10;
+        }
+        if (thunder > 0) g.drawString(font, Component.translatable("hud.scorched_skills.thunder", thunder, Stormrider.MAX_CHARGES), X, y, 0xFF000000 | ArmorSet.STORMRIDER.color());
     }
 
     /** From top to bottom, with null for an empty skill slot. */
@@ -67,7 +84,7 @@ public final class ArcanaHud {
             }
         }
         ArmorSet set = ArmorSets.power(player);
-        if (set != null) out.add(new Usable(player.getItemBySlot(EquipmentSlot.CHEST), set.powerMana(), set.powerCooldown(),
+        if (set != null) out.add(new Usable(player.getItemBySlot(EquipmentSlot.CHEST), ArmorSets.powerMana(player, set), set.powerCooldown(),
                 ClientSkillSlots.cooldownLeft(set.powerKey(), now), ClientSetup.USE_ARMOR_POWER, 0xFF000000 | set.color()));
         return out;
     }

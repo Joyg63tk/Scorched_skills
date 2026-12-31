@@ -16,6 +16,7 @@ import net.scorchedskills.arcana.ActiveSkills;
 import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.compat.CuriosCompat;
+import net.scorchedskills.event.Movement;
 import net.scorchedskills.network.ModNetwork;
 import org.jetbrains.annotations.Nullable;
 
@@ -54,14 +55,6 @@ public final class ArmorSets {
         return (int) Arrays.stream(ArmorSet.BONUSES).filter(pieces -> worn >= pieces).count();
     }
 
-    /** The set that shows on the player's back: the one with the most bonuses, or null without any. The chestplate decides between equals. */
-    @Nullable
-    public static ArmorSet shown(Player player) {
-        ArmorSet best = power(player);
-        for (ArmorSet set : ArmorSet.values()) if (best == null || bonuses(player, set) > bonuses(player, best)) best = set;
-        return bonuses(player, best) > 0 ? best : null;
-    }
-
     /** The set whose power the player's chestplate gives, or null. */
     @Nullable
     public static ArmorSet power(Player player) {
@@ -84,26 +77,35 @@ public final class ArmorSets {
         }
     }
 
+    /** What the power costs this player now. Works on both sides. */
+    public static int powerMana(Player player, ArmorSet set) {
+        return set == ArmorSet.STOKER && Stoker.isValveReady(player) ? 0 : set.powerMana();
+    }
+
     public static ActiveSkills.Result tryUsePower(ServerPlayer player, ArmorSet set) {
         if (!player.isAlive() || player.isSpectator()) return ActiveSkills.Result.NO_EFFECT;
+        if (set == ArmorSet.STORMRIDER && !Movement.isFree(player)) return ActiveSkills.Result.NO_EFFECT;
         SkillSlots cooldowns = SkillSlots.get(player);
         long now = player.level().getGameTime();
         if (cooldowns.onCooldown(set.powerKey(), now)) return ActiveSkills.Result.COOLDOWN;
-        if (!player.isCreative() && !Mana.spend(player, set.powerMana())) return ActiveSkills.Result.NOT_ENOUGH_MANA;
+        if (!player.isCreative() && !Mana.spend(player, powerMana(player, set))) return ActiveSkills.Result.NOT_ENOUGH_MANA;
         cooldowns.startCooldown(set.powerKey(), now, set.powerCooldown());
         switch (set) {
             case PALADIN -> Aegis.raise(player);
+            case STOKER -> Stoker.overpressure(player);
+            case STORMRIDER -> Stormrider.dash(player);
         }
         return ActiveSkills.Result.OK;
     }
 
-    /** Gives or takes a bonus to an attribute, and does nothing if it is as wanted already. It is never saved. */
+    /** Gives, changes or takes a bonus to an attribute, and does nothing if it is as wanted already. It is never saved. */
     static void setBonus(Player player, Holder<Attribute> attribute, String name, double amount, AttributeModifier.Operation operation, boolean wanted) {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance == null) return;
         var id = ScorchedSkills.id("armor_set/" + name);
-        if (wanted == instance.hasModifier(id)) return;
-        if (wanted) instance.addTransientModifier(new AttributeModifier(id, amount, operation));
+        AttributeModifier now = instance.getModifier(id);
+        if (wanted ? now != null && now.amount() == amount : now == null) return;
+        if (wanted) instance.addOrUpdateTransientModifier(new AttributeModifier(id, amount, operation));
         else instance.removeModifier(id);
     }
 }

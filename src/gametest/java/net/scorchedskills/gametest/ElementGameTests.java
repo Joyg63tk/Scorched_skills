@@ -165,7 +165,7 @@ public final class ElementGameTests {
         t.succeed();
     }
 
-    private static ProjectileEntity bullet(GameTestHelper t, FakePlayer p) {
+    static ProjectileEntity bullet(GameTestHelper t, FakePlayer p) {
         ItemStack gun = p.getMainHandItem();
         var item = (top.ribs.scguns.item.GunItem) gun.getItem();
         var stats = item.getModifiedGun(gun);
@@ -173,7 +173,7 @@ public final class ElementGameTests {
                 .create(t.getLevel(), p, gun, item, stats);
     }
 
-    private static DamageSource from(GameTestHelper t, ResourceKey<DamageType> type, Entity direct, @Nullable Entity attacker) {
+    static DamageSource from(GameTestHelper t, ResourceKey<DamageType> type, Entity direct, @Nullable Entity attacker) {
         return new DamageSource(t.getLevel().registryAccess().holderOrThrow(type), direct, attacker);
     }
 
@@ -476,7 +476,7 @@ public final class ElementGameTests {
         });
     }
 
-    private static net.minecraft.world.entity.monster.Husk big(GameTestHelper t, int x) {
+    static net.minecraft.world.entity.monster.Husk big(GameTestHelper t, int x) {
         var husk = unarmored(t, EntityType.HUSK, x);
         husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
         husk.setHealth(200);

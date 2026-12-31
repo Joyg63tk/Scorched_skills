@@ -34,6 +34,7 @@ import net.scorchedskills.armor.ArmorSet;
 import net.scorchedskills.armor.ArmorSets;
 import net.scorchedskills.armor.Paladin;
 import net.scorchedskills.armor.SetArmorItem;
+import net.scorchedskills.armor.SetPiece;
 import net.scorchedskills.element.Element;
 import net.scorchedskills.element.ElementAttributes;
 import top.ribs.scguns.common.exosuit.ExoSuitData;
@@ -51,7 +52,7 @@ public final class ArmorGameTests {
     private static final String NS = "minecraft";
 
     /** A fake player that can be hurt and killed like a real one. */
-    private static final class Mortal extends FakePlayer {
+    static final class Mortal extends FakePlayer {
         Mortal(GameTestHelper t) {
             super(t.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
             t.getLevel().addNewPlayer(this);
@@ -75,12 +76,12 @@ public final class ArmorGameTests {
         }
     }
 
-    private static void near(GameTestHelper t, double actual, double expected, String what) {
+    static void near(GameTestHelper t, double actual, double expected, String what) {
         t.assertTrue(Math.abs(actual - expected) < 0.02, what + ": expected " + expected + ", got " + actual);
     }
 
     @SafeVarargs
-    private static ServerPlayer player(GameTestHelper t, Supplier<Item>... pieces) {
+    static ServerPlayer player(GameTestHelper t, Supplier<Item>... pieces) {
         ServerPlayer p = new Mortal(t);
         p.setPos(t.absoluteVec(new Vec3(3, 2, 3)));
         p.getAttribute(PerkAttributes.MAX_MANA).setBaseValue(500);
@@ -100,9 +101,9 @@ public final class ArmorGameTests {
         }
     }
 
-    private static void put(ServerPlayer p, ItemStack stack, int slot) {
+    static void put(ServerPlayer p, ItemStack stack, int slot) {
         var inv = CuriosApi.getCuriosInventory(p).orElseThrow();
-        inv.setEquippedCurio(stack.is(ArmorContent.OATH_RING.get()) ? "ring" : "trinket", slot, stack);
+        inv.setEquippedCurio(stack.getItem() instanceof SetPiece piece && piece.part() == SetPiece.Part.RING ? "ring" : "trinket", slot, stack);
     }
 
     /** A villager, which counts as an ally of everyone. */
@@ -112,7 +113,7 @@ public final class ArmorGameTests {
         return mob;
     }
 
-    private static float hurt(LivingEntity target, float amount) {
+    static float hurt(LivingEntity target, float amount) {
         float before = target.getHealth();
         target.invulnerableTime = 0;
         target.hurt(target.damageSources().magic(), amount);
@@ -152,7 +153,7 @@ public final class ArmorGameTests {
         t.succeed();
     }
 
-    /** Each bonus adds to the wings, which only show with one. */
+    /** Each bonus adds to the back piece of its set. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void bonusesGrowWithPieces(GameTestHelper t) {
         ServerPlayer p = player(t);
@@ -160,7 +161,7 @@ public final class ArmorGameTests {
         for (int i = 0; i < want.length; i++) {
             wear(p, ArmorContent.PIECES.get(i));
             near(t, ArmorSets.bonuses(p, ArmorSet.PALADIN), want[i], "bonuses with " + (i + 1) + " pieces");
-            t.assertTrue(ArmorSets.shown(p) == (want[i] > 0 ? ArmorSet.PALADIN : null), "the set shown with " + (i + 1) + " pieces");
+            near(t, ArmorSets.bonuses(p, ArmorSet.STOKER), 0, "bonuses of another set");
         }
         p.discard();
         t.succeed();

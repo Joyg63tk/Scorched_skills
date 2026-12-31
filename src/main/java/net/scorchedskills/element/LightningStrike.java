@@ -20,6 +20,7 @@ import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.event.Triggers;
 import net.scorchedskills.gadget.Gadgets;
 import net.scorchedskills.gadget.StrikeBolt;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,9 +38,9 @@ public final class LightningStrike {
     /** Dealt at the end of the tick, like extra holy damage. */
     private static final List<Strike> PENDING = new ArrayList<>();
 
-    private record Strike(LivingEntity attacker, LivingEntity target, ServerLevel level, Vec3 at, float damage) {
+    private record Strike(LivingEntity attacker, @Nullable LivingEntity target, ServerLevel level, Vec3 at, float damage) {
         boolean covers(Strike other) {
-            return other.attacker == attacker && other.level == level && (other.target == target || other.at.distanceTo(at) <= SkillsConfig.STRIKE_RADIUS.get());
+            return other.attacker == attacker && other.level == level && (target != null && other.target == target || other.at.distanceTo(at) <= SkillsConfig.STRIKE_RADIUS.get());
         }
     }
 
@@ -47,6 +48,11 @@ public final class LightningStrike {
 
     static void call(LivingEntity attacker, LivingEntity target, float damage) {
         if (target.level() instanceof ServerLevel level) PENDING.add(new Strike(attacker, target, level, target.position(), damage));
+    }
+
+    /** Strikes a place, and the attacker's enemies around it. */
+    public static void callAt(LivingEntity attacker, Vec3 at, float damage) {
+        if (attacker.level() instanceof ServerLevel level) PENDING.add(new Strike(attacker, null, level, at, damage));
     }
 
     @SubscribeEvent
@@ -81,7 +87,7 @@ public final class LightningStrike {
     private static List<LivingEntity> victims(Strike strike) {
         List<LivingEntity> out = new ArrayList<>();
         LivingEntity target = strike.target(), attacker = strike.attacker();
-        if (target.isAlive() && target.level() == strike.level()) out.add(target);
+        if (target != null && target.isAlive() && target.level() == strike.level()) out.add(target);
         double radius = SkillsConfig.STRIKE_RADIUS.get();
         if (radius <= 0 || attacker.level() != strike.level()) return out;
         if (attacker instanceof Player player) {

@@ -83,6 +83,11 @@ public final class ElementAttributes {
         return THRESHOLDS.get(element);
     }
 
+    /** The attribute for how strong the status of an element is. */
+    public static Holder<Attribute> potencyOf(Element element) {
+        return POTENCIES.get(element);
+    }
+
     /** What the damage this attacker needs for a status is multiplied by. */
     public static double threshold(@Nullable Entity attacker, Element element) {
         return attacker instanceof Player p ? p.getAttributeValue(STATUS_THRESHOLD) * p.getAttributeValue(THRESHOLDS.get(element)) : 1;

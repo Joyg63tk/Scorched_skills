@@ -11,13 +11,25 @@ public final class ArmorVision {
 
     private static Set<Integer> threats = Set.of();
 
+    private static List<Integer> stalkers = List.of();
+
     private ArmorVision() {}
 
     public static void setThreats(List<Integer> ids) {
         threats = Set.copyOf(ids);
     }
 
+    /** The mobs that are after the player. */
+    public static void setStalkers(List<Integer> ids) {
+        stalkers = List.copyOf(ids);
+    }
+
+    public static List<Integer> stalkers() {
+        return stalkers;
+    }
+
     public static void clear() {
+        stalkers = List.of();
         threats = Set.of();
     }
 

@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
-import net.scorchedskills.armor.ArmorSet;
 import org.joml.Matrix4f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -17,7 +16,7 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** Draws the {@link Regalia} of a player: wings on the back and a halo over the head. */
+/** Draws the {@link Regalia} of a player: a back piece for each set with a bonus, and the headpiece of a whole set. */
 final class RegaliaLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private final Renderer renderer = new Renderer();
 
@@ -29,8 +28,9 @@ final class RegaliaLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partialTick, float age, float yaw, float pitch) {
         if (player.isInvisible() || player.isSpectator()) return;
-        draw(Regalia.wings(player), getParentModel().body, pose, buffers, light, partialTick);
-        draw(Regalia.halo(player), getParentModel().head, pose, buffers, light, partialTick);
+        Regalia.Worn worn = Regalia.of(player);
+        for (Regalia back : worn.backs()) draw(back, getParentModel().body, pose, buffers, light, partialTick);
+        for (Regalia head : worn.heads()) draw(head, getParentModel().head, pose, buffers, light, partialTick);
     }
 
     private void draw(Regalia regalia, ModelPart part, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
@@ -55,7 +55,7 @@ final class RegaliaLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
         public void preRender(PoseStack pose, Regalia regalia, BakedGeoModel model, MultiBufferSource buffers, VertexConsumer buffer, boolean again, float partialTick,
                               int light, int overlay, int color) {
             objectRenderTranslations = new Matrix4f(pose.last().pose());
-            if (regalia.isHalo()) return;
+            if (regalia.isHead()) return;
             for (int part = 1; part <= Regalia.COMPLETE; part++) {
                 boolean hidden = regalia.bonuses() < part;
                 String name = "tier_" + part;
@@ -72,8 +72,7 @@ final class RegaliaLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
 
     private static final class Model extends GeoModel<Regalia> {
         private static ResourceLocation asset(Regalia regalia, String path) {
-            ArmorSet set = regalia.set();
-            return (set == null ? ArmorSet.PALADIN : set).asset(path.replace("?", regalia.isHalo() ? "halo" : "wings"));
+            return regalia.set().asset(path.replace("?", regalia.isHead() ? "head" : "back"));
         }
 
         @Override

@@ -1,9 +1,20 @@
 #!/usr/bin/env python3
 """Writes the GeckoLib models, textures and animations of the elemental armor sets and of what they add on the back and over the head, the icons of their pieces, and the trinket slot's icon.
+The Paladin is here, the other sets are in armor_sets.py.
 
 Run from the repository's root: python3 tools/armor_models.py (needs Pillow)
 
 Space is that of the player: feet at y = 0, the head from 24 to 32, the front at -z and the right hand at -x.
+
+Who mixes sets shows the back pieces of all of them, so each has a place of its own. With six places for pieces of two sets at most
+two of them have four pieces, and next to a whole set others only have two. "z" is how far behind the back it sits.
+  Paladin        shoulders, outward and up      z 4 to 8
+  Stoker         spine, a boiler at y 10 to 15  z 3.5 to 12, upward and narrow
+  Stormrider     waist, outward and down        z 3.5 to 8, below y 10
+  Whaler         along the spine, like a fin    z 13 to 17
+  Plague Doctor  the hips, hanging              beside the legs
+  Hexslinger     a circle behind all others     z 18 and more
+Only a whole set has a headpiece, so all of those share one place, around y = 38.5.
 """
 import json
 import math
@@ -15,9 +26,15 @@ import gun_models
 from gun_models import ASSETS, Gun, MATERIALS
 
 OUT = ASSETS / 'scorched_skills'
+TIERS = 3  # bonuses of a set, each of which adds the bones named tier_1 to tier_3 to its back piece
+SWEEP = -24
+HEAD = 38.5  # height of the headpieces
 MATERIALS['ivory'] = [(120, 104, 98), (168, 152, 138), (206, 194, 176), (234, 226, 208)]
 MATERIALS['gold'] = [(236, 158, 44), (255, 192, 74), (255, 222, 132), (255, 246, 214)]
-gun_models.GLOWING += ('gold',)
+MATERIALS['ember'] = [(222, 78, 22), (255, 122, 36), (255, 172, 74), (255, 234, 176)]
+MATERIALS['copper'] = [(104, 50, 34), (158, 82, 52), (200, 112, 72), (238, 162, 116)]
+MATERIALS['storm'] = [(28, 48, 84), (42, 72, 120), (62, 104, 160), (104, 152, 204)]
+gun_models.GLOWING += ('gold', 'ember')
 # GeckoLib finds the parts by these names and shows only those of the worn pieces.
 PIVOTS = {'armorHead': [0, 24, 0], 'armorBody': [0, 24, 0], 'armorRightArm': [-5, 22, 0], 'armorLeftArm': [5, 22, 0],
           'armorRightLeg': [-2, 12, 0], 'armorLeftLeg': [2, 12, 0], 'armorRightBoot': [-2, 12, 0], 'armorLeftBoot': [2, 12, 0]}
@@ -67,7 +84,7 @@ class GeoModel(Gun):
             shade = 3 if edge == 0 and j else 2 - ((j + abs(i - w // 2)) % 4 == 0)
             return MATERIALS['ivory'][max(0, min(3, shade - (j < h * 0.2) + light - 1))]
         name, shade = material, light
-        if material == 'plate':
+        if material in ('plate', 'panel'):
             name = 'iron'
             if min(w, h) >= 7:
                 corner = min(i, w - 1 - i) + min(j, h - 1 - j)
@@ -76,11 +93,11 @@ class GeoModel(Gun):
                 if corner == 4 and edge == 2: return MATERIALS['brass'][3]
                 # A cross in the middle.
                 x, y = abs(i - (w - 1) / 2), abs(j - (h - 1) / 2)
-                if min(w, h) >= 11 and (x < 1 and y < h * 0.24 or y < 1 and x < w * 0.18): return MATERIALS['brass'][2 if j < h / 2 else 1]
+                if material == 'plate' and min(w, h) >= 11 and (x < 1 and y < h * 0.24 or y < 1 and x < w * 0.18): return MATERIALS['brass'][2 if j < h / 2 else 1]
                 return MATERIALS['iron'][max(0, min(3, light + (edge == 2 and j == 2) + (j < h * 0.4) - (j > h * 0.8)))]
-        elif material == 'ivory':
+        elif material in ('ivory', 'storm'):
             # Folds of cloth.
-            return MATERIALS['ivory'][max(0, min(3, light + 1 - (i % 5 == 0) - (j == h - 1)))]
+            return MATERIALS[material][max(0, min(3, light + 1 - (i % 5 == 0) - (j == h - 1)))]
         if min(w, h) > 2:
             shade += (j == 0) - (j == h - 1) + (j < h * 0.3) * (name == 'iron')
         if self.random.random() < self.noise: shade += self.random.choice((-1, 1))
@@ -94,6 +111,15 @@ class GeoModel(Gun):
             turn = start + 360 * i / count
             if axis == 'z': self.cube(bone, cx - length / 2, cy + radius, cz - depth / 2, length, thick, depth, material, [0, 0, turn], [cx, cy, cz])
             else: self.cube(bone, cx - length / 2, cy - depth / 2, cz - radius - thick, length, depth, thick, material, [0, turn, 0], [cx, cy, cz])
+
+    def drum(self, bone, center, length, width, material, axis='x'):
+        """An eight-sided cylinder."""
+        cx, cy, cz = center
+        for i in range(4):
+            long, side = length - 0.02 * i, width * 0.414
+            size = {'x': (long, width, side), 'y': (width, long, side), 'z': (width, side, long)}[axis]
+            turn = [45 * i if a == axis else 0 for a in 'xyz']
+            self.cube(bone, cx - size[0] / 2, cy - size[1] / 2, cz - size[2] / 2, *size, material, turn if i else None, [cx, cy, cz])
 
     def sides(self, part, x, y, z, w, h, d, material, turn=None, pivot=None):
         """The same cube on the right and, mirrored, on the left limb. "x" counts for the right one. A "%" in the name is the side."""
@@ -116,6 +142,22 @@ class GeoModel(Gun):
                 bones[bone][channel] = {f'{length * i / steps:.4g}': {'post': [round(v, 3) for v in value(i / steps)], 'lerp_mode': 'linear' if channel == 'rotation' and value(1) != value(0) else 'catmullrom'}
                                         for i in range(steps + 1)}
         self.animations[name] = {'loop': True, 'animation_length': length, 'bones': bones}
+
+    def unfold(self):
+        """A part that has just been earned unfolds. Later ones of a numbered row follow the first."""
+        for tier in range(1, TIERS + 1):
+            bones = {}
+            for bone in self.bones:
+                if not bone['name'].startswith(f'tier_{tier}'): continue
+                parts = bone['name'].split('_')
+                late = 0.12 * int(parts[3]) if len(parts) > 3 and parts[3].isdigit() else 0
+                bones[bone['name']] = {'scale': {'0.0': [0.02, 0.02, 0.02], f'{late + 0.02:.4g}': [0.02, 0.02, 0.02],
+                                                 f'{late + 0.4:.4g}': {'post': [1.12, 1.12, 1.12], 'lerp_mode': 'catmullrom'}, f'{late + 0.6:.4g}': [1, 1, 1]}}
+            self.animations[f'unfold_{tier}'] = {'animation_length': 1.3, 'bones': bones}
+
+    def appear(self, bone):
+        """How a headpiece comes."""
+        self.animations['unfold'] = {'animation_length': 1.0, 'bones': {bone: {'scale': {'0.0': [0.02, 0.02, 0.02], '0.7': {'post': [1.2, 1.2, 1.2], 'lerp_mode': 'catmullrom'}, '1.0': [1, 1, 1]}}}}
 
     def save(self):
         geo = OUT / f'geo/{self.folder}/{self.name}.geo.json'
@@ -266,14 +308,10 @@ def paladin():
     a.save()
 
 
-FEATHERED = 3  # bonuses, each of which adds a part to the wings
-SWEEP = -24
-
-
 def paladin_wings():
     """What a Paladin wears on the back: more of it with each bonus. The parts are the bones named tier_1 to tier_3."""
-    w = GeoModel('paladin_wings', 'regalia', {'root': [0, 20, 4]})
-    for tier in range(1, FEATHERED + 1): w.bone(f'tier_{tier}', [0, 19.5, 5], 'root')
+    w = GeoModel('paladin_back', 'regalia', {'root': [0, 20, 4]})
+    for tier in range(1, TIERS + 1): w.bone(f'tier_{tier}', [0, 19.5, 5], 'root')
     pack = w.parts['tier_1']
     w.mid(pack, 16.4, 3.8, 5.0, 6.4, 1.6, 'plate')
     w.pair(pack, 2.2, 17.4, 3.9, 1.4, 4.4, 1.9, 'brass')
@@ -338,21 +376,13 @@ def paladin_wings():
         fast[f'tier_3_low_{side}'] = {'rotation': wave(0, 0, 10 * k, phase=0.5)}
     w.loop('idle', 5.0, moves)
     w.loop('move', 1.6, fast)
-    # A part that has just been earned unfolds.
-    for tier in range(1, FEATHERED + 1):
-        bones = {}
-        for bone in w.bones:
-            if bone['name'].startswith(f'tier_{tier}') and 'cubes' in bone:
-                late = 0.12 * int(bone['name'].split('_')[3]) if 'feather' in bone['name'] and 'low' not in bone['name'] else 0
-                bones[bone['name']] = {'scale': {'0.0': [0.02, 0.02, 0.02], f'{late + 0.02:.4g}': [0.02, 0.02, 0.02],
-                                                 f'{late + 0.4:.4g}': {'post': [1.12, 1.12, 1.12], 'lerp_mode': 'catmullrom'}, f'{late + 0.6:.4g}': [1, 1, 1]}}
-        w.animations[f'unfold_{tier}'] = {'animation_length': 1.3, 'bones': bones}
+    w.unfold()
     w.save()
 
 
 def paladin_halo():
     """Above the head, for the whole set: a ring of light, a crown of rays that turns the other way, and motes between them."""
-    h = GeoModel('paladin_halo', 'regalia', {'halo': [0, 38.5, 0]})
+    h = GeoModel('paladin_head', 'regalia', {'halo': [0, 38.5, 0]})
     h.parts['halo']['rotation'] = [-8, 0, 0]
     inner = h.bone('inner', [0, 38.5, 0], 'halo')
     h.circle(inner, (0, 38.5, 0), 4.6, 0.7, 0.55, 16, 'gold', 'y')
@@ -365,13 +395,16 @@ def paladin_halo():
     h.circle(motes, (0, 39.9, 0), 3.2, 0.6, 0.6, 4, 'gold', 'y', part=0.09)
     h.loop('idle', 8.0, {'halo': {'position': wave(0, 0.4, 0)}, 'inner': {'rotation': spin(1, 360)}, 'outer': {'rotation': spin(1, -360)},
                          'motes': {'rotation': spin(1, 720), 'position': wave(0, 0.5, 0, phase=0.4)}})
-    h.animations['unfold'] = {'animation_length': 1.0, 'bones': {'halo': {'scale': {'0.0': [0.02, 0.02, 0.02], '0.7': {'post': [1.2, 1.2, 1.2], 'lerp_mode': 'catmullrom'}, '1.0': [1, 1, 1]}}}}
+    h.appear('halo')
     h.save()
 
 
 KEYS = {'.': None, 'k': (34, 28, 44), 'd': (58, 50, 72), 'm': (84, 75, 102), 'l': (116, 105, 140), 'h': (160, 148, 186), 'b': (110, 72, 34),
         'n': (160, 112, 48), 'g': (232, 186, 104), 'i': (168, 152, 138), 'j': (206, 194, 176), 'w': (234, 226, 208),
-        'o': (236, 158, 44), 'y': (255, 192, 74), 'z': (255, 246, 214), 'e': (55, 55, 55)}
+        'o': (236, 158, 44), 'y': (255, 192, 74), 'z': (255, 246, 214), 'e': (55, 55, 55),
+        'r': (158, 82, 52), 'c': (200, 112, 72), 'C': (238, 162, 116), 'f': (222, 78, 22), 'F': (255, 122, 36), 'E': (255, 172, 74), 'W': (255, 234, 176),
+        's': (42, 72, 120), 'S': (62, 104, 160), 'T': (104, 152, 204), 'u': (90, 150, 255), 'U': (130, 195, 255), 'V': (240, 250, 255),
+        'p': (66, 40, 42), 'P': (104, 70, 62)}
 ICONS = {
     'item/vigil_helm': ['.......gg.......', '.....kkgnkk.....', '....klhgnmdk....', '...klhlgnmmdk...', '...klllgnmmdk...', '..kgggggnnnnbk..', '..kmyyzgnyyodk..', '..kmoyygnyoodk..',
                         '..kgmddgnddmbk..', '...klmmgnmmdk...', '...klmkgnkmdk...', '...kmmkgnkddk...', '....kmmgnmdk....', '.....kkgnkk.....', '................', '................'],
@@ -390,9 +423,10 @@ ICONS = {
 }
 
 
-def icons():
-    for name, rows in ICONS.items():
+def icons(all_rows):
+    for name, rows in all_rows.items():
         image = Image.new('RGBA', (16, 16))
+        assert len(rows) == 16, name
         for y, row in enumerate(rows):
             assert len(row) == 16, (name, y, len(row))
             for x, key in enumerate(row):
@@ -418,5 +452,7 @@ if __name__ == '__main__':
     paladin()
     paladin_wings()
     paladin_halo()
-    icons()
+    icons(ICONS)
     pane()
+    import armor_sets
+    armor_sets.write()

@@ -36,6 +36,8 @@ public final class ArmorContent {
     private static final int DURABILITY = 37;
 
     private static final Holder<ArmorMaterial> PALADIN = material(ArmorSet.PALADIN, 4, 9, 7, 4, 3);
+    private static final Holder<ArmorMaterial> STOKER = material(ArmorSet.STOKER, 3, 8, 6, 3, 2.5f);
+    private static final Holder<ArmorMaterial> STORMRIDER = material(ArmorSet.STORMRIDER, 3, 7, 5, 3, 2);
 
     public static final DeferredItem<Item> VIGIL_HELM = armor("vigil_helm", ArmorSet.PALADIN, PALADIN, ArmorItem.Type.HELMET);
     public static final DeferredItem<Item> BULWARK_PLATE = armor("bulwark_plate", ArmorSet.PALADIN, PALADIN, ArmorItem.Type.CHESTPLATE);
@@ -44,8 +46,24 @@ public final class ArmorContent {
     public static final DeferredItem<Item> OATH_RING = curio("oath_ring", ArmorSet.PALADIN, SetPiece.Part.RING);
     public static final DeferredItem<Item> SWORN_SEAL = curio("sworn_seal", ArmorSet.PALADIN, SetPiece.Part.TRINKET);
 
-    /** Every piece, in the order of the creative tab. */
-    public static final List<DeferredItem<Item>> PIECES = List.of(VIGIL_HELM, BULWARK_PLATE, OATH_GREAVES, PILGRIM_SABATONS, OATH_RING, SWORN_SEAL);
+    public static final DeferredItem<Item> FURNACE_MASK = armor("furnace_mask", ArmorSet.STOKER, STOKER, ArmorItem.Type.HELMET);
+    public static final DeferredItem<Item> BOILER_CUIRASS = armor("boiler_cuirass", ArmorSet.STOKER, STOKER, ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<Item> ASBESTOS_CHAPS = armor("asbestos_chaps", ArmorSet.STOKER, STOKER, ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<Item> HOT_SOLES = armor("hot_soles", ArmorSet.STOKER, STOKER, ArmorItem.Type.BOOTS);
+    public static final DeferredItem<Item> CINDER_RING = curio("cinder_ring", ArmorSet.STOKER, SetPiece.Part.RING);
+    public static final DeferredItem<Item> PILOT_LIGHT = curio("pilot_light", ArmorSet.STOKER, SetPiece.Part.TRINKET);
+
+    public static final DeferredItem<Item> WEATHERVANE_GOGGLES = armor("weathervane_goggles", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.HELMET);
+    public static final DeferredItem<Item> DYNAMO_VEST = armor("dynamo_vest", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<Item> LIVE_WIRE_CHAPS = armor("live_wire_chaps", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<Item> SPRING_HEELS = armor("spring_heels", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.BOOTS);
+    public static final DeferredItem<Item> COPPER_BAND = curio("copper_band", ArmorSet.STORMRIDER, SetPiece.Part.RING);
+    public static final DeferredItem<Item> STATIC_CELL = curio("static_cell", ArmorSet.STORMRIDER, SetPiece.Part.TRINKET);
+
+    /** Every piece, in the order of the creative tab: six of each set. */
+    public static final List<DeferredItem<Item>> PIECES = List.of(VIGIL_HELM, BULWARK_PLATE, OATH_GREAVES, PILGRIM_SABATONS, OATH_RING, SWORN_SEAL,
+            FURNACE_MASK, BOILER_CUIRASS, ASBESTOS_CHAPS, HOT_SOLES, CINDER_RING, PILOT_LIGHT,
+            WEATHERVANE_GOGGLES, DYNAMO_VEST, LIVE_WIRE_CHAPS, SPRING_HEELS, COPPER_BAND, STATIC_CELL);
 
     public static final Supplier<EntityType<Aegis>> AEGIS = ENTITIES.register("aegis", () -> EntityType.Builder.<Aegis>of(Aegis::new, MobCategory.MISC)
             .sized(0.5f, 0.5f).noSave().noSummon().fireImmune().clientTrackingRange(6).updateInterval(1).build("aegis"));

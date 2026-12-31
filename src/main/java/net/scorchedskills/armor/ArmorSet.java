@@ -10,7 +10,9 @@ import java.util.Locale;
  * six different pieces of one set can be worn, with a bonus at 2, 4 and 6.
  */
 public enum ArmorSet {
-    PALADIN(0xF2C14E, 40, 400);
+    PALADIN(0xF2C14E, 40, 400),
+    STOKER(0xFF7F32, 30, 240),
+    STORMRIDER(0x82C3FF, 20, 120);
 
     /** How many different pieces each bonus needs. */
     public static final int[] BONUSES = {2, 4, 6};

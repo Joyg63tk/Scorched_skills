@@ -116,7 +116,7 @@ public final class StatusBuildup {
     }
 
     /** Sets a target on fire as a fire hit of this much damage does. */
-    static void ignite(LivingEntity target, @Nullable LivingEntity attacker, Buildup buildup, float damage) {
+    public static void ignite(LivingEntity target, @Nullable LivingEntity attacker, Buildup buildup, float damage) {
         double seconds = SkillsConfig.STATUS_SECONDS.get(Element.FIRE).get();
         // Never weaker than ordinary fire, which deals 1 damage per second.
         float burn = (float) (Math.max(1, damage * SkillsConfig.BURN_SHARE.get()) * ElementAttributes.potency(attacker, Element.FIRE));

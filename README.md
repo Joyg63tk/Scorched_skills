@@ -279,14 +279,45 @@ Each armor piece also gives 25 max mana, 1 mana regeneration and a slot for an A
 | 4 pieces | allies within 8 blocks take 20% less damage, for 2 of your mana per point |
 | 6 pieces | you or an ally who would die inside Aegis survives with 30% health and the dome bursts with holy damage, once every 3 minutes each |
 
-The set shows on the wearer, also to others: two pieces grow small clockwork wings on the back, four unfold them, and six add the outer feathers, a second
-pair and a halo that turns over the head. They beat faster while running or in the air, and are only for looks.
-
 Allies are those that holy damage heals: other players (or your team), pets, villagers and golems.
 
-The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and abjuration essence. Enchantments stay, and the
-ExoSuit's modules go back to whoever picks the new piece up. The ring and the seal start from a Ring of Potential. The models, textures, animations and
-icons are written by `tools/armor_models.py`.
+**Stoker (fire)** brawls within 8 blocks:
+
+| Piece | Effect |
+| --- | --- |
+| Furnace Mask | outlines burning monsters within 24 blocks; you see clearly in lava |
+| Boiler Cuirass | power **Overpressure** (30 mana, 12 s cooldown): steam sets enemies within 5 blocks on fire and throws them back |
+| Asbestos Chaps | no fire damage, and half damage from lava |
+| Hot Soles | 5% faster for each burning enemy within 8 blocks, up to 20% |
+| Cinder Ring | 10% more damage to burning enemies |
+| Pilot Light | 8 mana and 2 health when a burning enemy dies within 8 blocks |
+| 2 pieces | your burns deal 25% more |
+| 4 pieces | each shot that hits within 8 blocks adds 1 Pressure, up to 10, with 1.5% more damage and 1% less damage taken each; gone after 4 s without a hit |
+| 6 pieces | at 10 Pressure, Overpressure is free and reaches 8 blocks, and for 5 s burning enemies that die set others within 4 blocks on fire |
+
+**Stormrider (lightning)** never stops moving:
+
+| Piece | Effect |
+| --- | --- |
+| Weathervane Goggles | arrows point to monsters within 32 blocks that are after you from out of view |
+| Dynamo Vest | power **Arc Dash** (20 mana, 6 s cooldown): dash 8 blocks through enemies, for 8 lightning damage each |
+| Live-Wire Chaps | 20% less damage while sprinting or in the air |
+| Spring Heels | a second jump in the air, and no fall damage |
+| Copper Band | shots that hit arc to one enemy within 5 blocks for 20% of their damage |
+| Static Cell | 1 mana for every 4 blocks you move, up to 2.5 per second |
+| 2 pieces | 10% faster, and lightning strikes deal 20% more |
+| 4 pieces | every 10 blocks you sprint load a charge, up to 3; each shot that hits spends one for 25% extra lightning damage |
+| 6 pieces | lightning strikes where Arc Dash ends (12 damage); if the dash or that strike kills, the dash is ready again |
+
+Sets show on the wearer, also to others. Two pieces put something small on the back, four and six pieces make it grow, and a whole set adds a headpiece
+that turns over the head: wings and a halo for the Paladin, a boiler with chimneys and flaming exhausts and a crown of fire for the Stoker, humming vanes
+with bolts and a gyroscope for the Stormrider. Who mixes sets shows the back pieces of all of them, so each has a place of its own. They move faster while
+you run or are in the air, and are only for looks.
+
+The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and an Ars Nouveau essence: abjuration for the
+Paladin, fire for the Stoker, air for the Stormrider. Enchantments stay, and the
+ExoSuit's modules go back to whoever picks the new piece up. Rings and trinkets start from a Ring of Potential. The models, textures, animations and
+icons are written by `tools/armor_models.py` and `tools/armor_sets.py`.
 
 ## Arcana machines
 

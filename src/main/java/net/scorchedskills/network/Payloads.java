@@ -157,6 +157,35 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Server to client: the ids of the mobs that are after the player. */
+    public record Stalkers(List<Integer> ids) implements CustomPacketPayload {
+        public static final Type<Stalkers> TYPE = new Type<>(ScorchedSkills.id("stalkers"));
+        public static final StreamCodec<ByteBuf, Stalkers> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).map(Stalkers::new, Stalkers::ids);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: what the player's set bonuses have stored up. */
+    public record SyncSetCharges(int pressure, int thunder) implements CustomPacketPayload {
+        public static final Type<SyncSetCharges> TYPE = new Type<>(ScorchedSkills.id("sync_set_charges"));
+        public static final StreamCodec<ByteBuf, SyncSetCharges> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SyncSetCharges::pressure, ByteBufCodecs.VAR_INT, SyncSetCharges::thunder, SyncSetCharges::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client to server: the player jumped in the air with Spring Heels. */
+    public record DoubleJump() implements CustomPacketPayload {
+        public static final Type<DoubleJump> TYPE = new Type<>(ScorchedSkills.id("double_jump"));
+        public static final StreamCodec<ByteBuf, DoubleJump> STREAM_CODEC = StreamCodec.unit(new DoubleJump());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: a skill slot key was pressed. */
     public record UseSkill(int slot) implements CustomPacketPayload {
         public static final Type<UseSkill> TYPE = new Type<>(ScorchedSkills.id("use_skill"));

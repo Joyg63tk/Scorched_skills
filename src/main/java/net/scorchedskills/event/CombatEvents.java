@@ -23,6 +23,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.Mana;
+import net.scorchedskills.armor.SetHits;
 import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.StatusEffects;
@@ -88,13 +89,17 @@ public final class CombatEvents {
 
     private static void applyOffense(LivingIncomingDamageEvent event, Player attacker, LivingEntity target, DamageSource source) {
         List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(attacker).activeEffects(SkillTrees.SERVER);
-        if (effects.isEmpty()) return;
-        Set<String> keywords = Keywords.forAttack(attacker, target, source, effects);
-        if (keywords.isEmpty()) return;
+        Set<String> keywords = effects.isEmpty() ? Set.of() : Keywords.forAttack(attacker, target, source, effects);
+        double percent = SetHits.damageBonus(attacker, target, source);
+        if (keywords.isEmpty()) {
+            if (percent > 0) event.setAmount((float) (event.getAmount() * (1 + percent)));
+            SetHits.onHit(attacker, target, source, event.getAmount());
+            return;
+        }
 
         RandomSource random = attacker.getRandom();
         Map<String, Integer> statuses = Statuses.forHit(attacker, source.getDirectEntity());
-        double percent = 0, flat = 0, lifesteal = 0, critChance = 0, critMult = 1, knockback = 0;
+        double flat = 0, lifesteal = 0, critChance = 0, critMult = 1, knockback = 0;
         for (PlayerSkills.ActiveEffect a : effects) {
             SkillEffect e = a.effect();
             if (!e.condition().test(keywords)) continue;
@@ -116,6 +121,7 @@ public final class CombatEvents {
         float amount = (float) ((event.getAmount() + flat) * Math.max(0.0, 1.0 + percent));
         if (critChance > 0 && random.nextDouble() < critChance) amount *= (float) critMult;
         event.setAmount(amount);
+        SetHits.onHit(attacker, target, source, amount);
 
         Triggers.fire(Trigger.ON_HIT, attacker, keywords, target, ScorchedGunsCompat.weaponFor(source, attacker), effects, random, amount);
 
