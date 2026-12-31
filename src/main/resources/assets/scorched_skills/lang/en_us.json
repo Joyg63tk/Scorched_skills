@@ -1259,5 +1259,8 @@
   "item.scorched_skills.cartridge_ring": "Cartridge Ring",
   "item.scorched_skills.cartridge_ring.desc": "The spells of your guns wait 25% less between casts and deal 15% more damage.",
   "item.scorched_skills.soul_vial": "Soul Vial",
-  "item.scorched_skills.soul_vial.desc": "Each kill gives you back 8% of your max mana."
+  "item.scorched_skills.soul_vial.desc": "Each kill gives you back 8% of your max mana.",
+  "gui.scorched_skills.buildup": "%s %s%%",
+  "config.jade.plugin_scorched_skills": "Scorched Skills",
+  "config.jade.plugin_scorched_skills.status_buildup": "Status buildup"
 }

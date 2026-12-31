@@ -86,6 +86,16 @@ public final class Buildup {
         return Math.min(1, flammability.stream().mapToDouble(Chance::chance).sum());
     }
 
+    /** How close every status is, 0 to 100, in the order of Element. Never 0 while there is anything. */
+    public byte[] percentages(LivingEntity target) {
+        byte[] out = new byte[Element.values().length];
+        for (Element element : Element.values()) {
+            double part = element == Element.FIRE ? flammability(target) : fill(target, element);
+            out[element.ordinal()] = (byte) Math.min(100, Math.ceil(part * 100 - 1e-4));
+        }
+        return out;
+    }
+
     /** Adds a hit's share and returns the chance to ignite, which counts that hit. */
     double addFlammability(LivingEntity target, double share) {
         double chance = Math.min(1, flammability(target) + share);

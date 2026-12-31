@@ -5,6 +5,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -37,28 +38,30 @@ import java.util.Set;
  */
 public enum Element {
     // A type in several tags belongs to the first element here. Magic is last: other mods tag much of their elemental damage as magic too.
-    COLD("cold", MobEffects.MOVEMENT_SLOWDOWN, 1, ParticleTypes.SNOWFLAKE),
-    FIRE("fire", null, 0, ParticleTypes.FLAME),
-    HOLY("holy", MobEffects.GLOWING, 0, ParticleTypes.END_ROD),
-    TOXIC("toxic", MobEffects.POISON, 0, ParticleTypes.ITEM_SLIME),
-    LACERATION("laceration", StatusEffects.LACERATED, 0, new DustParticleOptions(new Vector3f(0.55f, 0.02f, 0.04f), 1)),
-    PLASMA("plasma", StatusEffects.MELTDOWN, 0, ParticleTypes.LAVA),
-    LIGHTNING("lightning", null, 0, ParticleTypes.ELECTRIC_SPARK),
-    CONCUSSION("concussion", StatusEffects.CONCUSSED, 0, ParticleTypes.CRIT),
-    MAGIC("magic", MobEffects.WITHER, 0, ParticleTypes.WITCH);
+    COLD("cold", 0x7FD8FF, MobEffects.MOVEMENT_SLOWDOWN, 1, ParticleTypes.SNOWFLAKE),
+    FIRE("fire", 0xFF8A2A, null, 0, ParticleTypes.FLAME),
+    HOLY("holy", 0xFFE98A, MobEffects.GLOWING, 0, ParticleTypes.END_ROD),
+    TOXIC("toxic", 0x7ED957, MobEffects.POISON, 0, ParticleTypes.ITEM_SLIME),
+    LACERATION("laceration", 0xC2263A, StatusEffects.LACERATED, 0, new DustParticleOptions(new Vector3f(0.55f, 0.02f, 0.04f), 1)),
+    PLASMA("plasma", 0xFF4FB0, StatusEffects.MELTDOWN, 0, ParticleTypes.LAVA),
+    LIGHTNING("lightning", 0xFFE23A, null, 0, ParticleTypes.ELECTRIC_SPARK),
+    CONCUSSION("concussion", 0xC9A27A, StatusEffects.CONCUSSED, 0, ParticleTypes.CRIT),
+    MAGIC("magic", 0xA45CE6, MobEffects.WITHER, 0, ParticleTypes.WITCH);
 
     /** Damage that never adds to a status, such as the damage the statuses themselves deal. */
     public static final TagKey<DamageType> NO_BUILDUP = TagKey.create(Registries.DAMAGE_TYPE, ScorchedSkills.id("no_buildup"));
 
     private final String id;
+    private final int color;
     @Nullable
     private final Holder<MobEffect> effect;
     private final int amplifier;
     private final ParticleOptions particle;
     private final TagKey<DamageType> tag;
 
-    Element(String id, @Nullable Holder<MobEffect> effect, int amplifier, ParticleOptions particle) {
+    Element(String id, int color, @Nullable Holder<MobEffect> effect, int amplifier, ParticleOptions particle) {
         this.id = id;
+        this.color = color;
         this.effect = effect;
         this.amplifier = amplifier;
         this.particle = particle;
@@ -73,6 +76,15 @@ public enum Element {
     /** Also the keyword of this element. */
     public String id() {
         return id;
+    }
+
+    public Component displayName() {
+        return Component.translatable("keyword.scorched_skills." + id + ".name");
+    }
+
+    /** RGB color of its buildup bar. */
+    public int color() {
+        return color;
     }
 
     /** The mob effect it leaves; null for fire, which ignites, and for lightning, which calls down a strike. */

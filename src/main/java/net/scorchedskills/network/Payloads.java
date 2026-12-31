@@ -195,6 +195,18 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Server to client: how close a creature is to each status, 0 to 100, in the order of Element. */
+    public record SyncBuildup(int entity, byte[] percentages) implements CustomPacketPayload {
+        public static final Type<SyncBuildup> TYPE = new Type<>(ScorchedSkills.id("sync_buildup"));
+        public static final StreamCodec<ByteBuf, SyncBuildup> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SyncBuildup::entity,
+                ByteBufCodecs.byteArray(64), SyncBuildup::percentages,
+                SyncBuildup::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: a skill slot key was pressed. */
     public record UseSkill(int slot) implements CustomPacketPayload {
         public static final Type<UseSkill> TYPE = new Type<>(ScorchedSkills.id("use_skill"));

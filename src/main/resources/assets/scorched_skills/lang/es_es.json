@@ -1259,5 +1259,8 @@
   "item.scorched_skills.cartridge_ring": "Anillo de cartuchos",
   "item.scorched_skills.cartridge_ring.desc": "Los hechizos de tus armas esperan un 25% menos entre usos e infligen un 15% más de daño.",
   "item.scorched_skills.soul_vial": "Vial de almas",
-  "item.scorched_skills.soul_vial.desc": "Cada muerte te devuelve un 8% de tu maná máximo."
+  "item.scorched_skills.soul_vial.desc": "Cada muerte te devuelve un 8% de tu maná máximo.",
+  "gui.scorched_skills.buildup": "%s %s%%",
+  "config.jade.plugin_scorched_skills": "Scorched Skills",
+  "config.jade.plugin_scorched_skills.status_buildup": "Acumulación de estados"
 }

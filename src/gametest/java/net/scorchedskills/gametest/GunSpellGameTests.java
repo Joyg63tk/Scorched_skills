@@ -247,11 +247,13 @@ public final class GunSpellGameTests {
         near(t, Mana.amount(p), 100 - cost, "mana after a reload");
         near(t, shoot(p, z), 15, "a hit right after, which the talent must not delay");
         Mana.set(p, 100);
-        p.setYRot(p.getYRot() + 180);
+        // Straight up: behind the player there can be the mobs of the test next to this one.
+        float pitch = p.getXRot();
+        p.setXRot(-90);
         Triggers.reloadFinished(p);
         near(t, Mana.amount(p), 100, "mana with no enemy in view");
         p.setItemInHand(InteractionHand.MAIN_HAND, pistol());
-        p.setYRot(p.getYRot() + 180);
+        p.setXRot(pitch);
         Triggers.reloadFinished(p);
         near(t, Mana.amount(p), 100, "mana with a gun without a spell");
         t.succeed();

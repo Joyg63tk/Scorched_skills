@@ -121,7 +121,8 @@ import java.util.stream.Collectors;
 public final class ArcanaDemo {
     private static final boolean ON = "arcana".equals(System.getProperty("scorched_skills.demo")), MACHINES = "machines".equals(System.getProperty("scorched_skills.demo")),
             PONDER = "ponder".equals(System.getProperty("scorched_skills.demo")), SCOPES = "scopes".equals(System.getProperty("scorched_skills.demo")),
-            ARMOR = "armor".equals(System.getProperty("scorched_skills.demo"));
+            ARMOR = "armor".equals(System.getProperty("scorched_skills.demo")),
+            BUILDUP = "buildup".equals(System.getProperty("scorched_skills.demo"));
 
     /** The parts to play, from -Ponly=a,b. Empty for all of them. */
     static final Set<String> ONLY = Arrays.stream(System.getProperty("scorched_skills.only", "").split(",")).filter(part -> !part.isBlank()).collect(Collectors.toUnmodifiableSet());
@@ -138,7 +139,7 @@ public final class ArcanaDemo {
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Pre event) {
-        if (!ON && !MACHINES && !PONDER && !SCOPES && !ARMOR) return;
+        if (!ON && !MACHINES && !PONDER && !SCOPES && !ARMOR && !BUILDUP) return;
         Minecraft mc = Minecraft.getInstance();
         if (!started) {
             if (mc.screen instanceof AccessibilityOnboardingScreen) {
@@ -186,6 +187,11 @@ public final class ArcanaDemo {
         }
         if (SCOPES) {
             ScopeDemo.plan();
+            finish();
+            return;
+        }
+        if (BUILDUP) {
+            BuildupDemo.plan();
             finish();
             return;
         }

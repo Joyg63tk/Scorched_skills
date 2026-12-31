@@ -22,6 +22,8 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
+
 /** Elemental damage leaves a status once it is a large enough share of the target's max health (see Buildup). */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class StatusBuildup {
@@ -35,7 +37,9 @@ public final class StatusBuildup {
         if (target.level().isClientSide || damage <= 0 || target.isDeadOrDying() || source.is(Element.NO_BUILDUP)) return;
         if (target instanceof Player && !SkillsConfig.STATUS_ON_PLAYERS.get()) return;
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
-        for (Element element : Element.of(source, target)) add(target, attacker, element, damage);
+        Set<Element> elements = Element.of(source, target);
+        for (Element element : elements) add(target, attacker, element, damage);
+        if (!elements.isEmpty()) BuildupSync.changed(target);
     }
 
     private static void add(LivingEntity target, @Nullable LivingEntity attacker, Element element, float damage) {
@@ -91,11 +95,13 @@ public final class StatusBuildup {
     /** Fills a creature's bar by this share without a hit, whatever its health. The attacker's threshold and the target's resistance count as usual. */
     public static void addShare(LivingEntity target, Player attacker, Element element, double share) {
         leave(target, attacker, element, share / ElementAttributes.threshold(attacker, element), 1, ElementAttributes.potency(attacker, element), SkillsConfig.STATUS_RESISTANCE_SECONDS.get());
+        BuildupSync.changed(target);
     }
 
     /** The same for something that always fills just this share. */
     public static void fillBar(LivingEntity target, Player attacker, Element element, double share) {
         leave(target, attacker, element, share, 1, ElementAttributes.potency(attacker, element), 0);
+        BuildupSync.changed(target);
     }
 
     /** Gives another creature the statuses of this one for a part of the time they have left. */

@@ -19,6 +19,7 @@ import net.scorchedskills.client.DualWieldClient;
 import net.scorchedskills.client.ScopeVision;
 import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.dualwield.OffHandReload;
+import net.scorchedskills.element.BuildupView;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.player.PlayerSkills;
@@ -34,7 +35,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("11");
+        PayloadRegistrar r = event.registrar("12");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
@@ -61,6 +62,8 @@ public final class ModNetwork {
         r.playToServer(Payloads.UseArmorPower.TYPE, Payloads.UseArmorPower.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) ArmorSets.usePower(player);
         }));
+        r.playToClient(Payloads.SyncBuildup.TYPE, Payloads.SyncBuildup.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> BuildupView.receive(ctx.player().level(), p)));
         r.playToServer(Payloads.UseSkill.TYPE, Payloads.UseSkill.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) ActiveSkills.use(player, p.slot());
         }));
