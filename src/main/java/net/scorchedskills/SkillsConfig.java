@@ -2,6 +2,7 @@ package net.scorchedskills;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.scorchedskills.element.Element;
+import net.scorchedskills.xp.XpShare;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -17,6 +18,12 @@ public final class SkillsConfig {
     public static final ModConfigSpec.IntValue XP_BASE;
     public static final ModConfigSpec.IntValue XP_PER_LEVEL;
     public static final ModConfigSpec.DoubleValue XP_PER_MAX_HEALTH;
+    public static final ModConfigSpec.EnumValue<XpShare> XP_SHARE;
+    public static final ModConfigSpec.DoubleValue XP_SHARE_RANGE;
+    public static final ModConfigSpec.BooleanValue SHARE_VANILLA_XP;
+    public static final ModConfigSpec.DoubleValue XP_GROUP_BONUS;
+    public static final ModConfigSpec.DoubleValue XP_MINIMUM_SHARE;
+    public static final ModConfigSpec.DoubleValue XP_HEALER_CAP;
     public static final ModConfigSpec.IntValue RESPEC_COST_LEVELS;
     public static final ModConfigSpec.DoubleValue MAX_DAMAGE_REDUCTION;
     public static final ModConfigSpec.DoubleValue MAX_LIFESTEAL;
@@ -134,6 +141,16 @@ public final class SkillsConfig {
         XP_BASE = b.comment("Skill XP needed to go from level 1 to 2.").defineInRange("xpBase", 100, 1, 1_000_000);
         XP_PER_LEVEL = b.comment("Extra skill XP needed for each level after that.").defineInRange("xpPerLevel", 40, 0, 1_000_000);
         XP_PER_MAX_HEALTH = b.comment("Skill XP per point of max health of a mob killed with a gun.").defineInRange("xpPerMaxHealth", 1.0, 0.0, 1000.0);
+        b.pop();
+
+        b.comment("Sharing the XP of kills with teammates nearby. Teams are the parties of FTB Teams. Without that mod they are the teams of /team, or all players if PvP is off.").push("xp_share");
+        XP_SHARE = b.comment("OFF: only the killer gets XP.", "FULL: everyone gets all of it.", "SPLIT: everyone gets an equal part.",
+                "CONTRIBUTION: everyone gets the part of the team's damage they dealt, and healers as much as those they healed.").defineEnum("mode", XpShare.CONTRIBUTION);
+        XP_SHARE_RANGE = b.comment("How many blocks from the killer or the dead mob a teammate may be. Teammates who hurt the mob count from anywhere in the dimension.").defineInRange("range", 64.0, 0.0, 1024.0);
+        SHARE_VANILLA_XP = b.comment("Whether Minecraft's own XP from kills is shared too. It then goes straight to the players instead of dropping as orbs.").define("shareVanillaXp", true);
+        XP_GROUP_BONUS = b.comment("SPLIT: how much each teammate adds to the XP that is divided (0.1 = 10%).").defineInRange("splitGroupBonus", 0.1, 0.0, 1.0);
+        XP_MINIMUM_SHARE = b.comment("CONTRIBUTION: the least that every teammate there gets (0.1 = 10% of the XP). What this adds is not taken from the others.").defineInRange("contributionMinimum", 0.1, 0.0, 1.0);
+        XP_HEALER_CAP = b.comment("CONTRIBUTION: the most that all healers together get for healing (0.5 = 50% of the XP).").defineInRange("contributionHealerCap", 0.5, 0.0, 1.0);
         b.pop();
 
         b.push("respec");
