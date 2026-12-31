@@ -269,22 +269,30 @@ final class ArmorDemo {
             }));
         });
         if (Boolean.getBoolean("scorched_skills.demo.reworked")) {
-            look("dragoon", 6, 7, 8, 9, 10, 11);
-            look("dragoon_4", 6, 7, 8, 9);
-            look("dragoon_2", 10, 11);
-            look("mix_paladin4_dragoon4", 0, 1, 4, 5, 8, 9, 10, 11);
-            look("storm", 12, 13, 14, 15, 16, 17);
-            look("storm_4", 12, 13, 14, 15);
-            look("storm_2", 16, 17);
-            look("mix_storm4_hex4", 12, 13, 16, 17, 32, 33, 34, 35);
-            look("mix_storm6_hex2", 12, 13, 14, 15, 16, 17, 34, 35);
-            look("mix_hex6_storm2", 30, 31, 32, 33, 34, 35, 16, 17);
-            look("mix_paladin4_storm4", 0, 1, 4, 5, 14, 15, 16, 17);
-            look("mix_storm6_dragoon2", 12, 13, 14, 15, 16, 17, 10, 11);
-            look("mix_dragoon4_hex4", 6, 7, 10, 11, 32, 33, 34, 35);
-            look("mix_hex6_dragoon2", 30, 31, 32, 33, 34, 35, 10, 11);
-            look("mix_dragoon4_storm4", 6, 7, 10, 11, 14, 15, 16, 17);
+            look("plague", 24, 25, 26, 27, 28, 29);
+            look("plague_4", 24, 25, 26, 27);
+            look("plague_2", 28, 29);
+            look("mix_paladin4_plague4", 0, 1, 4, 5, 26, 27, 28, 29);
             look("mix_dragoon4_plague4", 6, 7, 10, 11, 26, 27, 28, 29);
+            look("mix_storm4_plague4", 12, 13, 16, 17, 26, 27, 28, 29);
+            look("mix_plague4_hex4", 24, 25, 28, 29, 32, 33, 34, 35);
+            look("mix_plague6_paladin2", 24, 25, 26, 27, 28, 29, 4, 5);
+            // From the side, and running.
+            then(1, () -> {
+                dress(24, 25, 26, 27, 28, 29);
+                view(CameraType.THIRD_PERSON_BACK, 180, 0);
+            });
+            then(30, () -> net.minecraft.client.KeyMapping.set(mc.options.keyUp.getKey(), true));
+            then(3, () -> mc.player.setSprinting(true));
+            then(20, () -> {
+                picture("plague_run");
+                mc.options.fov().set(38);
+                net.minecraft.client.KeyMapping.set(mc.options.keyUp.getKey(), false);
+            });
+            then(15, () -> view(CameraType.THIRD_PERSON_BACK, 180, 20));
+            then(20, () -> picture("plague_near"));
+            then(1, () -> view(CameraType.THIRD_PERSON_FRONT, 180, 0));
+            then(5, () -> picture("plague_near_front"));
             dress(1, 2, 3, 4, 5);
             return;
         }

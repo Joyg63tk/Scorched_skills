@@ -145,6 +145,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onParticles(RegisterParticleProvidersEvent event) {
             event.registerSpriteSet(ArcanaParticles.MOTE.get(), ArcanaMoteParticle.Provider::new);
+            event.registerSpriteSet(ArcanaParticles.FOG.get(), GraveFog.Provider::new);
         }
 
         @SubscribeEvent

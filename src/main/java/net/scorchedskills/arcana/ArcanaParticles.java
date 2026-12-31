@@ -13,6 +13,8 @@ public final class ArcanaParticles {
 
     /** A glowing speck of Arcana that drifts the way it is sent and fades. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MOTE = PARTICLES.register("arcana_mote", () -> new SimpleParticleType(false));
+    /** Around the feet of who wears the whole Plague Doctor set. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FOG = PARTICLES.register("grave_fog", () -> new SimpleParticleType(false));
 
     private ArcanaParticles() {}
 

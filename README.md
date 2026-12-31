@@ -361,8 +361,8 @@ Undead are immune to poison, as in Minecraft itself.
 
 Sets show on the wearer, also to others. Two pieces put something small on the back, four and six pieces make it grow, and a whole set adds a headpiece
 that turns over the head: wings and a halo for the Paladin, mechanical dragon wings and burning horns for the Dragoon, a ring of
-thunder drums and glowing demon horns for the Stormrider, a whale's spine with fins and a crown of ice for the Whaler, lanterns and crow wings at the hips and a
-ring of vials for the Plague Doctor, and a turning spell circle with a smaller one over the head for the Hexslinger. Who mixes sets shows the back pieces of all of them, so each has a place of its own. They move faster while
+thunder drums and glowing demon horns for the Stormrider, a whale's spine with fins and a crown of ice for the Whaler, a coat of metal feathers with
+crows on its shoulder, a steampunk top hat and fog at the feet for the Plague Doctor, and a turning spell circle with a smaller one over the head for the Hexslinger. Who mixes sets shows the back pieces of all of them, so each has a place of its own. They move faster while
 you run or are in the air, and are only for looks.
 
 The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and an Ars Nouveau essence: abjuration for the

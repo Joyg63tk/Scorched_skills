@@ -12,7 +12,7 @@ two of them have four pieces, and next to a whole set others only have two. "z" 
   Dragoon        wings on struts at y 20        z 8 to 22, through the clear ring of the circle, and open behind it
   Stormrider     a ring of drums at y 20        z 15 to 18, just in front of the circle and turning with it
   Whaler         along the spine, like a fin    z 13 to 17
-  Plague Doctor  the hips, hanging              beside the legs
+  Plague Doctor  a coat against the back        z 3 to 4, and its train on the ground behind the feet
   Hexslinger     a circle behind all others     z 18 and more
 Only a whole set has a headpiece, so all of those share one place, around y = 38.5.
 """
@@ -43,6 +43,7 @@ MATERIALS['plague'] = [(92, 146, 26), (148, 196, 44), (196, 230, 92), (240, 255,
 MATERIALS['lacquer'] = [(66, 16, 26), (106, 26, 34), (150, 42, 42), (214, 92, 70)]
 MATERIALS['indigo'] = [(16, 26, 60), (26, 44, 98), (42, 72, 150), (98, 142, 212)]
 MATERIALS['cord'] = [(150, 150, 164), (190, 192, 204), (222, 224, 232), (246, 248, 252)]
+MATERIALS['raven'] = [(16, 22, 26), (32, 42, 46), (52, 68, 70), (104, 130, 124)]
 MATERIALS['skin'] = MATERIALS['ivory']
 MATERIALS['mark'] = [(20, 34, 92)] * 4
 HORN = [(20, 18, 34), (24, 34, 84), (36, 70, 170), (70, 140, 255), (150, 215, 255), (244, 252, 255)]  # from the root of a demon's horn to its tip
@@ -101,10 +102,10 @@ class GeoModel(Gun):
             color = tuple(round(a + (b - a) * (along - low)) for a, b in zip(HORN[low], HORN[low + 1]))
             if along > 1.6: self.shining.add(color + (255,))
             return color
-        if material in ('feather', 'quill'):
+        if material in ('feather', 'quill', 'raven'):
             # A pale vane with barbs, that gets darker towards its root.
             shade = 3 if edge == 0 and j else 2 - ((j + abs(i - w // 2)) % 4 == 0)
-            return MATERIALS['ivory' if material == 'feather' else 'crow'][max(0, min(3, shade - (j < h * 0.2) + light - 1))]
+            return MATERIALS[{'feather': 'ivory', 'quill': 'crow'}.get(material, material)][max(0, min(3, shade - (j < h * 0.2) + light - 1))]
         name, shade = material, light
         if material in ('plate', 'panel'):
             name = 'iron'

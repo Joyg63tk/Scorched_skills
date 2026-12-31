@@ -710,26 +710,29 @@ def plague_doctor():
     a = GeoModel('plague_doctor', 'armor', PIVOTS)
     head, body = a.parts['armorHead'], a.parts['armorBody']
 
-    # Beaked Mask: a stitched beak that curves down, glowing lenses and a flat hat.
-    a.mid(head, 23.6, -4.5, 9.0, 8.6, 9.0, 'leather')
-    a.mid(head, 24.4, -4.9, 7.6, 6.8, 0.8, 'waxed')
-    for i, (y, z, size, deep) in enumerate(((25.4, -6.8, 3.9, 2.6), (25.0, -8.8, 3.1, 2.6), (24.3, -10.7, 2.3, 2.6), (23.4, -12.3, 1.4, 2.2))):
+    # Beaked Mask: a deep hood, and in its shadow the beak and big glowing goggles.
+    a.mid(head, 23.8, -4.3, 8.7, 8.5, 8.7, 'dark')
+    a.mid(head, 32.0, -5.0, 9.6, 1.2, 10.4, 'waxed')
+    a.mid(head, 23.0, 4.3, 9.4, 9.4, 1.0, 'waxed')
+    a.mid(head, 22.4, -4.6, 11.0, 1.8, 10.4, 'waxed')                                         # folds on the shoulders
+    a.mid(head, 23.8, -5.0, 10.4, 1.2, 1.0, 'leather')
+    for side in (1, -1):
+        a.cube(head, -5.6 if side > 0 else 4.4, 23.0, -5.4, 1.2, 9.6, 10.6, 'waxed')
+        a.cube(head, -5.3 if side > 0 else 4.1, 23.8, -6.3, 1.2, 8.6, 1.1, 'waxed')           # the rim, that stands out
+        a.cube(head, -5.5 if side > 0 else 0.1, 32.0, -6.7, 5.4, 1.3, 11.4, 'waxed', [0, 0, -13 * side], [0, 33.6, 0])
+        a.cube(head, -5.2 if side > 0 else 0.1, 31.1, -6.9, 5.1, 1.1, 0.9, 'leather', [0, 0, -13 * side], [0, 32.7, 0])
+        x = -2.15 * side
+        a.drum(head, (x, 28.7, -5.0), 1.8, 3.9, 'brass', 'z')
+        a.drum(head, (x, 28.7, -5.7), 0.8, 4.2, 'iron', 'z')
+        a.drum(head, (x, 28.7, -5.9), 0.9, 3.1, 'plague', 'z')
+        a.cube(head, -4.6 if side > 0 else 4.0, 28.1, -5.0, 0.6, 1.2, 3.0, 'leather')
+        a.drum(head, (-3.4 * side, 24.6, -5.6), 1.2, 1.9, 'iron', 'z')                        # filters
+        a.drum(head, (-3.4 * side, 24.6, -5.9), 1.0, 1.1, 'plague', 'z')
+    for i, (y, z, size, deep) in enumerate(((24.7, -7.0, 3.5, 3.0), (24.4, -9.0, 2.9, 2.6), (23.7, -10.9, 2.2, 2.6), (22.8, -12.5, 1.4, 2.2))):
         a.mid(head, y, z, size, size * 0.92, deep, 'leather' if i < 3 else 'iron', turn=[6 + 7 * i, 0, 0])
         if i < 3: a.mid(head, y - 0.12, z + 0.1, size + 0.3, size * 0.92 + 0.3, 0.45, 'brass', turn=[6 + 7 * i, 0, 0])
-    for side in (1, -1):
-        x = -2.7 * side
-        a.drum(head, (x, 28.9, -5.2), 1.2, 3.2, 'brass', 'z')
-        a.drum(head, (x, 28.9, -5.5), 1.1, 2.2, 'plague', 'z')
-        a.drum(head, (-4.7 * side, 25.4, -2.2), 1.6, 2.4, 'iron')
-        a.drum(head, (-5.1 * side, 25.4, -2.2), 1.2, 1.4, 'plague')
-        a.cube(head, -4.8 if side > 0 else 4.2, 24.6, -1.4, 0.6, 1.0, 6.0, 'waxed')
-    a.drum(head, (0, 32.2, 0), 0.7, 13.6, 'waxed', 'y')
-    a.drum(head, (0, 33.8, 0), 2.8, 8.4, 'waxed', 'y')
-    a.drum(head, (0, 33.0, 0), 0.9, 8.8, 'leather', 'y')
-    a.mid(head, 32.6, -4.8, 1.8, 1.5, 0.7, 'brass')
-    a.mid(head, 33.0, -4.95, 0.8, 0.8, 0.5, 'plague')
-    feather = a.bone('hat_feather', [4.2, 33.2, 0.4], 'armorHead', [-30, 0, -16])
-    a.cube(feather, 3.9, 33.0, -0.4, 0.4, 5.0, 1.7, 'quill')
+    tail = a.bone('hood_tail', [0, 32.2, 4.6], 'armorHead', [15, 0, 0])                      # its point hangs behind the head
+    for i, (wide, y) in enumerate(((8.2, 29.4), (6.6, 26.8), (4.8, 24.2), (3.0, 21.6), (1.4, 19.4))): a.mid(tail, y, 4.3 + 0.1 * i, wide, 3.2, 1.5 - 0.15 * i, 'waxed')
 
     # Apothecary Coat: buttoned to a high collar, with vials across the chest.
     a.mid(body, 11.6, -2.4, 8.8, 12.7, 4.8, 'waxed')
@@ -750,9 +753,6 @@ def plague_doctor():
         a.cube(vial, x - 0.4, y + 0.2, -4.75, 0.8, 0.8, 0.8, 'brass')
     a.mid(body, 10.6, -3.3, 9.4, 1.8, 6.6, 'leather')
     a.mid(body, 10.4, -3.8, 2.4, 2.2, 0.7, 'brass')
-    a.mid(body, 13.0, 2.7, 6.6, 8.6, 1.2, 'panel')                                           # a tank on the back
-    a.pair(body, 0.7, 13.6, 3.6, 1.6, 6.8, 0.8, 'plague')
-    for y in (14.2, 16.8, 19.4): a.mid(body, y, 3.5, 5.8, 0.6, 1.2, 'iron')
 
     # Arms: puffed sleeves with a short cape, long gloves with a syringe.
     a.sides('Arm', -8.4, 13.8, -2.4, 4.7, 10.6, 4.8, 'waxed')
@@ -766,13 +766,11 @@ def plague_doctor():
     a.sides('Arm', -9.5, 12.0, -0.9, 0.9, 4.0, 1.8, 'iron')
     a.sides('dose_%', -9.9, 12.4, -0.5, 0.6, 3.0, 1.0, 'plague')
 
-    # Legs: coat tails to the ankles. Boots with buckles and a spade's edge.
+    # Legs: coat tails to the ankles, except behind, where the coat of the bonuses hangs. Boots with buckles and a spade's edge.
     a.sides('Leg', -4.3, 2.8, -2.35, 4.25, 9.2, 4.7, 'dark')
     a.sides('Leg', -5.1, 1.6, -3.0, 0.7, 10.2, 6.2, 'waxed', [0, 0, -4], [-4.7, 11.8, 0])
-    a.sides('Leg', -4.8, 1.2, 2.7, 4.7, 10.6, 0.7, 'waxed', [5, 0, 0], [-2, 11.8, 2.7])
     a.sides('Leg', -4.8, 1.8, -3.4, 3.3, 10.0, 0.6, 'waxed', [-4, 0, 0], [-2, 11.8, -3.1])
     a.sides('Leg', -4.9, 1.4, -3.5, 3.5, 0.7, 0.8, 'leather', [-4, 0, 0], [-2, 11.8, -3.1])
-    a.sides('Leg', -4.9, 0.8, 2.6, 4.8, 0.7, 0.9, 'leather', [5, 0, 0], [-2, 11.8, 2.7])
     a.sides('Leg', -5.6, 6.4, -1.5, 0.9, 3.4, 3.0, 'leather', [0, 0, -4], [-4.7, 11.8, 0])
     a.sides('Leg', -5.8, 7.4, -0.5, 0.5, 1.0, 1.0, 'brass', [0, 0, -4], [-4.7, 11.8, 0])
     a.sides('Boot', -4.4, 0.0, -2.5, 4.3, 6.0, 5.0, 'leather')
@@ -782,7 +780,7 @@ def plague_doctor():
     a.sides('Boot', -4.3, 0.0, -5.3, 4.1, 1.3, 1.4, 'iron')
     a.sides('Boot', -4.45, 0.0, -4.0, 4.4, 0.6, 6.8, 'dark')
 
-    moves = {'hat_feather': {'rotation': wave(6, 0, 4)}}
+    moves = {'hood_tail': {'rotation': wave(5, 0, 4)}}
     for i in range(4): moves[f'vial_{i + 1}'] = {'rotation': wave(0, 0, 7, phase=0.12 * i)}
     for side in ('Right', 'Left'): moves['dose_' + side] = {'scale': wave(0, 0.18, 0, start=(1, 0.85, 1))}
     a.loop('idle', 3.0, moves)
@@ -790,87 +788,152 @@ def plague_doctor():
 
 
 def plague_doctor_back():
-    """At the hips, beside the legs: censers on chains, then a crow's folded wings, then spread ones."""
+    """A coat of metal feathers against the back: to the knees, then to the ankles, then with a train on the ground and crows on the left shoulder."""
     m = back('plague_doctor')
     moves, fast = {}, {}
-    m.mid(m.parts['tier_1'], 10.4, -1.0, 13.6, 0.9, 2.0, 'leather')
-    m.bones_on_sides('hip_%', [-6.6, 11.0, 0], 'root', [0, -10, 0])
 
-    def censer(name, x, z, low, size, phase):
-        """A lantern that swings below three links of a chain."""
-        m.bones_on_sides(name, [-x, 11.0, z], 'hip_%')
-        links = 3
-        step = (11.0 - low - size) / links
-        for i in range(links): m.sides(name, -x - (0.45 if i % 2 else 0.2), 11.0 - step * (i + 1), z - (0.2 if i % 2 else 0.45), 0.9 if i % 2 else 0.4, step * 0.85, 0.4 if i % 2 else 0.9, 'brass')
-        m.sides(name, -x - size * 0.55, low + size * 0.85, z - size * 0.55, size * 1.1, 0.6, size * 1.1, 'brass')
-        m.sides(name, -x - size * 0.3, low + size * 0.95, z - size * 0.3, size * 0.6, 0.9, size * 0.6, 'iron')
-        m.sides(name, -x - size * 0.38, low + 0.4, z - size * 0.38, size * 0.76, size * 0.7, size * 0.76, 'plague')
-        m.sides(name, -x - size * 0.55, low, z - size * 0.55, size * 1.1, 0.6, size * 1.1, 'brass')
-        for i, j in ((0, 0), (0, 1), (1, 0), (1, 1)): m.sides(name, -x - size * 0.5 + i * (size - 0.4), low + 0.3, z - size * 0.5 + j * (size - 0.4), 0.4, size * 0.7, 0.4, 'iron')
+    def feather(bone, x, y, z, length, wide, turn=None, shaft='iron'):
+        """It hangs from (x, y), with its shaft on the outside."""
+        pivot = [x, y, z]
+        m.cube(bone, x - wide / 2, y - length * 0.78, z, wide, length * 0.78, 0.3, 'raven', turn, pivot)
+        m.cube(bone, x - wide * 0.33, y - length, z + 0.04, wide * 0.66, length * 0.3, 0.22, 'raven', turn, pivot)
+        m.cube(bone, x - 0.15, y - length * 0.9, z + 0.2, 0.3, length * 0.88, 0.22, shaft, turn, pivot)
+
+    # Between the shoulders: rows of feathers under a yoke. Upper rows lie over lower ones.
+    first = m.parts['tier_1']
+    for row, (y, count) in enumerate(((16.4, 3), (19.0, 4), (21.8, 3))):
+        for i in range(count): feather(first, (i - (count - 1) / 2) * (3.1 if count == 3 else 2.5), y, 2.75 + 0.22 * row, 5.2, 3.2 if count == 3 else 2.6)
+    m.mid(first, 21.2, 3.05, 9.6, 2.0, 0.7, 'waxed')
+    m.mid(first, 21.0, 3.15, 9.8, 0.5, 0.75, 'brass')
+    m.mid(first, 11.2, 2.7, 10.2, 1.5, 0.9, 'leather')
+    m.mid(first, 11.0, 2.9, 2.2, 1.9, 0.9, 'brass')
+    for x in (-5.7, 4.9): m.cube(first, x, 11.2, -1.8, 0.8, 1.5, 5.2, 'leather')
+
+    # The skirts: five panels around the hips, then seven. Each has joints, and each bonus adds the next part of it.
+    panels = [(0, 3.0, 0, 1), (2.9, 2.9, 14, 1), (5.3, 1.6, 42, 1), (6.2, -0.8, 72, 2)]
+    for number, (out, z, yaw, tier) in enumerate(panels):
+        for side, k in ((('', 0),) if not number else (('_Right', 1), ('_Left', -1))):
+            x = -k * out
+            late = number + 1
+            names = [f'tier_{tier}_skirt_{late}{side}', f'tier_2_hem_{late}{side}', f'tier_3_train_{late}{side}', f'tier_3_fringe_{late}{side}']
+            m.bone(names[0], [x, 12.0, z], 'root', [7, -k * yaw, 0])
+            m.bone(names[1], [x, 6.8, z + 0.1], names[0], [8, 0, 0])
+            m.cube(m.parts[names[0]], x - 1.6, 6.2, z - 0.25, 3.2, 5.8, 0.25, 'waxed')
+            for i in (-1, 1): feather(m.parts[names[0]], x + 0.8 * i, 9.2, z + 0.02 + 0.06 * i, 4.6 + 0.4 * i, 1.8)
+            feather(m.parts[names[0]], x, 12.0, z + 0.25, 4.6, 2.8, shaft='plague')
+            m.cube(m.parts[names[1]], x - 1.8, 2.8, z - 0.2, 3.6, 4.0, 0.25, 'waxed')
+            for i in (-1, 1): feather(m.parts[names[1]], x + 0.95 * i, 6.4, z + 0.1 + 0.06 * i, 4.9 + 0.35 * i, 2.1)
+            if number < 3 or tier == 2:
+                m.bone(names[2], [x, 2.9, z + 0.2], names[1], [36, 0, 0])
+                m.bone(names[3], [x, 0.1, z + 0.3], names[2], [38, 0, 0])
+                m.cube(m.parts[names[2]], x - 2.3, -0.4, z, 4.6, 3.5, 0.25, 'waxed')
+                for i in (-1, 1): feather(m.parts[names[2]], x + 1.2 * i, 3.2, z + 0.26 + 0.05 * i, 4.6, 2.9, [0, 0, 5 * i])
+                # A fan, wide enough to close the gaps to the next one.
+                long = (9.0, 8.6, 7.4, 5.4)[number]
+                for i in (-2, -1, 1, 2): feather(m.parts[names[3]], x + 0.9 * i, 0.8, z + 0.2 + 0.05 * i - 0.12 * abs(i), long - 0.7 * abs(i), 3.0, [0, 0, 11 * i])
+                feather(m.parts[names[3]], x, 0.7, z + 0.36, long, 3.0, shaft='plague')
+            # A wave runs down the coat. In motion it streams, and the train stays on the ground.
+            phase = 0.13 * number * (k or 1)
+            for i, (name, size) in enumerate(zip(names, (1.2, 2, 2.5, 3))):
+                if name not in m.parts: continue
+                moves[name] = {'rotation': wave(size, 0, size * 0.7, phase=phase - 0.12 * i)}
+                fast[name] = {'rotation': wave(size * 1.8, 0, size, phase=phase - 0.15 * i, start=(((34, 8, -20, -16) if number < 2 else (14, 8, -10, -8))[i], 0, 0))}
+
+    # Longer feathers behind the shoulders.
+    for i, (angle, length) in enumerate(((58, 5.0), (38, 6.0), (18, 6.8))):
+        name = f'tier_2_mantle_{i + 1}_%'
+        m.bones_on_sides(name, [-4.2, 23.4, 3.0], 'root', [0, 0, angle])
         for side, k in (('Right', 1), ('Left', -1)):
-            moves[name.replace('%', side)] = {'rotation': wave(9, 0, 5 * k, phase=phase)}
-            fast[name.replace('%', side)] = {'rotation': wave(20, 0, 9 * k, phase=phase, start=(14, 0, -6 * k))}
+            feather(m.parts[name.replace('%', side)], -4.2 * k, 23.4, 2.9 + 0.2 * i, length, 2.3)
+            moves[name.replace('%', side)] = {'rotation': wave(0, 0, 3 * k, phase=-0.1 * i)}
+            fast[name.replace('%', side)] = {'rotation': wave(0, 0, 7 * k, phase=-0.1 * i, start=(0, 0, 8 * k))}
+    m.pair(m.parts['tier_2'], 3.2, 22.4, 3.3, 2.0, 2.0, 0.7, 'brass')
+    m.pair(m.parts['tier_2'], 3.6, 22.8, 3.6, 1.2, 1.2, 0.6, 'plague')
 
-    m.sides('hip_%', -7.4, 10.2, -1.2, 1.6, 1.5, 2.4, 'brass')
-    censer('tier_1_censer_1_%', 7.0, -0.2, 4.0, 2.6, 0)
-    censer('tier_2_censer_2_%', 7.2, -3.4, 5.6, 2.0, 0.3)
+    def crow(number, x, y, z, s, yaw, phase):
+        """It looks around and ruffles its wings, and flutters above the shoulder in motion."""
+        name = f'tier_3_crow_{number}'
+        body = m.bone(name, [x, y, z], 'root', [0, yaw, 0])
+        box = lambda bone, bx, by, bz, w, h, d, material, turn=None, pivot=None: m.cube(bone, x + bx * s, y + by * s, z + bz * s, w * s, h * s, d * s, material, turn, pivot and [x + pivot[0] * s, y + pivot[1] * s, z + pivot[2] * s])
+        for leg in (-0.8, 0.5):
+            box(body, leg, 0, -0.1, 0.3, 1.3, 0.3, 'brass')
+            box(body, leg - 0.15, 0, -0.8, 0.6, 0.25, 1.3, 'brass')
+        box(body, -1.15, 1.0, -1.7, 2.3, 2.2, 3.8, 'crow', [24, 0, 0], [0, 2, 0])
+        box(body, -0.8, 1.7, 1.8, 1.6, 0.35, 3.0, 'raven', [16, 0, 0], [0, 2, 1])
+        head = m.bone(name + '_head', [x, y + 3.4 * s, z - 1.4 * s], name)
+        box(head, -0.95, 3.0, -2.5, 1.9, 1.9, 2.0, 'crow')
+        box(head, -0.35, 3.3, -4.2, 0.7, 0.8, 1.8, 'iron')
+        for eye in (-1.05, 0.75): box(head, eye, 3.9, -2.1, 0.3, 0.6, 0.6, 'plague')
+        moves[name + '_head'] = {'rotation': lambda t, p=phase: [10 * math.sin(4 * math.pi * (t + p)), 42 * math.sin(2 * math.pi * (t + p)), 8 * math.sin(6 * math.pi * (t + p))]}
+        fast[name + '_head'] = {'rotation': wave(6, 12, 0, phase=phase)}
+        moves[name] = {'position': lambda t, p=phase: [0, 0.25 * abs(math.sin(4 * math.pi * (t + p))), 0]}
+        fast[name] = {'position': wave(0, 0.6, 0, phase=phase, start=(0, 1.6, 0))}
+        for wing, k in (('right', 1), ('left', -1)):
+            bone = m.bone(f'{name}_{wing}', [x - 1.1 * k * s, y + 3.0 * s, z - 0.6 * s], name, [20, 0, 0])
+            box(bone, -1.5 if k > 0 else 1.1, 1.0, -1.4, 0.4, 2.1, 3.4, 'crow')
+            box(bone, -1.45 if k > 0 else 1.15, 1.0, 1.6, 0.3, 1.2, 2.2, 'raven')
+            moves[f'{name}_{wing}'] = {'rotation': lambda t, k=k, p=phase: [0, 0, 26 * k * max(0, math.sin(4 * math.pi * (t + p))) ** 2]}
+            fast[f'{name}_{wing}'] = {'rotation': wave(0, 0, 42 * k, phase=2 * phase, start=(0, 0, 62 * k))}
 
-    def plume(name, z, length, wide, angle, phase):
-        """A black feather that hangs from the hip, turned outward by its angle."""
-        m.bones_on_sides(name, [-7.4, 10.8, z], 'tier_2_wing_%', [0, 0, angle])
-        m.sides(name, -7.4 - wide / 2, 10.8 - length * 0.75, z - 0.2, wide, length * 0.75, 0.4, 'quill')
-        m.sides(name, -7.4 - wide * 0.33, 10.8 - length, z - 0.16, wide * 0.66, length * 0.32, 0.32, 'quill')
-        m.sides(name, -7.55, 10.8 - length * 0.85, z + 0.1, 0.3, length * 0.85, 0.3, 'plague')
-        for side, k in (('Right', 1), ('Left', -1)):
-            moves[name.replace('%', side)] = {'rotation': wave(2, 0, 3 * k, phase=phase)}
-            fast[name.replace('%', side)] = {'rotation': wave(3, 0, 8 * k, phase=phase, start=(0, 0, 5 * k))}
-
-    # The wing's root is in the second tier, and the long feathers of the third hang on it too.
-    m.bones_on_sides('tier_2_wing_%', [-7.4, 10.8, 2.0], 'hip_%', [0, -14, 0])
-    m.sides('tier_2_wing_%', -8.4, 9.8, 1.2, 2.0, 2.0, 3.0, 'iron')
-    m.sides('tier_2_wing_%', -8.0, 10.2, 0.9, 1.2, 1.2, 3.6, 'plague')
-    for i, (angle, length) in enumerate(((4, 8.0), (16, 9.4), (28, 10.2), (40, 10.4))): plume(f'tier_2_feather_{i + 1}_%', 2.0 + 0.28 * i, length, 2.3, angle, -0.07 * i)
-    for i, (angle, length) in enumerate(((50, 14.5), (60, 16.0), (69, 16.8), (78, 17.0), (86, 15.6))): plume(f'tier_3_feather_{i + 1}_%', 3.2 + 0.26 * i, length, 2.7, angle, -0.3 - 0.07 * i)
-    for i, angle in enumerate((46, 60, 74)): plume(f'tier_3_covert_{i + 1}_%', 1.6 - 0.2 * i, 7.0, 2.4, angle, -0.2 - 0.07 * i)
-    # Drops that rise from the censers.
-    for i in range(3):
-        name = f'tier_3_fume_{i + 1}_%'
-        m.bones_on_sides(name, [-7.0, 5.4, -0.2], 'hip_%')
-        size = 1.2 - 0.25 * i
-        m.sides(name, -7.0 - size / 2, 5.4 - size / 2, -0.2 - size / 2, size, size, size, 'plague', [45, 45, 0])
-        for side, k in (('Right', 1), ('Left', -1)):
-            rise = lambda t, p=i / 3, k=k: [-2.2 * k * math.sin(2 * math.pi * (t + p)), 1.5 + 2.5 * math.sin(2 * math.pi * (t + p) + 1.6), -4 - 2 * math.cos(2 * math.pi * (t + p))]
-            moves[name.replace('%', side)] = fast[name.replace('%', side)] = {'position': rise}
-    for side, k in (('Right', 1), ('Left', -1)):
-        moves['tier_2_wing_' + side] = {'rotation': wave(0, 5 * k, 5 * k, phase=0.1)}
-        fast['tier_2_wing_' + side] = {'rotation': wave(0, 10 * k, 11 * k, phase=0.1, start=(0, 0, 4 * k))}
-    m.loop('idle', 4.0, moves)
-    m.loop('move', 1.2, fast)
+    crow(1, 7.1, 25.3, -0.6, 1.0, 12, 0)
+    crow(2, 10.2, 24.4, 0.9, 0.8, -28, 0.37)
+    m.loop('idle', 5.0, moves)
+    m.loop('move', 0.9, fast)
     m.unfold()
     m.save()
 
 
 def plague_doctor_head():
-    """A ring that vials hang from, and feathers that circle against it."""
-    h = GeoModel('plague_doctor_head', 'regalia', {'crown': [0, HEAD + 1, 0]})
-    y = HEAD + 1
-    ring = h.bone('ring', [0, y, 0], 'crown')
-    h.circle(ring, (0, y, 0), 5.2, 0.6, 0.7, 14, 'brass', 'y')
-    h.circle(ring, (0, y, 0), 3.4, 0.4, 0.4, 10, 'plague', 'y')
-    for turn in (0, 60, 120): h.mid(ring, y - 0.15, -5.2, 0.4, 0.3, 10.4, 'iron', turn=[0, turn, 0])
-    moves = {'crown': {'position': wave(0, 0.35, 0)}, 'ring': {'rotation': spin(1, 360)}, 'flock': {'rotation': spin(1, -720)}}
-    for i in range(6):
-        turn = math.radians(60 * i)
-        x, z = 5.5 * math.sin(turn), 5.5 * math.cos(turn)
-        vial = h.bone(f'vial_{i + 1}', [x, y, z], 'ring', [0, 60 * i, 0])
-        h.cube(vial, x - 0.15, y - 0.9, z - 0.15, 0.3, 1.0, 0.3, 'iron')
-        h.cube(vial, x - 0.4, y - 1.3, z - 0.4, 0.8, 0.5, 0.8, 'brass')
-        h.cube(vial, x - 0.6, y - 2.9 - 0.5 * (i % 2), z - 0.6, 1.2, 1.7 + 0.5 * (i % 2), 1.2, 'plague')
-        moves[f'vial_{i + 1}'] = {'rotation': wave(16, 0, 10, phase=i / 6)}
-    flock = h.bone('flock', [0, y + 1.2, 0], 'crown')
-    for i in range(3): h.mid(flock, y + 0.9, 6.0, 1.7, 0.35, 4.6, 'quill', turn=[-12, 120 * i, 18], pivot=[0, y + 1.2, 0])
-    h.loop('idle', 8.0, moves)
-    h.appear('crown')
+    """A tall hat on the hood, with clockwork on its front and a pipe that smokes."""
+    y = 33.3
+    h = GeoModel('plague_doctor_head', 'regalia', {'hat': [0, y, 0]})
+    crown = h.bone('crown', [0, y, 0], 'hat', [3, 0, -5])
+    h.drum(crown, (0, y + 0.3, 0), 0.7, 14.6, 'crow', 'y')
+    h.circle(crown, (0, y + 0.55, 0), 7.0, 0.6, 0.7, 8, 'brass', 'y')
+    for x in (-7.9, 7.1): h.cube(crown, x, y + 0.5, -3.0, 0.8, 1.2, 6.0, 'crow')
+    h.drum(crown, (0, y + 4.4, 0), 8.2, 8.8, 'crow', 'y')
+    h.drum(crown, (0, y + 8.6, 0), 1.0, 9.8, 'crow', 'y')
+    h.drum(crown, (0, y + 9.15, 0), 0.4, 9.0, 'brass', 'y')
+    h.drum(crown, (0, y + 1.7, 0), 1.9, 9.4, 'leather', 'y')
+    h.drum(crown, (0, y + 2.8, 0), 0.4, 9.6, 'brass', 'y')
+    h.drum(crown, (0, y + 0.8, 0), 0.4, 9.6, 'brass', 'y')
+    moves = {'hat': {'position': wave(0, 0.12, 0)}}
+
+    def gear(name, x, up, z, size, teeth, turns):
+        bone = h.bone(name, [x, y + up, z], 'crown')
+        h.drum(bone, (x, y + up, z), 0.5, size, 'brass', 'z')
+        for i in range(teeth // 2): h.cube(bone, x - size * 0.6, y + up - 0.3, z - 0.2, size * 1.2, 0.6, 0.4, 'brass', [0, 0, 360 * i / teeth], [x, y + up, z])
+        h.drum(bone, (x, y + up, z - 0.15), 0.5, size * 0.4, 'iron', 'z')
+        moves[name] = {'rotation': spin(2, turns)}
+    h.drum(crown, (0, y + 1.8, -4.9), 0.6, 2.8, 'brass', 'z')                                  # a dial on the band
+    h.drum(crown, (0, y + 1.8, -5.1), 0.6, 2.0, 'plague', 'z')
+    hand = h.bone('hand', [0, y + 1.8, -5.5], 'crown')
+    h.cube(hand, -0.15, y + 1.7, -5.6, 0.3, 1.0, 0.2, 'iron')
+    moves['hand'] = {'rotation': spin(2, 360)}
+    gear('gear_1', -1.9, 5.0, -4.7, 2.8, 8, 360)
+    gear('gear_2', 0.9, 6.2, -4.8, 2.2, 8, -360)
+    gear('gear_3', 2.6, 4.4, -4.6, 1.8, 6, 360)
+    # A boiler's pipe on the left, and tubes on the right.
+    h.drum(crown, (5.2, y + 5.2, 0), 6.6, 1.6, 'copper', 'y')
+    h.drum(crown, (5.2, y + 8.6, 0), 0.8, 2.3, 'brass', 'y')
+    h.drum(crown, (5.2, y + 3.4, 0), 0.6, 2.1, 'brass', 'y')
+    for i, z in enumerate((-1.7, 0, 1.7)):
+        h.cube(crown, -5.6, y + 3.4, z - 0.55, 1.1, 3.0 + 0.8 * (i == 1), 1.1, 'plague')
+        h.cube(crown, -5.7, y + 3.0, z - 0.65, 1.3, 0.6, 1.3, 'brass')
+        h.cube(crown, -5.7, y + 6.2 + 0.8 * (i == 1), z - 0.65, 1.3, 0.6, 1.3, 'brass')
+    for i, (turn, tall) in enumerate(((-16, 7.5), (-30, 6.0))):
+        feather = h.bone(f'plume_{i + 1}', [-3.4, y + 1.2, 4.3 + 0.4 * i], 'crown', [-14, 0, turn])
+        h.cube(feather, -4.4, y + 1.2, 4.2 + 0.4 * i, 2.0, tall + 2, 0.3, 'raven')
+        moves[f'plume_{i + 1}'] = {'rotation': wave(4, 0, 3, phase=0.2 * i)}
+    for i in range(3):
+        name = f'smoke_{i + 1}'
+        puff = h.bone(name, [5.2, y + 9.4, 0], 'crown')
+        h.cube(puff, 4.7, y + 8.9, -0.5, 1.0, 1.0, 1.0, 'plague', [45, 45, 0])
+        # Rises and shrinks away, over and over.
+        moves[name] = {'position': lambda t, p=i / 3: [1.2 * ((t + p) % 1), 4.5 * ((t + p) % 1), 0.8 * math.sin(2 * math.pi * (t + p))],
+                       'scale': lambda t, p=i / 3: [max(0.02, math.sin(math.pi * ((t + p) % 1)))] * 3}
+    h.loop('idle', 6.0, moves)
+    h.appear('hat')
     h.save()
 
 
@@ -1101,8 +1164,8 @@ ICONS = {
                           '..kwk......kjk..', '..kwk......kjk..', '..kwk......kjk..', '..kwjk....kjjk..', '...kwjkkkkjjk...', '....kwwjjjjk....', '.....kkkkkk.....', '................'],
     'item/scrimshaw_tooth': ['......kk........', '.....kggk.......', '.....knbk.......', '....kkkkkk......', '...kwwwjjik.....', '...kwqwqjik.....', '...kwwqwqjik....', '....kwqwjjik....',
                              '....kwwqqqjik...', '.....kwwqjjik...', '.....kwwjqjik...', '......kwwjjik...', '.......kwjjik...', '........kwjik...', '.........kwik...', '..........kk....'],
-    'item/beaked_mask': ['.....kkkkkk.....', '.....kMLLKk.....', '.....kMLLKk.....', '.....kPGPpk.....', '.kkkkkkkkkkkkkk.', '.kMMLLLLLLLKKKk.', '..kkkkkkkkkkkk..', '...kPgggPPppk...',
-                         '..kPgYGtgPPppk..', '..kPgGGtnPpppk..', '.kPPPgnnPPppk...', 'kPPPPPPPpppk....', 'kPnPPPppkkk.....', 'kPPnpkkk........', 'kmpkk...........', '.kk.............'],
+    'item/beaked_mask': ['......kkkk......', '....kkMLLKkk....', '...kMMLLLLKKk...', '..kMLLkkkkLKKk..', '..kMLkkkkkkLKk..', '.kMLkgnkkgnkLKk.', '.kMLkGYggGYkLKk.', '.kMLkGGkkGGkLKk.',
+                         '.kMLkkkPPkkkLKk.', '.kMLLkkPPpkkLKk.', '.kMMLkPPPpkLKKk.', '..kMLLkPPpkLKk..', '..kMMLLkPpkKKk..', '.kMMLLLkPpkKKKk.', '.kLLLKKkkkkKKKk.', '..kkkkkk..kkkk..'],
     'item/apothecary_coat': ['...kkk....kkk...', '..kMMLkkkkLLKk..', '.kMLLMLkKLLKKKk.', 'kMLLLLLPLLLLKKKk', 'kLLLGkLPnLLKKKKk', 'kPPkGGkPLLLKKppk', '.kkkkGkGkLLKkkk.', '...kLkGGknLKk...',
                              '...kMLkGkGkKk...', '...kMLLkGGkKk...', '...kPPPgnGkpk...', '...kMLLPLkKKk...', '..kMLLLPnLLKKk..', '..kMLLLPLLLKKk..', '..kPPPppkPpppk..', '...kkkkk.kkkk...'],
     'item/waxed_breeches': ['................', '...kkkkkkkkkk...', '...kLLLngKKKk...', '..kMLLLnGLLLKk..', '..kMLLLLKLLLKk..', '..kGLLLkkLLLGk..', '..kLLLKkkLLKKk..', '..knnbKkknnbKk..',
