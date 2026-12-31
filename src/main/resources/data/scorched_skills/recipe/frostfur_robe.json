@@ -1,0 +1,38 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "ars_nouveau:water_essence"
+    },
+    {
+      "item": "ars_nouveau:water_essence"
+    },
+    {
+      "item": "scorched_skills:arcana_coil"
+    },
+    {
+      "item": "scorched_skills:leyline_shard"
+    }
+  ],
+  "reagent": {
+    "item": "scguns:exo_suit_chestplate"
+  },
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:frostfur_robe"
+  },
+  "sourceCost": 8000
+}

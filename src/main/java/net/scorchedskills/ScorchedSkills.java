@@ -7,6 +7,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.scorchedskills.arcana.ArcanaParticles;
+import net.scorchedskills.armor.ArmorContent;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.compat.apotheosis.ApotheosisCompat;
 import net.scorchedskills.core.CoreShield;
@@ -55,6 +56,7 @@ public class ScorchedSkills {
         GearContent.register(modBus);
         MachineContent.register(modBus);
         ScopeContent.register(modBus);
+        ArmorContent.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(GunAttributes::addToPlayers);

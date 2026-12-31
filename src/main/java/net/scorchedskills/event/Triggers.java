@@ -167,6 +167,14 @@ public final class Triggers {
         who.getPersistentData().put(APPLIED_TAG, tag);
     }
 
+    /** The player who put this mob effect on an entity, if that is known and they are still around. */
+    @Nullable
+    public static Player appliedBy(LivingEntity who, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
+        CompoundTag tag = who.getPersistentData().getCompound(APPLIED_TAG);
+        String name = effect.getRegisteredName();
+        return tag.hasUUID(name) ? applier(who.level(), tag.getUUID(name)) : null;
+    }
+
     /** The player with this id who put a tracked effect on an enemy, if they are still around. */
     @Nullable
     public static Player applier(net.minecraft.world.level.Level level, UUID id) {

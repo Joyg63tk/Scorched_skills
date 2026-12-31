@@ -138,6 +138,63 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Client to server: the key for the power of the worn chestplate was pressed. */
+    public record UseArmorPower() implements CustomPacketPayload {
+        public static final Type<UseArmorPower> TYPE = new Type<>(ScorchedSkills.id("use_armor_power"));
+        public static final StreamCodec<ByteBuf, UseArmorPower> STREAM_CODEC = StreamCodec.unit(new UseArmorPower());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: the ids of the enemies that the player's helmet outlines. */
+    public record AllyThreats(List<Integer> ids) implements CustomPacketPayload {
+        public static final Type<AllyThreats> TYPE = new Type<>(ScorchedSkills.id("ally_threats"));
+        public static final StreamCodec<ByteBuf, AllyThreats> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).map(AllyThreats::new, AllyThreats::ids);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: the ids of the mobs that are after the player. */
+    public record Stalkers(List<Integer> ids) implements CustomPacketPayload {
+        public static final Type<Stalkers> TYPE = new Type<>(ScorchedSkills.id("stalkers"));
+        public static final StreamCodec<ByteBuf, Stalkers> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).map(Stalkers::new, Stalkers::ids);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: what the player's set bonuses have stored up. */
+    public record SyncSetCharges(List<Integer> amounts) implements CustomPacketPayload {
+        public static final Type<SyncSetCharges> TYPE = new Type<>(ScorchedSkills.id("sync_set_charges"));
+        public static final StreamCodec<ByteBuf, SyncSetCharges> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).map(SyncSetCharges::new, SyncSetCharges::amounts);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: the id of the enemy that the Rime Skull has marked, or -1. */
+    public record Marked(int id) implements CustomPacketPayload {
+        public static final Type<Marked> TYPE = new Type<>(ScorchedSkills.id("marked"));
+        public static final StreamCodec<ByteBuf, Marked> STREAM_CODEC = ByteBufCodecs.INT.map(Marked::new, Marked::id);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client to server: the player jumped in the air with Spring Geta. */
+    public record DoubleJump() implements CustomPacketPayload {
+        public static final Type<DoubleJump> TYPE = new Type<>(ScorchedSkills.id("double_jump"));
+        public static final StreamCodec<ByteBuf, DoubleJump> STREAM_CODEC = StreamCodec.unit(new DoubleJump());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Server to client: how close a creature is to each status, 0 to 100, in the order of Element. */
     public record SyncBuildup(int entity, byte[] percentages) implements CustomPacketPayload {
         public static final Type<SyncBuildup> TYPE = new Type<>(ScorchedSkills.id("sync_buildup"));

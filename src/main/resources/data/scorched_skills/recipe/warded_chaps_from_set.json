@@ -1,0 +1,37 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    }
+  ],
+  "reagent": [
+    {
+      "item": "scorched_skills:oath_greaves"
+    },
+    {
+      "item": "scorched_skills:drakescale_greaves"
+    },
+    {
+      "item": "scorched_skills:live_wire_haidate"
+    },
+    {
+      "item": "scorched_skills:frostbound_wraps"
+    },
+    {
+      "item": "scorched_skills:waxed_breeches"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:warded_chaps"
+  },
+  "sourceCost": 2000
+}

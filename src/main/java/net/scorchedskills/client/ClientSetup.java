@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -34,6 +35,9 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.arcana.SkillSlots;
+import net.scorchedskills.armor.ArmorContent;
+import net.scorchedskills.armor.ArmorSets;
+import net.scorchedskills.armor.SetCharges;
 import net.scorchedskills.compat.create.CreateClient;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.enchant.EnchantBonuses;
@@ -64,6 +68,10 @@ public final class ClientSetup {
     /** One per skill slot: Alt with 1 to 4, since Scorched Guns already uses most of the letters nearby. */
     public static final KeyMapping[] USE_SKILL = new KeyMapping[SkillSlots.SLOTS];
 
+    /** The power of the worn set chestplate, next to the skill slots. */
+    public static final KeyMapping USE_ARMOR_POWER = new KeyMapping("key.scorched_skills.use_armor_power", KeyConflictContext.IN_GAME, KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_5, "key.categories.scorched_skills");
+
     static {
         for (int i = 0; i < USE_SKILL.length; i++) {
             USE_SKILL[i] = new KeyMapping("key.scorched_skills.use_skill_" + (i + 1), KeyConflictContext.IN_GAME, KeyModifier.ALT,
@@ -90,6 +98,7 @@ public final class ClientSetup {
             event.register(PIN_TOOLTIP);
             event.register(FIRE_MODE);
             for (KeyMapping key : USE_SKILL) event.register(key);
+            event.register(USE_ARMOR_POWER);
         }
 
         @SubscribeEvent
@@ -102,6 +111,8 @@ public final class ClientSetup {
         public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(SoulCoreContent.ATTACK_TARGET.get(), NoopRenderer::new);
             GadgetRenderers.register(event);
+            event.registerEntityRenderer(ArmorContent.AEGIS.get(), AegisRenderer::new);
+            event.registerEntityRenderer(ArmorContent.MIASMA.get(), NoopRenderer::new);
             MachineRenderers.register(event);
             FuelRenderers.register(event);
             LiftRenderers.register(event);
@@ -109,6 +120,14 @@ public final class ClientSetup {
             WeaponRenderers.register(event);
             event.registerBlockEntityRenderer(MachineContent.LEYLINE_COMPASS_ENTITY.get(), LeylineCompassRenderer::new);
             if (MachineContent.CREATE) CreateClient.registerRenderers(event);
+        }
+
+        /** On both player models, the one with wide arms and the one with slim arms. */
+        @SubscribeEvent
+        public static void onLayers(EntityRenderersEvent.AddLayers event) {
+            for (var skin : event.getSkins()) {
+                if (event.getSkin(skin) instanceof PlayerRenderer players) players.addLayer(new RegaliaLayer(players));
+            }
         }
 
         /** Models that belong to no block or item. */
@@ -126,6 +145,7 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onParticles(RegisterParticleProvidersEvent event) {
             event.registerSpriteSet(ArcanaParticles.MOTE.get(), ArcanaMoteParticle.Provider::new);
+            event.registerSpriteSet(ArcanaParticles.FOG.get(), GraveFog.Provider::new);
         }
 
         @SubscribeEvent
@@ -149,6 +169,8 @@ public final class ClientSetup {
         public static void onGuiLayers(RegisterGuiLayersEvent event) {
             event.registerAbove(VanillaGuiLayers.HOTBAR, ScorchedSkills.id("arcana"), ArcanaHud::render);
             event.registerBelowAll(ScorchedSkills.id("scope_tint"), ScopeVision::renderTint);
+            event.registerAbove(VanillaGuiLayers.CROSSHAIR, ScorchedSkills.id("stalkers"), SetVision::renderStalkers);
+            event.registerAbove(VanillaGuiLayers.CROSSHAIR, ScorchedSkills.id("marked"), SetVision::renderMark);
         }
     }
 
@@ -158,11 +180,16 @@ public final class ClientSetup {
         public static void onTick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
             ScopeVision.tick(mc);
+            DoubleJump.tick(mc);
+            Hover.tick(mc);
             while (OPEN_SKILLS.consumeClick()) {
                 if (mc.player != null && mc.screen == null) mc.setScreen(new SkillTreeScreen());
             }
             while (FIRE_MODE.consumeClick()) {
                 if (mc.player != null && mc.screen == null) net.scorchedskills.network.ModNetwork.sendToggleFireMode();
+            }
+            while (USE_ARMOR_POWER.consumeClick()) {
+                if (mc.player != null && mc.screen == null && ArmorSets.power(mc.player) != null) net.scorchedskills.network.ModNetwork.sendUseArmorPower();
             }
             for (int i = 0; i < USE_SKILL.length; i++) {
                 while (USE_SKILL[i].consumeClick()) {
@@ -184,12 +211,15 @@ public final class ClientSetup {
             EnchantBonuses.clearClient();
             ClientSkillSlots.clear();
             ScopeVision.clear();
+            ArmorVision.clear();
+            SetCharges.setClient(java.util.List.of());
         }
 
         /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */
         @SubscribeEvent
         public static void onTooltip(ItemTooltipEvent event) {
             ItemStack stack = event.getItemStack();
+            SetTooltip.add(stack, event.getToolTip());
             float arcana = ArcanaRounds.fullCost(stack);
             if (ArcanaRounds.isManaGun(stack)) {
                 event.getToolTip().add(1, Component.translatable(stack.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));

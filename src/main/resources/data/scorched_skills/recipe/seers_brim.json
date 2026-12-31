@@ -1,0 +1,38 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "scorched_skills:arcana_coil"
+    },
+    {
+      "item": "scorched_skills:regulator"
+    }
+  ],
+  "reagent": {
+    "item": "scguns:exo_suit_helmet"
+  },
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:seers_brim"
+  },
+  "sourceCost": 5000
+}

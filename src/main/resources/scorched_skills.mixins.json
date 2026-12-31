@@ -16,6 +16,8 @@
     "LivingEntityAccessor",
     "LivingEntityMixin",
     "NailBombMixin",
+    "PlayerMixin",
+    "PoisonMobEffectMixin",
     "ProjectileEntityMixin",
     "ProjectileFramesMixin",
     "ReloadTrackerMixin",

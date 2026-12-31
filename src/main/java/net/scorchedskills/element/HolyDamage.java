@@ -25,6 +25,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.armor.Paladin;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
 import net.scorchedskills.mixin.LivingEntityAccessor;
@@ -63,7 +64,7 @@ public final class HolyDamage {
     public static boolean healedInstead(Player attacker, LivingEntity target) {
         double amount = attacker.getAttributeValue(ElementAttributes.HOLY_DAMAGE);
         if (amount <= 0 || !target.isAlive() || !isAlly(attacker, target)) return false;
-        heal(target, (float) amount);
+        heal(attacker, target, (float) amount);
         return true;
     }
 
@@ -79,11 +80,9 @@ public final class HolyDamage {
                 || !source.is(ScorchedGunsCompat.BONUS_GUN_DAMAGE) && !ScorchedGunsCompat.weaponFor(source, attacker).isEmpty();
     }
 
-    private static void heal(LivingEntity target, float amount) {
+    private static void heal(Player healer, LivingEntity target, float amount) {
         if (!Buildup.get(target).healReady(target)) return;
-        float before = target.getHealth();
-        target.heal(amount);
-        if (target.getHealth() > before && target.level() instanceof ServerLevel level) {
+        if (Paladin.heal(healer, target, amount) > 0 && target.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY(0.9), target.getZ(), 4, 0.4, 0.3, 0.4, 0);
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.4f);
         }
@@ -106,7 +105,7 @@ public final class HolyDamage {
         if (target.level().isClientSide) return;
         if (source.getEntity() instanceof Player attacker && attacker != target) {
             if (source.is(HOLY) && isAlly(attacker, target)) {
-                heal(target, event.getAmount());
+                heal(attacker, target, event.getAmount());
                 event.setCanceled(true);
                 return;
             }

@@ -1,0 +1,38 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    },
+    {
+      "item": "scorched_skills:arcana_coil"
+    },
+    {
+      "item": "scorched_skills:regulator"
+    }
+  ],
+  "reagent": {
+    "item": "scguns:exo_suit_boots"
+  },
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:pilgrim_sabatons"
+  },
+  "sourceCost": 5000
+}

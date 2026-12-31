@@ -263,6 +263,114 @@ an essence. The guns start from a treated brass gun frame, the core from a plain
 The mana per round is the item data map `scorched_skills:mana_guns`, which turns any gun of a data pack into a mana gun. The energy per mana is
 `exoSuitEnergyPerMana` in the server config section `mana`. The models, textures and animations are written by `tools/gun_models.py`.
 
+## Elemental armor
+
+Armor sets made from Scorched Guns' ExoSuit, each for one element and one role. A set has four armor pieces, a ring and a trinket. Every piece does
+something by itself, and two, four and six different pieces of a set add a bonus. The mod registers the Curios slot *Trinket*, two per player, and
+Ars Nouveau gives two ring slots, so a full set leaves room for two pieces of another, or four pieces each of two sets fit together.
+
+Each armor piece also gives 25 max mana, 1 mana regeneration and a slot for an Ars Nouveau thread. The chestplate's power is on Alt + 5 and costs mana.
+
+**Paladin (holy)** protects others:
+
+| Piece | Effect |
+| --- | --- |
+| Vigil Helm | outlines enemies that are attacking one of your allies within 24 blocks |
+| Bulwark Plate | power **Aegis** (40 mana, 20 s cooldown): for 6 s a dome reaches 5 blocks around you; you and allies inside take 30% less damage and heal 1 health per second |
+| Oath Greaves | 15% less damage and no knockback while you aim, sneak or stand still |
+| Pilgrim Sabatons | sprint 30% faster toward an ally below half health; effects never slow you |
+| Oath Ring | 3 extra holy damage per hit, which heals allies instead |
+| Sworn Seal | 3 mana for each point of health you heal, up to 10 per second |
+| 2 pieces | your healing is 25% stronger, and enemies glow from 20% less holy damage |
+| 4 pieces | allies within 8 blocks take 20% less damage, for 2 of your mana per point |
+| 6 pieces | you or an ally who would die inside Aegis survives with 30% health and the dome bursts with holy damage, once every 3 minutes each |
+
+Allies are those that holy damage heals: other players (or your team), pets, villagers and golems.
+
+**Dragoon (fire)** brawls within 8 blocks:
+
+| Piece | Effect |
+| --- | --- |
+| Drake Helm | outlines burning monsters within 24 blocks; you see clearly in lava |
+| Furnaceheart Cuirass | power **Overpressure** (30 mana, 12 s cooldown): steam sets enemies within 5 blocks on fire and throws them back |
+| Drakescale Greaves | no fire damage, and half damage from lava |
+| Talon Boots | 5% faster for each burning enemy within 8 blocks, up to 20% |
+| Cinder Ring | 10% more damage to burning enemies |
+| Pilot Light | 8 mana and 2 health when a burning enemy dies within 8 blocks |
+| 2 pieces | your burns deal 25% more |
+| 4 pieces | each shot that hits within 8 blocks adds 1 Pressure, up to 10, with 1.5% more damage and 1% less damage taken each; gone after 4 s without a hit |
+| 6 pieces | at 10 Pressure, Overpressure is free and reaches 8 blocks, and for 5 s burning enemies that die set others within 4 blocks on fire |
+
+**Stormrider (lightning)** never stops moving:
+
+| Piece | Effect |
+| --- | --- |
+| Storm Kabuto | arrows point to monsters within 32 blocks that are after you from out of view |
+| Dynamo Domaru | power **Arc Dash** (20 mana, 6 s cooldown): dash 8 blocks through enemies, for 8 lightning damage each |
+| Live-Wire Haidate | 20% less damage while sprinting or in the air |
+| Spring Geta | a second jump in the air, and no fall damage |
+| Copper Band | shots that hit arc to one enemy within 5 blocks for 20% of their damage |
+| Static Cell | 1 mana for every 4 blocks you move, up to 2.5 per second |
+| 2 pieces | 10% faster, and lightning strikes deal 20% more |
+| 4 pieces | every 10 blocks you sprint load a charge, up to 3; each shot that hits spends one for 25% extra lightning damage |
+| 6 pieces | lightning strikes where Arc Dash ends (12 damage); if the dash or that strike kills, the dash is ready again |
+
+**Frost Witch (cold)** hunts one big enemy at a time:
+
+| Piece | Effect |
+| --- | --- |
+| Rime Skull | aim at an enemy for 1 s to mark it: you see its outline through walls and its health; one mark at a time |
+| Frostfur Robe | power **Cold Snap** (35 mana, 15 s cooldown): your next shot that hits within 5 s slows the enemy at once; bosses take half of that cold |
+| Frostbound Wraps | 15% less damage from projectiles; cold can't slow or freeze you |
+| Snowstep Boots | water freezes under your feet unless you sneak, and you never slip on ice |
+| Antler Band | headshots deal 15% more to slowed enemies |
+| Bone Charm | 4 mana for each headshot on the enemy marked by the skull, 20 for its death |
+| 2 pieces | enemies slow from 20% less cold damage |
+| 4 pieces | each shot in a row on the same enemy adds 4% damage to it, up to 24%; another enemy or 6 s without a hit starts over |
+| 6 pieces | Cold Snap also freezes the target solid for 2 s, and the next shot that hits it deals 50% more; bosses and players are slowed heavily instead |
+
+**Plague Doctor (toxic)** wins long fights with many statuses:
+
+| Piece | Effect |
+| --- | --- |
+| Beaked Mask | poison and toxic gas do nothing to you |
+| Apothecary Coat | power **Miasma** (35 mana, 18 s cooldown): a cloud of 4 blocks where you aim, for 8 s, builds up poison in enemies, who deal 15% less damage inside |
+| Waxed Breeches | 15% less damage from enemies with one of your statuses |
+| Gravedigger Boots | cobwebs, bushes, soul sand and honey don't slow you, and sculk can't hear your steps |
+| Vector Ring | 3% more damage for each different status on the enemy, up to 15% |
+| Leech Jar | heals 10% of the damage of your poison, and gives 1 mana per 4 points of it, up to 3 per second |
+| 2 pieces | your poison lasts 40% longer and deals 15% more |
+| 4 pieces | when an enemy with your poison dies, its statuses jump to enemies within 5 blocks for half of their remaining time |
+| 6 pieces | your poison can kill, and poison, wither, bleeding and fire work twice as fast inside Miasma |
+
+Undead are immune to poison, as in Minecraft itself.
+
+**Hexslinger (magic)** casts through guns:
+
+| Piece | Effect |
+| --- | --- |
+| Seer's Brim | outlines invisible monsters within 24 blocks; blindness and darkness do nothing to you |
+| Gunslinger's Mantle | power **Unbound Phrase** (30 mana, 15 s cooldown): your next 3 shots that hit within 15 s cast the gun's spell without its wait, for half its mana |
+| Warded Chaps | 20% of the damage you take costs 3 mana per point instead of health |
+| Lightfoot Boots | you hover while you aim in the air, for 4 mana per second |
+| Cartridge Ring | gun spells wait 25% less and deal 15% more |
+| Soul Vial | each kill gives back 8% of your max mana |
+| 2 pieces | 60 more max mana and 2 more mana per second |
+| 4 pieces | every 50 mana you spend give your next 5 shots that hit 20% extra magic damage |
+| 6 pieces | the spells of Unbound Phrase also strike a second enemy within 8 blocks for free, and each kill meanwhile adds a shot, up to 6 |
+
+Sets show on the wearer, also to others. Two pieces put something small on the back, four and six pieces make it grow, and a whole set adds a headpiece
+that turns over the head: wings and a halo for the Paladin, mechanical dragon wings and burning horns for the Dragoon, a ring of
+thunder drums and glowing demon horns for the Stormrider, four floating icicles in gilded rings and silver antlers for the Frost Witch, a coat of metal feathers with
+crows on its shoulder, a steampunk top hat and fog at the feet for the Plague Doctor, and a turning spell circle with a smaller one over the head for the Hexslinger. Who mixes sets shows the back pieces of all of them, so each has a place of its own. They move faster while
+you run or are in the air, and are only for looks.
+
+The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and an Ars Nouveau essence: abjuration for the
+Paladin, fire for the Dragoon, air for the Stormrider, water for the Frost Witch, earth for the Plague Doctor, manipulation for the Hexslinger. A piece of one set
+also turns into the same piece of another with three essences of the new set and 2000 Source. Enchantments stay, and the
+ExoSuit's modules go back to whoever picks the new piece up. Rings and trinkets start from a Ring of Potential. The models, textures, animations and
+icons are written by `tools/armor_models.py` and `tools/armor_sets.py`.
+
 ## Arcana machines
 
 - **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns Source into rotation: 64 RPM and 2,048 SU for

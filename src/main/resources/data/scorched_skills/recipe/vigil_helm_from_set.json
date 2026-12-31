@@ -1,0 +1,37 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    }
+  ],
+  "reagent": [
+    {
+      "item": "scorched_skills:drake_helm"
+    },
+    {
+      "item": "scorched_skills:storm_kabuto"
+    },
+    {
+      "item": "scorched_skills:rime_skull"
+    },
+    {
+      "item": "scorched_skills:beaked_mask"
+    },
+    {
+      "item": "scorched_skills:seers_brim"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:vigil_helm"
+  },
+  "sourceCost": 2000
+}
