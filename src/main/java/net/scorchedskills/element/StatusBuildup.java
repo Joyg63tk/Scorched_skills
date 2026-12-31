@@ -21,6 +21,8 @@ import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
+
 /** Elemental damage leaves a status once it is a large enough share of the target's max health (see Buildup). */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class StatusBuildup {
@@ -34,7 +36,9 @@ public final class StatusBuildup {
         if (target.level().isClientSide || damage <= 0 || target.isDeadOrDying() || source.is(Element.NO_BUILDUP)) return;
         if (target instanceof Player && !SkillsConfig.STATUS_ON_PLAYERS.get()) return;
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
-        for (Element element : Element.of(source, target)) add(target, attacker, element, damage);
+        Set<Element> elements = Element.of(source, target);
+        for (Element element : elements) add(target, attacker, element, damage);
+        if (!elements.isEmpty()) BuildupSync.changed(target);
     }
 
     private static void add(LivingEntity target, @Nullable LivingEntity attacker, Element element, float damage) {

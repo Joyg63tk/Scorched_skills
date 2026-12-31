@@ -172,6 +172,12 @@ Damage of an element leaves a status once it is a large enough share of the targ
 
 The server config section `status` has all these numbers.
 
+**See it coming (optional).** With [Neat](https://modrinth.com/mod/neat) an icon and a percentage for each status that builds up appear above a
+creature's health bar, and with [Jade](https://modrinth.com/mod/jade) a bar with its name in the tooltip of the creature you look at. One that
+reaches 100% leaves its status and disappears. For fire it is the chance to ignite, which stays. Every player sees them, no gear or talent needed.
+Neat's own settings decide which creatures have health bars. Jade can hide our bars in its plugin settings.
+The icons come from `python3 tools/status_icons.py`.
+
 ### Immune frames
 
 For half a second after a hit, Minecraft lets a creature take only what a new hit deals above the last one. Damage of players' guns (bullets,
@@ -518,7 +524,8 @@ highlighted keyword to see its definition, or click it to keep the definition op
 ## Testing
 
 `./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. `./gradlew runArcanaDemo` plays a short check
-of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. `./gradlew runScopeDemo` does the same for the vision scopes. `./gradlew runPonderDemo`
+of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. `./gradlew runScopeDemo` does the same for the vision scopes. `./gradlew runBuildupDemo` shows status buildup with
+Neat and Jade, whose jars go into `run/buildup/mods/`. `./gradlew runPonderDemo`
 does the same for every ponder scene, or with `-Ponly=lift_keel,hover_skid` for some of them. `./gradlew runMachinesDemo`
 pictures the machines, or with `-Ponly=lifts` one part of them (`lifts`, `defense`, `weapons`). The scenes start
 from structures that `python3 tools/ponder_schematics.py` writes. Gradle brings Ars Nouveau, Sauce, Curios

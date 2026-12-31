@@ -96,6 +96,12 @@ neoForge {
             gameDirectory = project.file('run/demo')
             systemProperty 'scorched_skills.demo', 'scopes'
         }
+        // Hits mobs with Neat and Jade in run/buildup/mods, saves pictures and closes: gradlew runBuildupDemo
+        buildupDemo {
+            client()
+            gameDirectory = project.file('run/buildup')
+            systemProperty 'scorched_skills.demo', 'buildup'
+        }
         server {
             server()
             gameDirectory = project.file('run')
@@ -151,6 +157,9 @@ dependencies {
     compileOnly("maven.modrinth:apotheosis:${apotheosis_modrinth_version}") { transitive = false }
     compileOnly("maven.modrinth:placebo:${placebo_modrinth_version}") { transitive = false }
     compileOnly("maven.modrinth:apothic-attributes:${apothic_attributes_modrinth_version}") { transitive = false }
+    // Status buildup shows under Neat's health bars and in Jade's tooltips. Compiled against only.
+    compileOnly("maven.modrinth:neat:${neat_modrinth_version}") { transitive = false }
+    compileOnly("maven.modrinth:jade:${jade_modrinth_version}") { transitive = false }
     // Active talents spend Ars Nouveau's mana and the machines its Source. Sauce has the liquid Source.
     // Both are needed to run the game, with Curios and GeckoLib.
     implementation("maven.modrinth:ars-nouveau:${ars_nouveau_modrinth_version}") { transitive = false }

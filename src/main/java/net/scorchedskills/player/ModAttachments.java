@@ -6,6 +6,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.element.Buildup;
+import net.scorchedskills.element.BuildupView;
 
 import java.util.function.Supplier;
 
@@ -22,6 +23,10 @@ public final class ModAttachments {
 
     public static final Supplier<AttachmentType<Buildup>> BUILDUP = ATTACHMENT_TYPES.register("buildup",
             () -> AttachmentType.builder(Buildup::new).build());
+
+    /** On the client only: what the server said about the buildup of a creature. */
+    public static final Supplier<AttachmentType<BuildupView>> BUILDUP_VIEW = ATTACHMENT_TYPES.register("buildup_view",
+            () -> AttachmentType.builder(BuildupView::new).build());
 
     private ModAttachments() {}
 }

@@ -26,17 +26,20 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.Buildup;
+import net.scorchedskills.element.BuildupView;
 import net.scorchedskills.element.Element;
 import net.scorchedskills.element.ElementAttributes;
 import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.gadget.StrikeBolt;
+import net.scorchedskills.network.Payloads;
 import net.scorchedskills.player.PlayerSkills;
 import org.jetbrains.annotations.Nullable;
 import top.ribs.scguns.entity.projectile.ProjectileEntity;
 import top.ribs.scguns.event.GunProjectileHitEvent;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -77,6 +80,21 @@ public final class ElementGameTests {
 
     private static void near(GameTestHelper t, double got, double want, String what) {
         t.assertTrue(Math.abs(got - want) < 0.01, what + ": expected " + want + ", got " + got);
+    }
+
+    /** Which is what Neat and Jade show. */
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void clientsLearnTheBuildup(GameTestHelper t) {
+        var husk = still(t, EntityType.HUSK, 3);
+        hit(husk, source(t, DamageTypes.FREEZE, null), 4);
+        byte[] percentages = Buildup.get(husk).percentages(husk);
+        for (Element e : Element.values()) near(t, percentages[e.ordinal()], e == Element.COLD ? 80 : 0, e.id());
+        BuildupView.receive(t.getLevel(), new Payloads.SyncBuildup(husk.getId(), percentages));
+        t.assertTrue(BuildupView.of(husk).equals(List.of(new BuildupView.Bar(Element.COLD, 0.8f))), "one bar: " + BuildupView.of(husk));
+        hit(husk, source(t, DamageTypes.FREEZE, null), 2);
+        BuildupView.receive(t.getLevel(), new Payloads.SyncBuildup(husk.getId(), Buildup.get(husk).percentages(husk)));
+        t.assertTrue(BuildupView.of(husk).isEmpty(), "a full bar empties: " + BuildupView.of(husk));
+        t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
