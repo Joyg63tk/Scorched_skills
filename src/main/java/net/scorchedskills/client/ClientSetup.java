@@ -34,6 +34,8 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.ArcanaParticles;
 import net.scorchedskills.arcana.SkillSlots;
+import net.scorchedskills.armor.ArmorContent;
+import net.scorchedskills.armor.ArmorSets;
 import net.scorchedskills.compat.create.CreateClient;
 import net.scorchedskills.core.SoulCoreContent;
 import net.scorchedskills.enchant.EnchantBonuses;
@@ -64,6 +66,10 @@ public final class ClientSetup {
     /** One per skill slot: Alt with 1 to 4, since Scorched Guns already uses most of the letters nearby. */
     public static final KeyMapping[] USE_SKILL = new KeyMapping[SkillSlots.SLOTS];
 
+    /** The power of the worn set chestplate, next to the skill slots. */
+    public static final KeyMapping USE_ARMOR_POWER = new KeyMapping("key.scorched_skills.use_armor_power", KeyConflictContext.IN_GAME, KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_5, "key.categories.scorched_skills");
+
     static {
         for (int i = 0; i < USE_SKILL.length; i++) {
             USE_SKILL[i] = new KeyMapping("key.scorched_skills.use_skill_" + (i + 1), KeyConflictContext.IN_GAME, KeyModifier.ALT,
@@ -90,6 +96,7 @@ public final class ClientSetup {
             event.register(PIN_TOOLTIP);
             event.register(FIRE_MODE);
             for (KeyMapping key : USE_SKILL) event.register(key);
+            event.register(USE_ARMOR_POWER);
         }
 
         @SubscribeEvent
@@ -102,6 +109,7 @@ public final class ClientSetup {
         public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(SoulCoreContent.ATTACK_TARGET.get(), NoopRenderer::new);
             GadgetRenderers.register(event);
+            event.registerEntityRenderer(ArmorContent.AEGIS.get(), AegisRenderer::new);
             MachineRenderers.register(event);
             FuelRenderers.register(event);
             LiftRenderers.register(event);
@@ -164,6 +172,9 @@ public final class ClientSetup {
             while (FIRE_MODE.consumeClick()) {
                 if (mc.player != null && mc.screen == null) net.scorchedskills.network.ModNetwork.sendToggleFireMode();
             }
+            while (USE_ARMOR_POWER.consumeClick()) {
+                if (mc.player != null && mc.screen == null && ArmorSets.power(mc.player) != null) net.scorchedskills.network.ModNetwork.sendUseArmorPower();
+            }
             for (int i = 0; i < USE_SKILL.length; i++) {
                 while (USE_SKILL[i].consumeClick()) {
                     if (mc.player != null && mc.screen == null && !ClientSkillSlots.slots().get(i).isEmpty()) {
@@ -184,12 +195,14 @@ public final class ClientSetup {
             EnchantBonuses.clearClient();
             ClientSkillSlots.clear();
             ScopeVision.clear();
+            ArmorVision.clear();
         }
 
         /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */
         @SubscribeEvent
         public static void onTooltip(ItemTooltipEvent event) {
             ItemStack stack = event.getItemStack();
+            SetTooltip.add(stack, event.getToolTip());
             float arcana = ArcanaRounds.fullCost(stack);
             if (ArcanaRounds.isManaGun(stack)) {
                 event.getToolTip().add(1, Component.translatable(stack.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));

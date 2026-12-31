@@ -1,0 +1,32 @@
+package net.scorchedskills.client;
+
+import net.minecraft.world.entity.Entity;
+
+import java.util.List;
+import java.util.Set;
+
+/** The enemies that the player's set helmet outlines, as the server last named them. Safe to load on a server. */
+public final class ArmorVision {
+    private static final int THREAT = 0xFF8A2B;
+
+    private static Set<Integer> threats = Set.of();
+
+    private ArmorVision() {}
+
+    public static void setThreats(List<Integer> ids) {
+        threats = Set.copyOf(ids);
+    }
+
+    public static void clear() {
+        threats = Set.of();
+    }
+
+    public static boolean isThreat(Entity entity) {
+        return !threats.isEmpty() && threats.contains(entity.getId());
+    }
+
+    /** The outline's color, or -1 to leave it alone: other entities and members of a team with a color keep theirs. */
+    public static int outlineColor(Entity entity) {
+        return !isThreat(entity) || entity.getTeam() != null && entity.getTeam().getColor().getColor() != null ? -1 : THREAT;
+    }
+}

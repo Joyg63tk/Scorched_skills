@@ -78,6 +78,11 @@ public final class ElementAttributes {
         ATTRIBUTES.getEntries().forEach(attribute -> event.add(EntityType.PLAYER, attribute));
     }
 
+    /** The attribute for how much damage an element needs to leave its status. */
+    public static Holder<Attribute> thresholdOf(Element element) {
+        return THRESHOLDS.get(element);
+    }
+
     /** What the damage this attacker needs for a status is multiplied by. */
     public static double threshold(@Nullable Entity attacker, Element element) {
         return attacker instanceof Player p ? p.getAttributeValue(STATUS_THRESHOLD) * p.getAttributeValue(THRESHOLDS.get(element)) : 1;

@@ -8,6 +8,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.arcana.ActiveSkills;
+import net.scorchedskills.armor.ArmorSets;
+import net.scorchedskills.client.ArmorVision;
 import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.client.ClientSkillSlots;
 import net.scorchedskills.client.ClientSkillData;
@@ -23,13 +25,14 @@ import net.scorchedskills.skill.SkillTree;
 import net.scorchedskills.skill.SkillTrees;
 import net.scorchedskills.weapon.GunnerSeat;
 
+import java.util.List;
 import java.util.Map;
 
 public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("10");
+        PayloadRegistrar r = event.registrar("11");
         r.playToClient(Payloads.SyncTrees.TYPE, Payloads.SyncTrees.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillData.setTrees(p.trees())));
         r.playToClient(Payloads.SyncSkills.TYPE, Payloads.SyncSkills.STREAM_CODEC,
@@ -42,6 +45,11 @@ public final class ModNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> ClientSkillSlots.set(p.slots(), p.readyAt())));
         r.playToClient(Payloads.ScopePowered.TYPE, Payloads.ScopePowered.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ScopeVision.setPowered(p.on())));
+        r.playToClient(Payloads.AllyThreats.TYPE, Payloads.AllyThreats.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> ArmorVision.setThreats(p.ids())));
+        r.playToServer(Payloads.UseArmorPower.TYPE, Payloads.UseArmorPower.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player) ArmorSets.usePower(player);
+        }));
         r.playToServer(Payloads.UseSkill.TYPE, Payloads.UseSkill.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) ActiveSkills.use(player, p.slot());
         }));
@@ -80,6 +88,10 @@ public final class ModNetwork {
     public static void syncSlots(ServerPlayer player) {
         SkillSlots slots = SkillSlots.get(player);
         PacketDistributor.sendToPlayer(player, new Payloads.SyncSlots(slots.slots(), Map.copyOf(slots.readyAt())));
+    }
+
+    public static void sendAllyThreats(ServerPlayer player, List<Integer> ids) {
+        PacketDistributor.sendToPlayer(player, new Payloads.AllyThreats(ids));
     }
 
     public static void sendScopePower(ServerPlayer player, boolean on) {
@@ -130,6 +142,10 @@ public final class ModNetwork {
 
     public static void sendUseSkill(int slot) {
         PacketDistributor.sendToServer(new Payloads.UseSkill(slot));
+    }
+
+    public static void sendUseArmorPower() {
+        PacketDistributor.sendToServer(new Payloads.UseArmorPower());
     }
 
     public static void sendAssignSkill(int slot, String skill) {

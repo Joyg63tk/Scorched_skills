@@ -30,11 +30,14 @@ GLOWING = ('violet', 'teal', 'blue')
 
 
 class Gun:
+    size = SIZE
+    noise = 0.12
+
     def __init__(self, name):
         self.name = name
         self.random = random.Random(name)
         self.bones = [{'name': 'gun_body', 'pivot': [0, -5.75, 0], 'cubes': []}]
-        self.image = Image.new('RGBA', (SIZE, SIZE))
+        self.image = Image.new('RGBA', (self.size, self.size))
         self.x = self.y = 2  # The corner stays empty for the arms, which are drawn as the player's own.
         self.row = 0
         self.animations = {}
@@ -48,9 +51,9 @@ class Gun:
         return bone
 
     def place(self, w, h):
-        if self.x + w > SIZE:
+        if self.x + w > self.size:
             self.x, self.y, self.row = 0, self.y + self.row, 0
-        assert self.y + h <= SIZE, self.name + ': texture is full'
+        assert self.y + h <= self.size, self.name + ': texture is full'
         spot = self.x, self.y
         self.x += w
         self.row = max(self.row, h)
@@ -71,7 +74,7 @@ class Gun:
                         if j == 0 or i == 0: shade += 1
                         elif j == h - 1 or i == w - 1: shade -= 1
                         elif material == 'leather' and (i + j) % 3 == 0: shade -= 1
-                    if self.random.random() < 0.12: shade += self.random.choice((-1, 1))
+                    if self.random.random() < self.noise: shade += self.random.choice((-1, 1))
                 self.image.putpixel((x + i, y + j), colors[max(0, min(3, shade))] + (255,))
         return {'uv': [x, y], 'uv_size': [w, h]}
 

@@ -257,6 +257,34 @@ an essence. The guns start from a treated brass gun frame, the core from a plain
 The mana per round is the item data map `scorched_skills:mana_guns`, which turns any gun of a data pack into a mana gun. The energy per mana is
 `exoSuitEnergyPerMana` in the server config section `mana`. The models, textures and animations are written by `tools/gun_models.py`.
 
+## Elemental armor
+
+Armor sets made from Scorched Guns' ExoSuit, each for one element and one role. A set has four armor pieces, a ring and a trinket. Every piece does
+something by itself, and two, four and six different pieces of a set add a bonus. The mod registers the Curios slot *Trinket*, two per player, and
+Ars Nouveau gives two ring slots, so a full set leaves room for two pieces of another, or four pieces each of two sets fit together.
+
+Each armor piece also gives 25 max mana, 1 mana regeneration and a slot for an Ars Nouveau thread. The chestplate's power is on Alt + 5 and costs mana.
+
+**Paladin (holy)** protects others:
+
+| Piece | Effect |
+| --- | --- |
+| Vigil Helm | outlines enemies that are attacking one of your allies within 24 blocks |
+| Bulwark Plate | power **Aegis** (40 mana, 20 s cooldown): for 6 s a dome reaches 5 blocks around you; you and allies inside take 30% less damage and heal 1 health per second |
+| Oath Greaves | 15% less damage and no knockback while you aim, sneak or stand still |
+| Pilgrim Sabatons | sprint 30% faster toward an ally below half health; effects never slow you |
+| Oath Ring | 3 extra holy damage per hit, which heals allies instead |
+| Sworn Seal | 3 mana for each point of health you heal, up to 10 per second |
+| 2 pieces | your healing is 25% stronger, and enemies glow from 20% less holy damage |
+| 4 pieces | allies within 8 blocks take 20% less damage, for 2 of your mana per point |
+| 6 pieces | you or an ally who would die inside Aegis survives with 30% health and the dome bursts with holy damage, once every 3 minutes each |
+
+Allies are those that holy damage heals: other players (or your team), pets, villagers and golems.
+
+The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and abjuration essence. Enchantments stay, and the
+ExoSuit's modules go back to whoever picks the new piece up. The ring and the seal start from a Ring of Potential. The models, textures and icons are
+written by `tools/armor_models.py`.
+
 ## Arcana machines
 
 - **Arcana Dyno** (needs [Create](https://github.com/Creators-of-Create/Create)). Turns Source into rotation: 64 RPM and 2,048 SU for

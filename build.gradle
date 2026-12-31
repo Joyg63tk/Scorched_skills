@@ -96,6 +96,13 @@ neoForge {
             gameDirectory = project.file('run/demo')
             systemProperty 'scorched_skills.demo', 'scopes'
         }
+        // Wears each armor set, uses its power, saves pictures and closes: gradlew runArmorDemo
+        armorDemo {
+            client()
+            gameDirectory = project.file('run/demo')
+            systemProperty 'scorched_skills.demo', 'armor'
+            programArguments.addAll '--width', '1600', '--height', '960'
+        }
         server {
             server()
             gameDirectory = project.file('run')

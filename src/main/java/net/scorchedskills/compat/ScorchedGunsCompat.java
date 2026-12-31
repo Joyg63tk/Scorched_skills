@@ -23,6 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -66,6 +67,8 @@ import top.ribs.scguns.init.ModSounds;
 import top.ribs.scguns.util.GunModifierHelper;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
@@ -186,6 +189,20 @@ public final class ScorchedGunsCompat {
         if (slot < 0) return;
         ItemStack core = ExoSuitData.getUpgradeInSlot(chestplate, slot);
         if (change.test(core)) ExoSuitData.setUpgradeInSlot(chestplate, slot, core);
+    }
+
+    /** Takes the modules out of something that carries the data of an ExoSuit piece, and removes that data. */
+    public static List<ItemStack> takeExoSuitModules(ItemStack stack) {
+        List<ItemStack> out = new ArrayList<>();
+        if (!stack.has(DataComponents.CUSTOM_DATA) || !ExoSuitData.hasUpgrades(stack)) return out;
+        int slots = ExoSuitData.getUpgradeData(stack).getList("Upgrades", Tag.TAG_COMPOUND).stream()
+                .mapToInt(tag -> ((CompoundTag) tag).getInt("Slot") + 1).max().orElse(0);
+        for (int slot = 0; slot < slots; slot++) {
+            ItemStack module = ExoSuitData.getUpgradeInSlot(stack, slot);
+            if (!module.isEmpty()) out.add(module.copy());
+        }
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove("ExoSuitUpgrades"));
+        return out;
     }
 
     private static int exoSuitCoreSlot(ItemStack chestplate) {

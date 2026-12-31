@@ -1,29 +1,38 @@
 package net.scorchedskills.client;
 
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.arcana.ActiveSkills;
 import net.scorchedskills.arcana.Mana;
-import net.scorchedskills.arcana.SkillSlots;
+import net.scorchedskills.armor.ArmorSet;
+import net.scorchedskills.armor.ArmorSets;
 import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTrees;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The skill slots on the left edge, with the player's mana as a number, since Ars Nouveau's bar shows none. They sit
- * above the chat, clear of the hotbar and both ammo counters, and hide while no active talent is in a slot. Screens too short for four slots above the chat get two rows of two instead.
+ * The skill slots on the left edge, with the power of a set chestplate below them, and the player's mana as a number,
+ * since Ars Nouveau's bar shows none. They sit above the chat, clear of the hotbar and both ammo counters, and hide while
+ * there is nothing to use. Screens too short for all of them above the chat get two columns instead.
  */
 public final class ArcanaHud {
     private static final int SLOT = 20, X = 4;
-    private static final int HEIGHT = SLOT * SkillSlots.SLOTS - 2;
     /** Unfocused chat reaches this far up from the bottom of the screen. */
     private static final int CHAT_TOP = 135;
     private static final int COLOR = 0xFF9B6BFF, COLOR_LIGHT = 0xFFC7A8FF;
+
+    /** What can be used: a talent, or the power of the chestplate. Times are in ticks. */
+    private record Usable(ItemStack icon, int cost, int cooldown, int left, KeyMapping key, int color) {}
 
     private ArcanaHud() {}
 
@@ -31,40 +40,56 @@ public final class ArcanaHud {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.options.hideGui || player.isSpectator()) return;
-        List<String> slots = ClientSkillSlots.slots();
-        if (slots.stream().allMatch(String::isEmpty)) return;
+        List<Usable> slots = usable(player);
+        if (slots.isEmpty()) return;
         float mana = Mana.amount(player);
 
-        boolean compact = g.guiHeight() < 14 + HEIGHT + CHAT_TOP;
-        int columns = compact ? 2 : 1, height = compact ? SLOT * SkillSlots.SLOTS / 2 - 2 : HEIGHT;
+        boolean compact = g.guiHeight() < 14 + SLOT * slots.size() - 2 + CHAT_TOP;
+        int columns = compact ? 2 : 1, height = SLOT * Mth.positiveCeilDiv(slots.size(), columns) - 2;
         int y = Math.max(compact ? 2 : 14, Math.min((g.guiHeight() - height) / 2, g.guiHeight() - CHAT_TOP - height));
         g.drawString(mc.font, Integer.toString((int) mana), compact ? X + 2 * SLOT : X, compact ? y : y - 11, COLOR_LIGHT);
-
-        long now = player.level().getGameTime();
         for (int i = 0; i < slots.size(); i++) {
-            SkillNode node = slots.get(i).isEmpty() ? null : ActiveSkills.node(SkillTrees.CLIENT, slots.get(i));
-            if (node != null) renderSlot(g, mc.font, node, i, X + i % columns * SLOT, y + i / columns * SLOT, mana,
-                    ClientSkillSlots.cooldownLeft(slots.get(i), now), compact);
+            if (slots.get(i) != null) renderSlot(g, mc.font, slots.get(i), X + i % columns * SLOT, y + i / columns * SLOT, mana, compact);
         }
     }
 
-    private static void renderSlot(GuiGraphics g, Font font, SkillNode node, int slot, int x, int y, float mana, int cooldown, boolean compact) {
-        boolean affordable = mana >= node.active().mana();
+    /** From top to bottom, with null for an empty skill slot. */
+    private static List<Usable> usable(LocalPlayer player) {
+        long now = player.level().getGameTime();
+        List<Usable> out = new ArrayList<>();
+        List<String> skills = ClientSkillSlots.slots();
+        if (!skills.stream().allMatch(String::isEmpty)) {
+            for (int i = 0; i < skills.size(); i++) {
+                String key = skills.get(i);
+                SkillNode node = key.isEmpty() ? null : ActiveSkills.node(SkillTrees.CLIENT, key);
+                out.add(node == null ? null : new Usable(SkillIcons.get(node.icon()), node.active().mana(), node.active().cooldown(),
+                        ClientSkillSlots.cooldownLeft(key, now), ClientSetup.USE_SKILL[i], COLOR));
+            }
+        }
+        ArmorSet set = ArmorSets.power(player);
+        if (set != null) out.add(new Usable(player.getItemBySlot(EquipmentSlot.CHEST), set.powerMana(), set.powerCooldown(),
+                ClientSkillSlots.cooldownLeft(set.powerKey(), now), ClientSetup.USE_ARMOR_POWER, 0xFF000000 | set.color()));
+        return out;
+    }
+
+    private static void renderSlot(GuiGraphics g, Font font, Usable usable, int x, int y, float mana, boolean compact) {
+        int cooldown = usable.left();
+        boolean affordable = mana >= usable.cost();
         int size = SLOT - 2;
         g.fill(x, y, x + size, y + size, 0x90000000);
-        g.renderOutline(x, y, size, size, cooldown > 0 || !affordable ? 0xFF555555 : COLOR);
-        g.renderItem(SkillIcons.get(node.icon()), x + 1, y + 1);
+        g.renderOutline(x, y, size, size, cooldown > 0 || !affordable ? 0xFF555555 : usable.color());
+        g.renderItem(usable.icon(), x + 1, y + 1);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200); // in front of the item
         if (cooldown > 0) {
-            int covered = Math.min(size - 2, (int) Math.ceil((size - 2) * cooldown / (double) Math.max(1, node.active().cooldown())));
+            int covered = Math.min(size - 2, (int) Math.ceil((size - 2) * cooldown / (double) Math.max(1, usable.cooldown())));
             g.fill(x + 1, y + size - 1 - covered, x + size - 1, y + size - 1, 0xB0000000);
             g.drawCenteredString(font, Integer.toString((cooldown + 19) / 20), x + size / 2, y + 5, 0xFFFFFFFF);
         } else if (!affordable) {
             g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x90000000);
         }
         g.pose().popPose();
-        Component key = ClientSetup.USE_SKILL[slot].getTranslatedKeyMessage();
+        Component key = usable.key().getTranslatedKeyMessage();
         // Half size text needs at least two screen pixels per GUI pixel to be readable.
         float scale = Minecraft.getInstance().getWindow().getGuiScale() < 2 ? 1 : 0.5f;
         g.pose().pushPose();

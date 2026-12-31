@@ -138,6 +138,25 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Client to server: the key for the power of the worn chestplate was pressed. */
+    public record UseArmorPower() implements CustomPacketPayload {
+        public static final Type<UseArmorPower> TYPE = new Type<>(ScorchedSkills.id("use_armor_power"));
+        public static final StreamCodec<ByteBuf, UseArmorPower> STREAM_CODEC = StreamCodec.unit(new UseArmorPower());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: the ids of the enemies that the player's helmet outlines. */
+    public record AllyThreats(List<Integer> ids) implements CustomPacketPayload {
+        public static final Type<AllyThreats> TYPE = new Type<>(ScorchedSkills.id("ally_threats"));
+        public static final StreamCodec<ByteBuf, AllyThreats> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).map(AllyThreats::new, AllyThreats::ids);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: a skill slot key was pressed. */
     public record UseSkill(int slot) implements CustomPacketPayload {
         public static final Type<UseSkill> TYPE = new Type<>(ScorchedSkills.id("use_skill"));
