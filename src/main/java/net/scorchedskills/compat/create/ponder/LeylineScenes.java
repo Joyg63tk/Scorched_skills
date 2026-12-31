@@ -29,14 +29,14 @@ final class LeylineScenes {
         BlockPos extractor = s.at(2, 3, 2), core = s.at(3, 3, 2), tank = s.at(2, 3, 3), vein = s.at(1, 1, 2);
         Selection leyline = util.select().fromTo(1, 1, 2, 3, 1, 2), drive = util.select().fromTo(2, 4, 2, 2, 5, 2);
         s.show(util.select().fromTo(1, 1, 1, 3, 1, 3), Direction.UP);
-        s.motes(leyline, 900);
+        s.motes(leyline, 1010);
         s.say(70, util.vector().topOf(vein), "Arcane Leylines run through geodes of Sourcestone, most of them deep underground");
         s.say(60, util.vector().topOf(vein), "They are as hard as bedrock, and breaking them gives nothing");
         s.show(extractor);
         s.say(70, util.vector().blockSurface(extractor, Direction.NORTH), "Point an Arcana Extractor at the leyline. It reaches a few blocks far");
         s.show(util.select().fromTo(3, 2, 2, 3, 3, 2), Direction.WEST);
         s.lit(s.only(extractor), true);
-        s.motes(s.only(extractor).add(s.only(core)), 700);
+        s.motes(s.only(extractor).add(s.only(core)), 810);
         s.say(60, util.vector().blockSurface(core, Direction.NORTH), "It runs on Source...");
         s.scene.world().hideSection(util.select().fromTo(3, 2, 2, 3, 3, 2), Direction.EAST);
         s.lit(s.only(extractor), false);
@@ -50,6 +50,11 @@ final class LeylineScenes {
         s.show(util.select().fromTo(2, 2, 3, 2, 3, 3), Direction.NORTH);
         s.fill(tank, SoulCoreContent.LIQUID_SOURCE.get(), 700, 6);
         s.say(70, util.vector().topOf(tank), "The liquid Source goes into tanks and Soul Cores that touch it, or out through pipes");
+        // Where the core was.
+        s.scene.world().setBlock(core, Blocks.BARREL.defaultBlockState(), false);
+        s.show(util.select().fromTo(3, 2, 2, 3, 3, 2), Direction.WEST);
+        s.hold(util.vector().topOf(core), MagitekContent.LEYLINE_SHARD.get(), 80);
+        s.say(80, util.vector().blockSurface(core, Direction.NORTH), "Now and then it also yields a Leyline Shard. It goes into a container that touches the Extractor, or drops out at its back");
         ElementLink<EntityElement> zombie = s.mob(EntityType.ZOMBIE, util.vector().topOf(0, 0, 1), -70);
         ElementLink<EntityElement> spider = s.mob(EntityType.SPIDER, util.vector().topOf(3, 0, 0), 20);
         s.scene.idle(10);

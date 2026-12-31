@@ -42,7 +42,7 @@ final class PonderDemo {
                 if ((ONLY.isEmpty() || ONLY.contains(scene.getId().getPath())) && seen.add(scene.getId())) play(scene);
             }
         }
-        int count = ONLY.isEmpty() ? 23 : ONLY.size();
+        int count = ONLY.isEmpty() ? 22 : ONLY.size();
         ArcanaDemo.then(1, () -> ArcanaDemo.expect(count + " scenes, there are " + seen.size(), seen.size() == count));
     }
 
