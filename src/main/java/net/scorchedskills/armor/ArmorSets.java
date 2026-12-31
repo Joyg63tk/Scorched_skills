@@ -96,7 +96,7 @@ public final class ArmorSets {
             case PALADIN -> Aegis.raise(player);
             case DRAGOON -> Dragoon.overpressure(player);
             case STORMRIDER -> Stormrider.dash(player);
-            case WHALER -> Whaler.loadSnap(player);
+            case FROST_WITCH -> FrostWitch.loadSnap(player);
             case PLAGUE_DOCTOR -> PlagueDoctor.release(player);
             case HEXSLINGER -> Hexslinger.speak(player);
         }

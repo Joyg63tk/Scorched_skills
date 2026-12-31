@@ -13,7 +13,7 @@ public final class ArmorVision {
 
     private static List<Integer> stalkers = List.of();
 
-    /** The enemy that Lookout's Hood has marked, or -1. */
+    /** The enemy that the Rime Skull has marked, or -1. */
     private static int marked = -1;
 
     private ArmorVision() {}

@@ -269,30 +269,33 @@ final class ArmorDemo {
             }));
         });
         if (Boolean.getBoolean("scorched_skills.demo.reworked")) {
-            look("plague", 24, 25, 26, 27, 28, 29);
-            look("plague_4", 24, 25, 26, 27);
-            look("plague_2", 28, 29);
-            look("mix_paladin4_plague4", 0, 1, 4, 5, 26, 27, 28, 29);
-            look("mix_dragoon4_plague4", 6, 7, 10, 11, 26, 27, 28, 29);
-            look("mix_storm4_plague4", 12, 13, 16, 17, 26, 27, 28, 29);
-            look("mix_plague4_hex4", 24, 25, 28, 29, 32, 33, 34, 35);
-            look("mix_plague6_paladin2", 24, 25, 26, 27, 28, 29, 4, 5);
-            // From the side, and running.
+            look("witch", 18, 19, 20, 21, 22, 23);
+            look("witch_4", 18, 19, 20, 21);
+            look("witch_2", 22, 23);
+            look("paladin", 0, 1, 2, 3, 4, 5);
+            look("dragoon", 6, 7, 8, 9, 10, 11);
+            look("storm", 12, 13, 14, 15, 16, 17);
+            look("hex", 30, 31, 32, 33, 34, 35);
+            look("mix_paladin4_witch4", 0, 1, 4, 5, 20, 21, 22, 23);
+            look("mix_dragoon4_witch4", 6, 7, 10, 11, 20, 21, 22, 23);
+            look("mix_witch6_hex2", 18, 19, 20, 21, 22, 23, 34, 35);
+            look("mix_witch4_storm4", 18, 19, 20, 21, 16, 17, 14, 15);
+            look("mix_witch4_plague4", 18, 19, 22, 23, 26, 27, 28, 29);
+            look("mix_storm4_hex4", 12, 13, 16, 17, 32, 33, 34, 35);
+            look("mix_dragoon4_hex4", 6, 7, 10, 11, 32, 33, 34, 35);
+            look("mix_paladin4_dragoon4", 0, 1, 4, 5, 8, 9, 10, 11);
+            look("mix_paladin4_storm4", 0, 1, 4, 5, 14, 15, 16, 17);
+            look("mix_plague6_hex2", 24, 25, 26, 27, 28, 29, 34, 35);
             then(1, () -> {
-                dress(24, 25, 26, 27, 28, 29);
-                view(CameraType.THIRD_PERSON_BACK, 180, 0);
-            });
-            then(30, () -> net.minecraft.client.KeyMapping.set(mc.options.keyUp.getKey(), true));
-            then(3, () -> mc.player.setSprinting(true));
-            then(20, () -> {
-                picture("plague_run");
+                dress(18, 19, 20, 21, 22, 23);
                 mc.options.fov().set(38);
-                net.minecraft.client.KeyMapping.set(mc.options.keyUp.getKey(), false);
+                view(CameraType.THIRD_PERSON_FRONT, 180, 0);
             });
-            then(15, () -> view(CameraType.THIRD_PERSON_BACK, 180, 20));
-            then(20, () -> picture("plague_near"));
-            then(1, () -> view(CameraType.THIRD_PERSON_FRONT, 180, 0));
-            then(5, () -> picture("plague_near_front"));
+            then(35, () -> {
+                picture("witch_near_front");
+                view(CameraType.THIRD_PERSON_BACK, 180, 12);
+            });
+            then(5, () -> picture("witch_near_back"));
             dress(1, 2, 3, 4, 5);
             return;
         }
@@ -395,30 +398,30 @@ final class ArmorDemo {
         });
     }
 
-    /** The Whaler is 18 to 23, the Plague Doctor 24 to 29, the Hexslinger 30 to 35. */
+    /** The Frost Witch is 18 to 23, the Plague Doctor 24 to 29, the Hexslinger 30 to 35. */
     private static void newSets() {
         Minecraft mc = Minecraft.getInstance();
-        look("whaler", 18, 19, 20, 21, 22, 23);
+        look("frost_witch", 18, 19, 20, 21, 22, 23);
         look("plague", 24, 25, 26, 27, 28, 29);
         look("hex", 30, 31, 32, 33, 34, 35);
-        look("whaler_4", 18, 19, 20, 21);
+        look("frost_witch_4", 18, 19, 20, 21);
         look("plague_4", 24, 25, 26, 27);
         look("hex_4", 30, 31, 32, 33);
-        look("whaler_2", 22, 23);
+        look("frost_witch_2", 22, 23);
         look("plague_2", 28, 29);
         look("hex_2", 34, 35);
         look("mix_paladin4_hex4", 0, 1, 4, 5, 32, 33, 34, 35);
-        look("mix_dragoon4_whaler4", 6, 7, 10, 11, 20, 21, 22, 23);
+        look("mix_dragoon4_witch4", 6, 7, 10, 11, 20, 21, 22, 23);
         look("mix_storm4_plague4", 12, 13, 16, 17, 26, 27, 28, 29);
-        look("mix_whaler4_hex4", 18, 19, 22, 23, 32, 33, 34, 35);
+        look("mix_witch4_hex4", 18, 19, 22, 23, 32, 33, 34, 35);
         look("mix_plague4_hex4", 24, 25, 28, 29, 32, 33, 34, 35);
         look("mix_paladin4_plague4", 0, 1, 4, 5, 26, 27, 28, 29);
-        look("mix_hex6_whaler2", 30, 31, 32, 33, 34, 35, 22, 23);
-        look("mix_whaler6_hex2", 18, 19, 20, 21, 22, 23, 34, 35);
-        look("mix_paladin6_whaler2", 0, 1, 2, 3, 4, 5, 22, 23);
+        look("mix_hex6_witch2", 30, 31, 32, 33, 34, 35, 22, 23);
+        look("mix_witch6_hex2", 18, 19, 20, 21, 22, 23, 34, 35);
+        look("mix_paladin6_witch2", 0, 1, 2, 3, 4, 5, 22, 23);
         // Two of four sets each: a helmet and a chestplate, leggings and boots, and two pairs of a ring and a trinket.
         look("mix_four", 18, 19, 26, 27, 34, 35, 10, 11);
-        // The hood's mark, and an enemy frozen solid.
+        // The skull's mark, and an enemy frozen solid.
         then(5, () -> {
             mc.options.hideGui = false;
             mc.options.fov().set(70);
@@ -439,7 +442,7 @@ final class ArmorDemo {
         then(20, () -> {
             view(CameraType.FIRST_PERSON, 180, 5);
             server(p -> {
-                for (int i = 0; i < 20; i++) net.scorchedskills.armor.Whaler.watch(p, true);
+                for (int i = 0; i < 20; i++) net.scorchedskills.armor.FrostWitch.watch(p, true);
             });
             ModNetwork.sendUseArmorPower();
         });
@@ -452,7 +455,7 @@ final class ArmorDemo {
         then(10, ModNetwork::sendUseArmorPower);
         then(50, () -> {
             expect("a cloud on the client", StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).anyMatch(e -> e instanceof net.scorchedskills.armor.Miasma));
-            expect("no mark without the hood", ArmorVision.marked() < 0);
+            expect("no mark without the skull", ArmorVision.marked() < 0);
             picture("miasma");
             dress(30, 31, 32, 33, 34, 35);
             server(p -> p.serverLevel().getAllEntities().forEach(e -> {

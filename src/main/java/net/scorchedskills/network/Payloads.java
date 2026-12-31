@@ -177,7 +177,7 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Server to client: the id of the enemy that Lookout's Hood has marked, or -1. */
+    /** Server to client: the id of the enemy that the Rime Skull has marked, or -1. */
     public record Marked(int id) implements CustomPacketPayload {
         public static final Type<Marked> TYPE = new Type<>(ScorchedSkills.id("marked"));
         public static final StreamCodec<ByteBuf, Marked> STREAM_CODEC = ByteBufCodecs.INT.map(Marked::new, Marked::id);

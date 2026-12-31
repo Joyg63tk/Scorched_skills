@@ -32,7 +32,7 @@ import net.scorchedskills.armor.ArmorSets;
 import net.scorchedskills.armor.Hexslinger;
 import net.scorchedskills.armor.Miasma;
 import net.scorchedskills.armor.PlagueDoctor;
-import net.scorchedskills.armor.Whaler;
+import net.scorchedskills.armor.FrostWitch;
 import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.Element;
@@ -50,7 +50,7 @@ import static net.scorchedskills.gametest.ArmorGameTests.wear;
 import static net.scorchedskills.gametest.ElementalSetGameTests.arm;
 import static net.scorchedskills.gametest.ElementalSetGameTests.shoot;
 
-/** The Whaler, Plague Doctor and Hexslinger sets. The players here don't tick by themselves. */
+/** The Frost Witch, Plague Doctor and Hexslinger sets. The players here don't tick by themselves. */
 @GameTestHolder(ScorchedSkills.MODID)
 @PrefixGameTestTemplate(false)
 public final class HunterSetGameTests {
@@ -78,14 +78,14 @@ public final class HunterSetGameTests {
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 1, 7)) t.setBlock(pos, Blocks.STONE);
     }
 
-    // Whaler
+    // Frost Witch
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void wadersAndCreepers(GameTestHelper t) {
+    public static void wrapsAndBoots(GameTestHelper t) {
         clear(t);
         ServerPlayer p = player(t);
-        near(t, Whaler.friction(p, 0.98f), 0.98, "ice without the boots");
-        wear(p, ArmorContent.OILSKIN_WADERS, ArmorContent.ICE_CREEPERS);
+        near(t, FrostWitch.friction(p, 0.98f), 0.98, "ice without the boots");
+        wear(p, ArmorContent.FROSTBOUND_WRAPS, ArmorContent.SNOWSTEP_BOOTS);
         Arrow arrow = new Arrow(EntityType.ARROW, t.getLevel());
         p.invulnerableTime = 0;
         p.hurt(p.damageSources().arrow(arrow, null), 10);
@@ -94,19 +94,19 @@ public final class HunterSetGameTests {
         p.invulnerableTime = 0;
         near(t, p.hurt(p.damageSources().freeze(), 5) ? 1 : 0, 0, "damage from freezing");
         p.setTicksFrozen(100);
-        Whaler.tick(p);
+        FrostWitch.tick(p);
         near(t, p.getTicksFrozen(), 0, "ticks frozen");
         near(t, p.getAttributeValue(ElementAttributes.thresholdOf(Element.COLD)), 0.8, "cold needed with two pieces");
-        near(t, Whaler.friction(p, 0.98f), 0.6, "ice with the boots");
-        near(t, Whaler.friction(p, 0.5f), 0.5, "ground that is not slippery");
+        near(t, FrostWitch.friction(p, 0.98f), 0.6, "ice with the boots");
+        near(t, FrostWitch.friction(p, 0.5f), 0.5, "ground that is not slippery");
         BlockPos below = new BlockPos(3, 1, 3);
         t.setBlock(below, Blocks.WATER);
         p.setOnGround(true);
         p.setShiftKeyDown(true);
-        Whaler.tick(p);
+        FrostWitch.tick(p);
         t.assertBlockPresent(Blocks.WATER, below);
         p.setShiftKeyDown(false);
-        Whaler.tick(p);
+        FrostWitch.tick(p);
         t.assertBlockPresent(Blocks.FROSTED_ICE, below);
         t.assertBlockPresent(Blocks.STONE, below.east());
         p.discard();
@@ -117,20 +117,20 @@ public final class HunterSetGameTests {
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void hoodMarksAndToothPays(GameTestHelper t) {
         clear(t);
-        ServerPlayer p = player(t, ArmorContent.LOOKOUTS_HOOD, ArmorContent.SCRIMSHAW_TOOTH);
+        ServerPlayer p = player(t, ArmorContent.RIME_SKULL, ArmorContent.BONE_CHARM);
         arm(p);
         Mob prey = pillager(t, p, 3, 0), other = pillager(t, p, 0, 3);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, prey.getBoundingBox().getCenter());
-        for (int i = 0; i < 19; i++) Whaler.watch(p, true);
-        t.assertTrue(Whaler.marked(p) == null, "marked too early");
-        Whaler.watch(p, false);
-        for (int i = 0; i < 19; i++) Whaler.watch(p, true);
-        t.assertTrue(Whaler.marked(p) == null, "the second has to be without a break");
-        Whaler.watch(p, true);
-        t.assertTrue(Whaler.marked(p) == prey, "marked after a second");
+        for (int i = 0; i < 19; i++) FrostWitch.watch(p, true);
+        t.assertTrue(FrostWitch.marked(p) == null, "marked too early");
+        FrostWitch.watch(p, false);
+        for (int i = 0; i < 19; i++) FrostWitch.watch(p, true);
+        t.assertTrue(FrostWitch.marked(p) == null, "the second has to be without a break");
+        FrostWitch.watch(p, true);
+        t.assertTrue(FrostWitch.marked(p) == prey, "marked after a second");
         p.lookAt(EntityAnchorArgument.Anchor.EYES, other.getBoundingBox().getCenter());
-        for (int i = 0; i < 20; i++) Whaler.watch(p, true);
-        t.assertTrue(Whaler.marked(p) == other, "only the last one is marked");
+        for (int i = 0; i < 20; i++) FrostWitch.watch(p, true);
+        t.assertTrue(FrostWitch.marked(p) == other, "only the last one is marked");
         headshot(t, p, prey, 1, 5);
         near(t, Mana.amount(p), 200, "mana for a headshot on another");
         headshot(t, p, other, 2, 5);
@@ -140,7 +140,7 @@ public final class HunterSetGameTests {
         shoot(t, p, other, 3, 10);
         t.assertTrue(other.isDeadOrDying(), "the shot kills");
         near(t, Mana.amount(p), 224, "mana for the kill");
-        t.assertTrue(Whaler.marked(p) == null, "no mark on the dead");
+        t.assertTrue(FrostWitch.marked(p) == null, "no mark on the dead");
         p.discard();
         t.succeed();
     }
@@ -160,45 +160,45 @@ public final class HunterSetGameTests {
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void grudgeAndBowheadRing(GameTestHelper t) {
-        ServerPlayer p = player(t, ArmorContent.BOWHEAD_RING);
+    public static void grudgeAndAntlerBand(GameTestHelper t) {
+        ServerPlayer p = player(t, ArmorContent.ANTLER_BAND);
         arm(p);
         Mob prey = pillager(t, p, 1, 0), other = pillager(t, p, 0, 1);
         float plain = headshot(t, p, prey, 1, 10);
         prey.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200));
         near(t, headshot(t, p, prey, 2, 10) / plain, 1.15, "a headshot on a slowed one");
         near(t, shoot(t, p, prey, 3, 10), 10, "a body shot");
-        near(t, Whaler.grudge(p), 0, "grudge with one piece");
+        near(t, FrostWitch.grudge(p), 0, "grudge with one piece");
         prey.removeAllEffects();
         prey.setHealth(200);
-        wear(p, ArmorContent.LOOKOUTS_HOOD, ArmorContent.OILSKIN_WADERS, ArmorContent.ICE_CREEPERS);
+        wear(p, ArmorContent.RIME_SKULL, ArmorContent.FROSTBOUND_WRAPS, ArmorContent.SNOWSTEP_BOOTS);
         near(t, shoot(t, p, prey, 10, 10), 10, "the first shot");
         near(t, shoot(t, p, prey, 10, 10), 10.4, "a pellet of the same shot counts with it");
         near(t, shoot(t, p, prey, 11, 10), 10.4, "the second shot");
         shoot(t, p, other, 11, 1);
-        near(t, Whaler.grudge(p), 2, "a stray pellet does not end it");
+        near(t, FrostWitch.grudge(p), 2, "a stray pellet does not end it");
         for (int i = 0; i < 8; i++) shoot(t, p, prey, 20 + i, 1);
         near(t, shoot(t, p, prey, 30, 10), 12.4, "the most");
         near(t, shoot(t, p, other, 31, 10), 10, "another enemy");
-        near(t, Whaler.grudge(p), 1, "starts over");
+        near(t, FrostWitch.grudge(p), 1, "starts over");
         p.discard();
         t.succeed();
     }
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
-    public static void coldSnapAndTharSheBlows(GameTestHelper t) {
-        ServerPlayer p = player(t, ArmorContent.BLUBBER_COAT);
+    public static void coldSnapAndDeadOfWinter(GameTestHelper t) {
+        ServerPlayer p = player(t, ArmorContent.FROSTFUR_ROBE);
         arm(p);
         Mob prey = pillager(t, p, 1, 0);
-        t.assertTrue(ArmorSets.tryUsePower(p, ArmorSet.WHALER) == Result.OK, "Cold Snap");
+        t.assertTrue(ArmorSets.tryUsePower(p, ArmorSet.FROST_WITCH) == Result.OK, "Cold Snap");
         near(t, Mana.amount(p), 165, "mana after Cold Snap");
         shoot(t, p, prey, 1, 1);
         t.assertTrue(prey.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && !StatusEffects.isStaggered(prey), "slowed but not frozen");
-        t.assertTrue(!Whaler.isSnapLoaded(p), "used up");
+        t.assertTrue(!FrostWitch.isSnapLoaded(p), "used up");
         prey.removeAllEffects();
-        wear(p, ArmorContent.LOOKOUTS_HOOD, ArmorContent.OILSKIN_WADERS, ArmorContent.ICE_CREEPERS, ArmorContent.BOWHEAD_RING, ArmorContent.SCRIMSHAW_TOOTH);
+        wear(p, ArmorContent.RIME_SKULL, ArmorContent.FROSTBOUND_WRAPS, ArmorContent.SNOWSTEP_BOOTS, ArmorContent.ANTLER_BAND, ArmorContent.BONE_CHARM);
         SkillSlots.get(p).readyAt().clear();
-        ArmorSets.tryUsePower(p, ArmorSet.WHALER);
+        ArmorSets.tryUsePower(p, ArmorSet.FROST_WITCH);
         near(t, shoot(t, p, prey, 100, 10), 10, "the shot that freezes");
         t.assertTrue(prey.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "full right after it was full");
         t.assertTrue(StatusEffects.isStaggered(prey), "frozen solid");
@@ -207,17 +207,17 @@ public final class HunterSetGameTests {
         near(t, shoot(t, p, prey, 110, 10), 15.8, "its second pellet");
         near(t, shoot(t, p, prey, 120, 10), 10.8, "the one after it");
         SkillSlots.get(p).readyAt().clear();
-        ArmorSets.tryUsePower(p, ArmorSet.WHALER);
+        ArmorSets.tryUsePower(p, ArmorSet.FROST_WITCH);
         ItemStack coat = p.getItemBySlot(EquipmentSlot.CHEST);
         p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
-        Whaler.tick(p);
-        t.assertTrue(!Whaler.isSnapLoaded(p), "gone with the coat");
+        FrostWitch.tick(p);
+        t.assertTrue(!FrostWitch.isSnapLoaded(p), "gone with the robe");
         p.setItemSlot(EquipmentSlot.CHEST, coat);
         // Bosses only get half of the cold and keep moving.
         Mob boss = t.spawn(EntityType.ELDER_GUARDIAN, new Vec3(4, 2, 3));
         boss.setNoAi(true);
         SkillSlots.get(p).readyAt().clear();
-        ArmorSets.tryUsePower(p, ArmorSet.WHALER);
+        ArmorSets.tryUsePower(p, ArmorSet.FROST_WITCH);
         double speed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
         shoot(t, p, boss, 130, 0.5f);
         t.assertTrue(!boss.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && !StatusEffects.isStaggered(boss), "a boss is not frozen");

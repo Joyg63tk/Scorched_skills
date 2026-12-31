@@ -38,7 +38,7 @@ public final class ArmorContent {
     private static final Holder<ArmorMaterial> PALADIN = material(ArmorSet.PALADIN, 4, 9, 7, 4, 3);
     private static final Holder<ArmorMaterial> DRAGOON = material(ArmorSet.DRAGOON, 3, 8, 6, 3, 2.5f);
     private static final Holder<ArmorMaterial> STORMRIDER = material(ArmorSet.STORMRIDER, 3, 7, 5, 3, 2);
-    private static final Holder<ArmorMaterial> WHALER = material(ArmorSet.WHALER, 3, 7, 5, 3, 2);
+    private static final Holder<ArmorMaterial> FROST_WITCH = material(ArmorSet.FROST_WITCH, 3, 7, 5, 3, 2);
     private static final Holder<ArmorMaterial> PLAGUE_DOCTOR = material(ArmorSet.PLAGUE_DOCTOR, 3, 8, 6, 3, 2.5f);
     private static final Holder<ArmorMaterial> HEXSLINGER = material(ArmorSet.HEXSLINGER, 3, 7, 5, 3, 2);
 
@@ -63,12 +63,12 @@ public final class ArmorContent {
     public static final DeferredItem<Item> COPPER_BAND = curio("copper_band", ArmorSet.STORMRIDER, SetPiece.Part.RING);
     public static final DeferredItem<Item> STATIC_CELL = curio("static_cell", ArmorSet.STORMRIDER, SetPiece.Part.TRINKET);
 
-    public static final DeferredItem<Item> LOOKOUTS_HOOD = armor("lookouts_hood", ArmorSet.WHALER, WHALER, ArmorItem.Type.HELMET);
-    public static final DeferredItem<Item> BLUBBER_COAT = armor("blubber_coat", ArmorSet.WHALER, WHALER, ArmorItem.Type.CHESTPLATE);
-    public static final DeferredItem<Item> OILSKIN_WADERS = armor("oilskin_waders", ArmorSet.WHALER, WHALER, ArmorItem.Type.LEGGINGS);
-    public static final DeferredItem<Item> ICE_CREEPERS = armor("ice_creepers", ArmorSet.WHALER, WHALER, ArmorItem.Type.BOOTS);
-    public static final DeferredItem<Item> BOWHEAD_RING = curio("bowhead_ring", ArmorSet.WHALER, SetPiece.Part.RING);
-    public static final DeferredItem<Item> SCRIMSHAW_TOOTH = curio("scrimshaw_tooth", ArmorSet.WHALER, SetPiece.Part.TRINKET);
+    public static final DeferredItem<Item> RIME_SKULL = armor("rime_skull", ArmorSet.FROST_WITCH, FROST_WITCH, ArmorItem.Type.HELMET);
+    public static final DeferredItem<Item> FROSTFUR_ROBE = armor("frostfur_robe", ArmorSet.FROST_WITCH, FROST_WITCH, ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<Item> FROSTBOUND_WRAPS = armor("frostbound_wraps", ArmorSet.FROST_WITCH, FROST_WITCH, ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<Item> SNOWSTEP_BOOTS = armor("snowstep_boots", ArmorSet.FROST_WITCH, FROST_WITCH, ArmorItem.Type.BOOTS);
+    public static final DeferredItem<Item> ANTLER_BAND = curio("antler_band", ArmorSet.FROST_WITCH, SetPiece.Part.RING);
+    public static final DeferredItem<Item> BONE_CHARM = curio("bone_charm", ArmorSet.FROST_WITCH, SetPiece.Part.TRINKET);
 
     public static final DeferredItem<Item> BEAKED_MASK = armor("beaked_mask", ArmorSet.PLAGUE_DOCTOR, PLAGUE_DOCTOR, ArmorItem.Type.HELMET);
     public static final DeferredItem<Item> APOTHECARY_COAT = armor("apothecary_coat", ArmorSet.PLAGUE_DOCTOR, PLAGUE_DOCTOR, ArmorItem.Type.CHESTPLATE);
@@ -88,7 +88,7 @@ public final class ArmorContent {
     public static final List<DeferredItem<Item>> PIECES = List.of(VIGIL_HELM, BULWARK_PLATE, OATH_GREAVES, PILGRIM_SABATONS, OATH_RING, SWORN_SEAL,
             DRAKE_HELM, FURNACEHEART_CUIRASS, DRAKESCALE_GREAVES, TALON_BOOTS, CINDER_RING, PILOT_LIGHT,
             STORM_KABUTO, DYNAMO_DOMARU, LIVE_WIRE_HAIDATE, SPRING_GETA, COPPER_BAND, STATIC_CELL,
-            LOOKOUTS_HOOD, BLUBBER_COAT, OILSKIN_WADERS, ICE_CREEPERS, BOWHEAD_RING, SCRIMSHAW_TOOTH,
+            RIME_SKULL, FROSTFUR_ROBE, FROSTBOUND_WRAPS, SNOWSTEP_BOOTS, ANTLER_BAND, BONE_CHARM,
             BEAKED_MASK, APOTHECARY_COAT, WAXED_BREECHES, GRAVEDIGGER_BOOTS, VECTOR_RING, LEECH_JAR,
             SEERS_BRIM, GUNSLINGERS_MANTLE, WARDED_CHAPS, LIGHTFOOT_BOOTS, CARTRIDGE_RING, SOUL_VIAL);
 

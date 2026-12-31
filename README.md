@@ -315,16 +315,16 @@ Allies are those that holy damage heals: other players (or your team), pets, vil
 | 4 pieces | every 10 blocks you sprint load a charge, up to 3; each shot that hits spends one for 25% extra lightning damage |
 | 6 pieces | lightning strikes where Arc Dash ends (12 damage); if the dash or that strike kills, the dash is ready again |
 
-**Whaler (cold)** hunts one big enemy at a time:
+**Frost Witch (cold)** hunts one big enemy at a time:
 
 | Piece | Effect |
 | --- | --- |
-| Lookout's Hood | aim at an enemy for 1 s to mark it: you see its outline through walls and its health; one mark at a time |
-| Blubber Coat | power **Cold Snap** (35 mana, 15 s cooldown): your next shot that hits within 5 s slows the enemy at once; bosses take half of that cold |
-| Oilskin Waders | 15% less damage from projectiles; cold can't slow or freeze you |
-| Ice Creepers | water freezes under your feet unless you sneak, and you never slip on ice |
-| Bowhead Ring | headshots deal 15% more to slowed enemies |
-| Scrimshaw Tooth | 4 mana for each headshot on the enemy marked by the hood, 20 for its death |
+| Rime Skull | aim at an enemy for 1 s to mark it: you see its outline through walls and its health; one mark at a time |
+| Frostfur Robe | power **Cold Snap** (35 mana, 15 s cooldown): your next shot that hits within 5 s slows the enemy at once; bosses take half of that cold |
+| Frostbound Wraps | 15% less damage from projectiles; cold can't slow or freeze you |
+| Snowstep Boots | water freezes under your feet unless you sneak, and you never slip on ice |
+| Antler Band | headshots deal 15% more to slowed enemies |
+| Bone Charm | 4 mana for each headshot on the enemy marked by the skull, 20 for its death |
 | 2 pieces | enemies slow from 20% less cold damage |
 | 4 pieces | each shot in a row on the same enemy adds 4% damage to it, up to 24%; another enemy or 6 s without a hit starts over |
 | 6 pieces | Cold Snap also freezes the target solid for 2 s, and the next shot that hits it deals 50% more; bosses and players are slowed heavily instead |
@@ -361,12 +361,12 @@ Undead are immune to poison, as in Minecraft itself.
 
 Sets show on the wearer, also to others. Two pieces put something small on the back, four and six pieces make it grow, and a whole set adds a headpiece
 that turns over the head: wings and a halo for the Paladin, mechanical dragon wings and burning horns for the Dragoon, a ring of
-thunder drums and glowing demon horns for the Stormrider, a whale's spine with fins and a crown of ice for the Whaler, a coat of metal feathers with
+thunder drums and glowing demon horns for the Stormrider, four floating icicles in gilded rings and silver antlers for the Frost Witch, a coat of metal feathers with
 crows on its shoulder, a steampunk top hat and fog at the feet for the Plague Doctor, and a turning spell circle with a smaller one over the head for the Hexslinger. Who mixes sets shows the back pieces of all of them, so each has a place of its own. They move faster while
 you run or are in the air, and are only for looks.
 
 The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and an Ars Nouveau essence: abjuration for the
-Paladin, fire for the Dragoon, air for the Stormrider, water for the Whaler, earth for the Plague Doctor, manipulation for the Hexslinger. A piece of one set
+Paladin, fire for the Dragoon, air for the Stormrider, water for the Frost Witch, earth for the Plague Doctor, manipulation for the Hexslinger. A piece of one set
 also turns into the same piece of another with three essences of the new set and 2000 Source. Enchantments stay, and the
 ExoSuit's modules go back to whoever picks the new piece up. Rings and trinkets start from a Ring of Potential. The models, textures, animations and
 icons are written by `tools/armor_models.py` and `tools/armor_sets.py`.

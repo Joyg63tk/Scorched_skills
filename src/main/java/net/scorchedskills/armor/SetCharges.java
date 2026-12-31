@@ -21,8 +21,8 @@ public final class SetCharges {
     public enum Charge {
         PRESSURE(ArmorSet.DRAGOON, Dragoon.MAX_PRESSURE, Dragoon::pressure),
         THUNDER(ArmorSet.STORMRIDER, Stormrider.MAX_CHARGES, Stormrider::charges),
-        COLD_SNAP(ArmorSet.WHALER, 1, player -> Whaler.isSnapLoaded(player) ? 1 : 0),
-        GRUDGE(ArmorSet.WHALER, Whaler.MAX_GRUDGE, Whaler::grudge),
+        COLD_SNAP(ArmorSet.FROST_WITCH, 1, player -> FrostWitch.isSnapLoaded(player) ? 1 : 0),
+        GRUDGE(ArmorSet.FROST_WITCH, FrostWitch.MAX_GRUDGE, FrostWitch::grudge),
         PHRASES(ArmorSet.HEXSLINGER, Hexslinger.MAX_PHRASES, Hexslinger::phrases),
         OVERFLOW(ArmorSet.HEXSLINGER, Hexslinger.OVERFLOW_SHOTS, Hexslinger::overflow);
 

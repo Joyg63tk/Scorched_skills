@@ -20,7 +20,7 @@ public final class SetHits {
     public static double damageBonus(Player attacker, LivingEntity target, DamageSource source) {
         if (!HolyDamage.isHit(source, attacker)) return 0;
         double bonus = Dragoon.damageBonus(attacker, target) + PlagueDoctor.damageBonus(attacker, target);
-        return isShot(source, attacker) ? bonus + Whaler.damageBonus(attacker, target, source, firedAt(source, attacker)) : bonus;
+        return isShot(source, attacker) ? bonus + FrostWitch.damageBonus(attacker, target, source, firedAt(source, attacker)) : bonus;
     }
 
     public static void onHit(Player attacker, LivingEntity target, DamageSource source, float damage) {
@@ -28,7 +28,7 @@ public final class SetHits {
         long shot = firedAt(source, attacker);
         Dragoon.onShotHit(attacker, target, shot);
         Stormrider.onShotHit(attacker, target, shot, damage);
-        Whaler.onShotHit(attacker, target, source, shot);
+        FrostWitch.onShotHit(attacker, target, source, shot);
         Hexslinger.onShotHit(attacker, target, shot, damage);
     }
 

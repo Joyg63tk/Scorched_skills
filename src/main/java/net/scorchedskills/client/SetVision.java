@@ -57,14 +57,14 @@ public final class SetVision {
     /** The outline's color, or -1 to leave it alone. */
     public static int outlineColor(Entity entity) {
         if (!isOutlined(entity) || entity.getTeam() != null && entity.getTeam().getColor().getColor() != null) return -1;
-        return ArmorVision.isMarked(entity) ? ArmorSet.WHALER.color() : isBurningEnemy(entity) ? BURNING : ArmorSet.HEXSLINGER.color();
+        return ArmorVision.isMarked(entity) ? ArmorSet.FROST_WITCH.color() : isBurningEnemy(entity) ? BURNING : ArmorSet.HEXSLINGER.color();
     }
 
-    /** The health of the enemy that Lookout's Hood has marked, below the crosshair. */
+    /** The health of the enemy that the Rime Skull has marked, below the crosshair. */
     static void renderMark(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.options.hideGui || ArmorVision.marked() < 0 || !(mc.level.getEntity(ArmorVision.marked()) instanceof LivingEntity marked)) return;
-        int x = g.guiWidth() / 2 - MARK_WIDTH / 2, y = g.guiHeight() / 2 + 24, color = 0xFF000000 | ArmorSet.WHALER.color();
+        int x = g.guiWidth() / 2 - MARK_WIDTH / 2, y = g.guiHeight() / 2 + 24, color = 0xFF000000 | ArmorSet.FROST_WITCH.color();
         int full = Math.round((MARK_WIDTH - 2) * Mth.clamp(marked.getHealth() / marked.getMaxHealth(), 0, 1));
         g.fill(x, y, x + MARK_WIDTH, y + 5, 0xA0101820);
         g.fill(x + 1, y + 1, x + 1 + full, y + 4, color);

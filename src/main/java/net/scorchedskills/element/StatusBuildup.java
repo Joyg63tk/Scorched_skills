@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
-import net.scorchedskills.armor.Whaler;
+import net.scorchedskills.armor.FrostWitch;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
 import org.jetbrains.annotations.Nullable;
@@ -75,7 +75,7 @@ public final class StatusBuildup {
 
     /** For the elements that leave a mob effect. */
     private static void leave(LivingEntity target, @Nullable LivingEntity attacker, Element element, double share, float damage, double potency, double resistanceSeconds) {
-        if (element == Element.COLD && Whaler.isWarm(target)) return;
+        if (element == Element.COLD && FrostWitch.isWarm(target)) return;
         // Nothing builds up during a concussion: explosives would never let a mob act again.
         if (element == Element.CONCUSSION && target.hasEffect(StatusEffects.CONCUSSED)) return;
         int ticks = (int) (20 * SkillsConfig.STATUS_SECONDS.get(element).get() * potency);

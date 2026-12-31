@@ -7,13 +7,13 @@ Run from the repository's root: python3 tools/armor_models.py (needs Pillow)
 Space is that of the player: feet at y = 0, the head from 24 to 32, the front at -z and the right hand at -x.
 
 Who mixes sets shows the back pieces of all of them, so each has a place of its own. With six places for pieces of two sets at most
-two of them have four pieces, and next to a whole set others only have two. "z" is how far behind the back it sits.
-  Paladin        shoulders, outward and up      z 4 to 8
-  Dragoon        wings on struts at y 20        z 8 to 22, through the clear ring of the circle, and open behind it
-  Stormrider     a ring of drums at y 20        z 15 to 18, just in front of the circle and turning with it
-  Whaler         along the spine, like a fin    z 13 to 17
+two of them have four pieces, and next to a whole set others only have two. All are close to the body, so their middles may touch.
+  Paladin        shoulders, outward and up      z 3 to 7
+  Dragoon        wings on struts at y 20        z 5 to 13, through the clear ring of the circle, and open behind it
+  Stormrider     a ring of drums at y 20        z 7 to 10, just in front of the circle and turning with it
+  Frost Witch    beside and above the shoulders z -8 to 5, four icicles in rings that point forward
   Plague Doctor  a coat against the back        z 3 to 4, and its train on the ground behind the feet
-  Hexslinger     a circle behind all others     z 18 and more
+  Hexslinger     a circle at y 20               z 10 to 12
 Only a whole set has a headpiece, so all of those share one place, around y = 38.5.
 """
 import json
@@ -27,14 +27,20 @@ from gun_models import ASSETS, Gun, MATERIALS
 
 OUT = ASSETS / 'scorched_skills'
 TIERS = 3  # bonuses of a set, each of which adds the bones named tier_1 to tier_3 to its back piece
-SWEEP = -24
+SWEEP = -14
 HEAD = 38.5  # height of the headpieces
 MATERIALS['ivory'] = [(120, 104, 98), (168, 152, 138), (206, 194, 176), (234, 226, 208)]
 MATERIALS['gold'] = [(236, 158, 44), (255, 192, 74), (255, 222, 132), (255, 246, 214)]
 MATERIALS['ember'] = [(222, 78, 22), (255, 122, 36), (255, 172, 74), (255, 234, 176)]
 MATERIALS['copper'] = [(104, 50, 34), (158, 82, 52), (200, 112, 72), (238, 162, 116)]
 MATERIALS['storm'] = [(28, 48, 84), (42, 72, 120), (62, 104, 160), (104, 152, 204)]
-MATERIALS['oilskin'] = [(30, 46, 54), (46, 66, 74), (68, 92, 100), (104, 132, 138)]
+MATERIALS['shroud'] = [(24, 32, 42), (38, 50, 62), (58, 74, 88), (90, 112, 128)]
+MATERIALS['tatter'] = [(44, 56, 68), (66, 84, 98), (94, 116, 130), (132, 156, 168)]
+MATERIALS['fur'] = [(84, 146, 172), (120, 188, 208), (164, 220, 234), (222, 247, 252)]
+MATERIALS['rime'] = [(104, 126, 146), (158, 182, 198), (206, 224, 234), (242, 250, 255)]
+MATERIALS['silver'] = [(112, 120, 140), (172, 182, 202), (220, 228, 240), (255, 255, 255)]
+MATERIALS['gilt'] = [(118, 78, 26), (184, 134, 48), (230, 186, 88), (255, 234, 164)]
+MATERIALS['void'] = [(6, 8, 14), (8, 11, 18), (10, 14, 22), (14, 19, 28)]
 MATERIALS['waxed'] = [(30, 34, 28), (46, 52, 38), (66, 74, 52), (96, 106, 76)]
 MATERIALS['mantle'] = [(40, 26, 62), (62, 40, 94), (88, 58, 130), (128, 92, 178)]
 MATERIALS['crow'] = [(16, 18, 22), (28, 32, 36), (44, 52, 52), (78, 98, 84)]
@@ -48,7 +54,7 @@ MATERIALS['skin'] = MATERIALS['ivory']
 MATERIALS['mark'] = [(20, 34, 92)] * 4
 HORN = [(20, 18, 34), (24, 34, 84), (36, 70, 170), (70, 140, 255), (150, 215, 255), (244, 252, 255)]  # from the root of a demon's horn to its tip
 HORN_PIECES = 10
-CLOTH = ('ivory', 'storm', 'oilskin', 'waxed', 'mantle')
+CLOTH = ('ivory', 'storm', 'shroud', 'waxed', 'mantle')
 gun_models.GLOWING += ('gold', 'ember', 'ice', 'plague')
 # GeckoLib finds the parts by these names and shows only those of the worn pieces.
 PIVOTS = {'armorHead': [0, 24, 0], 'armorBody': [0, 24, 0], 'armorRightArm': [-5, 22, 0], 'armorLeftArm': [5, 22, 0],
@@ -86,7 +92,7 @@ class GeoModel(Gun):
         if key not in self.faces:
             x, y = self.place(w, h)
             for i in range(w):
-                for j in range(h): self.image.putpixel((x + i, y + j), self.pixel(i, j, w, h, material, light) + (255,))
+                for j in range(h): self.image.putpixel((x + i, y + j), (self.pixel(i, j, w, h, material, light) + (255,))[:4])
             self.faces[key] = {'uv': [x, y], 'uv_size': [w, h]}
         return self.faces[key]
 
@@ -106,6 +112,18 @@ class GeoModel(Gun):
             # A pale vane with barbs, that gets darker towards its root.
             shade = 3 if edge == 0 and j else 2 - ((j + abs(i - w // 2)) % 4 == 0)
             return MATERIALS[{'feather': 'ivory', 'quill': 'crow'}.get(material, material)][max(0, min(3, shade - (j < h * 0.2) + light - 1))]
+        if material == 'tatter':
+            # A torn sheet: frayed at its lower end, with a few holes. Its thin edges can't be seen.
+            if min(w, h) <= 1 or j >= h - (0, 3, 1, 4, 2, 0, 5, 1, 3, 2, 6)[(i * 3 + w) % 11] * h / 18: return 0, 0, 0, 0
+            if j > h * 0.45 and (i * 7 + j * 3) % 41 < 2 and 0 < i < w - 1: return 0, 0, 0, 0
+            return MATERIALS[material][max(0, min(3, light + 1 - (i % 4 == 1) - (j > h * 0.75) + (i % 7 == 3 and j < h * 0.5)))]
+        if material == 'fur':
+            # Tufts with bright tips.
+            return MATERIALS[material][3 if (j + 2 * i) % 5 == 0 else 1 if (i + j // 2) % 3 == 0 else 2 if j < h * 0.6 else 0]
+        if material == 'silver':
+            # Polished: a bright streak along each side, with glints.
+            across = i / (w - 1) if w > 1 else 0.5
+            return MATERIALS[material][max(0, min(3, (3 if 0.25 <= across <= 0.6 else 2 if across < 0.25 else 1) - (light == 0) - ((j + 2 * i) % 11 == 5)))]
         name, shade = material, light
         if material in ('plate', 'panel'):
             name = 'iron'
@@ -236,6 +254,15 @@ def wave(*size, phase=0.0, start=(0, 0, 0)):
 
 def spin(axis, degrees):
     return lambda t: [degrees * t if i == axis else 0 for i in range(3)]
+
+
+def closer(model, by):
+    """Moves a whole back piece toward the body."""
+    for bone in model.bones:
+        if 'pivot' in bone: bone['pivot'] = [*bone['pivot'][:2], round(bone['pivot'][2] - by, 3)]
+        for cube in bone['cubes']:
+            for key in ('origin', 'pivot'):
+                if key in cube: cube[key] = [*cube[key][:2], round(cube[key][2] - by, 3)]
 
 
 def paladin():
@@ -425,6 +452,7 @@ def paladin_wings():
         fast[f'tier_3_low_{side}'] = {'rotation': wave(0, 0, 10 * k, phase=0.5)}
     w.loop('idle', 5.0, moves)
     w.loop('move', 1.6, fast)
+    closer(w, 0.8)
     w.unfold()
     w.save()
 

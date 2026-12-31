@@ -1,7 +1,7 @@
 """The models and icons of the armor sets after the Paladin. Run armor_models.py, which calls this and says where everything goes."""
 import math
 
-from armor_models import HEAD, PIVOTS, SWEEP, TIERS, GeoModel, icons, spin, wave
+from armor_models import HEAD, PIVOTS, TIERS, GeoModel, icons, spin, wave
 
 
 DRAKE_SWEEP = 16
@@ -150,20 +150,20 @@ def dragoon_back():
     Hexslinger's circle, between the cylinder and the first line, and only then open to the sides."""
     m = back('dragoon')
     one = m.parts['tier_1']
-    x, y, near, far = 2.75, 20.0, 8.6, 22.6
+    x, y, near, far = 2.75, 20.0, 5.6, 13.0
     moves, fast = {}, {}
 
     # The harness, and a jet between the struts.
-    m.mid(one, 17.6, 7.8, 4.4, 4.8, 1.3, 'lacquer')
-    m.drum(one, (0, 20.0, 9.3), 2.0, 3.0, 'iron', 'z')
-    m.drum(one, (0, 20.0, 10.3), 0.6, 2.2, 'ember', 'z')
+    m.mid(one, 17.6, 4.8, 4.4, 4.8, 1.3, 'lacquer')
+    m.drum(one, (0, 20.0, 6.3), 2.0, 3.0, 'iron', 'z')
+    m.drum(one, (0, 20.0, 7.3), 0.6, 2.2, 'ember', 'z')
 
     m.bones_on_sides('strut_%', [-x, y, near], 'root')
     m.sides('strut_%', -x - 0.55, y - 0.55, near, 1.1, 1.1, far - near, 'iron')
     m.sides('strut_%', -x - 0.2, y - 0.7, near + 1, 0.4, 1.4, far - near - 2, 'ember')
-    for z in (near - 0.2, near + 4.2, far - 1.6): m.sides('strut_%', -x - 0.75, y - 0.75, z, 1.5, 1.5, 1.0, 'copper')
+    for z in (near - 0.2, near + 2.4, far - 1.6): m.sides('strut_%', -x - 0.75, y - 0.75, z, 1.5, 1.5, 1.0, 'copper')
     m.bones_on_sides('piston_%', [-x + 0.9, y - 0.9, near + 1], 'strut_%')
-    m.sides('piston_%', -x + 0.5, y - 1.3, near + 1.4, 0.7, 0.7, 5.0, 'copper')
+    m.sides('piston_%', -x + 0.5, y - 1.3, near + 1.4, 0.7, 0.7, 3.4, 'copper')
 
     # Everything on the wing is built hanging straight down from (x, height) and then turned outward by an angle.
     m.bones_on_sides('fold_%', [-x, y, far], 'strut_%', [0, DRAKE_SWEEP, 0])
@@ -421,7 +421,7 @@ def stormrider_back():
     turned by the game, together with the star and the small stars there. The small drums stay between the points of the star,
     and the large ones between the small stars... which only a whole Hexslinger set has, next to small drums alone."""
     m = back('stormrider')
-    y, z = 20.0, 16.4
+    y, z = 20.0, 8.6
     moves, fast = {}, {}
     m.bone('clock', [0, y, z], 'root')
 
@@ -516,190 +516,210 @@ def stormrider_head():
     h.save()
 
 
-# Whaler
+# Frost Witch
 
-def whaler():
-    a = GeoModel('whaler', 'armor', PIVOTS)
+def skull(m, bone, x, y, z, s):
+    """A small skull that looks forward."""
+    box = lambda bx, by, bz, w, h, d, material: m.cube(bone, x + bx * s, y + by * s, z + bz * s, w * s, h * s, d * s, material)
+    box(-1, 0.8, -1, 2, 1.8, 2, 'ivory')
+    box(-0.65, 0, -0.9, 1.3, 0.9, 1.5, 'ivory')
+    for side in (-0.75, 0.2): box(side, 1.2, -1.08, 0.55, 0.6, 0.3, 'void')
+
+
+def frost_witch():
+    a = GeoModel('frost_witch', 'armor', PIVOTS)
     head, body = a.parts['armorHead'], a.parts['armorBody']
+    moves = {}
 
-    # Lookout's Hood: a deep hood with a spyglass over one eye.
-    a.mid(head, 23.6, 3.4, 9.4, 8.6, 1.4, 'oilskin')
-    a.mid(head, 31.6, -5.0, 9.4, 1.3, 9.8, 'oilskin')
-    a.mid(head, 32.6, -3.2, 6.4, 0.9, 7.8, 'oilskin')
-    a.mid(head, 32.4, 2.6, 4.2, 1.2, 3.8, 'oilskin', turn=[-24, 0, 0])
-    a.mid(head, 30.9, 5.2, 2.4, 1.2, 2.4, 'oilskin', turn=[-46, 0, 0])
-    a.mid(head, 31.2, -6.2, 9.8, 2.0, 1.6, 'oilskin', turn=[12, 0, 0])                       # brim over the face
-    a.mid(head, 30.9, -6.5, 10.0, 0.6, 0.8, 'ivory', turn=[12, 0, 0])
-    a.mid(head, 24.0, -4.4, 8.6, 7.4, 0.5, 'dark')
+    # Rime Skull: the front of a skull around an empty hood, in which two lights glow.
+    a.mid(head, 23.8, -4.2, 8.5, 8.4, 8.5, 'void')
+    a.mid(head, 23.4, 4.2, 9.4, 9.0, 1.0, 'shroud')
+    a.mid(head, 32.1, -3.6, 9.4, 1.0, 8.8, 'shroud')
+    a.pair(head, 1.1, 27.8, -4.5, 1.2, 0.8, 0.4, 'ice')
+    a.mid(head, 31.4, -5.3, 8.8, 1.7, 5.0, 'rime')                                            # the skull's roof
+    a.mid(head, 32.9, -4.7, 6.4, 0.9, 7.6, 'rime')
+    a.mid(head, 33.6, -3.8, 3.4, 0.6, 6.4, 'rime')
+    a.mid(head, 30.1, -5.7, 7.6, 1.9, 1.2, 'rime')
+    a.mid(head, 28.6, -5.8, 1.3, 2.0, 0.9, 'rime')                                            # nose
+    a.mid(head, 27.4, -5.7, 0.7, 1.6, 0.7, 'rime')
+    a.mid(head, 23.0, -6.0, 1.7, 1.7, 1.2, 'rime')                                            # chin
     for side in (1, -1):
-        a.cube(head, -5.0 if side > 0 else 4.0, 23.4, -5.2, 1.0, 9.0, 9.6, 'oilskin')
-        a.cube(head, -5.1 if side > 0 else 4.2, 23.2, -6.0, 0.9, 8.4, 1.0, 'ivory', [0, 0, 3 * side])
-    a.mid(head, 23.4, -5.0, 8.0, 3.2, 1.0, 'leather')                                        # collar over the mouth
-    a.cube(head, 1.0, 27.5, -4.7, 1.9, 1.0, 0.4, 'ice')
-    a.drum(head, (-2.0, 28.0, -5.4), 2.0, 2.8, 'brass', 'z')
-    glass = a.bone('spyglass', [-2.0, 28.0, -6.2], 'armorHead')
-    a.drum(glass, (-2.0, 28.0, -6.8), 1.8, 2.3, 'iron', 'z')
-    a.drum(glass, (-2.0, 28.0, -7.7), 0.6, 2.7, 'brass', 'z')
-    a.drum(glass, (-2.0, 28.0, -7.9), 0.5, 1.8, 'ice', 'z')
+        at = lambda x, w: x if side > 0 else -x - w
+        a.cube(head, at(-5.2, 1.0), 23.2, -4.6, 1.0, 9.4, 9.2, 'shroud')
+        a.cube(head, at(-4.9, 1.6), 28.2, -5.4, 1.6, 3.6, 2.2, 'rime')                       # temple
+        a.cube(head, at(-3.0, 1.1), 23.4, -5.7, 1.1, 5.8, 0.9, 'rime', [0, 0, -30 * side], [-2.4 * side, 26.2, -5.2])
+        a.cube(head, at(-4.5, 1.0), 26.2, -5.3, 1.0, 2.6, 1.0, 'rime', [0, 0, 12 * side])
+        a.cube(head, at(-3.3, 1.5), 29.6, -6.0, 1.5, 0.7, 0.6, 'rime', [0, 0, 24 * side])    # brow
+        a.drum(head, (-2.9 * side, 33.3, -1.6), 1.3, 2.3, 'silver', 'y')                     # sockets of the antlers
+        a.drum(head, (-2.9 * side, 34.1, -1.6), 0.9, 1.5, 'rime', 'y')
+    for i, (x, long) in enumerate(((-3.4, 4.6), (-1.1, 6.0), (1.2, 5.2), (3.5, 6.4))):
+        name = f'hood_{i + 1}'
+        strip = a.bone(name, [x, 25.0, 4.8], 'armorHead')
+        a.cube(strip, x - 1.4, 25.4 - long, 5.0 + 0.12 * (i % 2), 2.8, long, 0.3, 'tatter')
+        moves[name] = {'rotation': wave(4, 0, 3, start=(4, 0, 0), phase=0.17 * i)}
 
-    # Blubber Coat: a heavy double-breasted coat, tied with rope, with a lamp of ice.
-    a.mid(body, 11.6, -2.5, 9.0, 12.7, 5.0, 'oilskin')
-    a.mid(body, 13.0, -3.1, 9.4, 9.8, 6.2, 'oilskin')
-    for side in (1, -1):
-        a.cube(body, -4.6 if side > 0 else 0.5, 13.0, -3.9, 4.1, 9.4, 1.0, 'oilskin', [0, 5 * side, 0], [0, 18, -3.4])
-        a.cube(body, -4.4 if side > 0 else 1.6, 20.6, -4.4, 2.8, 2.8, 1.0, 'ivory', [0, 0, 24 * side])        # lapels
-        for y in (14.0, 16.4, 18.8): a.cube(body, -2.2 if side > 0 else 1.2, y, -4.3, 1.0, 1.0, 0.6, 'brass')
-        a.cube(body, -4.9 if side > 0 else 3.7, 22.2, -3.4, 1.2, 2.0, 6.8, 'ivory', [0, 0, 10 * side])
-    a.mid(body, 22.8, -3.6, 8.6, 2.0, 7.4, 'ivory')                                          # fur
-    a.mid(body, 24.0, 2.0, 8.0, 2.4, 1.8, 'ivory')
-    a.mid(body, 11.0, -3.5, 9.8, 0.8, 7.0, 'leather')                                        # rope, wound twice
-    a.mid(body, 12.0, -3.6, 9.9, 0.8, 7.1, 'leather')
-    a.mid(body, 10.6, -4.2, 2.2, 2.6, 0.9, 'brass')
-    a.mid(body, 13.6, 2.8, 7.0, 7.6, 0.9, 'panel')
-    lamp = a.bone('lamp', [3.4, 11.4, -4.0], 'armorBody')
-    a.drum(lamp, (3.4, 10.6, -4.4), 0.5, 1.9, 'brass', 'y')
-    a.drum(lamp, (3.4, 9.4, -4.4), 1.9, 1.5, 'ice', 'y')
-    a.drum(lamp, (3.4, 8.2, -4.4), 0.5, 1.9, 'brass', 'y')
-    for k, x in enumerate((-4.6, -3.2)):                                                     # harpoon hooks
-        hook = a.bone(f'hook_{k + 1}', [x, 11.2, -4.0], 'armorBody')
-        a.cube(hook, x - 0.25, 7.4, -4.3, 0.5, 4.0, 0.5, 'iron')
-        a.cube(hook, x - 0.25, 7.0, -4.3, 0.5, 0.6, 1.6, 'iron')
-        a.cube(hook, x - 0.25, 7.2, -3.0, 0.5, 1.6, 0.5, 'ice', [20, 0, 0])
+    # Frostfur Robe: a collar of frozen fur, bandages across the chest, and a belt with skulls and bones.
+    a.mid(body, 11.6, -2.4, 8.9, 12.6, 4.8, 'shroud')
+    a.mid(body, 12.6, -2.9, 9.1, 10.4, 5.8, 'shroud')
+    for i, y in enumerate((13.8, 15.9, 18.0, 20.1)): a.mid(body, y, -3.2 - 0.06 * i, 9.6, 1.5, 0.6, 'tatter' if i % 2 else 'leather', turn=[0, 0, 22 - 5 * i])
+    for i in range(18):
+        # Two rows of tufts that stand out around the neck.
+        turn = 20 * i
+        for row, (y, out, long, lean) in enumerate(((21.8, 4.2, 4.4, 64), (23.0, 4.6, 3.8, 38))):
+            around = math.radians(turn + 10 * row)
+            wide = 1 + 0.2 * abs(math.sin(around))
+            x, z = out * wide * math.sin(around), -out * math.cos(around)
+            tuft = a.bone(f'tuft_{row}_{i}', [x, y, z], 'armorBody', [0, -turn - 10 * row, 0])
+            a.cube(tuft, x - 1.0, y - 0.6, z - 0.9, 2.0, long + 0.5 * (i % 3), 1.0, 'fur', [lean + 6 * (i % 2), 0, 8 * (i % 3 - 1)], [x, y, z])
+    a.mid(body, 10.8, -3.3, 9.6, 2.2, 6.6, 'leather')
+    a.mid(body, 12.6, -3.45, 9.7, 0.5, 6.9, 'gilt')
+    skull(a, body, 0.6, 10.6, -3.9, 1.15)
+    for k, (x, y, size) in enumerate(((-3.6, 8.2, 0.8), (-2.5, 6.6, 0.65), (3.9, 7.4, 0.7))):
+        name = f'charm_{k + 1}'
+        charm = a.bone(name, [x, 11.4, -3.7], 'armorBody')
+        a.cube(charm, x - 0.12, y + 2 * size, -3.9, 0.24, 11.4 - y - 2 * size, 0.24, 'cord')
+        skull(a, charm, x, y, -3.9, size)
+        moves[name] = {'rotation': wave(5, 0, 6, phase=0.21 * k)}
+    for k, (x, long, turn) in enumerate(((2.0, 4.6, 26), (2.9, 4.0, -14), (-0.9, 3.8, 10))):
+        name = f'bone_{k + 1}'
+        bone = a.bone(name, [x, 11.2, -3.8], 'armorBody', [0, 0, turn])
+        a.cube(bone, x - 0.25, 11.2 - long, -4.15, 0.5, long, 0.5, 'ivory')
+        for end in (-0.5, 0.1): a.cube(bone, x + end, 10.8 - long, -4.2, 0.45, 0.6, 0.6, 'ivory')
+        moves[name] = {'rotation': wave(4, 0, 4, phase=0.4 + 0.15 * k)}
 
-    # Arms: rubbery sleeves, a bone plate on one shoulder's edge and rope around the wrists.
-    a.sides('Arm', -8.5, 13.6, -2.5, 4.8, 10.8, 5.0, 'oilskin')
-    a.sides('Arm', -9.4, 21.0, -3.3, 5.4, 3.4, 6.6, 'oilskin', [0, 0, -14])
-    a.sides('Arm', -9.6, 20.5, -3.5, 5.6, 0.9, 7.0, 'ivory', [0, 0, -14])
-    a.sides('Arm', -9.6, 23.0, -2.4, 4.6, 1.6, 4.8, 'panel', [0, 0, -18])
-    for i, z in enumerate((-2.0, 0.0, 2.0)): a.sides('Arm', -9.9, 23.6, z - 0.4, 1.0, 2.2 - 0.4 * abs(i - 1), 0.8, 'ivory', [0, 0, 26])
-    a.sides('Arm', -8.8, 11.6, -2.8, 5.3, 4.4, 5.6, 'leather')
-    for y in (12.4, 13.6, 14.8): a.sides('Arm', -9.0, y, -3.0, 5.6, 0.5, 6.0, 'ivory')
-    a.sides('Arm', -9.4, 13.0, -0.7, 0.7, 1.4, 1.4, 'ice')
+    for i, (x, long) in enumerate(((-3.6, 12.5), (-1.2, 15.0), (1.2, 13.5), (3.6, 15.8))):          # a torn cape
+        name = f'cape_{i + 1}'
+        strip = a.bone(name, [x, 22.4, 2.7], 'armorBody', [7 + 3 * (i % 2), 0, 0])
+        a.cube(strip, x - 1.7, 22.4 - long, 2.6 + 0.14 * (i % 2), 3.4, long, 0.3, 'tatter')
+        moves[name] = {'rotation': wave(3, 0, 1.5, phase=0.13 * i)}
 
-    # Legs: the coat's long tails over high waders. Boots with spikes of ice.
-    a.sides('Leg', -4.35, 2.6, -2.4, 4.3, 9.4, 4.8, 'dark')
-    a.sides('Leg', -4.6, 2.8, -2.7, 4.5, 4.6, 5.4, 'leather')
-    a.sides('Leg', -5.2, 2.2, -2.9, 0.7, 9.6, 6.0, 'oilskin', [0, 0, -5], [-4.8, 11.8, 0])
-    a.sides('Leg', -4.9, 1.8, 2.8, 4.8, 10.0, 0.7, 'oilskin', [6, 0, 0], [-2, 11.8, 2.8])
-    a.sides('Leg', -4.9, 3.0, -3.5, 3.0, 8.8, 0.6, 'oilskin', [-5, 0, 0], [-2, 11.8, -3.2])
-    a.sides('Leg', -4.95, 2.6, -3.6, 3.1, 0.8, 0.8, 'ivory', [-5, 0, 0], [-2, 11.8, -3.2])
-    a.sides('Leg', -4.95, 1.4, 2.7, 4.9, 0.8, 0.9, 'ivory', [6, 0, 0], [-2, 11.8, 2.8])
-    a.sides('Boot', -4.4, 0.4, -2.6, 4.35, 5.4, 5.2, 'leather')
-    a.sides('Boot', -4.6, 5.0, -2.9, 4.5, 1.3, 5.8, 'ivory')
-    a.sides('Boot', -4.2, 0.4, -4.4, 3.9, 2.4, 2.2, 'leather')
-    a.sides('Boot', -4.5, 0.4, -4.6, 4.45, 0.7, 7.4, 'iron')
-    for z in (-4.2, -2.4, 0.0, 1.8):
-        a.sides('Boot', -4.4, -0.1, z, 0.7, 0.7, 0.7, 'ice')
-        a.sides('Boot', -0.9, -0.1, z, 0.7, 0.7, 0.7, 'ice')
-    a.sides('Boot', -3.0, 2.0, -5.0, 1.5, 1.5, 0.9, 'ice', [0, 0, 45])
-    a.sides('Boot', -5.0, 1.6, -1.6, 0.7, 1.0, 3.6, 'brass')
+    # Arms: a torn cape over the shoulders, dark sleeves with bands of ice around the wrists.
+    a.sides('Arm', -8.4, 13.8, -2.4, 4.7, 10.6, 4.8, 'shroud')
+    a.sides('Arm', -9.6, 21.6, -3.4, 5.8, 2.8, 6.8, 'shroud', [0, 0, -16])
+    a.sides('Arm', -9.4, 23.4, -2.8, 4.2, 1.6, 5.6, 'fur', [0, 0, -20])
+    a.sides('Arm', -10.3, 13.0, -3.6, 0.3, 9.6, 7.2, 'tatter', [0, 0, 8], [-9.6, 22.4, 0])
+    for z, turn in ((-3.7, 6), (3.4, -6)): a.sides('Arm', -9.9, 14.0, z, 6.0, 8.6, 0.3, 'tatter', [turn, 0, 0], [-7, 22.4, z])
+    a.sides('Arm', -8.6, 11.6, -2.6, 5.0, 4.6, 5.2, 'void')
+    for y in (11.9, 13.2, 14.5): a.sides('Arm', -8.8, y, -2.8, 5.4, 0.6, 5.6, 'rime')
+    for z in (-1.8, -0.4, 1.0): a.sides('Arm', -9.6, 12.4, z, 0.8, 2.6, 0.8, 'ice', [0, 0, -24])
 
-    a.loop('idle', 4.0, {'spyglass': {'position': wave(0, 0, 0.35, start=(0, 0, 0.2))}, 'lamp': {'rotation': wave(6, 0, 5)},
-                         'hook_1': {'rotation': wave(5, 0, 4, phase=0.2)}, 'hook_2': {'rotation': wave(5, 0, 4, phase=0.35)}})
+    # Legs: strips of cloth around the shins, and a long skirt of torn sheets. Boots with claws of ice.
+    a.sides('Leg', -4.3, 2.6, -2.35, 4.25, 9.4, 4.7, 'void')
+    for i in range(4): a.sides('Leg', -4.5, 2.8 + 1.7 * i, -2.6, 4.45, 1.1, 5.2, 'leather' if i % 2 else 'shroud', [0, 0, 5])
+    for layer, (low, flare) in enumerate(((1.8, 5), (0.4, 9))):
+        out = 0.35 * layer
+        a.sides('Leg', -4.9 - out, low + 1.4 * layer, -3.2 - out, 5.0, 11.4 - low, 0.3, 'tatter', [-flare, 0, 0], [-2, 11.8, -3.1])
+        a.sides('Leg', -4.9 - out, low, 2.9 + out, 5.0, 11.8 - low, 0.3, 'tatter', [flare, 0, 0], [-2, 11.8, 3.0])
+        a.sides('Leg', -5.0 - out, low + 0.6, -3.1, 0.3, 11.2 - low, 6.2, 'tatter', [0, 0, flare], [-4.7, 11.8, 0])
+    a.sides('Boot', -4.4, 0.2, -2.5, 4.3, 5.6, 5.0, 'leather')
+    a.sides('Boot', -4.7, 4.6, -2.8, 4.6, 1.6, 5.6, 'fur')
+    for y in (1.2, 2.6): a.sides('Boot', -4.6, y, -2.7, 4.5, 0.7, 5.4, 'shroud', [0, 0, 4])
+    a.sides('Boot', -4.1, 0.0, -4.4, 3.8, 2.4, 2.2, 'leather')
+    a.sides('Boot', -4.3, 0.0, -4.7, 4.2, 0.9, 7.2, 'rime')
+    for x in (-3.9, -2.6, -1.3): a.sides('Boot', x, 0.2, -6.2, 0.8, 0.9, 1.9, 'ice', [8, 0, 0])
+    a.sides('Boot', -5.0, 2.0, -0.6, 0.9, 3.0, 1.1, 'ice', [0, 0, -18])
+
+    a.loop('idle', 4.0, moves)
     a.save()
 
 
-def whaler_back():
-    """The skeleton of a whale that swims behind the back: a spine with a sail of bones, then flippers, then the tail and its fluke."""
-    m = back('whaler')
+def frost_witch_back():
+    """Four icicles that point forward, beside and above the shoulders. Each floats and turns in the middle of a gilded ring.
+    A bonus adds ice around the icicle and a larger ring around the last."""
+    m = back('frost_witch')
     moves, fast = {}, {}
+    z = 1.6
 
-    def vertebra(name, parent, y, z, wide, phase, turn):
-        """One link of the spine, that hangs from the one before."""
-        link = m.bone(name, [0, y, z], parent, [turn, 0, 0])
-        m.mid(link, y - 2.3, z - 0.9, wide, 2.0, 1.8, 'ivory')
-        m.mid(link, y - 1.8, z - 0.55, wide + 0.9, 1.0, 1.1, 'ivory')
-        m.mid(link, y - 2.8, z - 0.5, wide * 0.45, 3.2, 1.0, 'ice')
-        for out, size in ((moves, 3), (fast, 6)): out[name] = {'rotation': wave(size, 0, size * 0.7, phase=phase)}
-        return link
+    def icicle(name, x, y, parts, material='ice'):
+        """Pieces from the back to the tip, each with eight sides: where it ends in front, its length and its width."""
+        for front, long, wide in parts:
+            for turn in (0, 45): m.sides(name, -x - wide / 2, y - wide / 2, front, wide, wide, long - 0.02 * bool(turn), material, [0, 0, turn], [-x, y, z])
 
-    def spine(link, y, z, length, lean):
-        """A ray of the sail, up and back from its link."""
-        m.mid(link, y - 1.6, z + 0.4, 0.8, length, 1.0, 'ivory', turn=[lean, 0, 0], pivot=[0, y - 1.6, z + 0.6])
-        m.mid(link, y - 1.6 + length * 0.75, z + 0.55, 0.5, length * 0.4, 0.7, 'ice', turn=[lean, 0, 0], pivot=[0, y - 1.6, z + 0.6])
+    for number, (x, y, size, phase) in enumerate(((15.6, 21.4, 1.0, 0), (11.2, 32.0, 0.86, 0.35))):
+        n = number + 1
+        s = lambda v: round(v * size, 2)
+        float_, turning, frame = f'float_{n}_%', f'turning_{n}_%', f'frame_{n}_%'
+        m.bones_on_sides(float_, [-x, y, z], 'root')
+        m.bones_on_sides(turning, [-x, y, z], float_)
+        m.bones_on_sides(frame, [-x, y, z], float_)
+        tiers = {}
+        for tier in (1, 2, 3):
+            tiers[tier] = f'tier_{tier}_ice_{n}_%', f'tier_{tier}_ring_{n}_%'
+            m.bones_on_sides(tiers[tier][0], [-x, y, z], turning)
+            m.bones_on_sides(tiers[tier][1], [-x, y, z], frame)
+        ring = lambda tier, radius, thick, deep, count, material, part=1.0, start=0.0: [
+            m.circle(m.parts[tiers[tier][1].replace('%', side)], (-k * x, y, z), s(radius), s(thick), s(deep), count, material, part=part, start=start) for side, k in (('Right', 1), ('Left', -1))]
+        spoke = lambda tier, turn, low, wide, high, deep, material: m.sides(tiers[tier][1], -x - s(wide) / 2, y + s(low), z - s(deep) / 2, s(wide), s(high), s(deep), material, [0, 0, turn], [-x, y, z])
 
-    parent = 'tier_1'
-    for i in range(3):
-        y, z = 23.0 - 2.9 * i, 13.6
-        link = vertebra(f'tier_1_link_{i + 1}', parent, y, z, 2.6 + 0.3 * i, -0.09 * i, 0)
-        spine(link, y, z, 7.0 - 0.9 * i, 14 + 8 * i)
-        parent = f'tier_1_link_{i + 1}'
-    m.pair(m.parts['tier_1_link_1'], 1.2, 21.0, 13.0, 3.4, 0.8, 0.9, 'ivory')
-    m.drum(m.parts['tier_1_link_1'], (0, 23.6, 13.6), 1.4, 3.0, 'brass', 'y')
-    m.drum(m.parts['tier_1_link_1'], (0, 24.4, 13.6), 0.6, 2.0, 'ice', 'y')
+        # Two pieces: a slim icicle in a plain ring.
+        icicle(tiers[1][0], x, y, [(z + s(1.4), s(1.0), s(0.7)), (z - s(1.2), s(2.6), s(1.3)), (z - s(3.2), s(2.0), s(0.95)), (z - s(4.8), s(1.6), s(0.6)), (z - s(6.0), s(1.2), s(0.3))])
+        ring(1, 2.5, 0.5, 0.8, 14, 'gilt')
+        for i in range(4): spoke(1, 90 * i, 1.7, 0.4, 0.9, 0.5, 'gilt')
 
-    for i in range(3):
-        y = 14.3 - 2.9 * i
-        link = vertebra(f'tier_2_link_{i + 1}', parent, y, 13.6, 3.2 - 0.3 * i, -0.27 - 0.09 * i, 4)
-        spine(link, y, 13.6, 4.4 - 0.7 * i, 38 + 6 * i)
-        for k in (1, -1):                                                                    # ribs that bend forward
-            m.cube(link, 1.4 if k > 0 else -5.0, y - 1.7, 13.2, 3.6, 0.7, 0.8, 'ivory', [0, 0, -14 * k], [1.4 * k, y - 1.4, 13.6])
-            m.cube(link, 4.4 if k > 0 else -5.0, y - 3.6, 13.25, 0.6, 2.4, 0.7, 'ivory', [0, 0, -14 * k], [1.4 * k, y - 1.4, 13.6])
-        parent = f'tier_2_link_{i + 1}'
-    # Flippers: an arm and four fingers with ice between them.
-    m.bones_on_sides('tier_2_flipper_%', [-1.8, 20.0, 14.6], 'tier_1', [0, SWEEP / 2, 66])
-    m.sides('tier_2_flipper_%', -2.5, 15.2, 14.0, 1.4, 4.8, 1.2, 'ivory')
-    m.sides('tier_2_flipper_%', -2.8, 14.6, 13.8, 2.0, 1.4, 1.6, 'brass')
-    for i, (turn, length) in enumerate(((-20, 6.0), (-4, 7.6), (12, 7.0), (30, 5.2))):
-        name = f'tier_2_finger_{i + 1}_%'
-        m.bones_on_sides(name, [-1.8, 15.0, 14.6], 'tier_2_flipper_%', [0, 0, turn])
-        m.sides(name, -2.15, 15.0 - length, 14.3 + 0.12 * i, 0.7, length, 0.7, 'ivory')
-        m.sides(name, -2.7, 15.4 - length * 0.9, 14.55 + 0.12 * i, 1.8, length * 0.7, 0.25, 'ice')
+        # Four: a thicker one with a collar of shards, a second ring with studs.
+        icicle(tiers[2][0], x, y, [(z + s(2.2), s(1.4), s(1.0)), (z - s(1.6), s(3.8), s(1.75)), (z - s(4.4), s(2.8), s(1.35)), (z - s(6.8), s(2.4), s(0.95)), (z - s(9.0), s(2.2), s(0.5))])
+        for i in range(4): m.sides(tiers[2][0], -x - s(0.3), y + s(0.7), z - s(2.4), s(0.6), s(0.6), s(2.6), 'fur', [-16, 0, 90 * i], [-x, y, z])
+        ring(2, 3.7, 0.5, 0.7, 18, 'gilt')
+        ring(2, 3.3, 0.25, 0.4, 18, 'ice', part=0.6)
+        for i in range(8):
+            spoke(2, 45 * i + 22.5, 2.9, 0.45, 1.0, 0.5, 'gilt')
+            if i % 2 == 0: spoke(2, 45 * i, 4.0, 1.0, 1.0, 1.1, 'gilt')
+            if i % 2 == 0: spoke(2, 45 * i, 4.2, 0.6, 0.6, 1.4, 'ice')
+
+        # Six: a lance of ice with a spiral of thorns, and a ring like a snowflake with a crown of points.
+        icicle(tiers[3][0], x, y, [(z + s(3.4), s(1.6), s(1.2)), (z - s(2.0), s(5.6), s(2.3)), (z - s(6.0), s(4.0), s(1.8)), (z - s(9.4), s(3.4), s(1.3)), (z - s(12.0), s(2.6), s(0.8)), (z - s(13.6), s(1.6), s(0.35))])
+        for i in range(7): m.sides(tiers[3][0], -x - s(0.3), y + s(0.95 - 0.08 * i), z + s(1.6 - 1.5 * i), s(0.6), s(1.1 - 0.08 * i), s(0.6), 'ice', [0, 0, 100 * i], [-x, y, z])
+        ring(3, 5.0, 0.55, 0.8, 22, 'gilt')
+        ring(3, 4.7, 0.25, 0.4, 22, 'silver')
+        for i in range(12):
+            spoke(3, 30 * i, 5.4, 0.7 if i % 3 else 1.0, 0.9 if i % 3 else 1.4, 0.7, 'gilt')
+            spoke(3, 30 * i, 6.2 if i % 3 else 6.6, 0.35 if i % 3 else 0.55, 0.7 if i % 3 else 1.5, 0.4, 'ice')
+        for i in range(6): spoke(3, 60 * i + 30, 4.1, 0.35, 1.0, 0.4, 'silver')
+
         for side, k in (('Right', 1), ('Left', -1)):
-            moves[name.replace('%', side)] = {'rotation': wave(0, 0, 3 * k, phase=-0.1 * i)}
-            fast[name.replace('%', side)] = {'rotation': wave(0, 0, 6 * k, phase=-0.1 * i)}
-    for side, k in (('Right', 1), ('Left', -1)):
-        moves['tier_2_flipper_' + side] = {'rotation': wave(0, 8 * k, 9 * k)}
-        fast['tier_2_flipper_' + side] = {'rotation': wave(0, 14 * k, 18 * k, start=(0, 0, -8 * k))}
-
-    # The tail bends away from the legs. Each link turns a little more.
-    for i in range(4):
-        y = 5.6 - 2.9 * i
-        vertebra(f'tier_3_link_{i + 1}', parent, y, 13.6, 2.3 - 0.35 * i, -0.54 - 0.09 * i, -26)
-        parent = f'tier_3_link_{i + 1}'
-    m.bones_on_sides('tier_3_fluke_%', [-0.4, -6.0, 13.6], 'tier_3_link_4', [0, 0, 62])
-    for i, (turn, length, wide) in enumerate(((0, 11.0, 1.4), (12, 9.0, 2.2), (26, 6.4, 2.4))):
-        m.sides('tier_3_fluke_%', -0.4 - wide / 2, -6.0 - length, 13.2 + 0.18 * i, wide, length, 0.8 - 0.15 * i, 'ice' if i else 'ivory', [0, 0, turn], [-0.4, -6.0, 13.6])
-    m.sides('tier_3_fluke_%', -1.3, -8.0, 12.9, 1.8, 2.4, 1.4, 'brass')
-    # Two more rays make the sail tall.
-    for i, (length, lean) in enumerate(((13.0, -4), (10.5, 8))):
-        name = f'tier_3_ray_{i + 1}'
-        ray = m.bone(name, [0, 21.6 - 2.0 * i, 14.6], 'tier_1', [lean, 0, 0])
-        m.mid(ray, 21.6 - 2.0 * i, 14.2, 0.9, length, 1.1, 'ivory')
-        m.mid(ray, 22.6 - 2.0 * i, 14.9, 0.4, length * 0.8, 1.7, 'ice')
-        m.mid(ray, 21.2 - 2.0 * i + length, 14.4, 0.5, 1.8, 0.7, 'ice')
-        moves[name] = {'rotation': wave(4, 0, 3, phase=-0.1 * i)}
-        fast[name] = {'rotation': wave(7, 0, 5, phase=-0.1 * i, start=(10, 0, 0))}
-    for side, k in (('Right', 1), ('Left', -1)):
-        moves['tier_3_fluke_' + side] = {'rotation': wave(14, 0, 5 * k, phase=0.1)}
-        fast['tier_3_fluke_' + side] = {'rotation': wave(26, 0, 9 * k, phase=0.1)}
-    m.loop('idle', 5.0, moves)
-    m.loop('move', 1.4, fast)
+            p = phase + (0.5 if k < 0 else 0)
+            hover, rush = float_.replace('%', side), {'position': wave(0, 0.5, 0.5, phase=phase, start=(0, 0, 1.0)), 'rotation': wave(3, 2 * k, 0, phase=phase)}
+            moves[hover] = {'position': wave(0, 0.55, 0.3, phase=p), 'rotation': wave(2, 2 * k, 0, phase=p + 0.2)}
+            fast[hover] = rush
+            moves[turning.replace('%', side)] = fast[turning.replace('%', side)] = {'rotation': spin(2, 360 * k)}
+            moves[frame.replace('%', side)] = fast[frame.replace('%', side)] = {'rotation': spin(2, -90 * k)}
+    m.loop('idle', 6.0, moves)
+    m.loop('move', 1.6, fast)
     m.unfold()
     m.save()
 
 
-def whaler_head():
-    """A crown of ice around a ring of whalebone, and a harpoon that turns the other way."""
-    h = GeoModel('whaler_head', 'regalia', {'crown': [0, HEAD, 0]})
-    h.parts['crown']['rotation'] = [-6, 0, 0]
-    ring = h.bone('ring', [0, HEAD, 0], 'crown')
-    h.circle(ring, (0, HEAD, 0), 5.0, 0.9, 0.9, 14, 'ivory', 'y')
-    h.circle(ring, (0, HEAD, 0), 4.8, 1.3, 1.2, 6, 'brass', 'y', part=0.15)
-    moves = {'crown': {'position': wave(0, 0.4, 0)}, 'ring': {'rotation': spin(1, 360)}, 'harpoon': {'rotation': spin(1, -360)}}
-    for i in range(12):
-        turn = math.radians(30 * i)
-        x, z, high = 5.5 * math.sin(turn), 5.5 * math.cos(turn), (3.6, 1.6, 2.4, 1.6)[i % 4]
-        shard = h.bone(f'shard_{i + 1}', [x, HEAD + 0.4, z], 'ring', [0, 30 * i, 0])
-        h.cube(shard, x - 0.45, HEAD + 0.4, z - 0.4, 0.9, high * 0.7, 0.8, 'ice', [12, 0, 0])
-        h.cube(shard, x - 0.25, HEAD + 0.4 + high * 0.65, z - 0.2, 0.5, high * 0.5, 0.4, 'ice', [12, 0, 0], [x, HEAD + 0.4, z])
-        moves[f'shard_{i + 1}'] = {'position': wave(0, 0.35, 0, phase=i / 6)}
-    harpoon = h.bone('harpoon', [0, HEAD + 0.2, 0], 'crown')
-    h.mid(harpoon, HEAD, -3.6, 0.4, 0.4, 7.0, 'iron')
-    h.mid(harpoon, HEAD - 0.15, -4.4, 0.7, 0.7, 1.4, 'ice')
-    for k in (1, -1): h.cube(harpoon, -0.2 + 0.5 * k, HEAD, -3.6, 0.4, 0.4, 1.6, 'ice', [0, 32 * k, 0], [0, HEAD, -3.8])
-    h.drum(harpoon, (0, HEAD + 0.2, 0), 1.0, 1.3, 'brass', 'y')
-    h.loop('idle', 8.0, moves)
+def frost_witch_head():
+    """Large antlers of silver, with charms of ice that hang from them."""
+    h = GeoModel('frost_witch_head', 'regalia', {'crown': [0, 33, -1.6]})
+    moves = {'crown': {'rotation': wave(0.6, 0, 0)}}
+    h.bones_on_sides('antler_%', [-2.9, 33.4, -1.6], 'crown')
+
+    def branch(points, thick, thin, at=-1.6):
+        """Boxes from point to point, thinner toward the tip."""
+        count = len(points) - 1
+        for i, ((x, y), (to_x, to_y)) in enumerate(zip(points, points[1:])):
+            wide = round(thick + (thin - thick) * i / max(1, count - 1), 2)
+            long, turn = math.hypot(to_x - x, to_y - y), math.degrees(math.atan2(-(to_x - x), to_y - y))
+            h.sides('antler_%', -x - wide / 2, y - wide * 0.2, at - wide / 2 + 0.02 * i, wide, round(long + wide * 0.4, 2), wide, 'silver', [0, 0, turn], [-x, y, at])
+
+    beam = ((2.9, 33.6), (4.0, 35.6), (5.6, 37.4), (7.8, 38.9), (9.9, 40.8), (11.4, 43.2), (12.0, 45.9), (11.6, 48.6), (10.4, 51.0))
+    branch(beam, 1.7, 0.6)
+    branch(((4.0, 35.6), (3.5, 37.4), (3.8, 39.2), (4.7, 40.6)), 1.0, 0.45)
+    branch(((7.4, 38.7), (6.7, 40.8), (6.6, 43.0), (7.3, 45.0), (8.5, 46.4)), 1.1, 0.4)
+    branch(((6.65, 42.6), (5.4, 44.0), (5.0, 45.8)), 0.8, 0.4)
+    branch(((11.4, 43.2), (13.3, 44.6), (14.5, 46.6), (14.7, 48.8)), 1.0, 0.4)
+    branch(((11.9, 46.6), (10.5, 47.6), (9.7, 49.2)), 0.8, 0.4)
+    for x, y in ((3.2, 34.2), (4.6, 36.3)):
+        for side, k in (('Right', 1), ('Left', -1)): h.drum(h.parts['antler_' + side], (-k * x, y, -1.6), 0.6, 2.2, 'gilt', 'y')
+    for i, (x, y, long) in enumerate(((8.9, 39.5, 1.6), (13.4, 44.4, 2.4), (5.4, 43.6, 1.4))):
+        name = f'charm_{i + 1}_%'
+        h.bones_on_sides(name, [-x, y, -1.6], 'antler_%')
+        h.sides(name, -x - 0.1, y - long, -1.7, 0.2, long, 0.2, 'gilt')
+        h.sides(name, -x - 0.4, y - long - 0.9, -2.0, 0.8, 1.0, 0.8, 'ice')
+        h.sides(name, -x - 0.2, y - long - 1.9, -1.8, 0.4, 1.1, 0.4, 'ice')
+        for side, k in (('Right', 1), ('Left', -1)): moves[name.replace('%', side)] = {'rotation': wave(9, 0, 8, phase=0.2 * i + (0.3 if k < 0 else 0))}
+    h.loop('idle', 4.0, moves)
     h.appear('crown')
     h.save()
 
@@ -1044,7 +1064,7 @@ def glyphs(m, bone, center, radius, count, size, material):
 def hexslinger_back():
     """Spell circles behind everything else. Each bonus draws a larger one around the last, and they turn against each other."""
     m = back('hexslinger')
-    y, z = 20.0, 18.6
+    y, z = 20.0, 10.2
     moves, fast = {}, {}
 
     def ring(name, deep, turns=None):
@@ -1152,18 +1172,18 @@ ICONS = {
                           '..kck......krk..', '..kUk......kuk..', '..kck......krk..', '..kcUk....kurk..', '...kcckkkkrrk...', '....kccrrrrk....', '.....kkkkkk.....', '................'],
     'item/static_cell': ['......kkkk......', '.....kgggnk.....', '....kkkkkkkk....', '...kcCcccrrrk...', '...kkkkkkkkkk...', '...kT..U...sk...', '...kT.UU...sk...', '...kT.VUUU.sk...',
                           '...kT..UVU.sk...', '...kT...UU.sk...', '...kT..UU..sk...', '...kT..U...sk...', '...kkkkkkkkkk...', '...kcCcccrrrk...', '....kkkkkkkk....', '................'],
-    'item/lookouts_hood': ['.......kk.......', '.....kkQqkk.....', '....kRQQQqqk....', '...kRQQQQQqqk...', '..kwwwwwwwjjik..', '..kRQkkkkkkqqk..', '..kQkkkkkkkkqk..', '.kRQkgggkAAkqqk.',
-                           '.kQkgbAbgkkkkqk.', '.kQkgAIAbkkkkqk.', '.kQkkgbgkkkkqqk.', '..kQkPPPPPpkqk..', '..kQQkPPPpkqqk..', '...kQQkkkkqqk...', '....kkkkkkkk....', '................'],
-    'item/blubber_coat': ['...kkk....kkk...', '..kwwjkkkkjjik..', '.kRwwwjjjjjiqqk.', 'kRQQwjQqQqjiqqqk', 'kQQQQwQqQjiqqqqk', 'kwjQQQgqQnqqqjik', '.kkkQQQqQqqqkkk.', '...kRQgqQnqqk...',
-                          '...kQQQqQqqqk...', '...kPPPgnpppk...', '...kQAkqQqqqk...', '..kRQIAkQnqqqk..', '..kQQAakQqqqqk..', '..kwwjjjjjjiik..', '...kkkkkkkkkk...', '................'],
-    'item/oilskin_waders': ['................', '...kkkkkkkkkk...', '...jjjjjjjjjj...', '..kQPPPPpppPqk..', '..kQPPPPpppPqk..', '..kjPPPkkPPpik..', '..kQPPpkkPPpqk..', '..kQQQqkkQQqqk..',
-                            '..kjQQqkkQQqik..', '..kQPPpkkPPpqk..', '..kQPPpkkPPpqk..', '..kjPPpkkPPpik..', '..kQPPpkkPPpqk..', '..kwwjjkkjjiik..', '...kkk....kkk...', '................'],
-    'item/ice_creepers': ['................', '................', '................', '..kkkkk..kkkkk..', '..kwjjikkwjjik..', '..kPPPpkkPPPpk..', '..kPPPpkkPPPpk..', '..kPPPpkkPPPpk..',
-                          '..kPPPpkkPPPpk..', '.kPPPPpkkPPPPpk.', 'kPPPPPpkkPPPPPpk', 'kPPPPPpkkPPPPPpk', 'klmmlldkkdllmmlk', 'kA.A.A.A..A.A.A.', '................', '................'],
-    'item/bowhead_ring': ['......kkkk......', '.....kAIAak.....', '.....kIIAak.....', '.....kAAaak.....', '......kkkk......', '....kkjwjjkk....', '...kwjkkkkjjk...', '..kwjk....kjjk..',
-                          '..kwk......kjk..', '..kwk......kjk..', '..kwk......kjk..', '..kwjk....kjjk..', '...kwjkkkkjjk...', '....kwwjjjjk....', '.....kkkkkk.....', '................'],
-    'item/scrimshaw_tooth': ['......kk........', '.....kggk.......', '.....knbk.......', '....kkkkkk......', '...kwwwjjik.....', '...kwqwqjik.....', '...kwwqwqjik....', '....kwqwjjik....',
-                             '....kwwqqqjik...', '.....kwwqjjik...', '.....kwwjqjik...', '......kwwjjik...', '.......kwjjik...', '........kwjik...', '.........kwik...', '..........kk....'],
+    'item/rime_skull': ['.kk..........kk.', 'kwk.k......k.kwk', 'kik.kk....kk.kik', 'kjkkkjk..kjkkkjk', '.kijjk....kjjik.', '..kkjkkkkkkjkk..', '...kkIAAAAakk...', '..kIIAAAAAAaak..',
+        '..kIAAAAAAAaak..', '..kIkkkAAkkkak..', '..kAkIkAakIkak..', '..kAakkAakkkqk..', '..qkAakkkkaakq..', '.kqQkAakkaakqqk.', '..kqQkAaaakqqk..', '...kkkkkkkkkk...'],
+    'item/frostfur_robe': ['....k.kkkk.k....', '..kkIkIAIAkIkk..', '.kIAAIkkkkAAAak.', 'kIAAAAIkkIAAAaak', 'kqAIAAAIAAAaaqqk', 'kQQaAkAAaAkaqqqk', 'kRQkaQaaQakkQqqk', '.kkkRQQPpQqqkkk.',
+        '...kRPPQQpqqk...', '...kRQQPPQqqk...', '...kPPwwwpppk...', '...kgPkwknppk...', '...kRQiwiQqqk...', '..kRQkQQQkqqqk..', '..kRk.kQk.kqqk..', '...k...k...kk...'],
+    'item/frostbound_wraps': ['................', '...kkkkkkkkkk...', '...kPPgwwnppk...', '..kRQQPwiPqqqk..', '..kRQQQkkQqqqk..', '..kRQQkkkkQqqk..', '..kPPpkkkkPppk..', '..kRQqkkkkRqqk..',
+        '..kPPpkkkkPppk..', '..kRQqk..kRqqk..', '..kPPpk..kPppk..', '..kRQqk..kRqqk..', '..kQkqk..kQkqk..', '..kk.kk..kk.kk..', '................', '................'],
+    'item/snowstep_boots': ['................', '................', '..kkkkk..kkkkk..', '..kIAIak.kIAIak.', '..kAIAak.kAIAak.', '..kQaqqk.kQaqqk.', '..kPPPpk.kPPPpk.', '..kQQqqk.kQQqqk.',
+        '..kPPPpk.kPPPpk.', '.kPPPPpkkPPPPpk.', 'kPPPPPpkPPPPPpk.', 'kQQQQqqkQQQQqqk.', 'kIAAAaakIAAAaak.', 'IkAkAkkIkAkAkk..', '.I.I.I..I.I.I...', '................'],
+    'item/antler_band': ['..k..........k..', '.kwk.k....k.kwk.', '.kik.kk..kk.kik.', '..kjkjk..kjkjk..', '...kjik..kijk...', '....kjkkkkjk....', '....kkIAAakk....', '...kwkAAakiik...',
+        '..kwjkkkkkkjik..', '..kwk......kik..', '..kwk......kik..', '..kwk......kik..', '..kwjk....kjik..', '...kwjkkkkjik...', '....kwjjjiik....', '.....kkkkkk.....'],
+    'item/bone_charm': ['......kggk......', '.....kg..nk.....', '.....kn..nk.....', '......kggk......', '....kkkkkkkk....', '...kwwwwwwjik...', '..kwwwwwwwjjik..', '..kwkkkwwkkkik..',
+        '..kwkIkwwkIkik..', '..kwkkkjjkkkik..', '...kwwjkkjjik...', '....kwjjjjik....', '....kwkikikk....', '...kakkkkkkQk...', '...kAk.kwk.kQk..', '....k...k...k...'],
     'item/beaked_mask': ['......kkkk......', '....kkMLLKkk....', '...kMMLLLLKKk...', '..kMLLkkkkLKKk..', '..kMLkkkkkkLKk..', '.kMLkgnkkgnkLKk.', '.kMLkGYggGYkLKk.', '.kMLkGGkkGGkLKk.',
                          '.kMLkkkPPkkkLKk.', '.kMLLkkPPpkkLKk.', '.kMMLkPPPpkLKKk.', '..kMLLkPPpkLKk..', '..kMMLLkPpkKKk..', '.kMMLLLkPpkKKKk.', '.kLLLKKkkkkKKKk.', '..kkkkkk..kkkk..'],
     'item/apothecary_coat': ['...kkk....kkk...', '..kMMLkkkkLLKk..', '.kMLLMLkKLLKKKk.', 'kMLLLLLPLLLLKKKk', 'kLLLGkLPnLLKKKKk', 'kPPkGGkPLLLKKppk', '.kkkkGkGkLLKkkk.', '...kLkGGknLKk...',
@@ -1193,5 +1213,5 @@ ICONS = {
 
 def write():
     for make in (dragoon, dragoon_back, dragoon_head, stormrider, stormrider_back, stormrider_head,
-                 whaler, whaler_back, whaler_head, plague_doctor, plague_doctor_back, plague_doctor_head, hexslinger, hexslinger_back, hexslinger_head): make()
+                 frost_witch, frost_witch_back, frost_witch_head, plague_doctor, plague_doctor_back, plague_doctor_head, hexslinger, hexslinger_back, hexslinger_head): make()
     icons(ICONS)

@@ -34,7 +34,7 @@ public final class StatusEffects {
     public static final DeferredHolder<MobEffect, MobEffect> CONCUSSED = EFFECTS.register("concussed", () -> new MobEffect(MobEffectCategory.HARMFUL, 0xD9C27A) {}
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, ScorchedSkills.id("concussed_speed"), -0.4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(Attributes.FLYING_SPEED, ScorchedSkills.id("concussed_flying"), -0.4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-    /** By the whole Whaler set. Works like a concussion, but slows bosses more and weakens nobody. */
+    /** By the whole Frost Witch set. Works like a concussion, but slows bosses more and weakens nobody. */
     public static final DeferredHolder<MobEffect, MobEffect> FROZEN_SOLID = EFFECTS.register("frozen_solid", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x9FD8E8, ParticleTypes.SNOWFLAKE) {}
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, ScorchedSkills.id("frozen_speed"), -0.7, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(Attributes.FLYING_SPEED, ScorchedSkills.id("frozen_flying"), -0.7, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
