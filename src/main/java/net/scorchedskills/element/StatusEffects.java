@@ -1,5 +1,6 @@
 package net.scorchedskills.element;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
@@ -33,18 +34,22 @@ public final class StatusEffects {
     public static final DeferredHolder<MobEffect, MobEffect> CONCUSSED = EFFECTS.register("concussed", () -> new MobEffect(MobEffectCategory.HARMFUL, 0xD9C27A) {}
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, ScorchedSkills.id("concussed_speed"), -0.4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             .addAttributeModifier(Attributes.FLYING_SPEED, ScorchedSkills.id("concussed_flying"), -0.4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    /** By the whole Whaler set. Works like a concussion, but slows bosses more and weakens nobody. */
+    public static final DeferredHolder<MobEffect, MobEffect> FROZEN_SOLID = EFFECTS.register("frozen_solid", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x9FD8E8, ParticleTypes.SNOWFLAKE) {}
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, ScorchedSkills.id("frozen_speed"), -0.7, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(Attributes.FLYING_SPEED, ScorchedSkills.id("frozen_flying"), -0.7, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     /** Bosses and others that a concussion slows but does not stop. */
     public static final TagKey<EntityType<?>> RESISTS_STAGGER = TagKey.create(Registries.ENTITY_TYPE, ScorchedSkills.id("resists_stagger"));
 
     private StatusEffects() {}
 
-    /** Whether a concussion keeps this creature from doing anything. */
+    /** Whether a concussion or ice keeps this creature from doing anything. */
     public static boolean isStaggered(LivingEntity target) {
-        return target instanceof Mob && target.hasEffect(CONCUSSED) && !target.getType().is(RESISTS_STAGGER);
+        return target instanceof Mob && (target.hasEffect(CONCUSSED) || target.hasEffect(FROZEN_SOLID)) && !target.getType().is(RESISTS_STAGGER);
     }
 
     /** Breaks off what a mob was doing when it was staggered. */
-    static void interrupt(LivingEntity target) {
+    public static void interrupt(LivingEntity target) {
         if (!isStaggered(target)) return;
         ((Mob) target).getNavigation().stop();
         target.stopUsingItem();

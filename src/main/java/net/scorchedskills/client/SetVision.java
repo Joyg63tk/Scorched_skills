@@ -22,12 +22,14 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.armor.ArmorContent;
 import net.scorchedskills.armor.ArmorSet;
 
-/** What the helmets of the Stoker and the Stormrider show. The client knows who burns by itself. */
+/** What the set helmets show, except the Paladin's. The client knows by itself who burns and who is invisible. */
 @EventBusSubscriber(modid = ScorchedSkills.MODID, value = Dist.CLIENT)
 public final class SetVision {
     private static final double BURNING_RANGE = 24;
     private static final int BURNING = 0xFF5A1E;
     private static final float LAVA_NEAR = 4, LAVA_FAR = 48;
+    private static final double UNSEEN_RANGE = 24;
+    private static final int MARK_WIDTH = 80;
 
     private SetVision() {}
 
@@ -41,9 +43,32 @@ public final class SetVision {
                 && entity.distanceToSqr(Minecraft.getInstance().player) <= BURNING_RANGE * BURNING_RANGE && !entity.isInvisibleTo(Minecraft.getInstance().player);
     }
 
+    /** An invisible monster near someone who wears Seer's Brim. */
+    private static boolean isSeenThrough(Entity entity) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return entity.isInvisible() && entity instanceof Enemy && entity instanceof LivingEntity living && living.isAlive() && player != null
+                && player.getItemBySlot(EquipmentSlot.HEAD).is(ArmorContent.SEERS_BRIM.get()) && entity.distanceToSqr(player) <= UNSEEN_RANGE * UNSEEN_RANGE;
+    }
+
+    public static boolean isOutlined(Entity entity) {
+        return ArmorVision.isMarked(entity) || isBurningEnemy(entity) || isSeenThrough(entity);
+    }
+
     /** The outline's color, or -1 to leave it alone. */
     public static int outlineColor(Entity entity) {
-        return !isBurningEnemy(entity) || entity.getTeam() != null && entity.getTeam().getColor().getColor() != null ? -1 : BURNING;
+        if (!isOutlined(entity) || entity.getTeam() != null && entity.getTeam().getColor().getColor() != null) return -1;
+        return ArmorVision.isMarked(entity) ? ArmorSet.WHALER.color() : isBurningEnemy(entity) ? BURNING : ArmorSet.HEXSLINGER.color();
+    }
+
+    /** The health of the enemy that Lookout's Hood has marked, below the crosshair. */
+    static void renderMark(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.options.hideGui || ArmorVision.marked() < 0 || !(mc.level.getEntity(ArmorVision.marked()) instanceof LivingEntity marked)) return;
+        int x = g.guiWidth() / 2 - MARK_WIDTH / 2, y = g.guiHeight() / 2 + 24, color = 0xFF000000 | ArmorSet.WHALER.color();
+        int full = Math.round((MARK_WIDTH - 2) * Mth.clamp(marked.getHealth() / marked.getMaxHealth(), 0, 1));
+        g.fill(x, y, x + MARK_WIDTH, y + 5, 0xA0101820);
+        g.fill(x + 1, y + 1, x + 1 + full, y + 4, color);
+        g.drawCenteredString(mc.font, marked.getDisplayName().copy().append(" " + Mth.ceil(marked.getHealth()) + "/" + Mth.ceil(marked.getMaxHealth())), g.guiWidth() / 2, y + 8, color);
     }
 
     @SubscribeEvent

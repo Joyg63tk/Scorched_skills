@@ -12,7 +12,10 @@ import java.util.Locale;
 public enum ArmorSet {
     PALADIN(0xF2C14E, 40, 400),
     STOKER(0xFF7F32, 30, 240),
-    STORMRIDER(0x82C3FF, 20, 120);
+    STORMRIDER(0x82C3FF, 20, 120),
+    WHALER(0x9FD8E8, 35, 300),
+    PLAGUE_DOCTOR(0x9CC23C, 35, 360),
+    HEXSLINGER(0xB57BEE, 30, 300);
 
     /** How many different pieces each bonus needs. */
     public static final int[] BONUSES = {2, 4, 6};

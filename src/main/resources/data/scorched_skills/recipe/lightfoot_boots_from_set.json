@@ -1,0 +1,37 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    }
+  ],
+  "reagent": [
+    {
+      "item": "scorched_skills:pilgrim_sabatons"
+    },
+    {
+      "item": "scorched_skills:hot_soles"
+    },
+    {
+      "item": "scorched_skills:spring_heels"
+    },
+    {
+      "item": "scorched_skills:ice_creepers"
+    },
+    {
+      "item": "scorched_skills:gravedigger_boots"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:lightfoot_boots"
+  },
+  "sourceCost": 2000
+}

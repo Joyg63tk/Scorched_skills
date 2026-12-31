@@ -1,11 +1,13 @@
 package net.scorchedskills.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.scorchedskills.armor.Whaler;
 import net.scorchedskills.core.AttackTarget;
 import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.event.ImmuneFrames;
@@ -43,6 +45,12 @@ public abstract class LivingEntityMixin {
     @ModifyReturnValue(method = "isImmobile", at = @At("RETURN"))
     private boolean scorched_skills$staggered(boolean immobile) {
         return immobile || StatusEffects.isStaggered((LivingEntity) (Object) this);
+    }
+
+    /** Ice Creepers don't slip. */
+    @ModifyExpressionValue(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))
+    private float scorched_skills$grip(float friction) {
+        return Whaler.friction((LivingEntity) (Object) this, friction);
     }
 
     /** A Soul Core sits inside a hull, which would always hide it. Mobs that see the hull see the core. */

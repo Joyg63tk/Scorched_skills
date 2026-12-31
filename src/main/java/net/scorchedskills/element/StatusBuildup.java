@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.armor.Whaler;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
 import org.jetbrains.annotations.Nullable;
@@ -65,6 +66,12 @@ public final class StatusBuildup {
             lacerate(target, attacker, buildup, share, damage, potency);
             return;
         }
+        leave(target, attacker, element, share, damage, potency, SkillsConfig.STATUS_RESISTANCE_SECONDS.get());
+    }
+
+    /** For the elements that leave a mob effect. */
+    private static void leave(LivingEntity target, @Nullable LivingEntity attacker, Element element, double share, float damage, double potency, double resistanceSeconds) {
+        if (element == Element.COLD && Whaler.isWarm(target)) return;
         // Nothing builds up during a concussion: explosives would never let a mob act again.
         if (element == Element.CONCUSSION && target.hasEffect(StatusEffects.CONCUSSED)) return;
         int ticks = (int) (20 * SkillsConfig.STATUS_SECONDS.get(element).get() * potency);
@@ -72,13 +79,44 @@ public final class StatusBuildup {
         int amplifier = element == Element.CONCUSSION ? 0 : element.amplifier() + Math.max(0, (int) Math.floor(potency + 1e-6) - 1);
         MobEffectInstance status = new MobEffectInstance(element.effect(), ticks, amplifier);
         if (ticks <= 0 || !target.canBeAffected(status)) return;
-        if (fill(buildup, target, element, share, damage) <= 0) return;
+        if (Buildup.get(target).fill(target, element, share, damage, SkillsConfig.STATUS_RESISTANCE.get(), 20 * resistanceSeconds) <= 0) return;
         if (target.addEffect(status, attacker) && attacker instanceof Player player && player != target) {
             Triggers.markAppliedBy(target, element.effect().getRegisteredName(), player);
             if (element == Element.PLASMA) spreadMeltdown(target, player, status);
         }
         if (element == Element.CONCUSSION) StatusEffects.interrupt(target);
         show(target, element);
+    }
+
+    /** Fills a creature's bar by this share without a hit, whatever its health. The attacker's threshold and the target's resistance count as usual. */
+    public static void addShare(LivingEntity target, Player attacker, Element element, double share) {
+        leave(target, attacker, element, share / ElementAttributes.threshold(attacker, element), 1, ElementAttributes.potency(attacker, element), SkillsConfig.STATUS_RESISTANCE_SECONDS.get());
+    }
+
+    /** The same for something that always fills just this share. */
+    public static void fillBar(LivingEntity target, Player attacker, Element element, double share) {
+        leave(target, attacker, element, share, 1, ElementAttributes.potency(attacker, element), 0);
+    }
+
+    /** Gives another creature the statuses of this one for a part of the time they have left. */
+    public static void spread(LivingEntity from, LivingEntity to, Player player, double part) {
+        int bleeds = 0;
+        for (Element element : Element.values()) {
+            MobEffectInstance status = element.effect() == null ? null : from.getEffect(element.effect());
+            if (status == null || status.isInfiniteDuration()) continue;
+            int ticks = (int) (status.getDuration() * part);
+            if (element == Element.LACERATION && to.getType().is(LaceratedEffect.CANNOT_BLEED)) continue;
+            if (ticks <= 0 || !to.addEffect(new MobEffectInstance(element.effect(), ticks, status.getAmplifier()), player)) continue;
+            Triggers.markAppliedBy(to, element.effect().getRegisteredName(), player);
+            if (element == Element.CONCUSSION) StatusEffects.interrupt(to);
+            if (element == Element.LACERATION) bleeds = ticks;
+            show(to, element);
+        }
+        int fire = to.fireImmune() ? 0 : (int) (from.getRemainingFireTicks() * part);
+        Buildup.get(from).spreadTo(from, to, fire, bleeds);
+        if (fire <= 0) return;
+        keepBurning(to, fire);
+        show(to, Element.FIRE);
     }
 
     /** With the meltdown_radius attribute, enemies around the target melt along with it. */
@@ -158,7 +196,17 @@ public final class StatusBuildup {
                 && !event.getSource().is(DamageTypeTags.IS_EXPLOSION) && StatusEffects.isStaggered(attacker)) event.setCanceled(true);
     }
 
-    private static boolean dealingBurn;
+    private static boolean dealingBurn, hastened;
+
+    /** Burning hurts now, although a second may not have passed yet. */
+    public static void burnNow(LivingEntity target) {
+        hastened = true;
+        try {
+            target.hurt(target.damageSources().onFire(), 1);
+        } finally {
+            hastened = false;
+        }
+    }
 
     /**
      * Burning hurts as much as the hit that caused it says, once a second. It leaves the invulnerability after
@@ -172,7 +220,7 @@ public final class StatusBuildup {
         float burn = buildup.burnDamage(target);
         if (burn <= 0) return;
         event.setCanceled(true);
-        if (!buildup.burnReady(target)) return;
+        if (!buildup.burnReady(target, hastened ? 10 : 20)) return;
         dealingBurn = true;
         try {
             HolyDamage.hurtBesides(target, event.getSource(), burn);

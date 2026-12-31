@@ -309,13 +309,59 @@ Allies are those that holy damage heals: other players (or your team), pets, vil
 | 4 pieces | every 10 blocks you sprint load a charge, up to 3; each shot that hits spends one for 25% extra lightning damage |
 | 6 pieces | lightning strikes where Arc Dash ends (12 damage); if the dash or that strike kills, the dash is ready again |
 
+**Whaler (cold)** hunts one big enemy at a time:
+
+| Piece | Effect |
+| --- | --- |
+| Lookout's Hood | aim at an enemy for 1 s to mark it: you see its outline through walls and its health; one mark at a time |
+| Blubber Coat | power **Cold Snap** (35 mana, 15 s cooldown): your next shot that hits within 5 s slows the enemy at once; bosses take half of that cold |
+| Oilskin Waders | 15% less damage from projectiles; cold can't slow or freeze you |
+| Ice Creepers | water freezes under your feet unless you sneak, and you never slip on ice |
+| Bowhead Ring | headshots deal 15% more to slowed enemies |
+| Scrimshaw Tooth | 4 mana for each headshot on the enemy marked by the hood, 20 for its death |
+| 2 pieces | enemies slow from 20% less cold damage |
+| 4 pieces | each shot in a row on the same enemy adds 4% damage to it, up to 24%; another enemy or 6 s without a hit starts over |
+| 6 pieces | Cold Snap also freezes the target solid for 2 s, and the next shot that hits it deals 50% more; bosses and players are slowed heavily instead |
+
+**Plague Doctor (toxic)** wins long fights with many statuses:
+
+| Piece | Effect |
+| --- | --- |
+| Beaked Mask | poison and toxic gas do nothing to you |
+| Apothecary Coat | power **Miasma** (35 mana, 18 s cooldown): a cloud of 4 blocks where you aim, for 8 s, builds up poison in enemies, who deal 15% less damage inside |
+| Waxed Breeches | 15% less damage from enemies with one of your statuses |
+| Gravedigger Boots | cobwebs, bushes, soul sand and honey don't slow you, and sculk can't hear your steps |
+| Vector Ring | 3% more damage for each different status on the enemy, up to 15% |
+| Leech Jar | heals 10% of the damage of your poison, and gives 1 mana per 4 points of it, up to 3 per second |
+| 2 pieces | your poison lasts 40% longer and deals 15% more |
+| 4 pieces | when an enemy with your poison dies, its statuses jump to enemies within 5 blocks for half of their remaining time |
+| 6 pieces | your poison can kill, and poison, wither, bleeding and fire work twice as fast inside Miasma |
+
+Undead are immune to poison, as in Minecraft itself.
+
+**Hexslinger (magic)** casts through guns:
+
+| Piece | Effect |
+| --- | --- |
+| Seer's Brim | outlines invisible monsters within 24 blocks; blindness and darkness do nothing to you |
+| Gunslinger's Mantle | power **Unbound Phrase** (30 mana, 15 s cooldown): your next 3 shots that hit within 15 s cast the gun's spell without its wait, for half its mana |
+| Warded Chaps | 20% of the damage you take costs 3 mana per point instead of health |
+| Lightfoot Boots | you hover while you aim in the air, for 4 mana per second |
+| Cartridge Ring | gun spells wait 25% less and deal 15% more |
+| Soul Vial | each kill gives back 8% of your max mana |
+| 2 pieces | 60 more max mana and 2 more mana per second |
+| 4 pieces | every 50 mana you spend give your next 5 shots that hit 20% extra magic damage |
+| 6 pieces | the spells of Unbound Phrase also strike a second enemy within 8 blocks for free, and each kill meanwhile adds a shot, up to 6 |
+
 Sets show on the wearer, also to others. Two pieces put something small on the back, four and six pieces make it grow, and a whole set adds a headpiece
 that turns over the head: wings and a halo for the Paladin, a boiler with chimneys and flaming exhausts and a crown of fire for the Stoker, humming vanes
-with bolts and a gyroscope for the Stormrider. Who mixes sets shows the back pieces of all of them, so each has a place of its own. They move faster while
+with bolts and a gyroscope for the Stormrider, a whale's spine with fins and a crown of ice for the Whaler, lanterns and crow wings at the hips and a
+ring of vials for the Plague Doctor, and a turning spell circle with a smaller one over the head for the Hexslinger. Who mixes sets shows the back pieces of all of them, so each has a place of its own. They move faster while
 you run or are in the air, and are only for looks.
 
 The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and an Ars Nouveau essence: abjuration for the
-Paladin, fire for the Stoker, air for the Stormrider. Enchantments stay, and the
+Paladin, fire for the Stoker, air for the Stormrider, water for the Whaler, earth for the Plague Doctor, manipulation for the Hexslinger. A piece of one set
+also turns into the same piece of another with three essences of the new set and 2000 Source. Enchantments stay, and the
 ExoSuit's modules go back to whoever picks the new piece up. Rings and trinkets start from a Ring of Potential. The models, textures, animations and
 icons are written by `tools/armor_models.py` and `tools/armor_sets.py`.
 

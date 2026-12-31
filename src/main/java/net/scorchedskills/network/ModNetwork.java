@@ -52,7 +52,9 @@ public final class ModNetwork {
         r.playToClient(Payloads.Stalkers.TYPE, Payloads.Stalkers.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> ArmorVision.setStalkers(p.ids())));
         r.playToClient(Payloads.SyncSetCharges.TYPE, Payloads.SyncSetCharges.STREAM_CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> SetCharges.setClient(p.pressure(), p.thunder())));
+                (p, ctx) -> ctx.enqueueWork(() -> SetCharges.setClient(p.amounts())));
+        r.playToClient(Payloads.Marked.TYPE, Payloads.Marked.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> ArmorVision.setMarked(p.id())));
         r.playToServer(Payloads.DoubleJump.TYPE, Payloads.DoubleJump.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) Stormrider.jumped(player);
         }));
@@ -107,8 +109,12 @@ public final class ModNetwork {
         PacketDistributor.sendToPlayer(player, new Payloads.Stalkers(ids));
     }
 
-    public static void sendSetCharges(ServerPlayer player, int pressure, int thunder) {
-        PacketDistributor.sendToPlayer(player, new Payloads.SyncSetCharges(pressure, thunder));
+    public static void sendSetCharges(ServerPlayer player, List<Integer> amounts) {
+        PacketDistributor.sendToPlayer(player, new Payloads.SyncSetCharges(amounts));
+    }
+
+    public static void sendMark(ServerPlayer player, int id) {
+        PacketDistributor.sendToPlayer(player, new Payloads.Marked(id));
     }
 
     public static void sendDoubleJump() {

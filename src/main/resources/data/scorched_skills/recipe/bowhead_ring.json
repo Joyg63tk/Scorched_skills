@@ -1,0 +1,29 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": false,
+  "pedestalItems": [
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "scorched_skills:soul_iron_ingot"
+    },
+    {
+      "item": "ars_nouveau:water_essence"
+    },
+    {
+      "item": "ars_nouveau:water_essence"
+    },
+    {
+      "item": "scorched_skills:focus_lens"
+    }
+  ],
+  "reagent": {
+    "item": "ars_nouveau:ring_of_potential"
+  },
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:bowhead_ring"
+  },
+  "sourceCost": 3000
+}

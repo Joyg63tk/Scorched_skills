@@ -1,5 +1,6 @@
 package net.scorchedskills.gun;
 
+import com.hollingsworth.arsnouveau.api.event.SpellCostCalcEvent;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCastMethod;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
@@ -21,6 +22,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.SkillsConfig;
+import net.scorchedskills.armor.Hexslinger;
+import net.scorchedskills.armor.SetHits;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.enchant.EnchantBonuses;
@@ -46,6 +49,10 @@ public final class GunSpells {
     private static final Map<Player, Long> CAST_FROM_SELF = new WeakHashMap<>();
     /** Whether a gun's spell is resolving right now. Only touched on the server thread. */
     private static boolean casting;
+    /** What the spell being cast costs of its usual mana. */
+    private static double costShare = 1;
+    /** Blocks from the target to the second one of Speak in Tongues. */
+    private static final double SECOND_RANGE = 8;
 
     private GunSpells() {}
 
@@ -86,8 +93,43 @@ public final class GunSpells {
         ItemStack gun = ScorchedGunsCompat.weaponFor(event.getSource(), player);
         Spell spell = castable(spell(gun));
         long now = player.level().getGameTime();
-        if (spell.isEmpty() || now < READY.getOrDefault(player, 0L)) return;
-        if (cast(player, gun, spell, target)) READY.put(player, now + Math.round(seconds(gun) * 20));
+        if (spell.isEmpty()) return;
+        long shot = SetHits.firedAt(event.getSource(), player);
+        if (Hexslinger.isPhrase(player, shot)) {
+            speak(player, gun, spell, target, shot);
+            return;
+        }
+        if (now < READY.getOrDefault(player, 0L)) return;
+        if (cast(player, gun, spell, target)) READY.put(player, now + Math.round(seconds(gun) * Hexslinger.spellWait(player) * 20));
+    }
+
+    /** Casts for Unbound Phrase: for half the mana, and at no cost on the nearest enemy too with the whole set. */
+    private static void speak(ServerPlayer player, ItemStack gun, Spell spell, LivingEntity target, long shot) {
+        if (!cast(player, gun, spell, target, 0.5)) return;
+        if (landsOnTarget(spell) && Hexslinger.speaksInTongues(player)) {
+            Triggers.enemiesNear(player, target.position(), SECOND_RANGE, target).stream().filter(e -> !HolyDamage.isAlly(player, e)).findFirst().ifPresent(second -> {
+                if (cast(player, gun, spell, second, 0)) trail(player, target.getBoundingBox().getCenter(), second);
+            });
+        }
+        Hexslinger.spoken(player, shot);
+    }
+
+    private static void trail(ServerPlayer player, Vec3 from, LivingEntity target) {
+        Vec3 to = target.getBoundingBox().getCenter();
+        for (int i = 1; i <= 8; i++) {
+            Vec3 at = from.lerp(to, i / 8.0);
+            player.serverLevel().sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCost(SpellCostCalcEvent.Pre event) {
+        event.currentCost = (int) Math.ceil(event.currentCost * costShare);
+    }
+
+    @SubscribeEvent
+    public static void onCost(SpellCostCalcEvent.Post event) {
+        event.currentCost = (int) Math.ceil(event.currentCost * costShare);
     }
 
     /**
@@ -108,11 +150,7 @@ public final class GunSpells {
         List<LivingEntity> near = killed == null ? Triggers.enemiesInView(player, e.range())
                 : Triggers.enemiesNear(player, killed.position(), e.radius(), killed).stream().filter(killed::hasLineOfSight).toList();
         if (near.isEmpty() || !cast(player, gun, spell, near.get(0))) return;
-        Vec3 to = near.get(0).getBoundingBox().getCenter();
-        for (int i = 1; i <= 8; i++) {
-            Vec3 at = from.lerp(to, i / 8.0);
-            player.serverLevel().sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0);
-        }
+        trail(player, from, near.get(0));
     }
 
     /** Whether the bullet or the talent brings this spell to a creature. Other forms are cast from the shooter. */
@@ -123,8 +161,13 @@ public final class GunSpells {
 
     /** Casts the spell and takes its mana. Returns false, at no cost, if the player can't cast it or there is nothing left to hit. */
     private static boolean cast(ServerPlayer player, ItemStack gun, Spell spell, LivingEntity target) {
+        return cast(player, gun, spell, target, 1);
+    }
+
+    private static boolean cast(ServerPlayer player, ItemStack gun, Spell spell, LivingEntity target, double cost) {
         SpellResolver resolver = new SpellResolver(SpellContext.fromEntity(spell, player, gun)).withSilent(true);
         casting = true;
+        costShare = cost;
         try {
             if (!landsOnTarget(spell)) {
                 boolean cast = resolver.onCast(gun, player.level());
@@ -138,6 +181,7 @@ public final class GunSpells {
             return true;
         } finally {
             casting = false;
+            costShare = 1;
         }
     }
 }

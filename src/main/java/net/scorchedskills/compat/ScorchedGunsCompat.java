@@ -157,6 +157,11 @@ public final class ScorchedGunsCompat {
         return isAcid(target.level().getBlockState(feet)) || isAcid(target.level().getBlockState(feet.below()));
     }
 
+    /** Whether this effect is what Scorched Guns' gas does to those who breathe it. */
+    public static boolean isToxicGas(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
+        return effect.is(ModEffects.SULFUR_POISONING.getKey());
+    }
+
     private static boolean isAcid(BlockState state) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return id.getNamespace().equals("scguns") && id.getPath().startsWith("vicious_acid");

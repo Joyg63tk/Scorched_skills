@@ -39,12 +39,12 @@ public final class ElementalSetGameTests {
     private static final String TEMPLATE = "igloo/top";
     private static final String NS = "minecraft";
 
-    private static void arm(ServerPlayer p) {
+    static void arm(ServerPlayer p) {
         p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("scguns", "marlin"))));
     }
 
     /** A pellet that hits. Those of the same age are of the same shot. Returns the damage it deals. */
-    private static float shoot(GameTestHelper t, ServerPlayer p, LivingEntity target, int age, float damage) {
+    static float shoot(GameTestHelper t, ServerPlayer p, LivingEntity target, int age, float damage) {
         ProjectileEntity bullet = ElementGameTests.bullet(t, (FakePlayer) p);
         bullet.tickCount = age;
         float before = target.getHealth();

@@ -1,0 +1,37 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:air_essence"
+    },
+    {
+      "item": "ars_nouveau:air_essence"
+    },
+    {
+      "item": "ars_nouveau:air_essence"
+    }
+  ],
+  "reagent": [
+    {
+      "item": "scorched_skills:bulwark_plate"
+    },
+    {
+      "item": "scorched_skills:boiler_cuirass"
+    },
+    {
+      "item": "scorched_skills:blubber_coat"
+    },
+    {
+      "item": "scorched_skills:apothecary_coat"
+    },
+    {
+      "item": "scorched_skills:gunslingers_mantle"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:dynamo_vest"
+  },
+  "sourceCost": 2000
+}

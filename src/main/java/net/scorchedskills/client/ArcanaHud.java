@@ -15,8 +15,6 @@ import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.armor.ArmorSet;
 import net.scorchedskills.armor.ArmorSets;
 import net.scorchedskills.armor.SetCharges;
-import net.scorchedskills.armor.Stoker;
-import net.scorchedskills.armor.Stormrider;
 import net.scorchedskills.skill.SkillNode;
 import net.scorchedskills.skill.SkillTrees;
 
@@ -62,12 +60,12 @@ public final class ArcanaHud {
 
     /** What set bonuses have stored up, below the slots. Nothing while there is none. */
     private static void renderCharges(GuiGraphics g, Font font, int y) {
-        int pressure = SetCharges.clientPressure(), thunder = SetCharges.clientThunder();
-        if (pressure > 0) {
-            g.drawString(font, Component.translatable("hud.scorched_skills.pressure", pressure, Stoker.MAX_PRESSURE), X, y, 0xFF000000 | ArmorSet.STOKER.color());
+        for (SetCharges.Charge charge : SetCharges.Charge.values()) {
+            int amount = SetCharges.client(charge);
+            if (amount <= 0) continue;
+            g.drawString(font, Component.translatable(charge.key(), amount, charge.max()), X, y, 0xFF000000 | charge.set().color());
             y += 10;
         }
-        if (thunder > 0) g.drawString(font, Component.translatable("hud.scorched_skills.thunder", thunder, Stormrider.MAX_CHARGES), X, y, 0xFF000000 | ArmorSet.STORMRIDER.color());
     }
 
     /** From top to bottom, with null for an empty skill slot. */

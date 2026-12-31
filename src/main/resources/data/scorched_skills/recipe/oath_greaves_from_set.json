@@ -1,0 +1,37 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    }
+  ],
+  "reagent": [
+    {
+      "item": "scorched_skills:asbestos_chaps"
+    },
+    {
+      "item": "scorched_skills:live_wire_chaps"
+    },
+    {
+      "item": "scorched_skills:oilskin_waders"
+    },
+    {
+      "item": "scorched_skills:waxed_breeches"
+    },
+    {
+      "item": "scorched_skills:warded_chaps"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:oath_greaves"
+  },
+  "sourceCost": 2000
+}

@@ -34,7 +34,14 @@ MATERIALS['gold'] = [(236, 158, 44), (255, 192, 74), (255, 222, 132), (255, 246,
 MATERIALS['ember'] = [(222, 78, 22), (255, 122, 36), (255, 172, 74), (255, 234, 176)]
 MATERIALS['copper'] = [(104, 50, 34), (158, 82, 52), (200, 112, 72), (238, 162, 116)]
 MATERIALS['storm'] = [(28, 48, 84), (42, 72, 120), (62, 104, 160), (104, 152, 204)]
-gun_models.GLOWING += ('gold', 'ember')
+MATERIALS['oilskin'] = [(30, 46, 54), (46, 66, 74), (68, 92, 100), (104, 132, 138)]
+MATERIALS['waxed'] = [(30, 34, 28), (46, 52, 38), (66, 74, 52), (96, 106, 76)]
+MATERIALS['mantle'] = [(40, 26, 62), (62, 40, 94), (88, 58, 130), (128, 92, 178)]
+MATERIALS['crow'] = [(16, 18, 22), (28, 32, 36), (44, 52, 52), (78, 98, 84)]
+MATERIALS['ice'] = [(96, 168, 200), (144, 206, 228), (194, 234, 246), (244, 254, 255)]
+MATERIALS['plague'] = [(92, 146, 26), (148, 196, 44), (196, 230, 92), (240, 255, 190)]
+CLOTH = ('ivory', 'storm', 'oilskin', 'waxed', 'mantle')
+gun_models.GLOWING += ('gold', 'ember', 'ice', 'plague')
 # GeckoLib finds the parts by these names and shows only those of the worn pieces.
 PIVOTS = {'armorHead': [0, 24, 0], 'armorBody': [0, 24, 0], 'armorRightArm': [-5, 22, 0], 'armorLeftArm': [5, 22, 0],
           'armorRightLeg': [-2, 12, 0], 'armorLeftLeg': [2, 12, 0], 'armorRightBoot': [-2, 12, 0], 'armorLeftBoot': [2, 12, 0]}
@@ -79,10 +86,10 @@ class GeoModel(Gun):
         if material in gun_models.GLOWING:
             # White-hot in the middle.
             return MATERIALS[material][min(3, 1 + round(2 * edge / max(1, (min(w, h) - 1) / 2)))] if min(w, h) > 2 else MATERIALS[material][2]
-        if material == 'feather':
+        if material in ('feather', 'quill'):
             # A pale vane with barbs, that gets darker towards its root.
             shade = 3 if edge == 0 and j else 2 - ((j + abs(i - w // 2)) % 4 == 0)
-            return MATERIALS['ivory'][max(0, min(3, shade - (j < h * 0.2) + light - 1))]
+            return MATERIALS['ivory' if material == 'feather' else 'crow'][max(0, min(3, shade - (j < h * 0.2) + light - 1))]
         name, shade = material, light
         if material in ('plate', 'panel'):
             name = 'iron'
@@ -95,7 +102,7 @@ class GeoModel(Gun):
                 x, y = abs(i - (w - 1) / 2), abs(j - (h - 1) / 2)
                 if material == 'plate' and min(w, h) >= 11 and (x < 1 and y < h * 0.24 or y < 1 and x < w * 0.18): return MATERIALS['brass'][2 if j < h / 2 else 1]
                 return MATERIALS['iron'][max(0, min(3, light + (edge == 2 and j == 2) + (j < h * 0.4) - (j > h * 0.8)))]
-        elif material in ('ivory', 'storm'):
+        elif material in CLOTH:
             # Folds of cloth.
             return MATERIALS[material][max(0, min(3, light + 1 - (i % 5 == 0) - (j == h - 1)))]
         if min(w, h) > 2:
@@ -404,7 +411,10 @@ KEYS = {'.': None, 'k': (34, 28, 44), 'd': (58, 50, 72), 'm': (84, 75, 102), 'l'
         'o': (236, 158, 44), 'y': (255, 192, 74), 'z': (255, 246, 214), 'e': (55, 55, 55),
         'r': (158, 82, 52), 'c': (200, 112, 72), 'C': (238, 162, 116), 'f': (222, 78, 22), 'F': (255, 122, 36), 'E': (255, 172, 74), 'W': (255, 234, 176),
         's': (42, 72, 120), 'S': (62, 104, 160), 'T': (104, 152, 204), 'u': (90, 150, 255), 'U': (130, 195, 255), 'V': (240, 250, 255),
-        'p': (66, 40, 42), 'P': (104, 70, 62)}
+        'p': (66, 40, 42), 'P': (104, 70, 62),
+        'a': (110, 178, 205), 'A': (170, 222, 238), 'I': (232, 250, 255), 'q': (44, 62, 70), 'Q': (70, 96, 104), 'R': (102, 132, 138),
+        't': (98, 150, 30), 'G': (156, 204, 50), 'Y': (226, 250, 140), 'K': (40, 46, 34), 'L': (62, 70, 48), 'M': (88, 98, 66),
+        'v': (128, 74, 190), 'X': (181, 123, 238), 'Z': (238, 214, 255), 'D': (50, 32, 78), 'H': (78, 50, 116), 'J': (110, 76, 156)}
 ICONS = {
     'item/vigil_helm': ['.......gg.......', '.....kkgnkk.....', '....klhgnmdk....', '...klhlgnmmdk...', '...klllgnmmdk...', '..kgggggnnnnbk..', '..kmyyzgnyyodk..', '..kmoyygnyoodk..',
                         '..kgmddgnddmbk..', '...klmmgnmmdk...', '...klmkgnkmdk...', '...kmmkgnkddk...', '....kmmgnmdk....', '.....kkgnkk.....', '................', '................'],

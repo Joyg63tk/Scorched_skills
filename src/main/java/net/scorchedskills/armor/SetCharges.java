@@ -7,40 +7,70 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.network.ModNetwork;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.ToIntFunction;
 
-/** Tells players what their set bonuses have stored up: a Stoker's Pressure and a Stormrider's charges. */
+/** Tells players what their sets have stored up. */
 @EventBusSubscriber(modid = ScorchedSkills.MODID)
 public final class SetCharges {
-    private record Charges(int pressure, int thunder) {}
+    /** Something stored up, in the order in which it is shown. */
+    public enum Charge {
+        PRESSURE(ArmorSet.STOKER, Stoker.MAX_PRESSURE, Stoker::pressure),
+        THUNDER(ArmorSet.STORMRIDER, Stormrider.MAX_CHARGES, Stormrider::charges),
+        COLD_SNAP(ArmorSet.WHALER, 1, player -> Whaler.isSnapLoaded(player) ? 1 : 0),
+        GRUDGE(ArmorSet.WHALER, Whaler.MAX_GRUDGE, Whaler::grudge),
+        PHRASES(ArmorSet.HEXSLINGER, Hexslinger.MAX_PHRASES, Hexslinger::phrases),
+        OVERFLOW(ArmorSet.HEXSLINGER, Hexslinger.OVERFLOW_SHOTS, Hexslinger::overflow);
 
-    private static final Charges NONE = new Charges(0, 0);
-    private static final Map<ServerPlayer, Charges> SENT = new WeakHashMap<>();
-    private static Charges client = NONE;
+        private final ArmorSet set;
+        private final int max;
+        private final ToIntFunction<ServerPlayer> amount;
+
+        Charge(ArmorSet set, int max, ToIntFunction<ServerPlayer> amount) {
+            this.set = set;
+            this.max = max;
+            this.amount = amount;
+        }
+
+        public ArmorSet set() {
+            return set;
+        }
+
+        public int max() {
+            return max;
+        }
+
+        /** Its text, with the amount and the most there can be. */
+        public String key() {
+            return "hud." + ScorchedSkills.MODID + "." + name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private static final List<Integer> NONE = Arrays.stream(Charge.values()).map(c -> 0).toList();
+    private static final Map<ServerPlayer, List<Integer>> SENT = new WeakHashMap<>();
+    private static List<Integer> client = NONE;
 
     private SetCharges() {}
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        Charges now = new Charges(Stoker.pressure(player), Stormrider.charges(player));
+        List<Integer> now = Arrays.stream(Charge.values()).map(c -> c.amount.applyAsInt(player)).toList();
         if (now.equals(SENT.getOrDefault(player, NONE))) return;
         SENT.put(player, now);
-        ModNetwork.sendSetCharges(player, now.pressure(), now.thunder());
+        ModNetwork.sendSetCharges(player, now);
     }
 
-    public static void setClient(int pressure, int thunder) {
-        client = new Charges(pressure, thunder);
+    public static void setClient(List<Integer> amounts) {
+        client = amounts.size() == NONE.size() ? List.copyOf(amounts) : NONE;
     }
 
-    /** The own player's Pressure, on their client. */
-    public static int clientPressure() {
-        return client.pressure();
-    }
-
-    /** The own player's charges, on their client. */
-    public static int clientThunder() {
-        return client.thunder();
+    /** What the own player has, on their client. */
+    public static int client(Charge charge) {
+        return client.get(charge.ordinal());
     }
 }

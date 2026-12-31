@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MinecraftMixin {
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
     private void scorched_skills$scopeHighlight(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (ScopeVision.isHighlighted(entity) || ArmorVision.isThreat(entity) || SetVision.isBurningEnemy(entity)) cir.setReturnValue(true);
+        if (ScopeVision.isHighlighted(entity) || ArmorVision.isThreat(entity) || SetVision.isOutlined(entity)) cir.setReturnValue(true);
     }
 }

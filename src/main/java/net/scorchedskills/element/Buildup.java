@@ -103,10 +103,10 @@ public final class Buildup {
         return true;
     }
 
-    /** Whether a second has passed since the burn last hurt. Flamethrowers restart the fire so often that it would hurt with every hit. */
-    boolean burnReady(LivingEntity target) {
+    /** Whether this many ticks have passed since the burn last hurt. Flamethrowers restart the fire so often that it would hurt with every hit. */
+    boolean burnReady(LivingEntity target, int ticks) {
         long now = target.level().getGameTime();
-        if (now - lastBurn < 20) return false;
+        if (now - lastBurn < ticks) return false;
         lastBurn = now;
         return true;
     }
@@ -126,6 +126,13 @@ public final class Buildup {
         bledX = target.getX();
         bledZ = target.getZ();
         return true;
+    }
+
+    /** Gives another creature the burn and the bleed of this one, as long as they are not weaker than its own. */
+    void spreadTo(LivingEntity from, LivingEntity to, int fireTicks, int bleedTicks) {
+        Buildup other = get(to);
+        if (fireTicks > 0) other.burn(to, burnDamage(from), fireTicks);
+        if (bleedTicks > 0 && from.level().getGameTime() <= bleedsUntil) other.bleed(to, bleedStill, bleedMoving, bleedTicks);
     }
 
     /** Damage of the bleed for the second that just passed, or 0 if no hit caused it. */

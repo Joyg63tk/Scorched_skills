@@ -112,6 +112,7 @@ public final class ClientSetup {
             event.registerEntityRenderer(SoulCoreContent.ATTACK_TARGET.get(), NoopRenderer::new);
             GadgetRenderers.register(event);
             event.registerEntityRenderer(ArmorContent.AEGIS.get(), AegisRenderer::new);
+            event.registerEntityRenderer(ArmorContent.MIASMA.get(), NoopRenderer::new);
             MachineRenderers.register(event);
             FuelRenderers.register(event);
             LiftRenderers.register(event);
@@ -168,6 +169,7 @@ public final class ClientSetup {
             event.registerAbove(VanillaGuiLayers.HOTBAR, ScorchedSkills.id("arcana"), ArcanaHud::render);
             event.registerBelowAll(ScorchedSkills.id("scope_tint"), ScopeVision::renderTint);
             event.registerAbove(VanillaGuiLayers.CROSSHAIR, ScorchedSkills.id("stalkers"), SetVision::renderStalkers);
+            event.registerAbove(VanillaGuiLayers.CROSSHAIR, ScorchedSkills.id("marked"), SetVision::renderMark);
         }
     }
 
@@ -178,6 +180,7 @@ public final class ClientSetup {
             Minecraft mc = Minecraft.getInstance();
             ScopeVision.tick(mc);
             DoubleJump.tick(mc);
+            Hover.tick(mc);
             while (OPEN_SKILLS.consumeClick()) {
                 if (mc.player != null && mc.screen == null) mc.setScreen(new SkillTreeScreen());
             }
@@ -208,7 +211,7 @@ public final class ClientSetup {
             ClientSkillSlots.clear();
             ScopeVision.clear();
             ArmorVision.clear();
-            SetCharges.setClient(0, 0);
+            SetCharges.setClient(java.util.List.of());
         }
 
         /** Lists talent enchantment levels on the held gun, since they are not stored on the item. */

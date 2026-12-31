@@ -268,6 +268,10 @@ final class ArmorDemo {
                 if (e instanceof Mob) e.discard();
             }));
         });
+        if (Boolean.getBoolean("scorched_skills.demo.new_sets")) {
+            newSets();
+            return;
+        }
         look("stoker", 6, 7, 8, 9, 10, 11);
         look("stormrider", 12, 13, 14, 15, 16, 17);
         look("stoker_4", 6, 7, 8, 9);
@@ -358,6 +362,110 @@ final class ArmorDemo {
                 p.serverLevel().getAllEntities().forEach(e -> {
                     if (e instanceof Mob) e.discard();
                 });
+            });
+            dress(1, 2, 3, 4, 5);
+        });
+    }
+
+    /** The Whaler is 18 to 23, the Plague Doctor 24 to 29, the Hexslinger 30 to 35. */
+    private static void newSets() {
+        Minecraft mc = Minecraft.getInstance();
+        look("whaler", 18, 19, 20, 21, 22, 23);
+        look("plague", 24, 25, 26, 27, 28, 29);
+        look("hex", 30, 31, 32, 33, 34, 35);
+        look("whaler_4", 18, 19, 20, 21);
+        look("plague_4", 24, 25, 26, 27);
+        look("hex_4", 30, 31, 32, 33);
+        look("whaler_2", 22, 23);
+        look("plague_2", 28, 29);
+        look("hex_2", 34, 35);
+        look("mix_paladin4_hex4", 0, 1, 4, 5, 32, 33, 34, 35);
+        look("mix_stoker4_whaler4", 6, 7, 10, 11, 20, 21, 22, 23);
+        look("mix_storm4_plague4", 12, 13, 16, 17, 26, 27, 28, 29);
+        look("mix_whaler4_hex4", 18, 19, 22, 23, 32, 33, 34, 35);
+        look("mix_plague4_hex4", 24, 25, 28, 29, 32, 33, 34, 35);
+        look("mix_paladin4_plague4", 0, 1, 4, 5, 26, 27, 28, 29);
+        look("mix_hex6_whaler2", 30, 31, 32, 33, 34, 35, 22, 23);
+        look("mix_whaler6_hex2", 18, 19, 20, 21, 22, 23, 34, 35);
+        look("mix_paladin6_whaler2", 0, 1, 2, 3, 4, 5, 22, 23);
+        // Two of four sets each: a helmet and a chestplate, leggings and boots, and two pairs of a ring and a trinket.
+        look("mix_four", 18, 19, 26, 27, 34, 35, 10, 11);
+        // The hood's mark, and an enemy frozen solid.
+        then(5, () -> {
+            mc.options.hideGui = false;
+            mc.options.fov().set(70);
+            dress(18, 19, 20, 21, 22, 23);
+            view(CameraType.FIRST_PERSON, 180, 5);
+            server(p -> {
+                Mana.set(p, 300);
+                SkillSlots.get(p).readyAt().clear();
+                for (int i = 0; i < 3; i++) {
+                    Mob pillager = EntityType.PILLAGER.create(p.level());
+                    pillager.moveTo(p.getX() - 3 + 3 * i, p.getY(), p.getZ() - 6, 0, 0);
+                    p.level().addFreshEntity(pillager);
+                    pillager.setNoAi(true);
+                }
+                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, p.position().add(0, 1, -6));
+            });
+        });
+        then(20, () -> {
+            view(CameraType.FIRST_PERSON, 180, 5);
+            server(p -> {
+                for (int i = 0; i < 20; i++) net.scorchedskills.armor.Whaler.watch(p, true);
+            });
+            ModNetwork.sendUseArmorPower();
+        });
+        then(8, () -> {
+            expect("one marked on the client", ArmorVision.marked() >= 0);
+            expect("Cold Snap on the client", net.scorchedskills.armor.SetCharges.client(net.scorchedskills.armor.SetCharges.Charge.COLD_SNAP) == 1);
+            picture("mark");
+            dress(24, 25, 26, 27, 28, 29);
+        });
+        then(10, ModNetwork::sendUseArmorPower);
+        then(50, () -> {
+            expect("a cloud on the client", StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).anyMatch(e -> e instanceof net.scorchedskills.armor.Miasma));
+            expect("no mark without the hood", ArmorVision.marked() < 0);
+            picture("miasma");
+            dress(30, 31, 32, 33, 34, 35);
+            server(p -> p.serverLevel().getAllEntities().forEach(e -> {
+                if (e instanceof Mob mob) mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 2000, 0, false, false));
+            }));
+        });
+        then(15, () -> {
+            long seen = StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).filter(SetVision::isOutlined).count();
+            expect("three invisible ones outlined: " + seen, seen == 3);
+            picture("seers_brim");
+            // Up in the air, aiming with a gun.
+            server(p -> {
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.setInvulnerable(true);
+                p.serverLevel().getAllEntities().forEach(e -> {
+                    if (e instanceof Mob) e.discard();
+                });
+                p.getInventory().selected = 8;
+                p.getInventory().setItem(8, GunSpellGameTests.reactive(p.level(), GunSpellGameTests.pistol(), 1, com.hollingsworth.arsnouveau.common.spell.effect.EffectHarm.INSTANCE));
+                Mana.set(p, 300);
+                p.connection.teleport(p.getX(), p.getY() + 12, p.getZ(), 180, 5);
+            });
+        });
+        double[] from = new double[1];
+        then(3, () -> mc.player.getInventory().selected = 8);
+        then(6, () -> net.minecraft.client.KeyMapping.set(top.ribs.scguns.client.KeyBinds.getAimMapping().getKey(), true));
+        then(20, () -> {
+            from[0] = mc.player.getY();
+            view(CameraType.THIRD_PERSON_BACK, 180, 10);
+        });
+        then(100, () -> {
+            double fell = from[0] - mc.player.getY();
+            expect("hovers for five seconds: fell " + fell, fell < 0.5 && !mc.player.onGround());
+            picture("hover");
+            net.minecraft.client.KeyMapping.set(top.ribs.scguns.client.KeyBinds.getAimMapping().getKey(), false);
+        });
+        then(40, () -> {
+            expect("falls after aiming", mc.player.onGround());
+            server(p -> {
+                p.setInvulnerable(false);
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             });
             dress(1, 2, 3, 4, 5);
         });

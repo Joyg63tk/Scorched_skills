@@ -1,0 +1,37 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:air_essence"
+    },
+    {
+      "item": "ars_nouveau:air_essence"
+    },
+    {
+      "item": "ars_nouveau:air_essence"
+    }
+  ],
+  "reagent": [
+    {
+      "item": "scorched_skills:vigil_helm"
+    },
+    {
+      "item": "scorched_skills:furnace_mask"
+    },
+    {
+      "item": "scorched_skills:lookouts_hood"
+    },
+    {
+      "item": "scorched_skills:beaked_mask"
+    },
+    {
+      "item": "scorched_skills:seers_brim"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:weathervane_goggles"
+  },
+  "sourceCost": 2000
+}

@@ -168,10 +168,19 @@ public final class Payloads {
     }
 
     /** Server to client: what the player's set bonuses have stored up. */
-    public record SyncSetCharges(int pressure, int thunder) implements CustomPacketPayload {
+    public record SyncSetCharges(List<Integer> amounts) implements CustomPacketPayload {
         public static final Type<SyncSetCharges> TYPE = new Type<>(ScorchedSkills.id("sync_set_charges"));
-        public static final StreamCodec<ByteBuf, SyncSetCharges> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, SyncSetCharges::pressure, ByteBufCodecs.VAR_INT, SyncSetCharges::thunder, SyncSetCharges::new);
+        public static final StreamCodec<ByteBuf, SyncSetCharges> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).map(SyncSetCharges::new, SyncSetCharges::amounts);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: the id of the enemy that Lookout's Hood has marked, or -1. */
+    public record Marked(int id) implements CustomPacketPayload {
+        public static final Type<Marked> TYPE = new Type<>(ScorchedSkills.id("marked"));
+        public static final StreamCodec<ByteBuf, Marked> STREAM_CODEC = ByteBufCodecs.INT.map(Marked::new, Marked::id);
 
         @Override
         public Type<? extends CustomPacketPayload> type() { return TYPE; }

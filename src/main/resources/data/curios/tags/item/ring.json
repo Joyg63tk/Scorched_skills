@@ -2,6 +2,9 @@
   "values": [
     "scorched_skills:oath_ring",
     "scorched_skills:cinder_ring",
-    "scorched_skills:copper_band"
+    "scorched_skills:copper_band",
+    "scorched_skills:bowhead_ring",
+    "scorched_skills:vector_ring",
+    "scorched_skills:cartridge_ring"
   ]
 }

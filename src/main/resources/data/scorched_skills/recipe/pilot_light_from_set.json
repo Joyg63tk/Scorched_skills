@@ -1,0 +1,37 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": true,
+  "pedestalItems": [
+    {
+      "item": "ars_nouveau:fire_essence"
+    },
+    {
+      "item": "ars_nouveau:fire_essence"
+    },
+    {
+      "item": "ars_nouveau:fire_essence"
+    }
+  ],
+  "reagent": [
+    {
+      "item": "scorched_skills:sworn_seal"
+    },
+    {
+      "item": "scorched_skills:static_cell"
+    },
+    {
+      "item": "scorched_skills:scrimshaw_tooth"
+    },
+    {
+      "item": "scorched_skills:leech_jar"
+    },
+    {
+      "item": "scorched_skills:soul_vial"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "scorched_skills:pilot_light"
+  },
+  "sourceCost": 2000
+}

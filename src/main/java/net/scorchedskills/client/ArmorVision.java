@@ -13,6 +13,9 @@ public final class ArmorVision {
 
     private static List<Integer> stalkers = List.of();
 
+    /** The enemy that Lookout's Hood has marked, or -1. */
+    private static int marked = -1;
+
     private ArmorVision() {}
 
     public static void setThreats(List<Integer> ids) {
@@ -28,7 +31,20 @@ public final class ArmorVision {
         return stalkers;
     }
 
+    public static void setMarked(int id) {
+        marked = id;
+    }
+
+    public static boolean isMarked(Entity entity) {
+        return entity.getId() == marked;
+    }
+
+    public static int marked() {
+        return marked;
+    }
+
     public static void clear() {
+        marked = -1;
         stalkers = List.of();
         threats = Set.of();
     }

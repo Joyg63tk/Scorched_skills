@@ -28,7 +28,6 @@ import net.scorchedskills.element.Element;
 import net.scorchedskills.element.ElementAttributes;
 import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.element.StatusBuildup;
-import net.scorchedskills.event.Triggers;
 
 import java.util.List;
 import java.util.Map;
@@ -83,17 +82,13 @@ public final class Stoker {
         ArmorSets.setBonus(player, ElementAttributes.potencyOf(Element.FIRE), "stoker_2", BURNS, Operation.ADD_MULTIPLIED_TOTAL, parts.size() >= 2);
         if (bootsChanged || player.tickCount % 5 == 0) {
             double speed = !parts.contains(Part.BOOTS) ? 0 : Math.min(MAX_SPEED, SPEED_PER_ENEMY
-                    * enemies(player, player.position(), CLOSE, null).stream().filter(LivingEntity::isOnFire).count());
+                    * SetHits.enemies(player, player.position(), CLOSE, null).stream().filter(LivingEntity::isOnFire).count());
             ArmorSets.setBonus(player, Attributes.MOVEMENT_SPEED, "hot_soles", speed, Operation.ADD_MULTIPLIED_TOTAL, speed > 0);
         }
         // Hissing before the valve can blow.
         if (isValveReady(player) && player.tickCount % 10 == 0) {
             player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(1), player.getZ(), 2, 0.25, 0.1, 0.25, 0.03);
         }
-    }
-
-    private static List<LivingEntity> enemies(Player player, Vec3 at, double radius, LivingEntity except) {
-        return Triggers.enemiesNear(player, at, radius, except).stream().filter(e -> !HolyDamage.isAlly(player, e)).toList();
     }
 
     // Asbestos Chaps
@@ -134,7 +129,7 @@ public final class Stoker {
 
     /** How much Pressure the player has. Works on both sides, but on a client only for its own player. */
     public static int pressure(Player player) {
-        if (player.level().isClientSide) return SetCharges.clientPressure();
+        if (player.level().isClientSide) return SetCharges.client(SetCharges.Charge.PRESSURE);
         State state = STATES.get(player);
         if (state == null || state.pressure == 0) return 0;
         if (player.level().getGameTime() - state.lastHit > PRESSURE_LASTS || !ArmorSets.hasBonus(player, ArmorSet.STOKER, 4)) state.pressure = 0;
@@ -152,7 +147,7 @@ public final class Stoker {
         boolean valve = isValveReady(player);
         double radius = valve ? BIG_BURST : BURST;
         Vec3 at = player.position();
-        for (LivingEntity victim : enemies(player, at, radius, null)) {
+        for (LivingEntity victim : SetHits.enemies(player, at, radius, null)) {
             burn(player, victim);
             victim.knockback(THROW, at.x - victim.getX(), at.z - victim.getZ());
         }
@@ -193,6 +188,6 @@ public final class Stoker {
         }
         State state = STATES.get(player);
         if (state == null || state.spreadsUntil <= player.level().getGameTime()) return;
-        for (LivingEntity next : enemies(player, dead.position(), SPREADS_TO, dead)) burn(player, next);
+        for (LivingEntity next : SetHits.enemies(player, dead.position(), SPREADS_TO, dead)) burn(player, next);
     }
 }

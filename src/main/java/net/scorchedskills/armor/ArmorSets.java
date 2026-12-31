@@ -17,6 +17,7 @@ import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.compat.CuriosCompat;
 import net.scorchedskills.event.Movement;
+import net.scorchedskills.gun.GunSpells;
 import net.scorchedskills.network.ModNetwork;
 import org.jetbrains.annotations.Nullable;
 
@@ -85,6 +86,7 @@ public final class ArmorSets {
     public static ActiveSkills.Result tryUsePower(ServerPlayer player, ArmorSet set) {
         if (!player.isAlive() || player.isSpectator()) return ActiveSkills.Result.NO_EFFECT;
         if (set == ArmorSet.STORMRIDER && !Movement.isFree(player)) return ActiveSkills.Result.NO_EFFECT;
+        if (set == ArmorSet.HEXSLINGER && GunSpells.spell(player.getMainHandItem()).isEmpty()) return ActiveSkills.Result.NO_EFFECT;
         SkillSlots cooldowns = SkillSlots.get(player);
         long now = player.level().getGameTime();
         if (cooldowns.onCooldown(set.powerKey(), now)) return ActiveSkills.Result.COOLDOWN;
@@ -94,6 +96,9 @@ public final class ArmorSets {
             case PALADIN -> Aegis.raise(player);
             case STOKER -> Stoker.overpressure(player);
             case STORMRIDER -> Stormrider.dash(player);
+            case WHALER -> Whaler.loadSnap(player);
+            case PLAGUE_DOCTOR -> PlagueDoctor.release(player);
+            case HEXSLINGER -> Hexslinger.speak(player);
         }
         return ActiveSkills.Result.OK;
     }
