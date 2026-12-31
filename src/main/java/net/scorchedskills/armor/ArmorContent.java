@@ -36,7 +36,7 @@ public final class ArmorContent {
     private static final int DURABILITY = 37;
 
     private static final Holder<ArmorMaterial> PALADIN = material(ArmorSet.PALADIN, 4, 9, 7, 4, 3);
-    private static final Holder<ArmorMaterial> STOKER = material(ArmorSet.STOKER, 3, 8, 6, 3, 2.5f);
+    private static final Holder<ArmorMaterial> DRAGOON = material(ArmorSet.DRAGOON, 3, 8, 6, 3, 2.5f);
     private static final Holder<ArmorMaterial> STORMRIDER = material(ArmorSet.STORMRIDER, 3, 7, 5, 3, 2);
     private static final Holder<ArmorMaterial> WHALER = material(ArmorSet.WHALER, 3, 7, 5, 3, 2);
     private static final Holder<ArmorMaterial> PLAGUE_DOCTOR = material(ArmorSet.PLAGUE_DOCTOR, 3, 8, 6, 3, 2.5f);
@@ -49,17 +49,17 @@ public final class ArmorContent {
     public static final DeferredItem<Item> OATH_RING = curio("oath_ring", ArmorSet.PALADIN, SetPiece.Part.RING);
     public static final DeferredItem<Item> SWORN_SEAL = curio("sworn_seal", ArmorSet.PALADIN, SetPiece.Part.TRINKET);
 
-    public static final DeferredItem<Item> FURNACE_MASK = armor("furnace_mask", ArmorSet.STOKER, STOKER, ArmorItem.Type.HELMET);
-    public static final DeferredItem<Item> BOILER_CUIRASS = armor("boiler_cuirass", ArmorSet.STOKER, STOKER, ArmorItem.Type.CHESTPLATE);
-    public static final DeferredItem<Item> ASBESTOS_CHAPS = armor("asbestos_chaps", ArmorSet.STOKER, STOKER, ArmorItem.Type.LEGGINGS);
-    public static final DeferredItem<Item> HOT_SOLES = armor("hot_soles", ArmorSet.STOKER, STOKER, ArmorItem.Type.BOOTS);
-    public static final DeferredItem<Item> CINDER_RING = curio("cinder_ring", ArmorSet.STOKER, SetPiece.Part.RING);
-    public static final DeferredItem<Item> PILOT_LIGHT = curio("pilot_light", ArmorSet.STOKER, SetPiece.Part.TRINKET);
+    public static final DeferredItem<Item> DRAKE_HELM = armor("drake_helm", ArmorSet.DRAGOON, DRAGOON, ArmorItem.Type.HELMET);
+    public static final DeferredItem<Item> FURNACEHEART_CUIRASS = armor("furnaceheart_cuirass", ArmorSet.DRAGOON, DRAGOON, ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<Item> DRAKESCALE_GREAVES = armor("drakescale_greaves", ArmorSet.DRAGOON, DRAGOON, ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<Item> TALON_BOOTS = armor("talon_boots", ArmorSet.DRAGOON, DRAGOON, ArmorItem.Type.BOOTS);
+    public static final DeferredItem<Item> CINDER_RING = curio("cinder_ring", ArmorSet.DRAGOON, SetPiece.Part.RING);
+    public static final DeferredItem<Item> PILOT_LIGHT = curio("pilot_light", ArmorSet.DRAGOON, SetPiece.Part.TRINKET);
 
-    public static final DeferredItem<Item> WEATHERVANE_GOGGLES = armor("weathervane_goggles", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.HELMET);
-    public static final DeferredItem<Item> DYNAMO_VEST = armor("dynamo_vest", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.CHESTPLATE);
-    public static final DeferredItem<Item> LIVE_WIRE_CHAPS = armor("live_wire_chaps", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.LEGGINGS);
-    public static final DeferredItem<Item> SPRING_HEELS = armor("spring_heels", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.BOOTS);
+    public static final DeferredItem<Item> STORM_KABUTO = armor("storm_kabuto", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.HELMET);
+    public static final DeferredItem<Item> DYNAMO_DOMARU = armor("dynamo_domaru", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<Item> LIVE_WIRE_HAIDATE = armor("live_wire_haidate", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<Item> SPRING_GETA = armor("spring_geta", ArmorSet.STORMRIDER, STORMRIDER, ArmorItem.Type.BOOTS);
     public static final DeferredItem<Item> COPPER_BAND = curio("copper_band", ArmorSet.STORMRIDER, SetPiece.Part.RING);
     public static final DeferredItem<Item> STATIC_CELL = curio("static_cell", ArmorSet.STORMRIDER, SetPiece.Part.TRINKET);
 
@@ -86,8 +86,8 @@ public final class ArmorContent {
 
     /** Every piece, in the order of the creative tab: six of each set. */
     public static final List<DeferredItem<Item>> PIECES = List.of(VIGIL_HELM, BULWARK_PLATE, OATH_GREAVES, PILGRIM_SABATONS, OATH_RING, SWORN_SEAL,
-            FURNACE_MASK, BOILER_CUIRASS, ASBESTOS_CHAPS, HOT_SOLES, CINDER_RING, PILOT_LIGHT,
-            WEATHERVANE_GOGGLES, DYNAMO_VEST, LIVE_WIRE_CHAPS, SPRING_HEELS, COPPER_BAND, STATIC_CELL,
+            DRAKE_HELM, FURNACEHEART_CUIRASS, DRAKESCALE_GREAVES, TALON_BOOTS, CINDER_RING, PILOT_LIGHT,
+            STORM_KABUTO, DYNAMO_DOMARU, LIVE_WIRE_HAIDATE, SPRING_GETA, COPPER_BAND, STATIC_CELL,
             LOOKOUTS_HOOD, BLUBBER_COAT, OILSKIN_WADERS, ICE_CREEPERS, BOWHEAD_RING, SCRIMSHAW_TOOTH,
             BEAKED_MASK, APOTHECARY_COAT, WAXED_BREECHES, GRAVEDIGGER_BOOTS, VECTOR_RING, LEECH_JAR,
             SEERS_BRIM, GUNSLINGERS_MANTLE, WARDED_CHAPS, LIGHTFOOT_BOOTS, CARTRIDGE_RING, SOUL_VIAL);

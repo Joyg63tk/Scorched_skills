@@ -101,8 +101,10 @@ neoForge {
             client()
             gameDirectory = project.file('run/demo')
             systemProperty 'scorched_skills.demo', 'armor'
-            // -Psets=new looks at the Whaler, the Plague Doctor and the Hexslinger instead of the Stoker and the Stormrider.
+            // -Psets=new looks at the Whaler, the Plague Doctor and the Hexslinger instead of the Dragoon and the Stormrider.
             systemProperty 'scorched_skills.demo.new_sets', String.valueOf(project.findProperty('sets') == 'new')
+            // -Psets=reworked looks only at the Dragoon and the Stormrider, alone and next to the other sets.
+            systemProperty 'scorched_skills.demo.reworked', String.valueOf(project.findProperty('sets') == 'reworked')
             programArguments.addAll '--width', '1600', '--height', '960'
         }
         // Hits mobs with Neat and Jade in run/buildup/mods, saves pictures and closes: gradlew runBuildupDemo

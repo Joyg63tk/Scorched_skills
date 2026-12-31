@@ -133,7 +133,7 @@ public final class Stormrider {
         if (event.getEntity() instanceof ServerPlayer player) ModNetwork.sendStalkers(player, List.of());
     }
 
-    // Weathervane Goggles
+    // Storm Kabuto
 
     /** The mobs near the player that are after them. Whoever hides with invisibility stays hidden. */
     public static List<Mob> stalkers(Player player) {
@@ -141,7 +141,7 @@ public final class Stormrider {
                 mob -> mob.isAlive() && mob.getTarget() == player && !mob.isInvisibleTo(player));
     }
 
-    // Live-Wire Chaps
+    // Live-Wire Haidate
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -151,7 +151,7 @@ public final class Stormrider {
         }
     }
 
-    // Spring Heels: the client jumps by itself
+    // Spring Geta: the client jumps by itself
 
     public static void jumped(ServerPlayer player) {
         if (player.onGround() || !ArmorSets.parts(player, ArmorSet.STORMRIDER).contains(Part.BOOTS)) return;

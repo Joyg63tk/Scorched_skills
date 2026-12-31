@@ -186,7 +186,7 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Client to server: the player jumped in the air with Spring Heels. */
+    /** Client to server: the player jumped in the air with Spring Geta. */
     public record DoubleJump() implements CustomPacketPayload {
         public static final Type<DoubleJump> TYPE = new Type<>(ScorchedSkills.id("double_jump"));
         public static final StreamCodec<ByteBuf, DoubleJump> STREAM_CODEC = StreamCodec.unit(new DoubleJump());

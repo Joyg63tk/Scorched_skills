@@ -258,7 +258,7 @@ final class ArmorDemo {
         then(4, () -> picture(name + "_front"));
     }
 
-    /** The Stoker is 6 to 11, the Stormrider 12 to 17. */
+    /** The Dragoon is 6 to 11, the Stormrider 12 to 17. */
     private static void otherSets() {
         Minecraft mc = Minecraft.getInstance();
         then(5, () -> {
@@ -268,22 +268,42 @@ final class ArmorDemo {
                 if (e instanceof Mob) e.discard();
             }));
         });
+        if (Boolean.getBoolean("scorched_skills.demo.reworked")) {
+            look("dragoon", 6, 7, 8, 9, 10, 11);
+            look("dragoon_4", 6, 7, 8, 9);
+            look("dragoon_2", 10, 11);
+            look("mix_paladin4_dragoon4", 0, 1, 4, 5, 8, 9, 10, 11);
+            look("storm", 12, 13, 14, 15, 16, 17);
+            look("storm_4", 12, 13, 14, 15);
+            look("storm_2", 16, 17);
+            look("mix_storm4_hex4", 12, 13, 16, 17, 32, 33, 34, 35);
+            look("mix_storm6_hex2", 12, 13, 14, 15, 16, 17, 34, 35);
+            look("mix_hex6_storm2", 30, 31, 32, 33, 34, 35, 16, 17);
+            look("mix_paladin4_storm4", 0, 1, 4, 5, 14, 15, 16, 17);
+            look("mix_storm6_dragoon2", 12, 13, 14, 15, 16, 17, 10, 11);
+            look("mix_dragoon4_hex4", 6, 7, 10, 11, 32, 33, 34, 35);
+            look("mix_hex6_dragoon2", 30, 31, 32, 33, 34, 35, 10, 11);
+            look("mix_dragoon4_storm4", 6, 7, 10, 11, 14, 15, 16, 17);
+            look("mix_dragoon4_plague4", 6, 7, 10, 11, 26, 27, 28, 29);
+            dress(1, 2, 3, 4, 5);
+            return;
+        }
         if (Boolean.getBoolean("scorched_skills.demo.new_sets")) {
             newSets();
             return;
         }
-        look("stoker", 6, 7, 8, 9, 10, 11);
+        look("dragoon", 6, 7, 8, 9, 10, 11);
         look("stormrider", 12, 13, 14, 15, 16, 17);
-        look("stoker_4", 6, 7, 8, 9);
+        look("dragoon_4", 6, 7, 8, 9);
         look("stormrider_4", 12, 13, 14, 15);
-        look("mix_paladin4_stoker4", 0, 1, 4, 5, 8, 9, 10, 11);
+        look("mix_paladin4_dragoon4", 0, 1, 4, 5, 8, 9, 10, 11);
         look("mix_paladin4_storm4", 0, 1, 4, 5, 14, 15, 16, 17);
-        look("mix_stoker4_storm4", 6, 7, 10, 11, 14, 15, 16, 17);
-        look("mix_paladin6_stoker2", 0, 1, 2, 3, 4, 5, 10, 11);
+        look("mix_dragoon4_storm4", 6, 7, 10, 11, 14, 15, 16, 17);
+        look("mix_paladin6_dragoon2", 0, 1, 2, 3, 4, 5, 10, 11);
         look("mix_paladin6_storm2", 0, 1, 2, 3, 4, 5, 16, 17);
-        look("mix_stoker6_storm2", 6, 7, 8, 9, 10, 11, 16, 17);
-        look("mix_stoker6_paladin2", 6, 7, 8, 9, 10, 11, 4, 5);
-        look("mix_storm6_stoker2", 12, 13, 14, 15, 16, 17, 10, 11);
+        look("mix_dragoon6_storm2", 6, 7, 8, 9, 10, 11, 16, 17);
+        look("mix_dragoon6_paladin2", 6, 7, 8, 9, 10, 11, 4, 5);
+        look("mix_storm6_dragoon2", 12, 13, 14, 15, 16, 17, 10, 11);
         look("mix_storm6_paladin2", 12, 13, 14, 15, 16, 17, 4, 5);
         look("mix_three", 0, 1, 4, 5, 8, 9, 16, 17);
         // Overpressure among husks, and what the mask outlines.
@@ -311,7 +331,7 @@ final class ArmorDemo {
             view(CameraType.FIRST_PERSON, 180, 5);
         });
         then(5, () -> {
-            picture("furnace_mask");
+            picture("drake_helm");
             dress(12, 13, 14, 15, 16, 17);
             server(p -> {
                 p.setInvulnerable(true);
@@ -380,7 +400,7 @@ final class ArmorDemo {
         look("plague_2", 28, 29);
         look("hex_2", 34, 35);
         look("mix_paladin4_hex4", 0, 1, 4, 5, 32, 33, 34, 35);
-        look("mix_stoker4_whaler4", 6, 7, 10, 11, 20, 21, 22, 23);
+        look("mix_dragoon4_whaler4", 6, 7, 10, 11, 20, 21, 22, 23);
         look("mix_storm4_plague4", 12, 13, 16, 17, 26, 27, 28, 29);
         look("mix_whaler4_hex4", 18, 19, 22, 23, 32, 33, 34, 35);
         look("mix_plague4_hex4", 24, 25, 28, 29, 32, 33, 34, 35);

@@ -9,7 +9,9 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
@@ -71,6 +73,15 @@ final class RegaliaLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
     }
 
     private static final class Model extends GeoModel<Regalia> {
+        @Override
+        public void setCustomAnimations(Regalia regalia, long instance, AnimationState<Regalia> state) {
+            if (regalia.isHead()) return;
+            float turn = -regalia.turned(state.getPartialTick()) * Mth.DEG_TO_RAD;
+            for (var bone : getAnimationProcessor().getRegisteredBones()) {
+                if (bone.getName().contains("clock")) bone.setRotZ(turn);
+            }
+        }
+
         private static ResourceLocation asset(Regalia regalia, String path) {
             return regalia.set().asset(path.replace("?", regalia.isHead() ? "head" : "back"));
         }

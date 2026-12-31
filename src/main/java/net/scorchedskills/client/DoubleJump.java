@@ -8,7 +8,7 @@ import net.scorchedskills.armor.ArmorContent;
 import net.scorchedskills.event.Movement;
 import net.scorchedskills.network.ModNetwork;
 
-/** The second jump of Spring Heels. Players move themselves on their own client, so it happens here. */
+/** The second jump of Spring Geta. Players move themselves on their own client, so it happens here. */
 final class DoubleJump {
     private static final double SPEED = 0.5;
 
@@ -36,7 +36,7 @@ final class DoubleJump {
 
     /** Those who can fly do that with the same key. */
     private static boolean canJump(LocalPlayer player) {
-        return player.getItemBySlot(EquipmentSlot.FEET).is(ArmorContent.SPRING_HEELS.get()) && !player.getAbilities().mayfly && !player.isSpectator()
+        return player.getItemBySlot(EquipmentSlot.FEET).is(ArmorContent.SPRING_GETA.get()) && !player.getAbilities().mayfly && !player.isSpectator()
                 && Movement.isFree(player) && !player.isFallFlying() && !player.getItemBySlot(EquipmentSlot.CHEST).canElytraFly(player);
     }
 }

@@ -80,7 +80,7 @@ public final class ArmorSets {
 
     /** What the power costs this player now. Works on both sides. */
     public static int powerMana(Player player, ArmorSet set) {
-        return set == ArmorSet.STOKER && Stoker.isValveReady(player) ? 0 : set.powerMana();
+        return set == ArmorSet.DRAGOON && Dragoon.isValveReady(player) ? 0 : set.powerMana();
     }
 
     public static ActiveSkills.Result tryUsePower(ServerPlayer player, ArmorSet set) {
@@ -94,7 +94,7 @@ public final class ArmorSets {
         cooldowns.startCooldown(set.powerKey(), now, set.powerCooldown());
         switch (set) {
             case PALADIN -> Aegis.raise(player);
-            case STOKER -> Stoker.overpressure(player);
+            case DRAGOON -> Dragoon.overpressure(player);
             case STORMRIDER -> Stormrider.dash(player);
             case WHALER -> Whaler.loadSnap(player);
             case PLAGUE_DOCTOR -> PlagueDoctor.release(player);

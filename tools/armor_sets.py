@@ -4,6 +4,9 @@ import math
 from armor_models import HEAD, PIVOTS, SWEEP, TIERS, GeoModel, icons, spin, wave
 
 
+DRAKE_SWEEP = 16
+
+
 def back(name):
     """A back piece with a bone for each bonus."""
     m = GeoModel(name + '_back', 'regalia', {'root': [0, 14, 4]})
@@ -16,185 +19,270 @@ def flicker(size, phase):
     return lambda t: [1 - size * 0.3 * math.sin(2 * math.pi * (2 * t + phase)), 1 + size * math.sin(2 * math.pi * (3 * t + phase)), 1 - size * 0.3 * math.sin(2 * math.pi * (2 * t + phase))]
 
 
-# Stoker
+# Dragoon
 
-def stoker():
-    a = GeoModel('stoker', 'armor', PIVOTS)
+def dragoon():
+    a = GeoModel('dragoon', 'armor', PIVOTS)
     head, body = a.parts['armorHead'], a.parts['armorBody']
 
-    # Furnace Mask: a riveted kettle with a grate in front of the fire.
-    a.mid(head, 24.0, -4.6, 9.2, 8.2, 9.2, 'panel')
-    a.drum(head, (0, 32.6, 0), 1.2, 8.6, 'iron', 'y')
-    a.drum(head, (0, 33.4, 0), 0.9, 6.0, 'copper', 'y')
-    a.drum(head, (0, 34.1, 0), 0.8, 2.4, 'brass', 'y')
-    a.mid(head, 31.0, -5.0, 9.9, 1.3, 10.0, 'copper')                      # band
-    a.mid(head, 28.2, -5.1, 7.4, 2.2, 0.8, 'dark')                         # eyes
-    a.pair(head, 0.9, 28.6, -5.35, 2.3, 1.3, 0.4, 'ember')
-    a.mid(head, 28.0, -5.6, 1.1, 2.9, 0.8, 'brass')
-    a.mid(head, 23.4, -6.1, 7.0, 4.5, 1.6, 'iron')                         # grate
-    a.mid(head, 23.9, -6.25, 5.6, 3.5, 0.3, 'ember')
-    for i in range(5): a.cube(head, -2.755 + i * 1.24, 23.7, -6.6, 0.55, 3.9, 0.5, 'dark')
-    a.mid(head, 25.4, -6.75, 6.2, 0.5, 0.4, 'copper')
-    a.mid(head, 22.9, -6.4, 7.6, 0.8, 2.2, 'copper')
-    for side in (1, -1):
-        x = -5.0 * side
-        a.drum(head, (x, 25.6, -1.6), 1.6, 3.4, 'copper')                  # filters
-        a.drum(head, (x - 0.7 * side, 25.6, -1.6), 0.8, 2.0, 'ember')
-        a.cube(head, x - 0.5, 25.2, 0.0, 1.0, 1.0, 4.6, 'brass')           # pipes to the back
-        a.cube(head, x - 0.5, 25.2, 4.0, 1.0, 5.4, 1.0, 'brass')
-    a.mid(head, 23.2, 3.4, 8.6, 2.6, 1.8, 'iron')
+    # Drake Helm: a dragon's skull of plates, with the wearer behind its teeth.
+    a.mid(head, 24.0, -4.5, 9.0, 8.4, 9.1, 'lacquer')
+    a.mid(head, 32.2, -3.8, 6.6, 0.9, 8.2, 'iron')
+    a.mid(head, 23.6, -4.8, 8.2, 5.0, 0.5, 'dark')
+    a.mid(head, 27.6, -4.9, 7.6, 1.7, 0.5, 'dark')
+    for k in (1, -1):
+        a.cube(head, -3.5 if k > 0 else 0.7, 27.8, -5.15, 2.8, 1.1, 0.4, 'ember', [0, 0, 12 * k])                       # eyes
+        a.cube(head, -5.1 if k > 0 else 0.2, 29.2, -6.2, 4.9, 1.3, 2.4, 'lacquer', [0, 14 * k, 13 * k], [0, 29.5, -5])    # brow
+        a.cube(head, -5.2 if k > 0 else 0.3, 30.3, -6.0, 4.9, 0.5, 2.0, 'copper', [0, 14 * k, 13 * k], [0, 29.5, -5])
+        a.cube(head, -2.9 if k > 0 else 0.1, 25.6, -8.4, 2.8, 1.9, 4.2, 'lacquer', [-8, 9 * k, 0], [0, 26.5, -4.6])        # snout
+        a.cube(head, -2.4 if k > 0 else 1.3, 27.2, -8.0, 1.1, 0.7, 1.6, 'iron', [-8, 9 * k, 0], [0, 26.5, -4.6])          # nostrils
+        a.cube(head, -2.15 if k > 0 else 1.55, 27.4, -8.2, 0.6, 0.4, 0.5, 'ember', [-8, 9 * k, 0], [0, 26.5, -4.6])
+        for i in range(3): a.cube(head, -2.8 + 0.1 * i if k > 0 else 2.3 - 0.1 * i, 24.5 + 0.1 * i, -8.0 + 1.35 * i, 0.5, 1.3 - 0.2 * i, 0.5, 'ivory', [-8, 9 * k, 0], [0, 26.5, -4.6])
+        a.cube(head, -1.5 if k > 0 else 1.0, 24.6, -8.3, 0.5, 1.1, 0.5, 'ivory', [-8, 0, 0], [0, 26.5, -4.6])
+        a.cube(head, -5.3 if k > 0 else 4.3, 23.4, -4.2, 1.0, 5.4, 4.6, 'iron')                                           # cheeks
+        a.cube(head, -5.6 if k > 0 else 4.9, 24.2, -3.4, 0.7, 0.5, 2.8, 'ember')
+        a.cube(head, -5.6 if k > 0 else 4.9, 25.4, -3.2, 0.7, 0.5, 2.4, 'ember')
+        for i, (up, long) in enumerate(((-32, 6.4), (-12, 5.6), (10, 4.4))):                                               # fins behind the cheeks
+            a.cube(head, -5.4 if k > 0 else 4.9, 27.9 - 1.5 * i, -0.6, 0.5, 1.5, long, 'lacquer', [up, -16 * k, 0], [-5.1 * k, 28.6 - 1.5 * i, -0.4])
+            a.cube(head, -5.5 if k > 0 else 4.8, 29.2 - 1.5 * i, -0.6, 0.7, 0.4, long + 0.8, 'copper', [up, -16 * k, 0], [-5.1 * k, 28.6 - 1.5 * i, -0.4])
+    a.mid(head, 29.2, -7.2, 1.3, 2.4, 3.2, 'copper', turn=[-24, 0, 0])                                                    # ridge
+    a.mid(head, 27.2, -8.3, 0.9, 0.8, 3.8, 'copper', turn=[-8, 0, 0])
+    for i in range(4): a.mid(head, 31.9 - 0.75 * i * i * 0.4, -3.6 + 2.2 * i, 1.1, 2.3 - 0.25 * i, 2.0, 'copper' if i % 2 else 'iron', turn=[34 + 9 * i, 0, 0])
+    a.mid(head, 25.4, 4.4, 1.3, 6.4, 1.0, 'copper')
+    for i in range(3): a.mid(head, 25.6 + 2.1 * i, 4.6, 0.9, 1.9, 2.6, 'iron', turn=[38, 0, 0])
+    for i in range(3): a.pair(head, 1.5, 26.2 + 1.6 * i, 4.5, 2.0, 0.5, 0.4, 'ember')
+    jaw = a.bone('jaw', [0, 24.8, -3.6], 'armorHead')
+    a.mid(jaw, 22.9, -7.4, 4.6, 1.0, 3.8, 'iron')
+    a.mid(jaw, 22.6, -7.9, 2.6, 0.9, 1.4, 'copper')
+    a.pair(jaw, 2.0, 23.8, -7.4, 0.5, 1.0, 0.5, 'ivory')
+    a.pair(jaw, 2.2, 23.0, -5.0, 1.8, 1.2, 1.4, 'iron')
+    a.mid(jaw, 23.7, -6.6, 2.8, 0.4, 2.6, 'ember')                                                                        # fire in the throat
+    for i in range(3): a.mid(head, 23.4 - i * 0.8, 3.4 + i * 0.7, 8.6 - i * 0.6, 1.5, 1.7, 'copper' if i % 2 else 'lacquer', turn=[-14 - 6 * i, 0, 0])
 
-    # Boiler Cuirass: a barrel with a furnace door, a gauge and pipes.
+    # Furnaceheart Cuirass: a reactor held by claws, over a belly of scales.
     a.mid(body, 11.6, -2.4, 8.8, 12.7, 4.8, 'dark')
-    a.mid(body, 13.2, -3.4, 9.2, 9.6, 6.6, 'iron')
-    a.mid(body, 14.2, -4.3, 7.4, 7.6, 1.2, 'panel')
-    for y in (13.0, 18.0, 22.0): a.mid(body, y, -3.7, 9.6, 1.0, 7.2, 'copper')
-    a.drum(body, (0, 16.4, -4.6), 1.0, 5.6, 'copper', 'z')                 # furnace door
-    a.drum(body, (0, 16.4, -4.9), 0.9, 4.4, 'dark', 'z')
-    fire = a.bone('fire', [0, 16.4, -5.2], 'armorBody')
-    a.drum(fire, (0, 16.4, -5.25), 0.7, 3.8, 'ember', 'z')
-    for i in range(3): a.mid(body, 15.05 + i * 1.15, -5.95, 4.2, 0.35, 0.5, 'iron')
-    a.drum(body, (-2.7, 21.0, -4.6), 1.0, 2.6, 'brass', 'z')               # gauge
-    a.drum(body, (-2.7, 21.0, -4.9), 0.7, 2.0, 'ivory', 'z')
-    needle = a.bone('needle', [-2.7, 21.0, -5.3], 'armorBody')
-    a.cube(needle, -2.85, 20.9, -5.45, 0.3, 1.1, 0.2, 'ember')
-    a.cube(body, 1.4, 19.2, -5.0, 1.1, 4.2, 1.1, 'brass')                  # pipes
-    a.cube(body, 2.9, 19.2, -4.9, 0.9, 4.2, 0.9, 'copper')
-    a.cube(body, 1.2, 19.8, -5.2, 2.9, 0.7, 1.4, 'iron')
-    a.mid(body, 23.4, -2.9, 8.0, 1.6, 6.2, 'copper')                       # collar
-    a.mid(body, 24.0, 2.0, 7.8, 2.2, 1.2, 'iron')
-    a.mid(body, 10.5, -3.2, 9.2, 2.0, 6.4, 'leather')
-    a.mid(body, 10.3, -3.8, 3.0, 2.4, 0.8, 'brass')
-    a.mid(body, 10.9, -4.0, 1.6, 1.2, 0.4, 'ember')
-    for side in (1, -1): a.cube(body, -4.4 if side > 0 else 3.4, 8.3, -3.0, 1.0, 2.4, 2.4, 'leather')
+    a.mid(body, 17.0, -3.0, 9.0, 6.8, 6.0, 'iron')
+    for i in range(4): a.mid(body, 11.8 + 1.45 * i, -3.5 - 0.12 * i, 6.0 + 0.5 * i, 1.6, 1.2, 'copper' if i % 2 else 'iron', turn=[-9, 0, 0])
+    for k in (1, -1):
+        a.cube(body, -4.8 if k > 0 else 1.0, 17.2, -4.5, 3.8, 6.4, 1.7, 'lacquer', [0, 17 * k, -5 * k], [0, 20, -3.6])
+        a.cube(body, -5.0 if k > 0 else 0.8, 16.7, -4.7, 4.2, 0.7, 2.0, 'copper', [0, 17 * k, -5 * k], [0, 20, -3.6])
+        for i in range(3): a.cube(body, -4.9 if k > 0 else 4.1, 12.2 + 1.7 * i, -2.7, 0.8, 1.6, 5.4, 'scales', [0, 0, 8 * k])
+        a.cube(body, -4.8 if k > 0 else 0.4, 22.8, -3.8, 4.4, 1.3, 7.4, 'copper', [0, 0, 9 * k], [0, 23, 0])               # collar
+        a.cube(body, -5.0 if k > 0 else 4.1, 23.2, -1.0, 0.9, 3.4, 4.2, 'lacquer', [-10, 0, 16 * k])
+        for turn in (38, 90, 142):                                                                                        # claws around the core
+            a.cube(body, -0.45, 21.6, -5.6, 0.9, 1.9, 0.9, 'copper', [0, 0, turn * k], [0, 19.6, -5.2])
+            a.cube(body, -0.3, 20.7, -6.1, 0.6, 1.4, 0.6, 'ivory', [0, 0, turn * k], [0, 19.6, -5.2])
+    a.drum(body, (0, 19.6, -4.4), 1.4, 5.0, 'iron', 'z')
+    a.drum(body, (0, 19.6, -4.7), 1.2, 3.9, 'dark', 'z')
+    core = a.bone('core', [0, 19.6, -5.2], 'armorBody')
+    a.drum(core, (0, 19.6, -5.0), 1.1, 2.8, 'ember', 'z')
+    shutter = a.bone('shutter', [0, 19.6, -5.6], 'armorBody')
+    a.circle(shutter, (0, 19.6, -5.5), 1.5, 0.5, 0.5, 6, 'copper', part=0.6)
+    for turn in (0, 60, 120): a.mid(shutter, 17.9, -5.65, 0.35, 3.4, 0.25, 'iron', turn=[0, 0, turn])
+    for i in range(3): a.pair(body, 2.4, 13.4 + 1.3 * i, -4.0, 1.2, 0.35, 0.5, 'ember')                                   # vents
+    a.mid(body, 10.5, -3.2, 9.2, 1.9, 6.4, 'leather')
+    a.mid(body, 10.0, -3.9, 3.4, 2.6, 0.9, 'copper')
+    a.mid(body, 10.6, -4.1, 1.8, 1.0, 0.4, 'ember')
+    a.mid(body, 14.6, 2.6, 6.6, 8.2, 1.1, 'lacquer')
+    for i in range(4): a.mid(body, 13.2 + 2.6 * i, 3.4, 1.5, 1.9, 1.4, 'copper', turn=[30, 0, 0])                         # spine
 
-    # Arms: domes on the shoulders, with a valve wheel, over leather sleeves.
-    a.sides('Arm', -8.4, 14.0, -2.4, 4.7, 10.4, 4.8, 'leather')
-    a.sides('Arm', -8.9, 19.2, -3.1, 5.0, 3.4, 6.2, 'iron', [0, 0, -8])
-    a.sides('Arm', -9.6, 21.8, -3.7, 6.0, 3.0, 7.4, 'panel', [0, 0, -12])
-    a.sides('Arm', -9.0, 24.4, -2.7, 4.8, 1.2, 5.4, 'copper', [0, 0, -12])
-    a.sides('Arm', -9.8, 21.3, -3.9, 6.2, 0.8, 7.8, 'copper', [0, 0, -12])
-    a.bones_on_sides('valve_%', [-9.9, 23.0, 0], 'armor%Arm', [0, 0, -12])
-    for turn in (0, 45, 90, 135): a.sides('valve_%', -10.6, 21.4, -0.3, 0.5, 3.2, 0.6, 'brass', [turn, 0, 0], [-10.3, 23.0, 0])
-    a.sides('valve_%', -10.9, 22.5, -0.5, 1.1, 1.0, 1.0, 'ember')
-    a.sides('Arm', -8.7, 11.7, -2.7, 5.2, 4.6, 5.4, 'panel')
-    a.sides('Arm', -8.9, 15.9, -2.9, 5.6, 0.9, 5.8, 'copper')
-    a.sides('Arm', -9.4, 12.4, -1.6, 0.9, 3.2, 3.2, 'copper')
-    for i in range(3): a.sides('Arm', -9.6, 12.8 + i * 0.95, -1.2, 0.4, 0.5, 2.4, 'ember')
-    a.sides('Arm', -7.9, 16.6, -3.0, 0.8, 5.0, 0.8, 'copper')
+    # Arms: a dragon's head on each shoulder, whose jaw moves, over scales and clawed gauntlets.
+    a.sides('Arm', -8.4, 14.0, -2.4, 4.7, 10.4, 4.8, 'scales')
+    a.sides('Arm', -8.9, 18.6, -3.0, 4.9, 2.8, 6.0, 'iron', [0, 0, -10])
+    a.bones_on_sides('drake_%', [-7, 23, 0], 'armor%Arm', [0, 10, -12])
+    a.sides('drake_%', -10.2, 21.6, -3.2, 6.2, 3.6, 6.8, 'lacquer')                       # skull
+    a.sides('drake_%', -9.2, 22.4, -6.4, 4.2, 2.0, 3.4, 'lacquer')                        # snout
+    a.sides('drake_%', -8.9, 24.2, -5.8, 3.6, 0.6, 2.8, 'copper')
+    a.sides('drake_%', -8.8, 22.9, -6.6, 0.8, 0.7, 0.3, 'ember')
+    a.sides('drake_%', -6.2, 22.9, -6.6, 0.8, 0.7, 0.3, 'ember')
+    a.sides('drake_%', -10.45, 23.4, -2.8, 0.4, 0.8, 2.0, 'ember', [-14, 0, 0])           # eye
+    a.sides('drake_%', -10.6, 24.5, -3.4, 6.6, 0.9, 3.6, 'copper', [-12, 0, 0])
+    for z in (-6.2, -4.9): a.sides('drake_%', -9.35, 21.5, z, 0.45, 1.1, 0.5, 'ivory')
+    for x in (-9.4, -5.6):
+        a.sides('drake_%', x, 24.4, 1.4, 1.1, 1.1, 3.6, 'iron', [-34, 0, 0])                # horns
+        a.sides('drake_%', x + 0.2, 26.4, 3.8, 0.7, 0.7, 2.8, 'copper', [-52, 0, 0])
+    a.sides('drake_%', -7.7, 25.0, -0.4, 0.8, 1.8, 3.0, 'copper', [30, 0, 0])
+    a.bones_on_sides('drake_jaw_%', [-7.1, 21.6, -2.2], 'drake_%')
+    a.sides('drake_jaw_%', -9.0, 20.4, -5.8, 3.8, 1.0, 4.6, 'iron')
+    a.sides('drake_jaw_%', -8.6, 21.3, -5.0, 3.0, 0.4, 3.6, 'ember')
+    a.sides('drake_jaw_%', -9.0, 21.2, -5.7, 0.4, 0.8, 0.5, 'ivory')
+    a.sides('drake_jaw_%', -5.6, 21.2, -5.7, 0.4, 0.8, 0.5, 'ivory')
+    a.sides('Arm', -8.7, 11.8, -2.7, 5.2, 4.8, 5.4, 'lacquer')
+    a.sides('Arm', -8.9, 16.0, -2.9, 5.6, 0.9, 5.8, 'copper')
+    a.sides('Arm', -9.2, 12.6, -1.0, 0.6, 3.0, 0.6, 'ember')
+    for i in range(3):
+        a.sides('Arm', -9.8 - 0.5 * i, 13.0 + 1.3 * i, 1.0 + 0.2 * i, 1.6, 1.0, 2.4 + 0.5 * i, 'iron', [-36, 0, 0])         # blades on the forearm
+        a.sides('Arm', -8.6 + 1.6 * i, 10.4, -3.2, 0.8, 2.0, 0.9, 'ivory', [10, 0, 0])                                      # talons
+        a.sides('Arm', -8.7 + 1.6 * i, 12.1, -3.2, 1.0, 1.0, 1.0, 'copper')
 
-    # Legs: leather chaps with knee plates. Boots: heat comes out of the soles.
+    # Legs and boots: tassets of scales, a horned knee, and talons that glow from below.
     a.sides('Leg', -4.3, 3.0, -2.35, 4.25, 9.0, 4.7, 'dark')
-    a.sides('Leg', -4.7, 3.4, -2.8, 2.6, 8.2, 5.6, 'leather')
-    a.sides('Leg', -4.4, 7.6, -3.2, 4.2, 3.6, 1.0, 'panel', [4, 0, 0])
-    a.sides('Leg', -4.1, 4.3, -3.5, 3.6, 3.0, 1.6, 'copper')
-    a.sides('Leg', -3.2, 5.0, -3.8, 1.8, 1.6, 0.5, 'iron')
-    a.sides('Leg', -5.2, 7.0, -1.6, 0.8, 4.0, 3.2, 'iron', [0, 0, 6])
-    a.sides('Leg', -5.4, 7.8, -0.9, 0.5, 0.5, 1.8, 'ember', [0, 0, 6])
+    a.sides('Leg', -4.5, 6.6, -2.75, 4.4, 5.0, 5.4, 'scales')
+    for i in range(3): a.sides('Leg', -5.0 - 0.25 * i, 9.8 - 1.7 * i, -2.7, 1.0, 2.4, 5.4, 'copper' if i == 2 else 'lacquer', [0, 0, 9 + 3 * i])
+    a.sides('Leg', -4.1, 7.6, -3.4, 3.8, 3.8, 0.9, 'lacquer', [6, 0, 0])
+    a.sides('Leg', -4.0, 4.4, -3.6, 3.5, 2.9, 1.6, 'copper')
+    a.sides('Leg', -2.8, 5.4, -5.0, 1.1, 1.1, 2.2, 'ivory', [28, 0, 0])
+    a.sides('Leg', -3.9, 3.2, -3.0, 3.3, 1.2, 0.9, 'iron')
     a.sides('Boot', -4.4, 0.0, -2.6, 4.3, 5.4, 5.2, 'iron')
-    a.sides('Boot', -4.6, 4.6, -2.9, 4.5, 1.4, 5.8, 'copper')
-    a.sides('Boot', -4.2, 0.0, -4.4, 3.9, 2.8, 2.2, 'panel')
-    a.sides('Boot', -4.5, 0.0, -4.6, 4.45, 0.9, 7.4, 'dark')
-    a.sides('Boot', -4.65, 0.3, -3.8, 4.6, 0.35, 5.8, 'ember')
-    a.sides('Boot', -4.9, 1.6, -1.2, 0.8, 2.4, 2.4, 'copper')
-    a.sides('Boot', -3.4, 1.0, 2.4, 2.2, 3.4, 0.9, 'copper')
+    a.sides('Boot', -4.6, 4.5, -2.9, 4.5, 1.4, 5.8, 'copper', [4, 0, 0])
+    a.sides('Boot', -3.7, 1.8, -3.3, 2.9, 3.0, 1.0, 'lacquer')
+    a.sides('Boot', -4.5, 0.0, -3.4, 4.45, 0.8, 6.2, 'dark')
+    a.sides('Boot', -4.65, 0.25, -2.8, 4.6, 0.35, 5.4, 'ember')
+    for i in range(3):
+        a.sides('Boot', -4.3 + 1.45 * i, 0.3, -5.0, 1.2, 1.7, 2.4, 'lacquer')
+        a.sides('Boot', -4.1 + 1.45 * i, 0.0, -6.4, 0.8, 1.0, 1.8, 'ivory', [-12, 0, 0])
+    a.sides('Boot', -2.7, 1.2, 2.2, 1.0, 1.0, 2.8, 'ivory', [-24, 0, 0])
+    a.bones_on_sides('ankle_%', [-4.6, 3.4, 0.4], 'armor%Boot', [0, 16, 0])
+    for i, (up, long) in enumerate(((-48, 4.0), (-22, 3.4))): a.sides('ankle_%', -4.95 - 0.1 * i, 2.9, 0.6, 0.4, 1.2, long, 'copper' if i else 'lacquer', [up, 0, 0], [-4.8, 3.4, 0.4])
 
-    moves = {'fire': {'scale': wave(0.12, 0.12, 0, start=(1, 1, 1))}, 'needle': {'rotation': wave(0, 0, 38, start=(0, 0, -20))}}
-    for side, k in (('Right', 1), ('Left', -1)): moves['valve_' + side] = {'rotation': wave(70 * k, 0, 0, phase=0.1 * k)}
-    a.loop('idle', 3.0, moves)
+    moves = {'core': {'scale': wave(0.1, 0.1, 0.1, start=(1, 1, 1))}, 'shutter': {'rotation': spin(2, 360)},
+             'jaw': {'rotation': wave(5, 0, 0, start=(4, 0, 0))}}
+    for side, k in (('Right', 1), ('Left', -1)):
+        moves['drake_' + side] = {'rotation': wave(2, 3 * k, 0, phase=0.2 * k)}
+        moves['drake_jaw_' + side] = {'rotation': wave(9, 0, 0, phase=0.15 + 0.2 * k, start=(8, 0, 0))}
+        moves['ankle_' + side] = {'rotation': wave(3, 7 * k, 0)}
+    a.loop('idle', 4.0, moves)
     a.save()
 
 
-def stoker_back():
-    """A boiler low on the back. Its chimneys rise behind whatever else is there."""
-    m = back('stoker')
-    one, two = m.parts['tier_1'], m.parts['tier_2']
+def dragoon_back():
+    """Mechanical dragon wings. Their struts pass behind the Paladin's wings and through the clear ring in the middle of the
+    Hexslinger's circle, between the cylinder and the first line, and only then open to the sides."""
+    m = back('dragoon')
+    one = m.parts['tier_1']
+    x, y, near, far = 2.75, 20.0, 8.6, 22.6
     moves, fast = {}, {}
 
-    def chimney(name, tier, x, z, low, high, wide, phase):
-        """A pipe whose lid jumps with every puff."""
-        stack = m.bone(name, [x, low, z], f'tier_{tier}')
-        m.drum(stack, (x, (low + high) / 2, z), high - low, wide, 'iron', 'y')
-        for y in (low + 0.8, (low + high) / 2, high - 0.5): m.drum(stack, (x, y, z), 0.8, wide + 0.7, 'copper', 'y')
-        m.drum(stack, (x, high + 0.1, z), 0.4, wide * 0.7, 'ember', 'y')
-        lid = m.bone(name + '_lid', [x, high + 0.4, z + wide / 2], name)
-        m.drum(lid, (x, high + 0.7, z), 0.45, wide + 0.4, 'brass', 'y')
-        moves[name + '_lid'] = {'rotation': lambda t: [22 * max(0, math.sin(2 * math.pi * (2 * t + phase))), 0, 0]}
-        fast[name + '_lid'] = {'rotation': lambda t: [38 * max(0, math.sin(2 * math.pi * (3 * t + phase))), 0, 0]}
+    # The harness, and a jet between the struts.
+    m.mid(one, 17.6, 7.8, 4.4, 4.8, 1.3, 'lacquer')
+    m.drum(one, (0, 20.0, 9.3), 2.0, 3.0, 'iron', 'z')
+    m.drum(one, (0, 20.0, 10.3), 0.6, 2.2, 'ember', 'z')
 
-    # The boiler, lying across.
-    m.drum(one, (0, 12.5, 5.8), 7.2, 4.0, 'iron')
-    for x in (-3.4, 0, 3.4): m.drum(one, (x, 12.5, 5.8), 0.9, 4.6, 'copper')
-    m.pair(one, 3.7, 11.8, 5.1, 0.6, 1.4, 1.4, 'brass')
-    m.pair(one, 0.8, 11.2, 7.5, 2.0, 1.5, 0.6, 'dark')
-    m.pair(one, 1.0, 11.4, 7.8, 1.6, 1.1, 0.4, 'ember')
-    m.pair(one, 1.1, 14.0, 6.4, 1.2, 1.2, 3.4, 'copper')
-    for k in (1, -1): chimney(f'tier_1_stack_{1 if k > 0 else 2}', 1, 1.7 * k, 9.4, 13.8, 21.5, 1.7, 0.5 * (k > 0))
+    m.bones_on_sides('strut_%', [-x, y, near], 'root')
+    m.sides('strut_%', -x - 0.55, y - 0.55, near, 1.1, 1.1, far - near, 'iron')
+    m.sides('strut_%', -x - 0.2, y - 0.7, near + 1, 0.4, 1.4, far - near - 2, 'ember')
+    for z in (near - 0.2, near + 4.2, far - 1.6): m.sides('strut_%', -x - 0.75, y - 0.75, z, 1.5, 1.5, 1.0, 'copper')
+    m.bones_on_sides('piston_%', [-x + 0.9, y - 0.9, near + 1], 'strut_%')
+    m.sides('piston_%', -x + 0.5, y - 1.3, near + 1.4, 0.7, 0.7, 5.0, 'copper')
 
-    # Taller chimneys, and a flywheel that two rods drive.
-    for k in (1, -1): chimney(f'tier_2_stack_{1 if k > 0 else 2}', 2, 3.9 * k, 9.2, 12.6, 30.0, 2.1, 0.25 + 0.5 * (k > 0))
-    m.pair(two, 2.9, 12.0, 7.2, 2.0, 1.4, 2.4, 'copper')
-    m.mid(two, 17.0, 10.0, 6.4, 1.0, 0.7, 'iron')
-    wheel = m.bone('tier_2_wheel', [0, 17.5, 11.2], 'tier_2')
-    m.circle(wheel, (0, 17.5, 11.2), 2.6, 0.7, 0.8, 10, 'brass')
-    for turn in (0, 60, 120): m.mid(wheel, 14.9, 11.0, 0.6, 5.2, 0.45, 'copper', turn=[0, 0, turn])
-    m.drum(wheel, (0, 17.5, 11.3), 1.2, 1.5, 'ember', 'z')
-    for k in (1, -1):
-        rod = m.bone(f'tier_2_rod_{1 if k > 0 else 2}', [2.2 * k, 13.0, 10.9], 'tier_2')
-        m.cube(rod, 2.2 * k - 0.35, 13.0, 10.6, 0.7, 5.0, 0.6, 'iron')
-        m.cube(rod, 2.2 * k - 0.6, 17.4, 10.4, 1.2, 1.2, 1.0, 'brass')
-        for out, speed in ((moves, 1), (fast, 1)): out[f'tier_2_rod_{1 if k > 0 else 2}'] = {'position': wave(0, 1.3, 0, phase=0.5 * (k > 0))}
+    # Everything on the wing is built hanging straight down from (x, height) and then turned outward by an angle.
+    m.bones_on_sides('fold_%', [-x, y, far], 'strut_%', [0, DRAKE_SWEEP, 0])
+    m.sides('fold_%', -x - 1.2, y - 1.2, far - 1.1, 2.4, 2.4, 2.2, 'iron')
+    m.sides('fold_%', -x - 0.7, y - 0.7, far - 1.4, 1.4, 1.4, 2.8, 'ember')
 
-    # Exhausts that spread like wings, with flames for feathers.
-    m.bones_on_sides('tier_3_wing_%', [-3.4, 14.5, 9.6], 'root', [0, SWEEP, 0])
-    m.sides('tier_3_wing_%', -4.6, 13.2, 8.6, 2.2, 2.6, 2.2, 'copper')
-    for i, (angle, length) in enumerate(((84, 11.0), (102, 14.0), (120, 16.5), (138, 17.5))):
-        name = f'tier_3_pipe_{i + 1}_%'
-        z = 9.4 + 0.5 * i
-        m.bones_on_sides(name, [-3.8, 14.5, z], 'tier_3_wing_%', [0, 0, angle])
-        m.sides(name, -4.5, 14.5 - length, z - 0.7, 1.4, length, 1.4, 'iron')
-        for along in (0.25, 0.6): m.sides(name, -4.8, 14.5 - length * along - 0.4, z - 1.0, 2.0, 0.8, 2.0, 'copper')
-        m.sides(name, -5.0, 13.9 - length, z - 1.2, 2.4, 1.5, 2.4, 'brass')
-        m.sides(name, -4.3, 13.8 - length, z - 0.5, 1.0, 0.4, 1.0, 'ember')
-        flame = f'tier_3_flame_{i + 1}_%'
-        m.bones_on_sides(flame, [-3.8, 14.0 - length, z], name)
-        m.sides(flame, -4.6, 11.6 - length, z - 0.6, 1.6, 2.4, 1.2, 'ember')
-        m.sides(flame, -4.3, 9.4 - length, z - 0.4, 1.0, 2.4, 0.8, 'ember')
-        m.sides(flame, -4.0, 8.0 - length, z - 0.2, 0.4, 1.6, 0.4, 'ember')
+    def limb(name, top, length, thick, parent, base, angle):
+        m.bones_on_sides(name, [-x, top, far], parent, [0, 0, angle - base])
+        m.sides(name, -x - thick / 2, top - length, far - 0.7, thick, length, 1.4, 'iron')
+        m.sides(name, -x - thick / 2 - 0.3, top - length * 0.88, far - 0.95, thick + 0.1, length * 0.7, 1.9, 'lacquer')
+        m.sides(name, -x + thick / 2 - 0.1, top - length * 0.9, far - 0.35, 0.6, length * 0.76, 0.7, 'copper')       # a rod along it
+        m.sides(name, -x - 0.25, top - length * 0.8, far - 1.1, 0.5, length * 0.55, 2.2, 'ember')
+        m.sides(name, -x - 1.05, top - 1.05, far - 1.0, 2.1, 2.1, 2.0, 'copper')
+        m.sides(name, -x - 0.55, top - 0.55, far - 1.25, 1.1, 1.1, 2.5, 'ember')
+
+    def finger(name, top, length, parent, base, angle, gap, layer, phase):
+        """A bony rod with a sheet of plates that reaches toward the next one below it, "gap" degrees away."""
+        z = far + 0.28 * layer
+        m.bones_on_sides(name, [-x, top, z], parent, [0, 0, angle - base])
+        m.sides(name, -x - 0.45, top - length * 0.6, z - 0.45, 0.9, length * 0.6, 0.9, 'iron')
+        m.sides(name, -x - 0.3, top - length * 0.94, z - 0.3, 0.6, length * 0.36, 0.6, 'copper')
+        m.sides(name, -x - 0.65, top - length * 0.62, z - 0.65, 1.3, 1.1, 1.3, 'copper')
+        m.sides(name, -x - 0.3, top - length - 0.9, z - 0.3, 0.6, 1.6, 0.6, 'ivory', [0, 0, 14])
+        steps = 5
+        for i in range(steps):
+            low, high = 0.08 + 0.84 * i / steps, 0.08 + 0.84 * (i + 1) / steps
+            wide = length * (low + high) / 2 * math.tan(math.radians(gap)) * 1.06
+            if i == steps - 1: wide *= 0.6                                       # the scalloped edge
+            m.sides(name, -x, top - length * high, z - 0.1 - 0.02 * (i % 2), round(wide, 1), round(length * (high - low) + 0.15, 1), 0.2, 'membrane')
         for side, k in (('Right', 1), ('Left', -1)):
-            moves[flame.replace('%', side)] = {'scale': flicker(0.22, 0.23 * i + 0.1 * k)}
-            fast[flame.replace('%', side)] = {'scale': lambda t, f=flicker(0.25, 0.23 * i + 0.1 * k): [f(t)[0], f(t)[1] * 1.6, f(t)[2]]}
-            moves[name.replace('%', side)] = {'rotation': wave(0, 0, 2.5 * k, phase=-0.08 * i)}
-            fast[name.replace('%', side)] = {'rotation': wave(0, 0, 5 * k, phase=-0.08 * i, start=(0, 0, -6 * k))}
-    moves['tier_2_wheel'] = {'rotation': spin(2, 360)}
-    fast['tier_2_wheel'] = {'rotation': spin(2, 360)}
-    m.loop('idle', 3.0, moves)
-    m.loop('move', 1.0, fast)
+            moves[name.replace('%', side)] = {'rotation': wave(0, 0, 1.6 * k, phase=phase)}
+            fast[name.replace('%', side)] = {'rotation': wave(0, 0, 4 * k, phase=phase, start=(0, 0, 3 * k))}
+
+    def jet(name, top, parent, size, phase):
+        """A burner on a joint, blowing backward."""
+        m.bones_on_sides(name, [-x, top, far + 1.4], parent, [0, -DRAKE_SWEEP - 10, 0])
+        m.sides(name, -x - size / 2, top - size / 2, far + 0.8, size, size, 1.8, 'copper')
+        m.sides(name, -x - size * 0.35, top - size * 0.35, far + 2.4, size * 0.7, size * 0.7, 0.5, 'ember')
+        flame = name.replace('jet', 'flame')
+        m.bones_on_sides(flame, [-x, top, far + 2.8], name)
+        for part, (wide, at, long) in enumerate(((0.6, 2.8, 1.6), (0.4, 4.3, 1.6), (0.2, 5.8, 1.2))):
+            m.sides(flame, -x - size * wide / 2, top - size * wide / 2, far + at, round(size * wide, 2), round(size * wide, 2), long, 'ember')
+        for side, k in (('Right', 1), ('Left', -1)):
+            still = flicker(0.3, phase + 0.1 * k)
+            moves[flame.replace('%', side)] = {'scale': lambda t, f=still: [f(t)[0], f(t)[0], f(t)[1]]}
+            fast[flame.replace('%', side)] = {'scale': lambda t, f=still: [f(t)[0] * 1.15, f(t)[0] * 1.15, f(t)[1] * 2.0]}
+
+    # Two pieces: short wings. Four: the forearm and longer fingers. Six: the hand, the full span, and jets.
+    limb('tier_1_arm_%', y, 7.0, 1.5, 'fold_%', 0, 132)
+    for i, (angle, length, gap) in enumerate(((22, 9.5, 24), (44, 10.5, 23), (66, 11.0, 23))):
+        finger(f'tier_1_finger_{i + 1}_%', y - 6.4, length, 'tier_1_arm_%', 132, angle, gap, i + 1, -0.05 * i)
+    limb('tier_2_arm_%', y - 7.0, 9.0, 1.3, 'tier_1_arm_%', 132, 112)
+    for i, (angle, length, gap) in enumerate(((36, 14.5, 26), (56, 16.0, 21), (76, 16.5, 21))):
+        finger(f'tier_2_finger_{i + 1}_%', y - 15.4, length, 'tier_2_arm_%', 112, angle, gap, i + 4, -0.15 - 0.05 * i)
+    m.sides('tier_2_arm_%', -x - 0.85, y - 18.8, far - 0.45, 0.9, 3.8, 0.9, 'ivory', [0, 0, 48], [-x - 0.4, y - 15.4, far])                          # thumb
+    limb('tier_3_arm_%', y - 16.0, 7.0, 1.1, 'tier_2_arm_%', 112, 134)
+    for i, (angle, length, gap) in enumerate(((82, 18.5, 27), (101, 19.0, 20), (120, 17.0, 20), (140, 13.5, 21))):
+        finger(f'tier_3_finger_{i + 1}_%', y - 22.4, length, 'tier_3_arm_%', 134, angle, gap, i + 7, -0.3 - 0.05 * i)
+    m.sides('tier_3_arm_%', -x - 0.85, y - 25.6, far - 0.45, 0.9, 3.6, 0.9, 'ivory', [0, 0, 44], [-x - 0.4, y - 22.4, far])
+    jet('tier_3_jet_1_%', y, 'fold_%', 2.6, 0.0)
+    jet('tier_3_jet_2_%', y - 7.0, 'tier_1_arm_%', 2.4, 0.3)
+    jet('tier_3_jet_3_%', y - 16.0, 'tier_2_arm_%', 2.0, 0.6)
+
+    for side, k in (('Right', 1), ('Left', -1)):
+        # Only the part behind the circle moves far.
+        moves['fold_' + side] = {'rotation': wave(0, 5 * k, 0, phase=0.25)}
+        fast['fold_' + side] = {'rotation': wave(0, 12 * k, 0, phase=0.25, start=(0, -8 * k, 0))}
+        moves['piston_' + side] = {'position': wave(0, 0, 0.7, phase=0.25)}
+        fast['piston_' + side] = {'position': wave(0, 0, 1.0, phase=0.25)}
+        for tier, size, phase in ((1, 3, 0), (2, 3.5, -0.12), (3, 4, -0.24)):
+            moves[f'tier_{tier}_arm_{side}'] = {'rotation': wave(0, 0, size * k, phase=phase)}
+            fast[f'tier_{tier}_arm_{side}'] = {'rotation': wave(0, 0, 2.4 * size * k, phase=phase, start=(0, 0, 3 * k))}
+    m.loop('idle', 5.0, moves)
+    m.loop('move', 1.4, fast)
     m.unfold()
     m.save()
 
 
-def stoker_head():
-    """A burner ring with a crown of flames."""
-    h = GeoModel('stoker_head', 'regalia', {'crown': [0, HEAD, 0]})
-    h.parts['crown']['rotation'] = [-8, 0, 0]
-    ring = h.bone('ring', [0, HEAD, 0], 'crown')
-    h.circle(ring, (0, HEAD, 0), 5.0, 1.0, 0.9, 12, 'copper', 'y')
-    h.circle(ring, (0, HEAD, 0), 4.7, 1.6, 1.3, 6, 'brass', 'y', part=0.16)
-    h.circle(ring, (0, HEAD + 0.45, 0), 5.25, 0.5, 0.3, 12, 'ember', 'y')
-    grate = h.bone('grate', [0, HEAD, 0], 'crown')
-    h.circle(grate, (0, HEAD, 0), 3.2, 0.5, 0.5, 8, 'iron', 'y')
-    h.circle(grate, (0, HEAD, 0), 3.4, 1.0, 0.4, 4, 'ember', 'y', part=0.12)
-    moves = {'crown': {'position': wave(0, 0.35, 0)}, 'ring': {'rotation': spin(1, 360)}, 'grate': {'rotation': spin(1, -720)}}
+def dragoon_head():
+    """Horns that grow out of the helmet, with fire along them and between them."""
+    h = GeoModel('dragoon_head', 'regalia', {'crown': [0, 31, 0]})
+    moves = {}
+
+    def flame(name, parent, at, size, phase, turn=None):
+        x, y, z = at
+        h.bones_on_sides(name, [-x, y, z], parent, turn)
+        for wide, low, high in ((1.0, 0, 1.3), (0.7, 1.2, 1.3), (0.35, 2.4, 1.2)):
+            h.sides(name, -x - size * wide / 2, y + size * low, z - size * wide / 2, round(size * wide, 2), round(size * high, 2), round(size * wide, 2), 'ember')
+        for side, k in (('Right', 1), ('Left', -1)): moves[name.replace('%', side)] = {'scale': flicker(0.32, phase + 0.17 * k)}
+
+    # Each piece is turned from the one before it: out, back and then up again.
+    x, y, z, parent = 4.4, 31.0, -1.6, 'crown'
+    for i, (length, wide, turn) in enumerate(((3.2, 2.8, [26, 0, -58]), (3.4, 2.4, [20, 0, 8]), (3.4, 2.0, [6, 0, 20]), (3.2, 1.5, [-22, 0, 20]), (3.0, 1.0, [-24, 0, 10]))):
+        name = f'horn_{i + 1}_%'
+        h.bones_on_sides(name, [-x, y, z], parent, turn)
+        h.sides(name, -x - wide / 2, y, z - wide / 2, wide, length, wide, 'iron' if i < 4 else 'ivory')
+        h.sides(name, -x - wide / 2 - 0.2, y - 0.1, z - wide / 2 - 0.2, round(wide + 0.4, 2), 0.7, round(wide + 0.4, 2), 'copper')
+        if i < 4: h.sides(name, -x - wide / 2 - 0.12, y + 0.9, z - 0.25, round(wide + 0.24, 2), length - 1.2, 0.5, 'ember')
+        if i in (1, 2, 3): flame(f'fire_{i}_%', name, (x, y + length * 0.5, z + wide / 2), 1.0 + 0.1 * i, 0.31 * i, [38, 0, 0])
+        moves.update({name.replace('%', side): {'rotation': wave(0.8, 0, 0.8 * k, phase=-0.08 * i)} for side, k in (('Right', 1), ('Left', -1))})
+        y, parent = y + length, name
+    flame('fire_4_%', parent, (x, y - 0.4, z), 1.3, 0.9)
+
+    # A mane of fire down the middle, and sparks that rise from the horns and go out.
+    for i in range(4):
+        size, low, back_ = 1.5 - 0.16 * i, 33.2 - 0.35 * i, -2.2 + 2.0 * i
+        name = f'mane_{i + 1}'
+        h.bone(name, [0, low, back_], 'crown', [18 + 12 * i, 0, 0])
+        for wide, up, high in ((1.0, 0, 1.3), (0.7, 1.2, 1.3), (0.35, 2.4, 1.1)):
+            h.mid(h.parts[name], low + size * up, back_ - size * wide / 2, round(size * wide, 2), round(size * high, 2), round(size * wide, 2), 'ember')
+        moves[name] = {'scale': flicker(0.3, 0.4 * i)}
     for i in range(6):
-        turn = math.radians(60 * i + 30)
-        x, z = 5.5 * math.sin(turn), 5.5 * math.cos(turn)
-        flame = h.bone(f'flame_{i + 1}', [x, HEAD + 0.5, z], 'ring', [0, 60 * i + 30, 0])
-        h.cube(flame, x - 0.9, HEAD + 0.4, z - 0.5, 1.8, 1.4, 1.0, 'ember')
-        h.cube(flame, x - 0.6, HEAD + 1.7, z - 0.35, 1.2, 1.4, 0.7, 'ember')
-        h.cube(flame, x - 0.3, HEAD + 3.0, z - 0.2, 0.6, 1.2, 0.4, 'ember')
-        moves[f'flame_{i + 1}'] = {'scale': flicker(0.28, 0.37 * i)}
-    h.loop('idle', 6.0, moves)
+        name, k = f'spark_{i + 1}', -1 if i % 2 else 1
+        at = [k * (5.5 + 0.5 * i), 35.0 + 0.4 * i, 1.0 + 0.5 * (i % 3)]
+        h.bone(name, at, 'crown')
+        h.cube(h.parts[name], at[0] - 0.25, at[1] - 0.25, at[2] - 0.25, 0.5, 0.5, 0.5, 'ember')
+        rise = lambda t, i=i: (t * 2 + i / 6) % 1
+        moves[name] = {'position': lambda t, f=rise, k=k: [0.8 * k * math.sin(6 * f(t)), 7 * f(t), 2 * f(t)], 'scale': lambda t, f=rise: [max(0.02, math.sin(math.pi * f(t)))] * 3}
+    h.loop('idle', 3.0, moves)
     h.appear('crown')
     h.save()
 
@@ -205,162 +293,225 @@ def stormrider():
     a = GeoModel('stormrider', 'armor', PIVOTS)
     head, body = a.parts['armorHead'], a.parts['armorBody']
 
-    # Weathervane Goggles: a flying cap with big lenses and a vane on one side.
-    a.mid(head, 26.4, -4.5, 9.0, 5.9, 9.0, 'leather')
-    a.mid(head, 32.2, -3.8, 7.4, 0.8, 7.6, 'leather')
-    a.mid(head, 26.2, -4.7, 1.2, 6.8, 9.4, 'iron')
-    a.mid(head, 30.8, -4.8, 9.4, 1.1, 9.6, 'brass')
-    for side in (1, -1):
-        x = -2.3 * side
-        a.drum(head, (x, 28.6, -5.2), 1.8, 4.2, 'brass', 'z')
-        a.drum(head, (x, 28.6, -5.6), 1.4, 3.2, 'blue', 'z')
-        a.cube(head, x - 1.4, 30.2, -6.2, 1.0, 0.5, 0.5, 'ivory')
-        a.cube(head, -4.8 if side > 0 else 3.8, 23.4, -2.2, 1.0, 4.4, 4.4, 'leather')     # ear flaps
-        a.drum(head, (-4.9 * side, 28.4, 0), 0.9, 3.0, 'iron')
-        a.drum(head, (-5.2 * side, 28.4, 0), 0.7, 1.6, 'blue')
-    a.mid(head, 28.2, -6.0, 1.2, 0.8, 0.8, 'iron')
-    a.cube(head, 4.8, 28.0, -0.3, 0.5, 6.4, 0.6, 'brass')
-    vane = a.bone('vane', [5.05, 34.0, 0], 'armorHead')
-    a.cube(vane, 4.8, 33.9, -2.6, 0.5, 0.5, 5.2, 'brass')
-    a.cube(vane, 4.7, 33.2, -3.6, 0.7, 1.9, 1.1, 'blue')
-    a.cube(vane, 4.9, 33.2, 1.6, 0.3, 2.1, 1.7, 'iron')
-    a.cube(vane, 4.75, 34.3, -0.3, 0.6, 1.0, 0.6, 'blue')
+    # Storm Kabuto: a ribbed bowl, a neck guard of laced plates that flares out, and a demon's mask.
+    a.mid(head, 28.4, -4.6, 9.2, 3.6, 9.4, 'indigo')
+    a.mid(head, 31.7, -3.9, 7.8, 1.3, 8.0, 'indigo')
+    a.mid(head, 32.8, -2.8, 5.4, 0.9, 5.8, 'indigo')
+    a.drum(head, (0, 33.9, 0), 0.7, 2.2, 'brass', 'y')
+    a.drum(head, (0, 34.4, 0), 0.7, 1.1, 'blue', 'y')
+    for x in (-3.0, 0, 3.0): a.mid(head, 28.6, 4.5, 0.6, 3.6, 0.5, 'brass') if not x else a.cube(head, x - 0.25, 28.6, 4.5, 0.5, 3.4, 0.5, 'brass')
+    for x in (-2.6, 2.6): a.cube(head, x - 0.25, 31.8, -4.2, 0.5, 1.5, 8.6, 'brass')
+    a.mid(head, 28.2, -4.9, 9.8, 0.9, 10.0, 'brass')
+    a.mid(head, 28.6, -7.2, 8.8, 0.7, 3.0, 'indigo', turn=[-14, 0, 0])                                              # peak
+    a.mid(head, 28.3, -7.5, 9.0, 0.5, 0.6, 'brass', turn=[-14, 0, 0])
+    a.drum(head, (0, 30.9, -5.0), 0.8, 2.6, 'brass', 'z')                                                             # crest
+    a.drum(head, (0, 30.9, -5.4), 0.5, 1.5, 'blue', 'z')
+    a.mid(head, 23.8, -4.4, 8.4, 4.8, 0.7, 'dark')
+    for k in (1, -1):
+        a.cube(head, -3.4 if k > 0 else 0.9, 26.9, -4.75, 2.5, 0.8, 0.4, 'blue', [0, 0, 11 * k])                      # eyes
+        a.cube(head, -3.9 if k > 0 else 0.4, 27.6, -5.3, 3.5, 0.8, 0.9, 'iron', [0, 0, 15 * k])                       # frown
+        a.cube(head, -3.7 if k > 0 else 1.5, 25.2, -5.3, 2.2, 1.4, 1.0, 'iron', [0, 0, -10 * k])                      # cheeks
+        a.cube(head, -3.9 if k > 0 else 0.6, 24.7, -5.7, 3.3, 0.6, 0.5, 'ivory', [0, 0, -13 * k])                     # moustache
+        a.cube(head, -2.3 if k > 0 else 1.8, 23.3, -5.7, 0.5, 1.4, 0.5, 'ivory')                                      # tusks
+        a.cube(head, -6.0 if k > 0 else 4.4, 27.7, -4.9, 1.6, 2.8, 0.7, 'indigo', [0, -24 * k, 0])                    # flaps turned back
+        a.cube(head, -5.7 if k > 0 else 4.7, 28.5, -5.2, 1.0, 1.0, 0.4, 'blue', [0, -24 * k, 0])
+        for i in range(3):
+            a.cube(head, -5.2 - 0.9 * i if k > 0 else 4.5 + 0.9 * i, 26.4 - 1.6 * i, -3.0 + 0.3 * i, 0.7, 2.1, 7.6 + 0.6 * i, 'lacing', [0, 0, -24 * k])
+    a.mid(head, 24.9, -5.6, 1.3, 1.9, 1.3, 'iron')
+    a.mid(head, 23.3, -5.2, 5.0, 1.0, 1.0, 'iron')
+    a.mid(head, 23.95, -5.15, 3.4, 0.7, 0.4, 'blue')                                                                  # lightning behind the teeth
+    for i in range(3): a.mid(head, 26.4 - 1.6 * i, 4.4 + 0.9 * i, 9.6 + 1.7 * i, 2.1, 0.7, 'lacing', turn=[-24, 0, 0])
 
-    # Dynamo Vest: slim, with a coil that turns in the chest and a long scarf.
+    # Dynamo Domaru: a laced cuirass with a coil for its crest, a rope belt and skirt plates.
     a.mid(body, 11.6, -2.3, 8.5, 12.7, 4.6, 'dark')
-    a.mid(body, 12.4, -2.7, 8.8, 10.4, 5.4, 'leather')
-    for side in (1, -1):
-        a.cube(body, -4.5 if side > 0 else 1.5, 15.4, -3.3, 3.0, 7.0, 1.0, 'panel', [0, 6 * side, 0], [0, 18, -3])
-        a.cube(body, -4.6 if side > 0 else 3.6, 12.6, -3.0, 1.0, 9.6, 6.0, 'iron')
-        a.cube(body, -3.6 if side > 0 else 2.4, 12.4, -3.3, 1.2, 2.4, 1.0, 'brass')
-    a.drum(body, (0, 18.6, -3.4), 1.2, 4.4, 'brass', 'z')
-    coil = a.bone('coil', [0, 18.6, -4.0], 'armorBody')
-    a.circle(coil, (0, 18.6, -4.1), 1.3, 0.5, 0.7, 6, 'copper', part=0.7)
-    a.drum(coil, (0, 18.6, -4.1), 0.9, 1.6, 'blue', 'z')
-    a.mid(body, 12.6, -3.2, 0.6, 3.6, 0.5, 'blue')
-    a.mid(body, 10.8, -3.0, 9.0, 1.7, 6.0, 'leather')
-    a.mid(body, 10.6, -3.5, 2.4, 2.1, 0.7, 'brass')
-    a.mid(body, 13.4, 2.5, 6.6, 8.6, 1.0, 'panel')                          # back, with a conductor down the spine
-    a.mid(body, 12.6, 3.3, 0.8, 10.0, 0.5, 'blue')
-    for y in (13.2, 15.8, 18.4, 21.0): a.mid(body, y, 3.2, 2.4, 0.8, 0.9, 'copper')
-    a.pair(body, 2.0, 13.8, 3.3, 0.9, 7.6, 0.6, 'brass')
-    a.mid(body, 22.4, -3.4, 8.6, 2.2, 7.0, 'storm')                         # scarf
-    a.mid(body, 23.8, -2.9, 7.4, 1.2, 6.0, 'storm')
-    a.cube(body, 1.4, 20.9, -4.0, 2.6, 2.6, 1.4, 'storm', [0, 0, 12])
-    for i in range(4):
-        part = a.bone(f'scarf_{i + 1}', [2.9, 21.6 - 2.5 * i, -3.6], f'scarf_{i}' if i else 'armorBody')
-        a.cube(part, 1.9 - 0.1 * i, 19.0 - 2.5 * i, -3.9 - 0.02 * i, 2.1 + 0.2 * i, 2.7, 0.45, 'storm')
-    a.cube(a.parts['scarf_4'], 1.7, 10.9, -4.0, 2.6, 0.7, 0.6, 'blue')
+    a.mid(body, 12.2, -3.0, 9.0, 5.6, 6.0, 'lacing')
+    a.mid(body, 17.4, -3.3, 9.0, 5.8, 6.6, 'indigo')
+    a.mid(body, 17.0, -3.5, 9.3, 0.7, 7.0, 'brass')
+    a.pair(body, 2.2, 22.6, -3.2, 2.0, 1.6, 6.4, 'indigo')                                                            # shoulder straps
+    a.pair(body, 2.7, 22.2, -3.7, 1.0, 1.4, 0.6, 'brass')
+    a.mid(body, 23.4, 1.8, 7.6, 1.8, 1.4, 'indigo', turn=[-10, 0, 0])
+    a.drum(body, (0, 20.0, -3.5), 1.0, 4.4, 'brass', 'z')
+    coil = a.bone('coil', [0, 20.0, -4.0], 'armorBody')
+    a.drum(coil, (0, 20.0, -3.9), 0.8, 3.4, 'dark', 'z')
+    tomoe(a, coil, (0, 20.0, -4.4), 1.5, 0.4, 'blue')
+    for i in range(3): a.pair(body, 2.7, 17.9 + 1.1 * i, -3.6, 1.4, 0.35, 0.4, 'blue')
+    a.mid(body, 10.7, -3.2, 9.4, 1.8, 6.4, 'cord')                                                                    # rope belt
+    a.mid(body, 10.3, -4.1, 2.6, 2.4, 1.2, 'cord')
+    for k in (1, -1): a.cube(body, -1.6 if k > 0 else 0.8, 7.6, -4.0, 0.8, 3.2, 0.6, 'cord', [0, 0, 12 * k])
+    a.mid(body, 13.2, 2.6, 6.8, 9.6, 1.0, 'indigo')
+    a.drum(body, (0, 18.8, 3.6), 0.6, 4.0, 'brass', 'z')
+    a.drum(body, (0, 18.8, 3.8), 0.6, 3.2, 'skin', 'z')
+    tomoe(a, body, (0, 18.8, 4.1), 1.4, 0.3, 'mark')
+    a.cube(body, 4.4, 9.4, -5.4, 0.9, 1.3, 13.0, 'dark', [14, 0, 0])                                                  # sheaths at the hip
+    a.cube(body, 4.2, 9.2, -5.8, 1.3, 1.7, 0.7, 'brass', [14, 0, 0])
+    a.cube(body, 4.5, 9.5, -9.6, 0.7, 1.1, 3.8, 'cord', [14, 0, 0], [4.85, 10, 1.1])
 
-    # Arms: one light plate each, coils around the forearms.
+    # Arms: large laced shoulder plates that sway, and coils on the sleeves.
     a.sides('Arm', -8.3, 14.0, -2.35, 4.5, 10.3, 4.7, 'storm')
-    a.sides('Arm', -9.0, 21.4, -3.0, 5.0, 2.6, 6.0, 'panel', [0, 0, -14])
-    a.sides('Arm', -9.2, 20.8, -3.2, 5.2, 0.8, 6.4, 'brass', [0, 0, -14])
-    a.sides('Arm', -8.5, 11.8, -2.5, 4.9, 5.0, 5.0, 'leather')
-    a.bones_on_sides('armlet_%', [-6, 14, 0], 'armor%Arm')
-    for i, y in enumerate((12.6, 14.0, 15.4)): a.sides('armlet_%', -8.9, y, -2.9, 5.7, 0.6, 5.8, 'copper' if i % 2 else 'blue')
-    a.sides('Arm', -9.5, 11.9, -0.6, 1.0, 5.2, 1.2, 'iron')
-    a.sides('Arm', -9.7, 16.8, -0.7, 1.4, 1.4, 1.4, 'blue')
+    a.sides('Arm', -8.8, 22.6, -2.8, 5.0, 1.8, 5.6, 'indigo', [0, 0, -12])
+    a.bones_on_sides('sode_%', [-8.4, 24.0, 0], 'armor%Arm', [0, 0, -10])
+    a.sides('sode_%', -9.9, 23.0, -4.0, 1.6, 1.5, 8.0, 'indigo')
+    a.sides('sode_%', -10.1, 22.7, -4.2, 2.0, 0.5, 8.4, 'brass')
+    for i in range(4): a.sides('sode_%', -9.9 - 0.25 * i, 20.7 - 1.9 * i, -4.0, 0.9, 2.3, 8.0, 'lacing')
+    a.sides('sode_%', -10.9, 14.6, -4.1, 1.1, 0.6, 8.2, 'brass')
+    a.sides('sode_%', -10.5, 20.0, -1.0, 0.6, 2.0, 2.0, 'brass', [45, 0, 0])
+    a.sides('sode_%', -10.7, 20.4, -0.6, 0.6, 1.2, 1.2, 'blue', [45, 0, 0])
+    a.sides('Arm', -8.6, 11.8, -2.6, 5.0, 5.2, 5.2, 'indigo')
+    a.sides('Arm', -9.0, 12.4, -1.5, 0.7, 4.0, 3.0, 'lacing')
+    a.sides('Arm', -9.2, 12.0, -0.3, 0.6, 5.2, 0.6, 'blue')
+    for y in (12.2, 15.8): a.sides('Arm', -8.8, y, -2.8, 5.4, 0.7, 5.6, 'brass')
 
-    # Legs: chaps with a live wire down the side. Boots: coils on springs.
+    # Legs: skirt plates that swing over laced thighs. Boots: sandals on springs.
     a.sides('Leg', -4.3, 3.0, -2.35, 4.25, 9.0, 4.7, 'dark')
-    a.sides('Leg', -4.6, 3.2, -2.7, 2.7, 8.4, 5.4, 'leather')
-    a.sides('Leg', -4.1, 5.0, -3.2, 3.7, 2.8, 1.2, 'panel')
-    a.sides('Leg', -5.0, 3.6, -0.5, 0.5, 7.6, 1.0, 'blue')
-    for y in (4.2, 6.6, 9.0): a.sides('Leg', -5.1, y, -1.1, 0.8, 0.8, 2.2, 'brass')
-    a.sides('Boot', -4.35, 0.6, -2.5, 4.25, 4.8, 5.0, 'leather')
-    a.sides('Boot', -4.1, 0.6, -4.0, 3.8, 2.2, 1.8, 'leather')
-    a.sides('Boot', -3.9, 0.6, -4.5, 3.4, 1.4, 0.8, 'brass')
-    a.sides('Boot', -4.5, 0.0, -4.3, 4.45, 0.7, 7.0, 'iron')
-    a.bones_on_sides('spring_%', [-2.2, 3.4, 0], 'armor%Boot')
-    for i, y in enumerate((2.4, 3.6, 4.8)): a.sides('spring_%', -4.75, y, -2.9, 4.7, 0.55, 5.8, 'blue' if i % 2 else 'copper')
-    a.sides('Boot', -5.1, 1.2, 0.4, 0.8, 4.6, 0.9, 'iron')
-    a.sides('Boot', -5.3, 5.6, 0.3, 1.1, 1.1, 1.1, 'blue')
+    a.sides('Leg', -4.4, 4.6, -2.7, 4.35, 4.0, 5.4, 'lacing')
+    a.bones_on_sides('skirt_%', [-2.2, 11.4, -2.6], 'armor%Leg')
+    for i in range(3): a.sides('skirt_%', -4.5, 9.4 - 1.8 * i, -3.5 - 0.35 * i, 4.4, 2.2, 0.8, 'lacing')
+    a.sides('skirt_%', -4.6, 5.4, -4.4, 4.6, 0.5, 1.0, 'brass')
+    a.bones_on_sides('skirt_side_%', [-4.4, 11.4, 0], 'armor%Leg', [0, 0, -9])
+    for i in range(3): a.sides('skirt_side_%', -5.2 - 0.2 * i, 9.4 - 1.8 * i, -2.8, 0.8, 2.2, 5.6, 'lacing')
+    a.sides('skirt_side_%', -5.8, 5.4, -2.9, 1.0, 0.5, 5.8, 'brass')
+    a.sides('Leg', -4.4, 8.0, 2.4, 4.3, 3.6, 0.9, 'lacing', [6, 0, 0])
+    a.sides('Leg', -3.7, 3.4, -3.3, 2.9, 1.9, 1.0, 'indigo')
+    a.sides('Boot', -4.35, 1.4, -2.5, 4.25, 4.2, 5.0, 'dark')
+    a.sides('Boot', -4.1, 1.7, -3.2, 3.8, 4.0, 1.0, 'indigo')
+    for x in (-3.6, -2.4, -1.2): a.sides('Boot', x, 1.9, -3.5, 0.4, 3.6, 0.5, 'brass')
+    a.sides('Boot', -4.6, 4.9, -2.8, 4.5, 0.8, 5.6, 'brass')
+    a.sides('Boot', -4.0, 1.4, -4.4, 3.6, 1.6, 2.2, 'dark')
+    a.sides('Boot', -4.1, 1.5, -3.7, 3.8, 1.7, 0.6, 'cord')
+    a.sides('Boot', -4.5, 0.9, -4.7, 4.45, 0.6, 7.7, 'leather')
+    for z in (-3.2, 0.9): a.sides('Boot', -4.4, 0.0, z, 4.2, 0.9, 1.0, 'leather')
+    a.bones_on_sides('spring_%', [-2.2, 0.4, -0.9], 'armor%Boot')
+    a.sides('spring_%', -3.6, 0.1, -1.9, 2.8, 0.7, 2.2, 'blue')
 
-    moves = {'coil': {'rotation': spin(2, 720)}, 'vane': {'rotation': lambda t: [0, 40 * math.sin(2 * math.pi * t) + 25 * math.sin(4 * math.pi * t), 0]}}
-    for i in range(4): moves[f'scarf_{i + 1}'] = {'rotation': wave(5 + 2 * i, 0, 4, phase=-0.14 * i, start=(-4, 0, 0))}
-    for side in ('Right', 'Left'):
-        moves['armlet_' + side] = {'position': wave(0, 0.35, 0, phase=0.25)}
-        moves['spring_' + side] = {'position': wave(0, 0.3, 0)}
-    a.loop('idle', 3.0, moves)
+    moves = {'coil': {'rotation': spin(2, -360)}}
+    for side, k in (('Right', 1), ('Left', -1)):
+        moves['sode_' + side] = {'rotation': wave(0, 0, 3 * k, phase=0.1 * k, start=(0, 0, -2 * k))}
+        moves['skirt_' + side] = {'rotation': wave(3, 0, 0, phase=0.2 * k, start=(-2, 0, 0))}
+        moves['skirt_side_' + side] = {'rotation': wave(0, 0, 3 * k, phase=0.3)}
+        moves['spring_' + side] = {'scale': wave(0.12, 0.3, 0.12, start=(1, 1, 1))}
+    a.loop('idle', 4.0, moves)
     a.save()
 
 
+def tomoe(m, bone, center, radius, depth, material):
+    """Three commas that chase each other, as on the thunder god's drums."""
+    cx, cy, cz = center
+    for i in range(3):
+        for part, (at, turn, size) in enumerate(((0.5, 0, 0.52), (0.74, 36, 0.3), (0.84, 58, 0.18))):
+            m.cube(bone, cx - radius * size / 2, cy + radius * at - radius * size / 2, cz - depth / 2 + 0.02 * part,
+                   round(radius * size, 2), round(radius * size, 2), depth, material, [0, 0, 120 * i + turn], [cx, cy, cz])
+
+
+def bolt(m, bone, x, y, z, steps, thick):
+    """A jagged line that starts upward from (x, y). Each step is a turn from straight up, to the right as the model counts, and a length."""
+    for i, (turn, length) in enumerate(steps):
+        wide = round(thick * (1 - 0.6 * i / len(steps)), 2)
+        m.cube(bone, x - wide / 2, y - 0.1, z - 0.2 - 0.01 * i, wide, length + 0.2, 0.4, 'blue', [0, 0, turn], [x, y, z])
+        x, y = x + length * math.sin(math.radians(turn)), y + length * math.cos(math.radians(turn))
+
+
+def crackle(seed):
+    """Lightning: there, gone, and there again."""
+    order = [1, 0.05, 0.8, 0.05, 0.05, 1.1, 0.4, 0.05]
+    return lambda t: [[1, 1, 1], [0.7, 1, 1]][round(8 * t) % 2][:1] + [order[(round(8 * t) + seed) % 8], 1]
+
+
 def stormrider_back():
-    """Vanes like a dragonfly's wings, from the waist outward and down, with bolts between them."""
+    """The thunder god's ring of drums. It shares its middle and its pace with the Hexslinger's circle: the bone named "clock" is
+    turned by the game, together with the star and the small stars there. The small drums stay between the points of the star,
+    and the large ones between the small stars... which only a whole Hexslinger set has, next to small drums alone."""
     m = back('stormrider')
-    one = m.parts['tier_1']
+    y, z = 20.0, 16.4
     moves, fast = {}, {}
-    m.drum(one, (0, 8.0, 4.6), 5.0, 3.0, 'iron')
-    m.pair(one, 2.0, 6.8, 3.4, 1.0, 2.4, 2.6, 'brass')
-    m.mid(one, 9.2, 3.0, 3.0, 1.2, 1.6, 'leather')
-    hub = m.bone('tier_1_hub', [0, 8.0, 6.4], 'tier_1')
-    m.circle(hub, (0, 8.0, 6.5), 1.2, 0.5, 0.5, 6, 'copper', part=0.7)
-    m.drum(hub, (0, 8.0, 6.4), 1.0, 1.3, 'blue', 'z')
+    m.bone('clock', [0, y, z], 'root')
 
-    def vane(name, tier, z, length, wide, angle, phase):
-        """A thin blade around a glowing rod, that hangs down before it is turned."""
-        m.bones_on_sides(name, [-2.4, 8.0, z], 'wing_%', [0, 0, angle])
-        m.sides(name, -2.4 - wide * 0.3, 8.0 - length * 0.35, z - 0.2, wide * 0.6, length * 0.35, 0.4, 'iron')
-        m.sides(name, -2.4 - wide / 2, 8.0 - length * 0.8, z - 0.17, wide, length * 0.5, 0.34, 'panel')
-        m.sides(name, -2.4 - wide * 0.3, 8.0 - length, z - 0.14, wide * 0.6, length * 0.22, 0.28, 'iron')
-        m.sides(name, -2.65, 8.0 - length * 1.06, z - 0.35, 0.5, length * 1.06, 0.7, 'blue')
-        for along in (0.12, 0.3, 0.8): m.sides(name, -2.4 - 0.75, 8.0 - length * along - 0.3, z - 0.6, 1.5, 0.6, 1.2, 'copper')
-        for side, k in (('Right', 1), ('Left', -1)):
-            # They hum, faster than feathers would beat.
-            moves[name.replace('%', side)] = {'rotation': wave(3, 0, 3 * k, phase=phase)}
-            fast[name.replace('%', side)] = {'rotation': wave(6, 0, 9 * k, phase=phase, start=(0, 0, -4 * k))}
+    def drum(name, turn, out, size, deep, phase):
+        """A drum on the ring, built above the middle and then turned to its place."""
+        bone = m.bone(name, [0, y, z], 'clock', [0, 0, turn])
+        beat = m.bone(name + '_skin', [0, y + out, z], name)
+        at = (0, y + out, z)
+        m.drum(bone, at, deep, 2 * size, 'indigo', 'z')
+        for k in (1, -1): m.drum(bone, (0, y + out, z + k * (deep / 2 - 0.15)), 0.5, 2 * size + 0.5, 'brass', 'z')
+        m.drum(beat, at, deep + 0.35, 2 * size - 0.7, 'skin', 'z')
+        for k in (1, -1): tomoe(m, beat, (0, y + out, z + k * (deep / 2 + 0.25)), size * 0.82, 0.2, 'mark')
+        # Struck one after the other.
+        hit = lambda t, p=phase: 1 + 0.16 * max(0, math.sin(2 * math.pi * (t - p))) ** 6
+        moves[name + '_skin'] = fast[name + '_skin'] = {'scale': lambda t, h=hit: [h(t), h(t), 1 + 2 * (h(t) - 1)]}
+        return bone
 
-    m.bones_on_sides('wing_%', [-2.4, 8.0, 4.8], 'root', [0, SWEEP, 0])
-    vane('tier_1_vane_1_%', 1, 4.6, 7.5, 2.0, 30, 0)
-    vane('tier_1_vane_2_%', 1, 5.1, 9.0, 2.2, 52, -0.15)
-    vane('tier_2_vane_1_%', 2, 5.6, 13.0, 2.6, 72, -0.3)
-    # A bead of lightning that circles each long vane.
-    m.bones_on_sides('tier_2_orbit_%', [-8.6, 6.0, 6.0], 'wing_%', [0, 0, 72])
-    m.circle(m.parts['tier_2_orbit_Right'], (-8.6, 6.0, 6.0), 1.9, 0.4, 0.5, 8, 'copper', 'y', part=0.8)
-    m.circle(m.parts['tier_2_orbit_Left'], (8.6, 6.0, 6.0), 1.9, 0.4, 0.5, 8, 'copper', 'y', part=0.8)
-    m.circle(m.parts['tier_2_orbit_Right'], (-8.6, 6.0, 6.0), 1.7, 0.9, 0.9, 3, 'blue', 'y', part=0.2)
-    m.circle(m.parts['tier_2_orbit_Left'], (8.6, 6.0, 6.0), 1.7, 0.9, 0.9, 3, 'blue', 'y', part=0.2)
-    vane('tier_3_vane_1_%', 3, 6.2, 17.0, 3.0, 90, -0.45)
-    vane('tier_3_vane_2_%', 3, 6.8, 13.0, 2.2, 14, -0.55)
+    # Six small drums on a ring.
+    ring = m.bone('tier_1_ring', [0, y, z], 'clock')
+    m.circle(ring, (0, y, z), 7.9, 0.5, 0.6, 24, 'brass')
+    m.circle(ring, (0, y, z), 7.3, 0.35, 0.4, 24, 'blue', part=0.6)
+    for i in range(6):
+        name = f'tier_1_drum_{i + 1}'
+        bone = drum(name, 60 * i + 30, 8.2, 1.75, 2.0, i / 6)
+        m.mid(bone, y + 10.0, z - 0.5, 1.4, 0.9, 1.0, 'brass')
+        m.mid(bone, y + 10.8, z - 0.3, 0.6, 1.0, 0.6, 'blue')
 
-    # Bolts that leap outward from the hub, in steps.
-    m.bones_on_sides('tier_3_bolt_%', [-3.0, 8.4, 7.6], 'wing_%', [0, 0, 104])
-    x, y = 3.0, 8.4
-    for i, (turn, length) in enumerate(((28, 4.4), (-34, 5.2), (30, 5.4), (-30, 4.8), (26, 3.6))):
-        # Each step begins where the one before ended.
-        m.sides('tier_3_bolt_%', -x - 0.35, y - length, 7.4 - 0.01 * i, 0.7, length, 0.5, 'blue', [0, 0, turn], [-x, y, 7.6])
-        x, y = x + length * math.sin(math.radians(turn)), y - length * math.cos(math.radians(turn))
-    for side, k in (('Right', 1), ('Left', -1)):
-        moves['wing_' + side] = {'rotation': wave(0, 4 * k, 0, phase=0.2)}
-        fast['wing_' + side] = {'rotation': wave(0, 8 * k, 0, phase=0.2, start=(0, 10 * k, 0))}
-        moves['tier_2_orbit_' + side] = fast['tier_2_orbit_' + side] = {'rotation': spin(1, 360 * k)}
-        jump = lambda t: [1, [1, 0.35, 0.9, 0.2, 1.05, 0.6, 0.15, 0.8, 1][round(8 * t)], 1]
-        moves['tier_3_bolt_' + side] = fast['tier_3_bolt_' + side] = {'scale': jump}
-    moves['tier_1_hub'] = fast['tier_1_hub'] = {'rotation': spin(2, 360)}
-    m.loop('idle', 2.0, moves)
-    m.loop('move', 0.6, fast)
+    # Six larger ones around them, with clouds of brass and lightning.
+    ring = m.bone('tier_2_ring', [0, y, z], 'clock')
+    m.circle(ring, (0, y, z), 13.2, 0.7, 0.8, 32, 'brass')
+    m.circle(ring, (0, y, z), 14.2, 0.35, 0.4, 32, 'blue', part=0.6)
+    for i in range(12): m.cube(ring, -0.35, y + 9.6, z - 0.3, 0.7, 3.8, 0.6, 'indigo', [0, 0, 30 * i + 15], [0, y, z])
+    for i in range(6):
+        name = f'tier_2_drum_{i + 1}'
+        bone = drum(name, 60 * i, 13.6, 2.7, 2.6, (i + 0.5) / 6)
+        for k in (1, -1):
+            for wide, up, turn in ((2.0, 1.6, 40), (1.5, 2.6, 66), (1.0, 3.3, 88)): m.cube(bone, -wide / 2, y + 16.0, z - 0.5, wide, 1.0, 1.0, 'brass', [0, 0, k * turn], [0, y + 13.6, z])
+        spark = m.bone(f'tier_2_bolt_{i + 1}', [0, y + 16.4, z], name)
+        bolt(m, spark, 0, y + 16.4, z, ((24, 1.3), (-32, 1.4), (26, 1.2)), 0.6)
+        moves[f'tier_2_bolt_{i + 1}'] = fast[f'tier_2_bolt_{i + 1}'] = {'scale': crackle(3 * i)}
+
+    # Crowns of rays around the large drums, longer bolts, and arcs that leap from drum to drum.
+    ring = m.bone('tier_3_ring', [0, y, z], 'clock')
+    m.circle(ring, (0, y, z), 11.4, 0.4, 0.5, 28, 'brass', part=0.7)
+    for i in range(6):
+        crown = m.bone(f'tier_3_crown_{i + 1}', [0, y + 13.6, z], f'tier_2_drum_{i + 1}')
+        m.circle(crown, (0, y + 13.6, z), 3.4, 0.5, 0.6, 14, 'brass')
+        for j in range(8): m.cube(crown, -0.35, y + 17.4, z - 0.25, 0.7, 1.5 if j % 2 else 0.9, 0.5, 'blue' if j % 2 else 'brass', [0, 0, 45 * j], [0, y + 13.6, z])
+        moves[f'tier_3_crown_{i + 1}'] = fast[f'tier_3_crown_{i + 1}'] = {'rotation': spin(2, 45)}
+        for k in (1, -1):
+            name = f'tier_3_bolt_{2 * i + (k > 0) + 1}'
+            spark = m.bone(name, [2.0 * k, y + 16.6, z + 0.5 * k], f'tier_2_drum_{i + 1}', [0, 0, 24 * k])
+            bolt(m, spark, 2.0 * k, y + 16.6, z + 0.5 * k, ((-30, 1.6), (34, 1.8), (-28, 1.6), (30, 1.2)), 0.7)
+            moves[name] = fast[name] = {'scale': crackle(3 * i + 4 * (k > 0))}
+        name = f'tier_3_arc_{i + 1}'
+        arc = m.bone(name, [-4.2, y + 13.6, z], 'clock', [0, 0, 60 * i + 30])
+        bolt(m, arc, -4.2, y + 13.9, z, ((62, 1.9), (128, 1.8), (50, 1.9), (126, 1.7), (64, 1.9), (110, 1.5)), 0.6)
+        moves[name] = fast[name] = {'scale': lambda t, c=crackle(5 * i + 2): [c(t)[1], 1, 1]}
+    m.loop('idle', 2.4, moves)
+    m.loop('move', 0.9, fast)
     m.unfold()
     m.save()
 
 
 def stormrider_head():
-    """A gyroscope: two tilted rings that turn against each other around a spark, and a wind vane on top."""
-    h = GeoModel('stormrider_head', 'regalia', {'crown': [0, HEAD, 0]})
-    outer = h.bone('outer', [0, HEAD, 0], 'crown')
-    one = h.bone('ring_1', [0, HEAD, 0], 'outer', [14, 0, 0])
-    h.circle(one, (0, HEAD, 0), 5.6, 0.6, 0.6, 14, 'copper', 'y')
-    h.circle(one, (0, HEAD, 0), 5.3, 1.4, 1.1, 4, 'blue', 'y', part=0.12)
-    inner = h.bone('inner', [0, HEAD, 0], 'crown')
-    two = h.bone('ring_2', [0, HEAD, 0], 'inner', [0, 0, 16])
-    h.circle(two, (0, HEAD, 0), 4.0, 0.45, 0.45, 12, 'blue', 'y', part=0.75)
-    vane = h.bone('needle', [0, HEAD + 0.4, 0], 'crown')
-    h.mid(vane, HEAD + 0.2, -3.0, 0.5, 0.5, 6.0, 'brass')
-    h.mid(vane, HEAD - 0.2, -3.9, 1.2, 1.3, 1.2, 'blue')
-    h.mid(vane, HEAD - 0.3, 1.9, 0.35, 1.7, 1.6, 'iron')
-    h.mid(vane, HEAD - 0.1, -0.5, 1.0, 1.8, 1.0, 'brass')
-    h.loop('idle', 4.0, {'crown': {'position': wave(0, 0.4, 0)}, 'outer': {'rotation': spin(1, 360)}, 'inner': {'rotation': spin(1, -720)},
-                         'needle': {'rotation': lambda t: [0, 50 * math.sin(2 * math.pi * t) + 30 * math.sin(6 * math.pi * t), 0]}})
+    """A demon's horns. They leave the back of the helmet, sweep out and up, and go from black to the white of lightning."""
+    h = GeoModel('stormrider_head', 'regalia', {'crown': [0, 30, 4]})
+    count, moves = 10, {}
+    x, y, z, parent = 2.7, 30.0, 3.4, 'crown'
+    for i in range(count):
+        wide = round(3.0 - 0.27 * i, 2)
+        length = 3.0 - 0.06 * i
+        turn = [58, 0, -46] if i == 0 else [-13, 0, -9] if i < 3 else [-9, 0, 8] if i < 6 else [-3, 0, 15]
+        name = f'horn_{i + 1}_%'
+        h.bones_on_sides(name, [-x, y, z], parent, turn)
+        # Two boxes make it eight-sided.
+        for part, spun in enumerate((None, [0, 45, 0])):
+            side = round(wide * 0.924, 2)
+            h.sides(name, -x - side / 2, y - 0.25 - 0.01 * part, z - side / 2, side, length + 0.5, side, f'horn_{i}', spun, [-x, y, z] if spun else None)
+        if i in (0, 2): h.sides(name, -x - wide / 2 - 0.25, y + 0.3, z - wide / 2 - 0.25, wide + 0.5, 0.8, wide + 0.5, 'brass')
+        moves.update({name.replace('%', side): {'rotation': wave(0.5, 0, 0.5 * k, phase=-0.06 * i)} for side, k in (('Right', 1), ('Left', -1))})
+        y, parent = y + length, name
+    # Lightning at the tips.
+    for j, turn in enumerate((-50, 0, 50)):
+        name = f'spark_{j + 1}_%'
+        h.bones_on_sides(name, [-x, y, z], parent, [0, 0, turn])
+        for side, k in (('Right', 1), ('Left', -1)):
+            bolt(h, h.parts[name.replace('%', side)], -x * k, y, z, ((26, 1.0), (-34, 1.2), (24, 0.9)), 0.4)
+            moves[name.replace('%', side)] = {'scale': crackle(3 * j + 4 * (k > 0))}
+    h.loop('idle', 2.4, moves)
     h.appear('crown')
     h.save()
 
@@ -833,8 +984,10 @@ def hexslinger_back():
     y, z = 20.0, 18.6
     moves, fast = {}, {}
 
-    def ring(name, deep, turns):
+    def ring(name, deep, turns=None):
+        """Without turns, the game turns it together with the Stormrider's drums: see Regalia."""
         bone = m.bone(name, [0, y, z + deep], name[:6])
+        if not turns: return bone, (0, y, z + deep)
         moves[name] = {'rotation': spin(2, turns)}
         fast[name] = {'rotation': spin(2, turns)}
         return bone, (0, y, z + deep)
@@ -850,7 +1003,7 @@ def hexslinger_back():
     m.circle(b, at, 1.2, 0.5, 1.9, 6, 'violet', part=0.42)
 
     # A star of six points in a second ring, with a cartridge at each point.
-    c, at = ring('tier_2_circle_1', 0.5, -360)
+    c, at = ring('tier_2_clock_1', 0.5)
     m.circle(c, at, 10.0, 0.6, 0.5, 26, 'violet')
     m.circle(c, at, 10.9, 0.3, 0.4, 26, 'brass')
     star(m, c, at, 10.0, 6, 0.4, 0.35, 'violet')
@@ -867,13 +1020,13 @@ def hexslinger_back():
     m.circle(e, at, 13.4, 0.35, 0.4, 32, 'violet')
     glyphs(m, e, at, 13.9, 22, 1.5, 'violet')
     m.circle(e, at, 16.4, 1.6, 0.5, 12, 'brass', part=0.12)
-    f, at = ring('tier_3_circle_2', 1.9, -360)
+    f, at = ring('tier_3_clock_2', 1.9)
     m.circle(f, at, 12.4, 0.3, 0.35, 28, 'brass')
     for i in range(6):
         turn = math.radians(60 * i)
         x, up = 15.9 * math.sin(turn), y + 15.9 * math.cos(turn)
         name = f'tier_3_wheel_{i + 1}'
-        wheel = m.bone(name, [x, up, z + 2.0], 'tier_3_circle_2')
+        wheel = m.bone(name, [x, up, z + 2.0], 'tier_3_clock_2')
         m.circle(wheel, (x, up, z + 2.0), 2.3, 0.45, 0.5, 10, 'violet')
         star(m, wheel, (x, up, z + 2.0), 2.3, 6, 0.3, 0.3, 'violet')
         m.drum(wheel, (x, up, z + 1.9), 0.9, 1.1, 'brass', 'z')
@@ -912,26 +1065,26 @@ def hexslinger_head():
 
 
 ICONS = {
-    'item/furnace_mask': ['................', '.....kkkkkk.....', '....krCccrrk....', '...kklmmmddkk...', '..krCCccccrrrk..', '..klmmmmmmmddk..', '..klkkkkkkkkdk..', '..klkEWkkEWkdk..',
-                          '..klkFEnnEFkdk..', '.kckkkknnkkkkrk.', '.kCkrcccccrrkrk.', '.kckkEkWkEkkkrk.', '..kdkFkEkFkkdk..', '...kkfkFkfkkk...', '....krcccrrk....', '.....kkkkkk.....'],
-    'item/boiler_cuirass': ['..kkk......kkk..', '.kcCckkkkkkcrrk.', 'klhmmkCccrkmmddk', 'klmwwjmmgmnmmddk', 'kcwkwjmmgcnmmrrk', '.kkjjmmmgcnmdkk.', '...kcCccccrrk...', '...kmkkkkkkdk...',
-                            '...kkcCccrkkk...', '...kkcEWEfrkk...', '...kkkkkkkkkk...', '...kkcFEFfrkk...', '...krkcccrkrk...', '...kPppnnpppk...', '....kkkkkkkk....', '................'],
-    'item/asbestos_chaps': ['................', '...kkkkkkkkkk...', '...kPPPngpppk...', '..klmmPnEPmmdk..', '..klmmPPpPmmdk..', '..kFmmPkkPmmFk..', '..kPPPpkkPPppk..', '..kccrpkkccrpk..',
-                             '..kCcrpkkCcrpk..', '..krrrpkkrrrpk..', '..kPPppkkPPppk..', '..kPPppkkPPppk..', '..kPPppkkPPppk..', '..kpppkkkkpppk..', '...kkk....kkk...', '................'],
-    'item/hot_soles': ['................', '................', '................', '..kkkkk..kkkkk..', '..kCccrkkcccrk..', '..klmmdkklmmdk..', '..klcmdkklmcdk..', '..klcmdkklmcdk..',
-                        '..klmmdkklmmdk..', '.klmmmdkklmmmdk.', 'klhmmmdkklmmmhdk', 'klmmmmdkklmmmmdk', 'kFEEFFfkkfFFEEFk', 'kkkkkkkkkkkkkkkk', '................', '................'],
+    'item/drake_helm': ['................', '..k..........k..', '.kck...kk...kck.', '.kcck.kCrk.kcrk.', '..kcrkkccrkkcrk.', '...kk4443322kk..', '..k443333333221k', '.k44333333332211',
+        '.kEWWk3333kWWE2k', '.kfEEk3333kEEfk.', '..kkkk3Cr2kkkk..', '..k33kCccrk221k.', '..k3kwkccrkwk1k.', '...kkmkkkkkmkk..', '....kllmmddk....', '.....kkkkkk.....'],
+    'item/furnaceheart_cuirass': ['.k.kk......kk.k.', 'kwk43kkkkkk32kwk', '.k4433kCrk3322k.', 'k44333kcrk33221k', 'k433k333322k321k', 'kCckk43kk32kkrrk', '.kkk4kEEFFk2kkk.', '...k3kEWWFk22k..',
+        '...k3kFWEFk22k..', '...kk4kFfk32kk..', '...kCcCccrrrrk..', '...kl1lmmd1dk...', '...kCc2ccr1rk...', '...kl1lmmd1dk...', '....kpPnnppk....', '.....kkkkkk.....'],
+    'item/drakescale_greaves': ['................', '...kkkkkkkkkk...', '...kPPPnnpppk...', '..k4433Er3221k..', '..k4343kk3212k..', '..k3434kk2321k..', '..k4343kk3212k..', '..kCccrkkCcrrk..',
+        '..kcwrrkkcwrrk..', '..kccrrkkccrrk..', '..k332k..k221k..', '..k323k..k212k..', '..k332k..k221k..', '..kccrk..kcrrk..', '...kkk....kkk...', '................'],
+    'item/talon_boots': ['................', '................', '................', '...kkkkk..kkkkk.', '...kCccrkkCccrk.', '...k4332kk3321k.', '...k3432kk2321k.', '.kkk4332kk3321k.',
+        'k4kk3432kk2321k.', '.k334332k33321k.', '.k443332443321k.', 'k44333224333221k', 'kwkwkwk2kwkwkwkk', 'wkwkwkFFwkwkwFFk', '.....kkkk...kkkk', '................'],
     'item/cinder_ring': ['.......F........', '......kEkk......', '.....kFWEFk.....', '.....kEWWEk.....', '.....kfEFfk.....', '....kkrcrrkk....', '...kcrkkkkrrk...', '..kCrk....krrk..',
                           '..kck......krk..', '..kck......krk..', '..kck......krk..', '..kcrk....krrk..', '...kcrkkkkrrk...', '....kccrrrrk....', '.....kkkkkk.....', '................'],
     'item/pilot_light': ['.......kk.......', '......kggk......', '.....kgkknk.....', '......kggk......', '....kkcCcrkk....', '...kcccccrrrk...', '...kkkkkkkkkk...', '...kn..F...bk...',
                           '...kn.FEF..bk...', '...kn.EWE..bk...', '...kn.EWEf.bk...', '...kn.fEFf.bk...', '...kkkkkkkkkk...', '..kcCcccrrrrrk..', '..kkkkkkkkkkkk..', '................'],
-    'item/weathervane_goggles': ['............k...', '..........kUkgk.', '..........kknkUk', '....kkkkkk..kgkk', '...kPPPPppk.kn..', '..kPPPPPpppkkn..', '..kggggnnnnbkn..', '.kPkkkkPkkkkpk..',
-                                  '.kkgnnbkgnnbkk..', '.kgUVUsggUVUsbk.', '.knVUussnVUusbk.', '.kbUussbbUussbk.', '..kkbbkkkkbbkk..', '..kPPk....kppk..', '..kPPk....kppk..', '...kk......kk...'],
-    'item/dynamo_vest': ['...kk......kk...', '..kPpkkkkkkppk..', '.kPPTTSSSSsspPk.', '.kPlmTTSSsddppk.', '.kPlmmkkSSkdppk.', '..klmkggnkSsdk..', '...kkgkUkbkSk...', '...kkgUVukkTk...',
-                          '...kkgkukbkSk...', '...klmkgbkdSk...', '...klmmUmddsk...', '...kPPPUpppkk...', '...kPPPUpppk....', '...kpppgnppk....', '....kkkkkkk.....', '................'],
-    'item/live_wire_chaps': ['................', '...kkkkkkkkkk...', '...kPPPgnpppk...', '..kUPPPPpppPuk..', '..kUPPPPpppPuk..', '..kgPPPkkPPpnk..', '..kUPPpkkPPpuk..', '..kUlmdkklmduk..',
-                              '..kglmdkklmdnk..', '..kUPPpkkPPpuk..', '..kUPPpkkPPpuk..', '..kgPPpkkPPpnk..', '..kUPPpkkPPpuk..', '..kUppkkkkppuk..', '...kkk....kkk...', '................'],
-    'item/spring_heels': ['................', '................', '.k............k.', 'kUkkkk....kkkkUk', '.kcCcrk..kcCcrk.', '.kPPppk..kPPppk.', '.kUUuuk..kUUuuk.', '.kPPppk..kPPppk.',
-                           '.kcCcrk..kcCcrk.', '.kPPPppkkPPPppk.', 'kgPPPppkkPPPppnk', 'knPPpppkkPPpppnk', 'klmmmddkklmmmddk', '.kkkkkk..kkkkkk.', '................', '................'],
+    'item/storm_kabuto': ['..kk........kk..', '.kUk........kUk.', '.kuuk..kk..kuuk.', '..ksukkggkkusk..', '...kskkgbkkskk..', '....kTSSSSsk....', '...kTSgSSgssk...', '..kTSSgSSgsssk..',
+        '..kggggnnnnbbk..', '.kTkkkkkkkkkksk.', 'kTskUVkkkkUVkssk', 'kSskkkkmmkkkkssk', 'kTsskwwjjiikkskk', '.kkkkwVuuViikkk.', '....kkwkkikk....', '.....kkkkkk.....'],
+    'item/dynamo_domaru': ['...kkk....kkk...', '..kTSskkkkSssk..', '.kTSSSSkkSSsssk.', 'kgggkTSggnsskbbk', 'kTwskTSgUnsskjsk', 'kSwskTgUVUnskisk', 'kTwskTSnUbsskjsk', 'kkkkkggggnnbkkkk',
+        '...kTwSwSwsk....', '...kSwSwSwsk....', '...kTwSwSwsk....', '...kjwjjwijk....', '...kwjjwwjik....', '...kTwSkSwsk....', '...kggnkgnbk....', '...kkkk.kkkk....'],
+    'item/live_wire_haidate': ['................', '...kkkkkkkkkk...', '...kjwjwjwjik...', '..kTwSwkSwSwsk..', '..kSwSwkSwSwsk..', '..kTwSwkSwSwsk..', '..kSwSwkSwSwsk..', '..kggggkgnnnbk..',
+        '...kTwSkSwsk....', '...kUkkkkkUk....', '...kTSskSSsk....', '...kTSskSSsk....', '...kgnbkgnbk....', '...kUkkkkkUk....', '....k.....k.....', '................'],
+    'item/spring_geta': ['................', '................', '...kkkk..kkkk...', '..kgggnkkgggnk..', '..kTgSskkTgSsk..', '..kTgSskkTgSsk..', '..kTgSskkTgSsk..', '..kTgSskkTgSsk..',
+        '.kkTgSskkTgSskk.', '.kwjwjikkwjwjik.', '.kmmmmdkkmmmmdk.', 'kPPPPPPkkPPPPPPk', '.kUkkUkkkkUkkUk.', '.kVkkVk..kVkkVk.', '.kPkkPk..kPkkPk.', '................'],
     'item/copper_band': ['................', '......kkkk......', '.....kUVUuk.....', '......kUuk......', '......kkkk......', '....kkcccrkk....', '...kCckkkkrrk...', '..kCUk....kurk..',
                           '..kck......krk..', '..kUk......kuk..', '..kck......krk..', '..kcUk....kurk..', '...kcckkkkrrk...', '....kccrrrrk....', '.....kkkkkk.....', '................'],
     'item/static_cell': ['......kkkk......', '.....kgggnk.....', '....kkkkkkkk....', '...kcCcccrrrk...', '...kkkkkkkkkk...', '...kT..U...sk...', '...kT.UU...sk...', '...kT.VUUU.sk...',
@@ -976,6 +1129,6 @@ ICONS = {
 
 
 def write():
-    for make in (stoker, stoker_back, stoker_head, stormrider, stormrider_back, stormrider_head,
+    for make in (dragoon, dragoon_back, dragoon_head, stormrider, stormrider_back, stormrider_head,
                  whaler, whaler_back, whaler_head, plague_doctor, plague_doctor_back, plague_doctor_head, hexslinger, hexslinger_back, hexslinger_head): make()
     icons(ICONS)

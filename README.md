@@ -287,14 +287,14 @@ Each armor piece also gives 25 max mana, 1 mana regeneration and a slot for an A
 
 Allies are those that holy damage heals: other players (or your team), pets, villagers and golems.
 
-**Stoker (fire)** brawls within 8 blocks:
+**Dragoon (fire)** brawls within 8 blocks:
 
 | Piece | Effect |
 | --- | --- |
-| Furnace Mask | outlines burning monsters within 24 blocks; you see clearly in lava |
-| Boiler Cuirass | power **Overpressure** (30 mana, 12 s cooldown): steam sets enemies within 5 blocks on fire and throws them back |
-| Asbestos Chaps | no fire damage, and half damage from lava |
-| Hot Soles | 5% faster for each burning enemy within 8 blocks, up to 20% |
+| Drake Helm | outlines burning monsters within 24 blocks; you see clearly in lava |
+| Furnaceheart Cuirass | power **Overpressure** (30 mana, 12 s cooldown): steam sets enemies within 5 blocks on fire and throws them back |
+| Drakescale Greaves | no fire damage, and half damage from lava |
+| Talon Boots | 5% faster for each burning enemy within 8 blocks, up to 20% |
 | Cinder Ring | 10% more damage to burning enemies |
 | Pilot Light | 8 mana and 2 health when a burning enemy dies within 8 blocks |
 | 2 pieces | your burns deal 25% more |
@@ -305,10 +305,10 @@ Allies are those that holy damage heals: other players (or your team), pets, vil
 
 | Piece | Effect |
 | --- | --- |
-| Weathervane Goggles | arrows point to monsters within 32 blocks that are after you from out of view |
-| Dynamo Vest | power **Arc Dash** (20 mana, 6 s cooldown): dash 8 blocks through enemies, for 8 lightning damage each |
-| Live-Wire Chaps | 20% less damage while sprinting or in the air |
-| Spring Heels | a second jump in the air, and no fall damage |
+| Storm Kabuto | arrows point to monsters within 32 blocks that are after you from out of view |
+| Dynamo Domaru | power **Arc Dash** (20 mana, 6 s cooldown): dash 8 blocks through enemies, for 8 lightning damage each |
+| Live-Wire Haidate | 20% less damage while sprinting or in the air |
+| Spring Geta | a second jump in the air, and no fall damage |
 | Copper Band | shots that hit arc to one enemy within 5 blocks for 20% of their damage |
 | Static Cell | 1 mana for every 4 blocks you move, up to 2.5 per second |
 | 2 pieces | 10% faster, and lightning strikes deal 20% more |
@@ -360,13 +360,13 @@ Undead are immune to poison, as in Minecraft itself.
 | 6 pieces | the spells of Unbound Phrase also strike a second enemy within 8 blocks for free, and each kill meanwhile adds a shot, up to 6 |
 
 Sets show on the wearer, also to others. Two pieces put something small on the back, four and six pieces make it grow, and a whole set adds a headpiece
-that turns over the head: wings and a halo for the Paladin, a boiler with chimneys and flaming exhausts and a crown of fire for the Stoker, humming vanes
-with bolts and a gyroscope for the Stormrider, a whale's spine with fins and a crown of ice for the Whaler, lanterns and crow wings at the hips and a
+that turns over the head: wings and a halo for the Paladin, mechanical dragon wings and burning horns for the Dragoon, a ring of
+thunder drums and glowing demon horns for the Stormrider, a whale's spine with fins and a crown of ice for the Whaler, lanterns and crow wings at the hips and a
 ring of vials for the Plague Doctor, and a turning spell circle with a smaller one over the head for the Hexslinger. Who mixes sets shows the back pieces of all of them, so each has a place of its own. They move faster while
 you run or are in the air, and are only for looks.
 
 The pieces are made in the Enchanting Apparatus from the same piece of an ExoSuit, with Soul Iron and an Ars Nouveau essence: abjuration for the
-Paladin, fire for the Stoker, air for the Stormrider, water for the Whaler, earth for the Plague Doctor, manipulation for the Hexslinger. A piece of one set
+Paladin, fire for the Dragoon, air for the Stormrider, water for the Whaler, earth for the Plague Doctor, manipulation for the Hexslinger. A piece of one set
 also turns into the same piece of another with three essences of the new set and 2000 Source. Enchantments stay, and the
 ExoSuit's modules go back to whoever picks the new piece up. Rings and trinkets start from a Ring of Potential. The models, textures, animations and
 icons are written by `tools/armor_models.py` and `tools/armor_sets.py`.

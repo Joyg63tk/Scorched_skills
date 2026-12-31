@@ -9,8 +9,8 @@ Space is that of the player: feet at y = 0, the head from 24 to 32, the front at
 Who mixes sets shows the back pieces of all of them, so each has a place of its own. With six places for pieces of two sets at most
 two of them have four pieces, and next to a whole set others only have two. "z" is how far behind the back it sits.
   Paladin        shoulders, outward and up      z 4 to 8
-  Stoker         spine, a boiler at y 10 to 15  z 3.5 to 12, upward and narrow
-  Stormrider     waist, outward and down        z 3.5 to 8, below y 10
+  Dragoon        wings on struts at y 20        z 8 to 22, through the clear ring of the circle, and open behind it
+  Stormrider     a ring of drums at y 20        z 15 to 18, just in front of the circle and turning with it
   Whaler         along the spine, like a fin    z 13 to 17
   Plague Doctor  the hips, hanging              beside the legs
   Hexslinger     a circle behind all others     z 18 and more
@@ -40,6 +40,13 @@ MATERIALS['mantle'] = [(40, 26, 62), (62, 40, 94), (88, 58, 130), (128, 92, 178)
 MATERIALS['crow'] = [(16, 18, 22), (28, 32, 36), (44, 52, 52), (78, 98, 84)]
 MATERIALS['ice'] = [(96, 168, 200), (144, 206, 228), (194, 234, 246), (244, 254, 255)]
 MATERIALS['plague'] = [(92, 146, 26), (148, 196, 44), (196, 230, 92), (240, 255, 190)]
+MATERIALS['lacquer'] = [(66, 16, 26), (106, 26, 34), (150, 42, 42), (214, 92, 70)]
+MATERIALS['indigo'] = [(16, 26, 60), (26, 44, 98), (42, 72, 150), (98, 142, 212)]
+MATERIALS['cord'] = [(150, 150, 164), (190, 192, 204), (222, 224, 232), (246, 248, 252)]
+MATERIALS['skin'] = MATERIALS['ivory']
+MATERIALS['mark'] = [(20, 34, 92)] * 4
+HORN = [(20, 18, 34), (24, 34, 84), (36, 70, 170), (70, 140, 255), (150, 215, 255), (244, 252, 255)]  # from the root of a demon's horn to its tip
+HORN_PIECES = 10
 CLOTH = ('ivory', 'storm', 'oilskin', 'waxed', 'mantle')
 gun_models.GLOWING += ('gold', 'ember', 'ice', 'plague')
 # GeckoLib finds the parts by these names and shows only those of the worn pieces.
@@ -61,6 +68,7 @@ class GeoModel(Gun):
         self.x = self.y = self.row = 0
         self.animations = {}
         self.faces = {}
+        self.shining = set()  # more colors that glow
 
     def bone(self, name, pivot, parent=None, turn=None):
         bone = {'name': name, 'pivot': pivot, 'cubes': []}
@@ -86,6 +94,13 @@ class GeoModel(Gun):
         if material in gun_models.GLOWING:
             # White-hot in the middle.
             return MATERIALS[material][min(3, 1 + round(2 * edge / max(1, (min(w, h) - 1) / 2)))] if min(w, h) > 2 else MATERIALS[material][2]
+        if material.startswith('horn_'):
+            # A gradient that runs on from piece to piece and begins to shine on the way.
+            along = (int(material[5:]) + 1 - (j / max(1, h - 1) if h > 3 else 0.5)) / HORN_PIECES * (len(HORN) - 1)
+            low = min(len(HORN) - 2, int(along))
+            color = tuple(round(a + (b - a) * (along - low)) for a, b in zip(HORN[low], HORN[low + 1]))
+            if along > 1.6: self.shining.add(color + (255,))
+            return color
         if material in ('feather', 'quill'):
             # A pale vane with barbs, that gets darker towards its root.
             shade = 3 if edge == 0 and j else 2 - ((j + abs(i - w // 2)) % 4 == 0)
@@ -102,6 +117,32 @@ class GeoModel(Gun):
                 x, y = abs(i - (w - 1) / 2), abs(j - (h - 1) / 2)
                 if material == 'plate' and min(w, h) >= 11 and (x < 1 and y < h * 0.24 or y < 1 and x < w * 0.18): return MATERIALS['brass'][2 if j < h / 2 else 1]
                 return MATERIALS['iron'][max(0, min(3, light + (edge == 2 and j == 2) + (j < h * 0.4) - (j > h * 0.8)))]
+        elif material == 'indigo' and min(w, h) >= 5:
+            # Blue plates with a brass edge.
+            if edge == 0: return MATERIALS['brass'][3 if j == 0 else 2 if j < h / 2 else 1]
+            return MATERIALS[material][max(0, min(3, light + (edge == 1 and j == 1) + (j < h * 0.4) - (j > h * 0.75)))]
+        elif material == 'lacing':
+            # Rows of small plates, tied together with white cord.
+            if j % 4 == 3: return MATERIALS['indigo'][0]
+            if i % 6 == 2 and j % 4 < 2: return MATERIALS['cord'][0 if j % 4 else 1]
+            return MATERIALS['indigo'][3 if j % 4 == 0 else 1 if i % 3 == 2 else 2]
+        elif material == 'cord' and min(w, h) >= 3:
+            return MATERIALS['cord'][0 if (i + j) % 4 == 0 else 3 if (i + j) % 4 == 2 else 2]
+        elif material == 'lacquer' and min(w, h) >= 5:
+            # Red plates with a copper edge that is lighter above.
+            if edge == 0: return MATERIALS['copper'][3 if j == 0 else 2 if j < h / 2 else 1]
+            return MATERIALS[material][max(0, min(3, light + (edge == 1 and j == 1) + (j < h * 0.4) - (j > h * 0.75)))]
+        elif material == 'scales':
+            # Rows of round scales, each shifted by half of one.
+            row, x = j // 3, (i + 2 * (j // 3 % 2)) % 4
+            if j % 3 == 2: return MATERIALS['lacquer'][2 if x in (1, 2) else 0]
+            return MATERIALS['lacquer'][3 if j % 3 == 0 and x == 1 and row % 2 else 1 if x else 0]
+        elif material == 'membrane':
+            # Thin plates with hot seams.
+            if j == h - 1: return MATERIALS['iron'][0]
+            if j == 0 and i % 7 != 3: return MATERIALS['lacquer'][2]
+            if (i + j // 3) % 9 == 6: return MATERIALS['ember'][1 if j % 4 else 0]
+            return MATERIALS['lacquer'][1 if (i // 3 + j // 4) % 3 else 0]
         elif material in CLOTH:
             # Folds of cloth.
             return MATERIALS[material][max(0, min(3, light + 1 - (i % 5 == 0) - (j == h - 1)))]
@@ -177,7 +218,7 @@ class GeoModel(Gun):
         moves.write_text(json.dumps({'format_version': '1.8.0', 'animations': self.animations}, separators=(',', ':')) + '\n')
         # The glowmask holds the pixels that shine in the dark.
         mask = Image.new('RGBA', self.image.size)
-        shining = {c + (255,) for m in gun_models.GLOWING for c in MATERIALS[m]}
+        shining = {c + (255,) for m in gun_models.GLOWING for c in MATERIALS[m]} | self.shining
         for x in range(self.size):
             for y in range(self.size):
                 if self.image.getpixel((x, y)) in shining: mask.putpixel((x, y), self.image.getpixel((x, y)))
@@ -414,6 +455,7 @@ KEYS = {'.': None, 'k': (34, 28, 44), 'd': (58, 50, 72), 'm': (84, 75, 102), 'l'
         'p': (66, 40, 42), 'P': (104, 70, 62),
         'a': (110, 178, 205), 'A': (170, 222, 238), 'I': (232, 250, 255), 'q': (44, 62, 70), 'Q': (70, 96, 104), 'R': (102, 132, 138),
         't': (98, 150, 30), 'G': (156, 204, 50), 'Y': (226, 250, 140), 'K': (40, 46, 34), 'L': (62, 70, 48), 'M': (88, 98, 66),
+        '1': (66, 16, 26), '2': (106, 26, 34), '3': (150, 42, 42), '4': (214, 92, 70),
         'v': (128, 74, 190), 'X': (181, 123, 238), 'Z': (238, 214, 255), 'D': (50, 32, 78), 'H': (78, 50, 116), 'J': (110, 76, 156)}
 ICONS = {
     'item/vigil_helm': ['.......gg.......', '.....kkgnkk.....', '....klhgnmdk....', '...klhlgnmmdk...', '...klllgnmmdk...', '..kgggggnnnnbk..', '..kmyyzgnyyodk..', '..kmoyygnyoodk..',

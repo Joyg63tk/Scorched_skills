@@ -19,7 +19,7 @@ import java.util.function.ToIntFunction;
 public final class SetCharges {
     /** Something stored up, in the order in which it is shown. */
     public enum Charge {
-        PRESSURE(ArmorSet.STOKER, Stoker.MAX_PRESSURE, Stoker::pressure),
+        PRESSURE(ArmorSet.DRAGOON, Dragoon.MAX_PRESSURE, Dragoon::pressure),
         THUNDER(ArmorSet.STORMRIDER, Stormrider.MAX_CHARGES, Stormrider::charges),
         COLD_SNAP(ArmorSet.WHALER, 1, player -> Whaler.isSnapLoaded(player) ? 1 : 0),
         GRUDGE(ArmorSet.WHALER, Whaler.MAX_GRUDGE, Whaler::grudge),

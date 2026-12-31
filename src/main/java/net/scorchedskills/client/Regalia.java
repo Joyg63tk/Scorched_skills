@@ -1,6 +1,7 @@
 package net.scorchedskills.client;
 
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.util.Mth;
 import net.scorchedskills.armor.ArmorSet;
 import net.scorchedskills.armor.ArmorSets;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -29,15 +30,30 @@ final class Regalia implements GeoAnimatable {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), MOVE = RawAnimation.begin().thenLoop("move"),
             UNFOLD = RawAnimation.begin().thenPlayAndHold("unfold");
 
+    /** Degrees per tick: once in 14 seconds, or in 4 while the player moves fast. */
+    private static final float SLOW = 360 / 280f, QUICK = 360 / 80f;
+
     /** What one player can show. */
     static final class Worn {
         private final Map<ArmorSet, Regalia> backs = new EnumMap<>(ArmorSet.class), heads = new EnumMap<>(ArmorSet.class);
         private int checked = -1;
+        /** Degrees that the parts named "clock" have turned, on this and the last tick. Circles of different sets keep pace by it. */
+        private float turned, lastTurned, pace = SLOW;
+
+        private void turn(boolean moving) {
+            pace += ((moving ? QUICK : SLOW) - pace) * 0.1f;
+            lastTurned = turned;
+            turned += pace;
+            if (turned >= 360) {
+                turned -= 360;
+                lastTurned -= 360;
+            }
+        }
 
         private Worn() {
             for (ArmorSet set : ArmorSet.values()) {
-                backs.put(set, new Regalia(set, false));
-                heads.put(set, new Regalia(set, true));
+                backs.put(set, new Regalia(this, set, false));
+                heads.put(set, new Regalia(this, set, true));
             }
         }
 
@@ -53,12 +69,14 @@ final class Regalia implements GeoAnimatable {
     private static final Map<AbstractClientPlayer, Worn> WORN = new WeakHashMap<>();
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final Worn worn;
     private final ArmorSet set;
     private final boolean head;
     private int bonuses;
     private boolean moving;
 
-    private Regalia(ArmorSet set, boolean head) {
+    private Regalia(Worn worn, ArmorSet set, boolean head) {
+        this.worn = worn;
         this.set = set;
         this.head = head;
     }
@@ -69,6 +87,7 @@ final class Regalia implements GeoAnimatable {
         if (worn.checked == player.tickCount) return worn;
         worn.checked = player.tickCount;
         boolean moving = player.isSprinting() || !player.onGround() && !player.isPassenger();
+        worn.turn(moving);
         for (ArmorSet set : ArmorSet.values()) {
             int bonuses = ArmorSets.bonuses(player, set);
             for (Regalia regalia : List.of(worn.backs.get(set), worn.heads.get(set))) {
@@ -77,6 +96,11 @@ final class Regalia implements GeoAnimatable {
             }
         }
         return worn;
+    }
+
+    /** How far the parts named "clock" have turned, in degrees. */
+    float turned(float partialTick) {
+        return Mth.lerp(partialTick, worn.lastTurned, worn.turned);
     }
 
     /** Whether there is anything to draw. */

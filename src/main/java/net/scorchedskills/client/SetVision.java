@@ -33,13 +33,13 @@ public final class SetVision {
 
     private SetVision() {}
 
-    private static boolean wearsMask() {
+    private static boolean wearsHelm() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && player.getItemBySlot(EquipmentSlot.HEAD).is(ArmorContent.FURNACE_MASK.get());
+        return player != null && player.getItemBySlot(EquipmentSlot.HEAD).is(ArmorContent.DRAKE_HELM.get());
     }
 
     public static boolean isBurningEnemy(Entity entity) {
-        return entity instanceof Enemy && entity instanceof LivingEntity living && living.isAlive() && entity.isOnFire() && wearsMask()
+        return entity instanceof Enemy && entity instanceof LivingEntity living && living.isAlive() && entity.isOnFire() && wearsHelm()
                 && entity.distanceToSqr(Minecraft.getInstance().player) <= BURNING_RANGE * BURNING_RANGE && !entity.isInvisibleTo(Minecraft.getInstance().player);
     }
 
@@ -73,7 +73,7 @@ public final class SetVision {
 
     @SubscribeEvent
     public static void onFog(ViewportEvent.RenderFog event) {
-        if (event.getCamera().getFluidInCamera() != FogType.LAVA || !wearsMask()) return;
+        if (event.getCamera().getFluidInCamera() != FogType.LAVA || !wearsHelm()) return;
         event.setNearPlaneDistance(LAVA_NEAR);
         event.setFarPlaneDistance(LAVA_FAR);
         event.setCanceled(true);
@@ -82,7 +82,7 @@ public final class SetVision {
     /** The flames over the screen would hide what the fog no longer does. */
     @SubscribeEvent
     public static void onScreenEffect(RenderBlockScreenEffectEvent event) {
-        if (event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.FIRE && event.getPlayer().isInLava() && wearsMask()) event.setCanceled(true);
+        if (event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.FIRE && event.getPlayer().isInLava() && wearsHelm()) event.setCanceled(true);
     }
 
     /** An arrow for each mob that is after the player from out of view, around the middle of the screen. */

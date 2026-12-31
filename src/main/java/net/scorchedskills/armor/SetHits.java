@@ -19,14 +19,14 @@ public final class SetHits {
     /** Extra damage of a hit: 0.1 = 10%. */
     public static double damageBonus(Player attacker, LivingEntity target, DamageSource source) {
         if (!HolyDamage.isHit(source, attacker)) return 0;
-        double bonus = Stoker.damageBonus(attacker, target) + PlagueDoctor.damageBonus(attacker, target);
+        double bonus = Dragoon.damageBonus(attacker, target) + PlagueDoctor.damageBonus(attacker, target);
         return isShot(source, attacker) ? bonus + Whaler.damageBonus(attacker, target, source, firedAt(source, attacker)) : bonus;
     }
 
     public static void onHit(Player attacker, LivingEntity target, DamageSource source, float damage) {
         if (damage <= 0 || !isShot(source, attacker) || HolyDamage.isAlly(attacker, target)) return;
         long shot = firedAt(source, attacker);
-        Stoker.onShotHit(attacker, target, shot);
+        Dragoon.onShotHit(attacker, target, shot);
         Stormrider.onShotHit(attacker, target, shot, damage);
         Whaler.onShotHit(attacker, target, source, shot);
         Hexslinger.onShotHit(attacker, target, shot, damage);

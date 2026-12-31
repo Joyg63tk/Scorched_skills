@@ -161,7 +161,7 @@ public final class ArmorGameTests {
         for (int i = 0; i < want.length; i++) {
             wear(p, ArmorContent.PIECES.get(i));
             near(t, ArmorSets.bonuses(p, ArmorSet.PALADIN), want[i], "bonuses with " + (i + 1) + " pieces");
-            near(t, ArmorSets.bonuses(p, ArmorSet.STOKER), 0, "bonuses of another set");
+            near(t, ArmorSets.bonuses(p, ArmorSet.DRAGOON), 0, "bonuses of another set");
         }
         p.discard();
         t.succeed();

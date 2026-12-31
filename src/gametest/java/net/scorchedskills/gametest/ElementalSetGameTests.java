@@ -20,7 +20,7 @@ import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.armor.ArmorContent;
 import net.scorchedskills.armor.ArmorSet;
 import net.scorchedskills.armor.ArmorSets;
-import net.scorchedskills.armor.Stoker;
+import net.scorchedskills.armor.Dragoon;
 import net.scorchedskills.armor.Stormrider;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.Element;
@@ -32,7 +32,7 @@ import static net.scorchedskills.gametest.ArmorGameTests.near;
 import static net.scorchedskills.gametest.ArmorGameTests.player;
 import static net.scorchedskills.gametest.ArmorGameTests.wear;
 
-/** The Stoker and the Stormrider sets. The players here don't tick by themselves. */
+/** The Dragoon and the Stormrider sets. The players here don't tick by themselves. */
 @GameTestHolder(ScorchedSkills.MODID)
 @PrefixGameTestTemplate(false)
 public final class ElementalSetGameTests {
@@ -55,7 +55,7 @@ public final class ElementalSetGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void chapsStopFire(GameTestHelper t) {
-        ServerPlayer p = player(t, ArmorContent.ASBESTOS_CHAPS);
+        ServerPlayer p = player(t, ArmorContent.DRAKESCALE_GREAVES);
         p.hurt(p.damageSources().inFire(), 5);
         p.hurt(p.damageSources().onFire(), 5);
         near(t, p.getHealth(), 20, "health in a fire");
@@ -68,18 +68,18 @@ public final class ElementalSetGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void hotSolesCountBurningEnemies(GameTestHelper t) {
-        ServerPlayer p = player(t, ArmorContent.HOT_SOLES);
+        ServerPlayer p = player(t, ArmorContent.TALON_BOOTS);
         double speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
         for (int i = 0; i < 6; i++) {
             var husk = ElementGameTests.big(t, 4);
             husk.igniteForSeconds(10);
             p.tickCount = 5;
-            Stoker.tick(p);
+            Dragoon.tick(p);
             near(t, 100 * p.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed, 100 + Math.min(20, 5 * (i + 1)), "speed with " + (i + 1) + " burning");
         }
         p.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
         p.tickCount = 6;
-        Stoker.tick(p);
+        Dragoon.tick(p);
         near(t, p.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed, 1, "speed without them");
         p.discard();
         t.succeed();
@@ -94,22 +94,22 @@ public final class ElementalSetGameTests {
         near(t, shoot(t, p, husk, 1, 10), 10, "a hit on one that does not burn");
         husk.igniteForSeconds(100);
         near(t, shoot(t, p, husk, 2, 10), 11, "a hit on a burning one");
-        near(t, Stoker.pressure(p), 0, "Pressure with one piece");
+        near(t, Dragoon.pressure(p), 0, "Pressure with one piece");
         husk.clearFire();
-        wear(p, ArmorContent.FURNACE_MASK, ArmorContent.ASBESTOS_CHAPS, ArmorContent.HOT_SOLES);
-        Stoker.tick(p);
+        wear(p, ArmorContent.DRAKE_HELM, ArmorContent.DRAKESCALE_GREAVES, ArmorContent.TALON_BOOTS);
+        Dragoon.tick(p);
         near(t, p.getAttributeValue(ElementAttributes.potencyOf(Element.FIRE)), 1.25, "stronger burns");
         for (int i = 0; i < 5; i++) shoot(t, p, husk, 3, 1);
-        near(t, Stoker.pressure(p), 1, "Pressure after five pellets of a shot");
+        near(t, Dragoon.pressure(p), 1, "Pressure after five pellets of a shot");
         for (int i = 0; i < 20; i++) shoot(t, p, husk, 10 + i, 1);
-        near(t, Stoker.pressure(p), 10, "the most Pressure");
+        near(t, Dragoon.pressure(p), 10, "the most Pressure");
         near(t, shoot(t, p, husk, 50, 10), 11.5, "a hit with 10 Pressure");
         near(t, hurt(p, 10), 9, "damage taken with 10 Pressure");
         var far = ElementGameTests.big(t, 4);
         far.setPos(p.position().add(9, 0, 0));
         t.runAfterDelay(60, () -> shoot(t, p, far, 60, 1));
         t.runAfterDelay(85, () -> {
-            near(t, Stoker.pressure(p), 0, "Pressure 4 seconds after the last close hit");
+            near(t, Dragoon.pressure(p), 0, "Pressure 4 seconds after the last close hit");
             p.discard();
             t.succeed();
         });
@@ -117,23 +117,23 @@ public final class ElementalSetGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void overpressureAndTheValve(GameTestHelper t) {
-        ServerPlayer p = player(t, ArmorContent.FURNACE_MASK, ArmorContent.BOILER_CUIRASS, ArmorContent.ASBESTOS_CHAPS, ArmorContent.HOT_SOLES, ArmorContent.CINDER_RING);
+        ServerPlayer p = player(t, ArmorContent.DRAKE_HELM, ArmorContent.FURNACEHEART_CUIRASS, ArmorContent.DRAKESCALE_GREAVES, ArmorContent.TALON_BOOTS, ArmorContent.CINDER_RING);
         arm(p);
         var husk = ElementGameTests.big(t, 4);
         var far = ElementGameTests.big(t, 4);
         far.setPos(p.position().add(0, 0, 7));
-        t.assertTrue(ArmorSets.tryUsePower(p, ArmorSet.STOKER) == Result.OK, "Overpressure");
+        t.assertTrue(ArmorSets.tryUsePower(p, ArmorSet.DRAGOON) == Result.OK, "Overpressure");
         near(t, Mana.amount(p), 170, "mana after Overpressure");
         t.assertTrue(husk.isOnFire() && !far.isOnFire(), "burns within 5 blocks");
         t.assertTrue(husk.getDeltaMovement().horizontalDistance() > 0.3, "throws back");
         for (int i = 0; i < 10; i++) shoot(t, p, husk, i, 1);
         SkillSlots.get(p).readyAt().clear();
-        ArmorSets.tryUsePower(p, ArmorSet.STOKER);
+        ArmorSets.tryUsePower(p, ArmorSet.DRAGOON);
         near(t, Mana.amount(p), 140, "not free with five pieces");
         t.assertTrue(!far.isOnFire(), "nor larger");
         wear(p, ArmorContent.PILOT_LIGHT);
         SkillSlots.get(p).readyAt().clear();
-        ArmorSets.tryUsePower(p, ArmorSet.STOKER);
+        ArmorSets.tryUsePower(p, ArmorSet.DRAGOON);
         near(t, Mana.amount(p), 140, "free with the whole set");
         t.assertTrue(far.isOnFire(), "burns within 8 blocks");
         // A burning death gives mana and health, and spreads.
@@ -150,7 +150,7 @@ public final class ElementalSetGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void chapsHeelsAndCell(GameTestHelper t) {
-        ServerPlayer p = player(t, ArmorContent.LIVE_WIRE_CHAPS, ArmorContent.STATIC_CELL);
+        ServerPlayer p = player(t, ArmorContent.LIVE_WIRE_HAIDATE, ArmorContent.STATIC_CELL);
         double speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
         Stormrider.tick(p);
         near(t, p.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed, 1.1, "speed with two pieces");
@@ -166,7 +166,7 @@ public final class ElementalSetGameTests {
         p.causeFallDamage(10, 1, p.damageSources().fall());
         t.assertTrue(p.getHealth() < 20, "falling hurts without the boots");
         p.setHealth(20);
-        wear(p, ArmorContent.SPRING_HEELS);
+        wear(p, ArmorContent.SPRING_GETA);
         p.causeFallDamage(10, 1, p.damageSources().fall());
         near(t, p.getHealth(), 20, "health after a fall");
         // Four blocks, then far too many, then a teleport.
@@ -213,7 +213,7 @@ public final class ElementalSetGameTests {
         near(t, 200 - husk.getHealth(), 20, "no charge yet");
         p.getInventory().clearContent();
         arm(p);
-        wear(p, ArmorContent.WEATHERVANE_GOGGLES, ArmorContent.DYNAMO_VEST, ArmorContent.SPRING_HEELS, ArmorContent.STATIC_CELL);
+        wear(p, ArmorContent.STORM_KABUTO, ArmorContent.DYNAMO_DOMARU, ArmorContent.SPRING_GETA, ArmorContent.STATIC_CELL);
         Vec3 at = p.position();
         for (int i = 0; i < 5; i++) step(p, i % 2 == 0 ? 2 : -2);
         near(t, Stormrider.charges(p), 0, "charges for walking");
@@ -232,7 +232,7 @@ public final class ElementalSetGameTests {
 
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void arcDashAndEyeOfTheStorm(GameTestHelper t) {
-        ServerPlayer p = player(t, ArmorContent.WEATHERVANE_GOGGLES, ArmorContent.DYNAMO_VEST, ArmorContent.LIVE_WIRE_CHAPS, ArmorContent.SPRING_HEELS, ArmorContent.COPPER_BAND);
+        ServerPlayer p = player(t, ArmorContent.STORM_KABUTO, ArmorContent.DYNAMO_DOMARU, ArmorContent.LIVE_WIRE_HAIDATE, ArmorContent.SPRING_GETA, ArmorContent.COPPER_BAND);
         p.setYRot(-90);
         var husk = ElementGameTests.big(t, 4);
         husk.setTarget(p);
@@ -260,12 +260,12 @@ public final class ElementalSetGameTests {
     /** Four pieces each of two sets, and never two whole ones. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void setsMix(GameTestHelper t) {
-        ServerPlayer p = player(t, ArmorContent.FURNACE_MASK, ArmorContent.BOILER_CUIRASS, ArmorContent.LIVE_WIRE_CHAPS, ArmorContent.SPRING_HEELS, ArmorContent.CINDER_RING, ArmorContent.PILOT_LIGHT);
+        ServerPlayer p = player(t, ArmorContent.DRAKE_HELM, ArmorContent.FURNACEHEART_CUIRASS, ArmorContent.LIVE_WIRE_HAIDATE, ArmorContent.SPRING_GETA, ArmorContent.CINDER_RING, ArmorContent.PILOT_LIGHT);
         ArmorGameTests.put(p, new ItemStack(ArmorContent.COPPER_BAND.get()), 1);
         ArmorGameTests.put(p, new ItemStack(ArmorContent.STATIC_CELL.get()), 1);
-        near(t, ArmorSets.bonuses(p, ArmorSet.STOKER), 2, "Stoker bonuses");
+        near(t, ArmorSets.bonuses(p, ArmorSet.DRAGOON), 2, "Dragoon bonuses");
         near(t, ArmorSets.bonuses(p, ArmorSet.STORMRIDER), 2, "Stormrider bonuses");
-        t.assertTrue(ArmorSets.power(p) == ArmorSet.STOKER, "the chestplate's power");
+        t.assertTrue(ArmorSets.power(p) == ArmorSet.DRAGOON, "the chestplate's power");
         p.discard();
         t.succeed();
     }
