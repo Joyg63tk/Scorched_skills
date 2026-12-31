@@ -30,7 +30,6 @@ import net.scorchedskills.element.StatusEffects;
 import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.gun.GunSpells;
 import net.scorchedskills.keyword.Keywords;
-import net.scorchedskills.network.ModNetwork;
 import net.scorchedskills.player.PlayerSkills;
 import net.scorchedskills.skill.SkillEffect;
 import net.scorchedskills.skill.SkillTrees;
@@ -49,6 +48,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.scorchedskills.skill.EffectType;
 import net.scorchedskills.status.Statuses;
 import net.scorchedskills.weapon.WeaponShots;
+import net.scorchedskills.xp.KillXp;
 import top.ribs.scguns.event.GunFireEvent;
 import java.util.Set;
 
@@ -231,14 +231,7 @@ public final class CombatEvents {
         }
         if (dead instanceof Player) return;
 
-        int xp = (int) Math.round(dead.getMaxHealth() * SkillsConfig.XP_PER_MAX_HEALTH.get());
-        if (xp <= 0) return;
-        PlayerSkills skills = PlayerSkills.get(player);
-        int levels = skills.addXp(xp);
-        if (levels > 0) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.scorched_skills.level_up", skills.level(), skills.unspentPoints()), true);
-        }
-        ModNetwork.syncSkills(player);
+        double xp = Math.round(dead.getMaxHealth() * SkillsConfig.XP_PER_MAX_HEALTH.get());
+        if (xp > 0) KillXp.giveSkillXp(dead, player, xp);
     }
 }

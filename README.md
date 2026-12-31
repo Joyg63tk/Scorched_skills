@@ -29,6 +29,28 @@ Press **K** in game to open the skill screen.
   points for each row, up to 30 for row 7. The tooltip says what is still missing.
 - **Skill points.** Killing mobs with a gun gives skill XP (by default 1 XP per point of the mob's max health).
   Every skill level gives a point, up to level 100. Filling one whole tree takes 83 to 92 points. Resetting refunds all points for a few vanilla XP levels (configurable).
+- **Sharing kill XP.** Teammates within 64 blocks share the XP of a kill, both skill XP and Minecraft's own. See below.
+
+### Sharing kill XP
+
+The server config section `xp_share` has the `mode`:
+
+| Mode | Who gets what |
+|---|---|
+| `OFF` | Only the killer gets XP. |
+| `FULL` | Everyone gets all of it. |
+| `SPLIT` | Everyone gets an equal part. Each teammate adds 10% to the total (`splitGroupBonus`). |
+| `CONTRIBUTION` (default) | Everyone gets the part of the team's damage they dealt. A healer gets as much as the strongest of those they healed since the fight began. Healers together get at most half for healing (`contributionHealerCap`). Everyone there gets at least 10% (`contributionMinimum`), which is not taken from the others. |
+
+- **Teams.** With FTB Teams, a team is a party; allies of the party don't count. Without it, the teams of `/team` count, or all players
+  if PvP is off in `server.properties`.
+- **Nearby** means within `range` blocks of the killer or the dead mob. Teammates who hurt the mob count from anywhere in the dimension. The
+  dead and spectators get nothing.
+- **Damage** of pets counts for their owner. Damage without an attacker, such as burning or bleeding, counts for the last player who hurt the mob.
+- **Healing** counts from holy damage, potions, Regeneration, healing ammo and Ars Nouveau's Heal, if the healed player was hurt.
+- **Skill XP** still needs the last hit to come from a gun. Then teammates get their part whatever they fought with.
+- **Minecraft's XP** goes straight to the players when at least two share it, and repairs Mending gear as orbs do. A player alone gets
+  orbs as always. `shareVanillaXp` turns this off.
 
 ## Mana and active talents
 
@@ -637,7 +659,7 @@ Neat and Jade, whose jars go into `run/buildup/mods/`. `./gradlew runPonderDemo`
 does the same for every ponder scene, or with `-Ponly=lift_keel,hover_skid` for some of them. `./gradlew runMachinesDemo`
 pictures the machines, or with `-Ponly=lifts` one part of them (`lifts`, `defense`, `weapons`). The scenes start
 from structures that `python3 tools/ponder_schematics.py` writes. Gradle brings Ars Nouveau, Sauce, Curios
-and GeckoLib along; put any other mod to test with into `run/mods/`.
+and GeckoLib along; put any other mod to test with into `run/mods/`. The test for FTB Teams needs that mod, FTB Library and Architectury there.
 
 ## Building
 

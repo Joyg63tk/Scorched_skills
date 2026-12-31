@@ -171,6 +171,8 @@ dependencies {
     // Status buildup shows under Neat's health bars and in Jade's tooltips. Compiled against only.
     compileOnly("maven.modrinth:neat:${neat_modrinth_version}") { transitive = false }
     compileOnly("maven.modrinth:jade:${jade_modrinth_version}") { transitive = false }
+    // Kill XP is shared with the party of FTB Teams. Compiled against only.
+    compileOnly("curse.maven:ftb-teams-404468:${ftb_teams_file_id}") { transitive = false }
     // Active talents spend Ars Nouveau's mana and the machines its Source. Sauce has the liquid Source.
     // Both are needed to run the game, with Curios and GeckoLib.
     implementation("maven.modrinth:ars-nouveau:${ars_nouveau_modrinth_version}") { transitive = false }

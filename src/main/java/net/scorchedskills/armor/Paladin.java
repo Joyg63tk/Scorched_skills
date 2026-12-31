@@ -36,6 +36,7 @@ import net.scorchedskills.element.ElementAttributes;
 import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.event.Triggers;
 import net.scorchedskills.network.ModNetwork;
+import net.scorchedskills.xp.Healers;
 
 import java.util.Comparator;
 import java.util.HashSet;
@@ -188,7 +189,7 @@ public final class Paladin {
     public static float heal(Player healer, LivingEntity target, float amount) {
         Set<Part> parts = ArmorSets.parts(healer, ArmorSet.PALADIN);
         float before = target.getHealth();
-        target.heal(parts.size() >= 2 ? amount * HEALING : amount);
+        Healers.by(healer, () -> target.heal(parts.size() >= 2 ? amount * HEALING : amount));
         float healed = Math.max(0, target.getHealth() - before);
         if (healed > 0 && parts.contains(Part.TRINKET)) {
             State state = state(healer);

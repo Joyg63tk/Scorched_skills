@@ -5,6 +5,7 @@
   "minVersion": "0.8",
   "mixins": [
     "AnimatedGunItemAccessor",
+    "compat.EffectHealMixin",
     "compat.ReactiveEventsMixin",
     "EjectCasingMixin",
     "EnchantmentHelperMixin",
@@ -13,6 +14,7 @@
     "GunItemMixin",
     "GunModifierHelperMixin",
     "GunReloadMixin",
+    "HealOrHarmMobEffectMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
     "NailBombMixin",
@@ -20,6 +22,7 @@
     "PoisonMobEffectMixin",
     "ProjectileEntityMixin",
     "ProjectileFramesMixin",
+    "RegenerationMobEffectMixin",
     "ReloadTrackerMixin",
     "ServerPlayHandlerMixin",
     "ServerPlayerMixin",

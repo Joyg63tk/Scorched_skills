@@ -7,6 +7,8 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.SkillSlots;
 import net.scorchedskills.element.Buildup;
 import net.scorchedskills.element.BuildupView;
+import net.scorchedskills.xp.Fight;
+import net.scorchedskills.xp.Healers;
 
 import java.util.function.Supplier;
 
@@ -27,6 +29,14 @@ public final class ModAttachments {
     /** On the client only: what the server said about the buildup of a creature. */
     public static final Supplier<AttachmentType<BuildupView>> BUILDUP_VIEW = ATTACHMENT_TYPES.register("buildup_view",
             () -> AttachmentType.builder(BuildupView::new).build());
+
+    /** On creatures: who hurt them. */
+    public static final Supplier<AttachmentType<Fight>> FIGHT = ATTACHMENT_TYPES.register("fight",
+            () -> AttachmentType.builder(Fight::new).build());
+
+    /** On players: who healed them. */
+    public static final Supplier<AttachmentType<Healers>> HEALERS = ATTACHMENT_TYPES.register("healers",
+            () -> AttachmentType.builder(Healers::new).build());
 
     private ModAttachments() {}
 }

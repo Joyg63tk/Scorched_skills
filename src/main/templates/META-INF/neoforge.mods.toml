@@ -72,3 +72,10 @@ type="optional"
 versionRange="[8.9.1,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="ftbteams"
+type="optional"
+versionRange="[2101.1.0,)"
+ordering="AFTER"
+side="BOTH"
