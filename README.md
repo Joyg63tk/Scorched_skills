@@ -148,6 +148,27 @@ affixes, can be reforged and salvaged, and take gems.
 The player attributes `scorched_skills:fire_rate` and `scorched_skills:headshot_damage` work without Apotheosis too. Fire rate counts
 toward the same limit as talents (`maxFireRateBonus`).
 
+### World tiers
+
+Apotheosis' world tiers decide which guns mobs carry and which Scorched Guns raids come at night. Without Apotheosis, Scorched Guns' own rule stays: your best gun so far.
+
+| World tier | Guns of mobs | Nightly raids, up to | Health of enemies | Health of bosses, Invaders, raid leaders |
+|---|---|---|---|---|
+| Haven | antique and frontier | Antique, Frontier | x1 | x1 |
+| Frontier | copper | Copper | x1.5 | x1.25 |
+| Ascent | iron, wrecker, ocean | Iron, Wrecker, Ocean | x2 | x1.5 |
+| Summit | diamond steel, treated brass, sculk | Asgharian, Treated Brass, Piglin, Deep Dark | x3.5 | x2.25 |
+| Pinnacle | end and scorched | the same as Summit | x6 | x3.5 |
+
+- **Gun mobs.** A quarter of them carry guns of the tier below. In Haven none appear before your first gun, and none has a better gun than you have had.
+  Piglins keep their own guns. Pillagers and vindicators keep theirs only in Haven.
+- **Invaders** that can hold a gun carry one of their tier's elite guns, which can get affixes like the rest of their gear.
+- **Unlocking a tier** also takes a raid win of the tier before it: Antique or Frontier for Frontier, Copper for Ascent, and so on. A stronger raid counts too, for everyone within 64 blocks.
+- **New players.** Mobs and raids go by the player in the lowest world tier within 48 blocks.
+- **Changing it.** The server config section `world_tiers` has the switches. Guns, their drop chance and elite armor are in
+  `data/scorched_skills/scorched_skills/mob_arsenal/<tier>.json`, the health in `data/scorched_skills/tier_augments/`, and the raid wins in
+  `data/apotheosis/advancement/progression/`. The criterion `scorched_skills:raid_won` takes a `min_level`.
+
 ## Holy damage and statuses
 
 Damage of an element leaves a status once it is a large enough share of the target's max health. This follows Path of Exile 2:

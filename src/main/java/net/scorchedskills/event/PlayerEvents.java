@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.command.SkillCommands;
+import net.scorchedskills.worldtier.MobArsenal;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.enchant.EnchantBonuses;
@@ -55,6 +56,7 @@ public final class PlayerEvents {
     public static void onReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new SkillTreeLoader());
         event.addListener(new KeywordMappings());
+        event.addListener(new MobArsenal());
     }
 
     @SubscribeEvent

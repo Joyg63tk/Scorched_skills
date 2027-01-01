@@ -1,0 +1,34 @@
+{
+  "drop_chance": 0.04,
+  "ai_difficulty": 3,
+  "guns": [
+    "scguns:krauser",
+    "scguns:soul_drummer",
+    "scguns:micina",
+    "scguns:valora",
+    "scguns:prush_gun",
+    "scguns:lockewood",
+    "scguns:m22_waltz",
+    "scguns:grandle_og",
+    "scguns:grandle",
+    "scguns:cogloader",
+    "scguns:jackhammer",
+    "scguns:niami",
+    "scguns:whispers",
+    "scguns:echoes_2"
+  ],
+  "elite_guns": [
+    "scguns:plasgun",
+    "scguns:mas_55",
+    "scguns:gauss_rifle",
+    "scguns:howler_conversion",
+    "scguns:sculk_resonator",
+    "scguns:forlorn_hope"
+  ],
+  "elite_armor": {
+    "head": "scguns:diamond_steel_helmet",
+    "chest": "scguns:diamond_steel_chestplate",
+    "legs": "scguns:diamond_steel_leggings",
+    "feet": "scguns:diamond_steel_boots"
+  }
+}

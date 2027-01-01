@@ -132,6 +132,12 @@ public final class SkillsConfig {
     public static final ModConfigSpec.IntValue LEYLINE_CAPACITY;
     public static final ModConfigSpec.IntValue LEYLINE_SHARD_EVERY;
 
+    public static final ModConfigSpec.BooleanValue MOB_GUNS_BY_WORLD_TIER;
+    public static final ModConfigSpec.DoubleValue PREVIOUS_TIER_GUNS;
+    public static final ModConfigSpec.DoubleValue INVADER_GUN_CHANCE;
+    public static final ModConfigSpec.BooleanValue RAIDS_BY_WORLD_TIER;
+    public static final ModConfigSpec.DoubleValue LOWEST_TIER_RANGE;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("progression");
@@ -287,6 +293,14 @@ public final class SkillsConfig {
         b.push("leylines");
         LEYLINE_CAPACITY = b.comment("Liquid Source (mB) in a whole leyline, however long it is. The default runs 9 Combusters without superheat, a full boiler, for 24 hours. A leyline that was already tapped keeps what it has. How often leylines appear is set by the placed features scorched_skills:arcane_leyline (surface) and scorched_skills:buried_leyline in a data pack.").defineInRange("capacity", 7_776_000, 1, 1_000_000_000);
         LEYLINE_SHARD_EVERY = b.comment("An Arcana Extractor gives a Leyline Shard each time it has drawn this much liquid Source, in mB (0 = never).").defineInRange("shardEvery", 90_000, 0, 1_000_000_000);
+        b.pop();
+
+        b.comment("With Apotheosis: what its world tiers decide. The guns of each tier are in data/scorched_skills/scorched_skills/mob_arsenal, and the extra health in data/scorched_skills/tier_augments, for data packs to change.").push("world_tiers");
+        MOB_GUNS_BY_WORLD_TIER = b.comment("Whether the world tier of the nearest player decides which guns mobs carry. Otherwise it is that player's best gun so far, as in Scorched Guns. How many mobs carry guns is set in Scorched Guns' config.").define("mobGunsByWorldTier", true);
+        PREVIOUS_TIER_GUNS = b.comment("The share of gun mobs that carry guns of the world tier below.").defineInRange("previousTierGuns", 0.25, 0.0, 1.0);
+        INVADER_GUN_CHANCE = b.comment("Chance that an Invader of a kind that can use guns carries one of its world tier's best (1.0 = always).").defineInRange("invaderGunChance", 1.0, 0.0, 1.0);
+        RAIDS_BY_WORLD_TIER = b.comment("Whether the world tier decides how strong the raids of Scorched Guns are that come at night. Otherwise it is the player's best gun so far.").define("raidsByWorldTier", true);
+        LOWEST_TIER_RANGE = b.comment("Mobs and raids go by the player in the lowest world tier within this many blocks, to protect new players among experienced ones (0 = always by the nearest player, as in Apotheosis).").defineInRange("lowestTierRange", 48.0, 0.0, 512.0);
         b.pop();
 
         SPEC = b.build();

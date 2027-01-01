@@ -1,0 +1,28 @@
+{
+  "drop_chance": 0.02,
+  "ai_difficulty": 4,
+  "guns": [
+    "scguns:lone_wonder",
+    "scguns:weevil",
+    "scguns:carapice",
+    "scguns:shellurker",
+    "scguns:dark_matter",
+    "scguns:raygun",
+    "scguns:cyclone",
+    "scguns:osgood_50",
+    "scguns:howler"
+  ],
+  "elite_guns": [
+    "scguns:astella",
+    "scguns:locust",
+    "scguns:earths_corpse",
+    "scguns:sterilizer",
+    "scguns:prima_materia"
+  ],
+  "elite_armor": {
+    "head": "minecraft:netherite_helmet",
+    "chest": "minecraft:netherite_chestplate",
+    "legs": "minecraft:netherite_leggings",
+    "feet": "minecraft:netherite_boots"
+  }
+}
