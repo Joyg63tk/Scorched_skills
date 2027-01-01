@@ -1,0 +1,61 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "apotheosis"
+    }
+  ],
+  "type": "minecraft:gift",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:raise_card",
+          "weight": 18
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:armorers_mark",
+          "weight": 14
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:wild_card",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:fold_card",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:proof_mark",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:ace_card",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:redeal_card",
+          "weight": 14
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:greater_proof_mark",
+          "weight": 11
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:perfect_proof_mark",
+          "weight": 5
+        }
+      ]
+    }
+  ]
+}

@@ -37,6 +37,7 @@ import top.ribs.scguns.item.GunItem;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.ToIntFunction;
 
 /**
@@ -57,7 +58,14 @@ public final class WorldTiers {
     /** Set by the Apotheosis integration: a player's world tier, 0 (Haven) to 4 (Pinnacle). */
     private static ToIntFunction<Player> source;
 
+    /** Set by the Apotheosis integration: what each winner of a raid gets besides the leader's loot. */
+    private static Consumer<ServerPlayer> raidReward = player -> {};
+
     private WorldTiers() {}
+
+    public static void raidReward(Consumer<ServerPlayer> reward) {
+        raidReward = reward;
+    }
 
     public static void source(ToIntFunction<Player> tierOf) {
         source = tierOf;
@@ -181,7 +189,10 @@ public final class WorldTiers {
             if (!boss.getUUID().equals(raid.getBossUUID()) || raid.getRaidLevel() == null) continue;
             Set<ServerPlayer> winners = new HashSet<>(level.getPlayers(p -> !p.isSpectator() && p.distanceToSqr(boss) <= RAID_WIN_RANGE * RAID_WIN_RANGE));
             if (event.getSource().getEntity() instanceof ServerPlayer killer) winners.add(killer);
-            winners.forEach(p -> RaidWonTrigger.INSTANCE.get().trigger(p, raid.getRaidLevel()));
+            winners.forEach(p -> {
+                raidReward.accept(p);
+                RaidWonTrigger.INSTANCE.get().trigger(p, raid.getRaidLevel());
+            });
         }
     }
 }

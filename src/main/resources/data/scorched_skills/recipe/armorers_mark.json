@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "apotheosis"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "apotheosis:mysterious_scrap_metal"
+    },
+    {
+      "item": "apotheosis:mysterious_scrap_metal"
+    },
+    {
+      "item": "apotheosis:mysterious_scrap_metal"
+    },
+    {
+      "item": "apotheosis:mysterious_scrap_metal"
+    }
+  ],
+  "result": {
+    "id": "scorched_skills:armorers_mark",
+    "count": 1
+  }
+}

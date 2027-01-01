@@ -66,7 +66,14 @@ public final class Triggers {
     /** Entity persistent-data tag: which player put each mob effect on this entity. */
     public static final String APPLIED_TAG = "scorched_skills:applied_by";
 
+    private static final List<java.util.function.Consumer<Player>> ON_RELOAD = new java.util.ArrayList<>();
+
     private Triggers() {}
+
+    /** Told about every finished reload, on the server. */
+    public static void onReload(java.util.function.Consumer<Player> listener) {
+        ON_RELOAD.add(listener);
+    }
 
     public static boolean isSecondary() {
         return SECONDARY.get();
@@ -298,6 +305,7 @@ public final class Triggers {
 
     /** Called when a reload of the held gun finishes with more rounds than it started with. */
     public static void reloadFinished(Player player) {
+        ON_RELOAD.forEach(listener -> listener.accept(player));
         List<PlayerSkills.ActiveEffect> effects = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER);
         if (!effects.isEmpty()) {
             ItemStack held = player.getMainHandItem();

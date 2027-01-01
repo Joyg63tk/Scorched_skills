@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "apotheosis"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "apotheosis:timeworn_fabric"
+    },
+    {
+      "item": "apotheosis:timeworn_fabric"
+    },
+    {
+      "item": "apotheosis:timeworn_fabric"
+    },
+    {
+      "item": "apotheosis:timeworn_fabric"
+    }
+  ],
+  "result": {
+    "id": "scorched_skills:raise_card",
+    "count": 1
+  }
+}
