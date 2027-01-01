@@ -1352,5 +1352,20 @@
   "trait.scorched_skills.enraged": "Enfurecido",
   "trait.scorched_skills.enraged.desc": "Más rápido y fuerte con menos de la mitad de la salud. Remátalo rápido.",
   "trait.scorched_skills.leeching": "Sanguijuela",
-  "trait.scorched_skills.leeching.desc": "Se cura cuando hiere a alguien. Esquiva sus ataques."
+  "trait.scorched_skills.leeching.desc": "Se cura cuando hiere a alguien. Esquiva sus ataques.",
+
+  "item.apotheosis.gem.scorched_skills:unique/bloodwell": "Pozo de sangre",
+  "item.apotheosis.gem.scorched_skills:unique/last_stand": "Última resistencia",
+  "item.apotheosis.gem.scorched_skills:unique/conductor": "Conductor",
+  "item.apotheosis.gem.scorched_skills:unique/blood_price": "Precio de sangre",
+  "item.apotheosis.gem.scorched_skills:unique/glass_chamber": "Recámara de cristal",
+  "bonus.scorched_skills.bloodwell": "El robo de vida que no puedes aprovechar, como al tener la salud al máximo, se convierte en un escudo de hasta el %s de tu salud máxima",
+  "bonus.scorched_skills.last_stand": "No puedes curarte por encima de la mitad de la salud, pero tus impactos hacen un %s más de daño mientras no la superes",
+  "bonus.scorched_skills.conductor": "El %s de la acumulación de rayo que causas también cuenta como frío",
+  "bonus.scorched_skills.blood_price": "Recargar cuesta salud en vez de munición: %s por un cargador completo, más con munición potente y cargadores más grandes",
+  "bonus.scorched_skills.glass_chamber": "La mitad del cargador, pero cada bala cuenta como la última, y las últimas balas hacen un %s más de daño",
+  "tooltip.scorched_skills.unique_tier": "Única de nivel %s",
+  "tooltip.scorched_skills.blood_price": "Recarga completa: %s de salud (%s)",
+  "message.scorched_skills.blood_price.lacking": "No tienes salud suficiente para recargar %1$s (%3$s/%2$s)",
+  "message.scorched_skills.blood_price.uses_ammo": "No tienes salud suficiente para recargar %1$s (%3$s/%2$s), se usa munición"
 }

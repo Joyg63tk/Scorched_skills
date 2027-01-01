@@ -1,0 +1,39 @@
+{
+  "type": "apotheosis:gem",
+  "weights": {
+    "weight": 0
+  },
+  "min_purity": "flawed",
+  "unique": true,
+  "bonuses": [
+    {
+      "type": "scorched_skills:unique",
+      "gem_class": {
+        "key": "scorched_skills.guns",
+        "types": [
+          "scorched_skills:pistol",
+          "scorched_skills:magnum",
+          "scorched_skills:smg",
+          "scorched_skills:rifle",
+          "scorched_skills:lmg",
+          "scorched_skills:shotgun",
+          "scorched_skills:sniper",
+          "scorched_skills:heavy",
+          "scorched_skills:flamethrower",
+          "scorched_skills:shock",
+          "scorched_skills:plasma",
+          "scorched_skills:laser",
+          "scorched_skills:special"
+        ]
+      },
+      "effect": "blood_price",
+      "tier": 3,
+      "values": {
+        "flawed": 6.0,
+        "normal": 5.0,
+        "flawless": 4.0,
+        "perfect": 3.0
+      }
+    }
+  ]
+}

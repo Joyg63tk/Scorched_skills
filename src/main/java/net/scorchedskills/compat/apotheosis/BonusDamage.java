@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.scorchedskills.element.HolyDamage;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.gem.Leech;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ final class BonusDamage {
 
     static void lifeSteal(ServerPlayer shooter, float damage) {
         float share = (float) shooter.getAttributeValue(ALObjects.Attributes.LIFE_STEAL);
-        if (share > 0 && damage > 0) shooter.heal(damage * share);
+        if (share > 0 && damage > 0) Leech.heal(shooter, damage * share);
     }
 
     static void queue(ServerPlayer shooter, LivingEntity target, @Nullable Entity bullet) {

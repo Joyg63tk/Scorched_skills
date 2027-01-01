@@ -1352,5 +1352,20 @@
   "trait.scorched_skills.enraged": "Enraged",
   "trait.scorched_skills.enraged.desc": "Faster and stronger below half health. Finish it quickly.",
   "trait.scorched_skills.leeching": "Leeching",
-  "trait.scorched_skills.leeching.desc": "Heals when it hurts someone. Dodge its attacks."
+  "trait.scorched_skills.leeching.desc": "Heals when it hurts someone. Dodge its attacks.",
+
+  "item.apotheosis.gem.scorched_skills:unique/bloodwell": "Bloodwell",
+  "item.apotheosis.gem.scorched_skills:unique/last_stand": "Last Stand",
+  "item.apotheosis.gem.scorched_skills:unique/conductor": "Conductor",
+  "item.apotheosis.gem.scorched_skills:unique/blood_price": "Blood Price",
+  "item.apotheosis.gem.scorched_skills:unique/glass_chamber": "Glass Chamber",
+  "bonus.scorched_skills.bloodwell": "Life leech you have no room for, such as at full health, becomes a shield of up to %s of your max health",
+  "bonus.scorched_skills.last_stand": "You can't be healed above half health, but your hits deal %s more damage while you are at or below it",
+  "bonus.scorched_skills.conductor": "%s of the lightning buildup you cause also counts as cold",
+  "bonus.scorched_skills.blood_price": "Reloading costs health instead of ammo: %s for a full magazine, more for strong ammo and bigger magazines",
+  "bonus.scorched_skills.glass_chamber": "Half the magazine, but every round counts as the last one in it, and last rounds deal %s more damage",
+  "tooltip.scorched_skills.unique_tier": "Tier %s unique",
+  "tooltip.scorched_skills.blood_price": "Full reload: %s health (%s)",
+  "message.scorched_skills.blood_price.lacking": "Not enough health to reload %1$s (%3$s/%2$s)",
+  "message.scorched_skills.blood_price.uses_ammo": "Not enough health to reload %1$s (%3$s/%2$s), using ammo"
 }

@@ -221,7 +221,10 @@ public final class ClientSetup {
             ItemStack stack = event.getItemStack();
             SetTooltip.add(stack, event.getToolTip());
             float arcana = ArcanaRounds.fullCost(stack);
-            if (ArcanaRounds.isManaGun(stack)) {
+            if (ArcanaRounds.takesHealth(stack)) {
+                event.getToolTip().add(Component.translatable("tooltip.scorched_skills.blood_price", ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(arcana),
+                        new ItemStack(ScorchedGunsCompat.reloadAmmo(stack)).getHoverName()).withStyle(ChatFormatting.RED));
+            } else if (ArcanaRounds.isManaGun(stack)) {
                 event.getToolTip().add(1, Component.translatable(stack.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
                 float round = ArcanaRounds.roundCost(stack, null);
                 event.getToolTip().add(2, Component.translatable("tooltip.scorched_skills.mana_gun", ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(round),

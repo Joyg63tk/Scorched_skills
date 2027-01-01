@@ -27,6 +27,7 @@ import net.scorchedskills.armor.SetHits;
 import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.element.StatusEffects;
+import net.scorchedskills.gem.Leech;
 import net.scorchedskills.gun.GunAttributes;
 import net.scorchedskills.gun.GunSpells;
 import net.scorchedskills.keyword.Keywords;
@@ -131,7 +132,7 @@ public final class CombatEvents {
             target.knockback(knockback, dx, dz);
         }
         if (lifesteal > 0) {
-            attacker.heal(amount * (float) Math.min(lifesteal, SkillsConfig.MAX_LIFESTEAL.get()));
+            Leech.heal(attacker, amount * (float) Math.min(lifesteal, SkillsConfig.MAX_LIFESTEAL.get()));
         }
     }
 

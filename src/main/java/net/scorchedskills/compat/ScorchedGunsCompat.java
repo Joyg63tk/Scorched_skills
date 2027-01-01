@@ -240,6 +240,11 @@ public final class ScorchedGunsCompat {
         return stack.getItem() instanceof GunItem item ? GunModifierHelper.getModifiedAmmoCapacity(stack, item.getModifiedGun(stack)) : 0;
     }
 
+    /** Whether this gun fires from a battery instead of rounds. */
+    public static boolean runsOnCharge(ItemStack stack) {
+        return stack.getItem() instanceof IEnergyGun && stack.getItem() instanceof GunItem item && item.getModifiedGun(stack).getGeneral().getEnergyUse() > 0;
+    }
+
     /** Magazine size without attachments, or 0 for a gun that never runs out and anything that is no gun. */
     public static int baseMagazineSize(ItemStack stack) {
         if (!(stack.getItem() instanceof GunItem item)) return 0;

@@ -299,6 +299,7 @@ final class CurrencyChecks {
                     int normal = 0;
                     for (ItemStack stack : CurrencyDrops.roll(raid ? "raid" : "invader", p)) {
                         if (stack.is(blood)) bloods++;
+                        else if (stack.is(dev.shadowsoffire.apotheosis.Apoth.Items.GEM)) continue; // See UniqueGemChecks.
                         else {
                             normal += stack.getCount();
                             seen.add(stack.getItem().toString());
