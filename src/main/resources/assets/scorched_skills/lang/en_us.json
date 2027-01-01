@@ -1340,5 +1340,17 @@
   "affix.scorched_skills.blooded.contagion": "Kills pass the target's statuses on to enemies within 6 blocks, for %s of the time left",
   "affix.scorched_skills.blooded.free_round": "%s chance that a shot uses no ammo",
   "affix.scorched_skills.blooded.second_wind": "A deadly hit leaves you at 1 health and safe for 2 seconds, once every %s seconds",
-  "affix.scorched_skills.blooded.reload_rush": "Reloading gives Speed II for %s seconds"
+  "affix.scorched_skills.blooded.reload_rush": "Reloading gives Speed II for %s seconds",
+  "trait.scorched_skills.warded": "Warded",
+  "trait.scorched_skills.warded.desc": "Takes far less damage from a distance. Get close to it.",
+  "trait.scorched_skills.thick_skinned": "Thick-Skinned",
+  "trait.scorched_skills.thick_skinned.desc": "Shots to the body do less. Aim for the head, or use a beam or a blade.",
+  "trait.scorched_skills.volatile": "Volatile",
+  "trait.scorched_skills.volatile.desc": "Explodes a moment after it dies. Step back.",
+  "trait.scorched_skills.commanding": "Commanding",
+  "trait.scorched_skills.commanding.desc": "Protects the enemies around it. Kill it first.",
+  "trait.scorched_skills.enraged": "Enraged",
+  "trait.scorched_skills.enraged.desc": "Faster and stronger below half health. Finish it quickly.",
+  "trait.scorched_skills.leeching": "Leeching",
+  "trait.scorched_skills.leeching.desc": "Heals when it hurts someone. Dodge its attacks."
 }

@@ -77,6 +77,18 @@ final class BuildupDemo {
             int shield = TraitView.of(mc.level.getEntity(MOBS[2].getId())).shield();
             expect("the shield is at " + shield, shield > 0 && shield < 100);
             picture("traits_hit");
+            server(p -> {
+                MobTraits.set(MOBS[0], List.of(MobTrait.WARDED, MobTrait.COMMANDING, MobTrait.THICK_SKINNED));
+                MobTraits.set(MOBS[1], List.of(MobTrait.VOLATILE));
+                MobTraits.set(MOBS[2], List.of(MobTrait.ENRAGED, MobTrait.LEECHING));
+                MOBS[1].removeAllEffects();
+                MOBS[2].setHealth(8);
+                p.connection.teleport(p.getX() - 2, p.getY(), p.getZ() + 5, 180, 15);
+                MOBS[1].hurt(p.damageSources().genericKill(), Float.MAX_VALUE);
+            });
+        });
+        then(18, () -> {
+            picture("traits_volatile");
         });
     }
 

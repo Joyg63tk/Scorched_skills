@@ -11,6 +11,12 @@
     "regenerating",
     "shrouded",
     "shielded",
-    "blinking"
+    "blinking",
+    "volatile",
+    "enraged",
+    "warded",
+    "leeching",
+    "thick_skinned",
+    "commanding"
   ]
 }

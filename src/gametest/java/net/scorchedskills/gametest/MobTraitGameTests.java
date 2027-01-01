@@ -26,6 +26,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.scorchedskills.ScorchedSkills;
+import net.scorchedskills.compat.Headshots;
 import net.scorchedskills.element.Buildup;
 import net.scorchedskills.element.Element;
 import net.scorchedskills.element.LightningStrike;
@@ -190,11 +191,93 @@ public final class MobTraitGameTests {
         });
     }
 
+    private static float dealt(GameTestHelper t, Mob mob, DamageSource source) {
+        mob.setHealth(mob.getMaxHealth());
+        mob.invulnerableTime = 0;
+        mob.hurt(source, 10);
+        return mob.getMaxHealth() - mob.getHealth();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void distanceAimAndCommandersCount(GameTestHelper t) {
+        FakePlayer p = player(t);
+        // High up and apart, so that commanders of other tests are out of reach.
+        Vec3 base = t.absoluteVec(new Vec3(3.5, 60, 3.5));
+        Mob warded = husk(t, 3, MobTrait.WARDED, MobTrait.THICK_SKINNED), thick = husk(t, 3, MobTrait.THICK_SKINNED), plain = husk(t, 3), commander = husk(t, 3, MobTrait.COMMANDING), other = husk(t, 3, MobTrait.COMMANDING);
+        List<Mob> mobs = List.of(warded, thick, plain, commander, other);
+        for (Mob mob : mobs) mob.setPos(base);
+        commander.setPos(base.add(0, 30, 0));
+        other.setPos(base.add(0, 30, 0));
+        Arrow shot = new Arrow(t.getLevel(), p, new ItemStack(Items.ARROW), null);
+        DamageSource melee = t.getLevel().damageSources().playerAttack(p), arrow = t.getLevel().damageSources().arrow(shot, p), beam = new DamageSource(melee.typeHolder(), null, p);
+        p.setPos(base.add(7.5, 0, 0));
+        near(t, dealt(t, warded, melee), 10, "a warded mob from 7.5 blocks");
+        near(t, dealt(t, thick, arrow), 4, "a body shot on thick skin");
+        near(t, dealt(t, thick, beam), 10, "a beam on thick skin");
+        Headshots.begin(shot, true);
+        near(t, dealt(t, thick, arrow), 10, "a headshot on thick skin");
+        Headshots.end();
+        p.setPos(base.add(9, 0, 0));
+        near(t, dealt(t, warded, melee), 1, "a warded mob from 9 blocks");
+        near(t, dealt(t, warded, arrow), 1, "only the strongest reduction counts");
+        near(t, dealt(t, warded, t.getLevel().damageSources().magic()), 10, "damage that nobody deals");
+        near(t, dealt(t, plain, melee), 10, "a mob without a commander");
+        commander.setPos(base.add(5, 0, 0));
+        other.setPos(base.add(5, 0, 0));
+        near(t, dealt(t, plain, melee), 5, "a mob near a commander");
+        near(t, dealt(t, commander, melee), 10, "a commander near another");
+        mobs.forEach(Entity::discard);
+        t.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void rageAndLeeching(GameTestHelper t) {
+        Mob angry = husk(t, 2, MobTrait.ENRAGED), leech = husk(t, 4, MobTrait.LEECHING), victim = husk(t, 3);
+        double speed = angry.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        near(t, dealt(t, victim, t.getLevel().damageSources().mobAttack(angry)), 10, "a calm hit");
+        angry.setHealth(49);
+        leech.setHealth(50);
+        near(t, dealt(t, victim, t.getLevel().damageSources().mobAttack(angry)), 15, "an enraged hit");
+        for (int i = 0; i < 2; i++) dealt(t, victim, t.getLevel().damageSources().mobAttack(leech));
+        near(t, leech.getHealth(), 60, "the leech after two hits in one second");
+        t.runAfterDelay(3, () -> {
+            near(t, angry.getAttributeValue(Attributes.MOVEMENT_SPEED), speed * 1.4, "speed in rage");
+            angry.setHealth(100);
+        });
+        t.runAfterDelay(6, () -> near(t, angry.getAttributeValue(Attributes.MOVEMENT_SPEED), speed, "speed once healed"));
+        t.runAfterDelay(25, () -> {
+            dealt(t, victim, t.getLevel().damageSources().mobAttack(leech));
+            near(t, leech.getHealth(), 70, "the leech a second later");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, templateNamespace = NS)
+    public static void volatileMobsExplodeLate(GameTestHelper t) {
+        Vec3 base = t.absoluteVec(new Vec3(3.5, 90, 3.5));
+        Mob bomb = husk(t, 3, MobTrait.VOLATILE), near = husk(t, 3), far = husk(t, 3);
+        for (Mob mob : List.of(bomb, near, far)) mob.setNoGravity(true);
+        bomb.setPos(base);
+        near.setPos(base.add(2, 0.5, 0));
+        far.setPos(base.add(5, 0, 0));
+        bomb.hurt(t.getLevel().damageSources().playerAttack(player(t)), 1000);
+        t.assertTrue(bomb.isDeadOrDying(), "it lives");
+        t.runAfterDelay(25, () -> near(t, near.getHealth(), 100, "before the explosion"));
+        t.runAfterDelay(35, () -> {
+            near(t, near.getHealth(), 88, "two blocks away");
+            near(t, far.getHealth(), 100, "five blocks away");
+            List.of(near, far).forEach(Entity::discard);
+            t.succeed();
+        });
+    }
+
     /** Nobody should meet a trait without a counter. */
     @GameTest(template = TEMPLATE, templateNamespace = NS)
     public static void traitsOnlyWhereTheyCanBeStopped(GameTestHelper t) {
         t.assertTrue(MobTrait.REGENERATING.fits(EntityType.ZOMBIE.create(t.getLevel())), "a zombie can regenerate");
         t.assertFalse(MobTrait.REGENERATING.fits(EntityType.SKELETON.create(t.getLevel())), "a skeleton cannot bleed");
+        t.assertTrue(MobTrait.THICK_SKINNED.fits(EntityType.ZOMBIE.create(t.getLevel())), "a zombie has a head");
+        t.assertFalse(MobTrait.THICK_SKINNED.fits(EntityType.SLIME.create(t.getLevel())), "a slime has no head");
         t.assertFalse(MobTrait.BLINKING.fits(EntityType.ENDERMAN.create(t.getLevel())), "an enderman teleports anyway");
         t.succeed();
     }

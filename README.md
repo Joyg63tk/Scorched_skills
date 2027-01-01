@@ -171,7 +171,7 @@ Apotheosis' world tiers decide which guns mobs carry and which Scorched Guns rai
 
 ### Mob traits
 
-With Apotheosis, some enemies have traits that make them harder to kill. Each trait has a counter among the statuses that guns build up, and none makes a mob immune to guns.
+With Apotheosis, some enemies have traits that make them harder to kill. Six have a counter among the statuses that guns build up, and six are beaten by position, aim and timing. None makes a mob immune to guns.
 
 | Trait | What it does | From | Counter |
 |---|---|---|---|
@@ -182,6 +182,16 @@ With Apotheosis, some enemies have traits that make them harder to kill. Each tr
 | Shielded | a shield of 25% of its max health, back after 8 seconds without damage | Summit | a lightning strike breaks it |
 | Blinking | teleports 3 to 6 blocks when hit, at most every 4 seconds | Summit | Concussed (explosions) stops it |
 
+| Trait | What it does | From | How to beat it |
+|---|---|---|---|
+| Volatile | explodes 1.5 seconds after it dies: up to 16 damage within 4 blocks, to other mobs too; spares blocks | Frontier | step out of the ring |
+| Enraged | below half health 40% faster and 50% more damage | Frontier | finish it quickly |
+| Warded | 90% less damage from attackers more than 8 blocks away | Ascent | get close |
+| Leeching | heals 10% of its max health when it hurts someone, at most once a second | Ascent | dodge its attacks |
+| Thick-Skinned | 60% less damage from projectiles that miss its head | Summit | headshots, beams or melee |
+| Commanding | other enemies within 8 blocks take 50% less damage | Summit | kill it first |
+
+- **No stacking.** If several of these reduce the same hit, only the strongest counts. Burning, bleeding and other damage without an attacker ignores them.
 - **How many.** 15% of enemies have one trait in Frontier and 25% in Ascent. In Summit 35% have up to two, and in Pinnacle 50% have up to three.
   Invaders and raid leaders always have the most their tier allows. Bosses such as the Wither have none.
 - **Only fair ones.** A mob never gets a trait whose counter does not work on it: skeletons cannot bleed, so they do not regenerate.

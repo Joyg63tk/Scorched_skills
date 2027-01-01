@@ -172,7 +172,7 @@ final class WorldTierChecks {
     static void traitsFollowTheWorldTier(GameTestHelper t) {
         List<String> problems = new ArrayList<>();
         float[] chance = {0, 0.15f, 0.25f, 0.35f, 0.5f};
-        int[] max = {0, 1, 1, 2, 3}, kinds = {0, 2, 4, 6, 6};
+        int[] max = {0, 1, 1, 2, 3}, kinds = {0, 4, 8, 12, 12};
         for (WorldTier tier : WorldTier.values()) {
             int i = tier.ordinal(), with = 0, most = 0;
             Set<MobTrait> seen = new HashSet<>();

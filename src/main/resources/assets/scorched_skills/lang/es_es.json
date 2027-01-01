@@ -1340,5 +1340,17 @@
   "affix.scorched_skills.blooded.contagion": "Las bajas contagian los estados del objetivo a los enemigos a 6 bloques, durante %s del tiempo restante",
   "affix.scorched_skills.blooded.free_round": "%s de probabilidad de que un disparo no gaste munición",
   "affix.scorched_skills.blooded.second_wind": "Un golpe mortal te deja con 1 de vida y a salvo 2 segundos, una vez cada %s segundos",
-  "affix.scorched_skills.blooded.reload_rush": "Recargar da Velocidad II durante %s segundos"
+  "affix.scorched_skills.blooded.reload_rush": "Recargar da Velocidad II durante %s segundos",
+  "trait.scorched_skills.warded": "Resguardado",
+  "trait.scorched_skills.warded.desc": "Recibe mucho menos daño desde lejos. Acércate.",
+  "trait.scorched_skills.thick_skinned": "Piel gruesa",
+  "trait.scorched_skills.thick_skinned.desc": "Los disparos al cuerpo hacen menos daño. Apunta a la cabeza, o usa un rayo láser o un arma cuerpo a cuerpo.",
+  "trait.scorched_skills.volatile": "Volátil",
+  "trait.scorched_skills.volatile.desc": "Explota un momento después de morir. Aléjate.",
+  "trait.scorched_skills.commanding": "Comandante",
+  "trait.scorched_skills.commanding.desc": "Protege a los enemigos a su alrededor. Mátalo primero.",
+  "trait.scorched_skills.enraged": "Enfurecido",
+  "trait.scorched_skills.enraged.desc": "Más rápido y fuerte con menos de la mitad de la salud. Remátalo rápido.",
+  "trait.scorched_skills.leeching": "Sanguijuela",
+  "trait.scorched_skills.leeching.desc": "Se cura cuando hiere a alguien. Esquiva sus ataques."
 }

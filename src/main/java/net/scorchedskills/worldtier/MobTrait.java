@@ -15,12 +15,14 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.element.LaceratedEffect;
 import net.scorchedskills.element.StatusEffects;
 import org.jetbrains.annotations.Nullable;
+import top.ribs.scguns.Config;
+import top.ribs.scguns.common.BoundingBoxManager;
 
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-/** What makes some mobs of the higher world tiers harder to kill, and the status that stops it (see MobTraits). */
+/** What makes some mobs of the higher world tiers harder to kill (see MobTraits), and the status that stops it if there is one. */
 public enum MobTrait implements StringRepresentable {
     PLATED("plated", 0xE3E8F2, () -> StatusEffects.MELTDOWN),
     SWIFT("swift", 0x8FE3FF, () -> MobEffects.MOVEMENT_SLOWDOWN),
@@ -28,7 +30,14 @@ public enum MobTrait implements StringRepresentable {
     SHROUDED("shrouded", 0xC9B8FF, () -> MobEffects.GLOWING),
     /** Lightning strikes break its shield, so there is no effect to look for. */
     SHIELDED("shielded", 0xFFD75E, () -> null),
-    BLINKING("blinking", 0xD57BFF, () -> StatusEffects.CONCUSSED);
+    BLINKING("blinking", 0xD57BFF, () -> StatusEffects.CONCUSSED),
+    // No status stops these. Players beat them by where they stand, where they aim and whom they shoot first.
+    WARDED("warded", 0x6FA8FF, () -> null),
+    THICK_SKINNED("thick_skinned", 0xD0A37C, () -> null),
+    VOLATILE("volatile", 0xFF9540, () -> null),
+    COMMANDING("commanding", 0xFFF0A0, () -> null),
+    ENRAGED("enraged", 0xFF6B5E, () -> null),
+    LEECHING("leeching", 0xE8638F, () -> null);
 
     public static final Codec<MobTrait> CODEC = StringRepresentable.fromEnum(MobTrait::values);
 
@@ -74,6 +83,7 @@ public enum MobTrait implements StringRepresentable {
         if (mob.getType().is(without) || this == REGENERATING && mob.getType().is(LaceratedEffect.CANNOT_BLEED)) return false;
         // Apotheosis lets new Invaders glow for minutes.
         if (this == SHROUDED && mob.hasEffect(MobEffects.GLOWING)) return false;
+        if (this == THICK_SKINNED && (!Config.COMMON.gameplay.enableHeadShots.get() || BoundingBoxManager.getHeadshotBoxes(mob.getType()) == null)) return false;
         Holder<MobEffect> effect = counter();
         return effect == null || mob.canBeAffected(new MobEffectInstance(effect, 20));
     }
