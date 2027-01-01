@@ -1364,6 +1364,7 @@
   "bonus.scorched_skills.conductor": "El %s de la acumulación de rayo que causas también cuenta como frío",
   "bonus.scorched_skills.blood_price": "Recargar cuesta salud en vez de munición: %s por un cargador completo, más con munición potente y cargadores más grandes",
   "bonus.scorched_skills.glass_chamber": "La mitad del cargador, pero cada bala cuenta como la última, y las últimas balas hacen un %s más de daño",
+  "tooltip.scorched_skills.unique_tier": "Única de nivel %s",
   "tooltip.scorched_skills.blood_price": "Recarga completa: %s de salud (%s)",
   "message.scorched_skills.blood_price.lacking": "No tienes salud suficiente para recargar %1$s (%3$s/%2$s)",
   "message.scorched_skills.blood_price.uses_ammo": "No tienes salud suficiente para recargar %1$s (%3$s/%2$s), se usa munición"

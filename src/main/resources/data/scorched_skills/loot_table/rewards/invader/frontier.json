@@ -37,13 +37,13 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.05
+          "chance": 0.01
         }
       ],
       "entries": [
         {
           "type": "minecraft:loot_table",
-          "value": "scorched_skills:rewards/gem/frontier"
+          "value": "scorched_skills:rewards/gem/tier_3/frontier"
         }
       ]
     }

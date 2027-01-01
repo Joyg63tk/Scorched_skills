@@ -37,13 +37,43 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.12
+          "chance": 0.02
         }
       ],
       "entries": [
         {
           "type": "minecraft:loot_table",
-          "value": "scorched_skills:rewards/gem/summit"
+          "value": "scorched_skills:rewards/gem/tier_3/summit"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.01
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "scorched_skills:rewards/gem/tier_2/summit"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.0025
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "scorched_skills:rewards/gem/tier_1/summit"
         }
       ]
     }

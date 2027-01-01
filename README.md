@@ -249,13 +249,13 @@ cheaper recipe with Luminous Crystal Shards. Chances and weights are in `data/sc
 Gems that change how something works instead of adding a number. Each is unique: one per item, and the same effect on several pieces never adds up.
 They only come from Invaders and won raids, from Frontier on, and have the four upper purities. A gem cutting table can improve them.
 
-| Gem | Goes into | Effect | Flawed to perfect |
-|---|---|---|---|
-| Bloodwell | chestplate | Life leech you have no room for becomes a shield, up to a share of max health | 20, 30, 40, 50% |
-| Last Stand | helmet | No healing above half health, but more damage at or below it | 30, 40, 50, 60% |
-| Conductor | boots | A share of the lightning buildup you cause counts as cold too | 50, 65, 80, 100% |
-| Blood Price | guns | Reloading costs health instead of ammo | 6, 5, 4, 3 health |
-| Glass Chamber | guns with 4 or more rounds | Half the magazine, but every round counts as the last one, and last rounds deal more damage | 10, 15, 20, 25% |
+| Gem | Tier | Goes into | Effect | Flawed to perfect |
+|---|---|---|---|---|
+| Bloodwell | 2 | chestplate | Life leech you have no room for becomes a shield, up to a share of max health | 20, 30, 40, 50% |
+| Last Stand | 1 | helmet | No healing above half health, but more damage at or below it | 30, 40, 50, 60% |
+| Conductor | 3 | boots | A share of the lightning buildup you cause counts as cold too | 50, 65, 80, 100% |
+| Blood Price | 3 | guns | Reloading costs health instead of ammo | 6, 5, 4, 3 health |
+| Glass Chamber | 1 | guns with 4 or more rounds | Half the magazine, but every round counts as the last one, and last rounds deal more damage | 10, 15, 20, 25% |
 
 - **Life leech** is life steal, lifesteal from talents and the leech of the Plague Doctor's trinket. With Last Stand, half health counts as full.
 - **Blood Price** is the health for a full basic magazine, times the strength of the ammo in the data map `arcana_ammo` (a rocket costs 5 times as much).
@@ -264,12 +264,14 @@ They only come from Invaders and won raids, from Frontier on, and have the four 
 - **Glass Chamber** works with the Blooded affix for the last round, and with anything else that looks for it.
 - Guns that run on a battery take neither of the two.
 
-| World tier | From an Invader | From a raid | Purity |
-|---|---|---|---|
-| Frontier | 5% | 5% | flawed |
-| Ascent | 8% | 10% | flawed, normal |
-| Summit | 12% | 15% | normal, flawless |
-| Pinnacle | 15% | 20% | flawless, perfect |
+Tier 1 is the strongest, counting what a gem does together with others, and by far the rarest. Chances from an Invader, then from a won raid:
+
+| World tier | Tier 1 | Tier 2 | Tier 3 | Purity |
+|---|---|---|---|---|
+| Frontier | none | none | 1%, 2% | flawed |
+| Ascent | none | 0.5%, 0.75% | 1.5%, 2.5% | flawed, normal |
+| Summit | 0.25%, 0.4% | 1%, 1.5% | 2%, 3% | normal, flawless |
+| Pinnacle | 0.5%, 0.75% | 1.5%, 2.25% | 3%, 5% | flawless, perfect |
 
 The gems are in `data/scorched_skills/gems/unique`, their drops in `loot_table/rewards/gem`, and their icons come from `python3 tools/gem_icons.py`.
 

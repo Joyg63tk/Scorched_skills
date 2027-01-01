@@ -37,13 +37,28 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.08
+          "chance": 0.015
         }
       ],
       "entries": [
         {
           "type": "minecraft:loot_table",
-          "value": "scorched_skills:rewards/gem/ascent"
+          "value": "scorched_skills:rewards/gem/tier_3/ascent"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.005
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "scorched_skills:rewards/gem/tier_2/ascent"
         }
       ]
     }

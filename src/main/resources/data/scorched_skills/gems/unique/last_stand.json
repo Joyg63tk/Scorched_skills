@@ -10,6 +10,7 @@
       "type": "scorched_skills:unique",
       "gem_class": "apotheosis:helmet",
       "effect": "last_stand",
+      "tier": 1,
       "values": {
         "flawed": 0.3,
         "normal": 0.4,

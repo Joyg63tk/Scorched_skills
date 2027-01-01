@@ -27,6 +27,7 @@
         ]
       },
       "effect": "blood_price",
+      "tier": 3,
       "values": {
         "flawed": 6.0,
         "normal": 5.0,

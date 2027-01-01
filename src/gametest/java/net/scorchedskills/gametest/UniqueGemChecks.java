@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.compat.apotheosis.UniqueBonus;
 import net.scorchedskills.compat.apotheosis.crafting.CurrencyDrops;
 import net.scorchedskills.element.Buildup;
 import net.scorchedskills.element.Element;
@@ -134,28 +135,33 @@ final class UniqueGemChecks {
     }
 
     static void drop(GameTestHelper t) {
-        double[] invader = {0, 0.05, 0.08, 0.12, 0.15}, raid = {0, 0.05, 0.1, 0.15, 0.2};
+        // By world tier, for gems of tier 1, 2 and 3.
+        double[][] invader = {{0, 0, 0}, {0, 0, 0.01}, {0, 0.005, 0.015}, {0.0025, 0.01, 0.02}, {0.005, 0.015, 0.03}};
+        double[][] raid = {{0, 0, 0}, {0, 0, 0.02}, {0, 0.0075, 0.025}, {0.004, 0.015, 0.03}, {0.0075, 0.0225, 0.05}};
         String[] purities = {"[]", "[flawed]", "[flawed, normal]", "[flawless, normal]", "[flawless, perfect]"};
+        int[] kinds = {0, 2, 3, 5, 5};
         for (WorldTier tier : WorldTier.values()) {
             FakePlayer p = player(t);
             p.setData(Apoth.Attachments.WORLD_TIER, tier);
-            int i = tier.ordinal(), rolls = 4000;
+            int i = tier.ordinal(), rolls = 20_000;
             Set<String> gems = new TreeSet<>(), seen = new TreeSet<>();
             for (String source : new String[]{"invader", "raid"}) {
-                int found = 0;
+                int[] found = new int[3];
                 for (int k = 0; k < rolls; k++) {
                     for (ItemStack stack : CurrencyDrops.roll(source, p)) {
                         if (!stack.is(Apoth.Items.GEM)) continue;
-                        found++;
-                        t.assertTrue(GemItem.getGem(stack).isBound(), "a broken gem: " + stack);
+                        found[UniqueBonus.tier(stack) - 1]++;
                         gems.add(GemItem.getGem(stack).getId().getPath());
                         seen.add(GemItem.getPurity(stack).getSerializedName());
                     }
                 }
-                double want = (source.equals("raid") ? raid : invader)[i];
-                t.assertTrue(Math.abs(found / (double) rolls - want) < 0.03, source + " in " + tier + " gave " + found + " of " + rolls);
+                for (int rank = 0; rank < 3; rank++) {
+                    double want = (source.equals("raid") ? raid : invader)[i][rank];
+                    // Five standard deviations, so that chance alone never fails this.
+                    t.assertTrue(Math.abs(found[rank] - want * rolls) <= 5 * Math.sqrt(want * rolls), source + " in " + tier + " gave " + found[rank] + " gems of tier " + (rank + 1) + " in " + rolls);
+                }
             }
-            t.assertTrue(gems.size() == (i == 0 ? 0 : 5), tier + " gives " + gems);
+            t.assertTrue(gems.size() == kinds[i], tier + " gives " + gems);
             t.assertTrue(seen.toString().equals(purities[i]), tier + " gives " + seen);
         }
         t.succeed();

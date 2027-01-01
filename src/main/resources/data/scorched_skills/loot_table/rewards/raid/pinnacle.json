@@ -41,13 +41,43 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.2
+          "chance": 0.05
         }
       ],
       "entries": [
         {
           "type": "minecraft:loot_table",
-          "value": "scorched_skills:rewards/gem/pinnacle"
+          "value": "scorched_skills:rewards/gem/tier_3/pinnacle"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.0225
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "scorched_skills:rewards/gem/tier_2/pinnacle"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.0075
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "scorched_skills:rewards/gem/tier_1/pinnacle"
         }
       ]
     }

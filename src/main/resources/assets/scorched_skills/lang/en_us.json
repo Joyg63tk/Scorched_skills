@@ -1364,6 +1364,7 @@
   "bonus.scorched_skills.conductor": "%s of the lightning buildup you cause also counts as cold",
   "bonus.scorched_skills.blood_price": "Reloading costs health instead of ammo: %s for a full magazine, more for strong ammo and bigger magazines",
   "bonus.scorched_skills.glass_chamber": "Half the magazine, but every round counts as the last one in it, and last rounds deal %s more damage",
+  "tooltip.scorched_skills.unique_tier": "Tier %s unique",
   "tooltip.scorched_skills.blood_price": "Full reload: %s health (%s)",
   "message.scorched_skills.blood_price.lacking": "Not enough health to reload %1$s (%3$s/%2$s)",
   "message.scorched_skills.blood_price.uses_ammo": "Not enough health to reload %1$s (%3$s/%2$s), using ammo"

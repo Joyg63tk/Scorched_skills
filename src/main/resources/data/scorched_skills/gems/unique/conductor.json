@@ -10,6 +10,7 @@
       "type": "scorched_skills:unique",
       "gem_class": "apotheosis:boots",
       "effect": "conductor",
+      "tier": 3,
       "values": {
         "flawed": 0.5,
         "normal": 0.65,

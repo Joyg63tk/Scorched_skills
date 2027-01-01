@@ -27,6 +27,7 @@
         ]
       },
       "effect": "glass_chamber",
+      "tier": 1,
       "values": {
         "flawed": 0.1,
         "normal": 0.15,

@@ -10,6 +10,7 @@
       "type": "scorched_skills:unique",
       "gem_class": "apotheosis:chestplate",
       "effect": "bloodwell",
+      "tier": 2,
       "values": {
         "flawed": 0.2,
         "normal": 0.3,

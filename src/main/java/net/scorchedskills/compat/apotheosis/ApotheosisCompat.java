@@ -91,7 +91,10 @@ public final class ApotheosisCompat {
         WorldTiers.raidReward(CurrencyDrops::onRaidWon);
         Triggers.onReload(BloodedEffects::reloaded);
         Shots.freeChance(gun -> BloodedAffix.of(gun, BloodedAffix.Effect.FREE_ROUND));
-        if (FMLEnvironment.dist.isClient()) NeoForge.EVENT_BUS.addListener(StampTooltip::add);
+        if (FMLEnvironment.dist.isClient()) {
+            NeoForge.EVENT_BUS.addListener(StampTooltip::add);
+            NeoForge.EVENT_BUS.addListener(UniqueBonus::addTier);
+        }
     }
 
     /** The gun behind this hit, as it was when it fired, or empty. Extra damage from talents and attributes is no hit of its own. */
