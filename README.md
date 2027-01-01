@@ -190,6 +190,50 @@ With Apotheosis, some enemies have traits that make them harder to kill. Each tr
   and the entity type tags `scorched_skills:without_traits` and `scorched_skills:without_trait/<trait>` leave mobs out.
 - **Trying them.** `/scskills traits <mobs> <trait ...|none>` changes the traits of mobs.
 
+### Crafting currency
+
+Marks and cards change single affixes of any item that Apotheosis gives affixes to, in Apotheosis' own tables.
+
+**Proof Marks** go in the sigil slot of the Augmenting Table. Stamp them on the affixes you choose, then put the item in a
+Reforging Table with the material of its own rarity. All marks take effect at once, for the table's usual costs, and the results are locked:
+cards and the Sigil of Enhancement no longer change them. This works once per item. An ordinary reforge, or one with the material of another
+rarity, gives all new affixes and clears marks and locks.
+
+| Mark | What it does to the affix |
+|---|---|
+| Proof Mark | replaces it with a random one of the same kind |
+| Greater, Perfect Proof Mark | the same, with at least 50% or 80% strength |
+| Armorer's Mark | keeps it, with 25% more strength |
+| Blood Mark | replaces it with a Blooded affix, which nothing else gives; one per item |
+
+**Cards** go in the material slot of either reforging table. Pick one of three results; the second costs twice and the third three times as many.
+Cards take no levels. The simple table works up to rare.
+
+| Card | What it does |
+|---|---|
+| Raise | raises the rarity by one and keeps the affixes; 1, 1, 2, 4 and 8 cards from common to mythic |
+| Wild Card | swaps a random affix for another |
+| Ace | adds a random affix if there is room |
+| Fold | removes a random affix |
+| Redeal | rolls the strength of all affixes again |
+
+**Blooded affixes.** Guns: the last round in the magazine hits harder (magazines of 4 or more), kills pass the target's statuses on, or
+shots sometimes use no ammo. Helmets and chestplates: survive a deadly hit once every few minutes. Leggings and boots: speed after a reload.
+
+**Where it comes from.** The player's world tier decides. Raids pay everyone who took part with 2 to 4 pieces each, and Invaders always drop one.
+
+| World tier | Monsters | New kinds | Blood Mark from an Invader, a raid |
+|---|---|---|---|
+| Haven | none | Raise, Armorer's Mark (raids) | 10%, none |
+| Frontier | 1% | Wild Card, Fold, Proof Mark | 10%, none |
+| Ascent | 1.5% | Ace, Redeal | 15%, 10% |
+| Summit | 2% | Greater Proof Mark | 20%, 15% |
+| Pinnacle | 3% | Perfect Proof Mark | 30%, 20% |
+
+Raise, Wild Card, Fold, Proof Mark and Armorer's Mark can also be crafted from salvaged materials, and the Augmenting Table has a second,
+cheaper recipe with Luminous Crystal Shards. Chances and weights are in `data/scorched_skills/loot_table/rewards`, the Blooded affixes in
+`affixes/gun/blooded` and `affixes/armor/blooded`.
+
 ## Holy damage and statuses
 
 Damage of an element leaves a status once it is a large enough share of the target's max health. This follows Path of Exile 2:

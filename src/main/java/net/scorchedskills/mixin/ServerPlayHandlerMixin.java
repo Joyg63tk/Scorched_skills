@@ -18,6 +18,7 @@ import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.event.ImmuneFrames;
 import net.scorchedskills.gun.ArcanaRounds;
 import net.scorchedskills.gun.FreeRounds;
+import net.scorchedskills.gun.Shots;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,7 +37,7 @@ public abstract class ServerPlayHandlerMixin {
         DualWield.fireOnServer(player, () -> {
             ItemStack gun = player.getMainHandItem();
             ArcanaRounds.beforeShot(gun);
-            original.call(message, player);
+            Shots.fire(player, gun, () -> original.call(message, player));
             ArcanaRounds.afterShot(gun);
         });
     }

@@ -15,7 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Talents that let shots leave the magazine as it is. */
+/** Talents and affixes that let shots leave the magazine as it is. */
 public final class FreeRounds {
     private FreeRounds() {}
 
@@ -26,6 +26,7 @@ public final class FreeRounds {
     public static boolean covers(Player player, ItemStack gun) {
         // A shot arrow can be picked up again, so free ones would make arrows out of nothing.
         if (!ScorchedGunsCompat.isGun(gun) || ScorchedGunsCompat.shootsArrows(gun)) return false;
+        if (Shots.isFree()) return true;
         List<PlayerSkills.ActiveEffect> free = PlayerSkills.get(player).activeEffects(SkillTrees.SERVER).stream()
                 .filter(a -> a.effect().type() == EffectType.FREE_AMMO).toList();
         if (free.isEmpty()) return false;

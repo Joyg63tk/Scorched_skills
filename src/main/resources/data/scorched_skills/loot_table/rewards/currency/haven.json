@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "apotheosis"
+    }
+  ],
+  "type": "minecraft:gift",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:raise_card",
+          "weight": 30
+        },
+        {
+          "type": "minecraft:item",
+          "name": "scorched_skills:armorers_mark",
+          "weight": 30
+        }
+      ]
+    }
+  ]
+}

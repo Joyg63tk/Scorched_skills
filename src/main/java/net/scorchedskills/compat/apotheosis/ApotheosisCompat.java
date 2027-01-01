@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -24,7 +25,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.compat.apotheosis.crafting.CraftingContent;
+import net.scorchedskills.compat.apotheosis.crafting.CurrencyDrops;
+import net.scorchedskills.compat.apotheosis.crafting.StampTooltip;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.gun.Shots;
 import net.scorchedskills.worldtier.WorldTiers;
 
 import java.util.HashSet;
@@ -60,9 +65,11 @@ public final class ApotheosisCompat {
                     ALObjects.EquipmentSlotGroups.MAINHAND, PRIORITY));
         }
         categories.register(modBus);
+        CraftingContent.register(modBus);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_ability"), GunAbilityAffix.CODEC);
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_damage"), GunDamageAffix.CODEC);
+            AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("blooded"), BloodedAffix.CODEC);
             TierAugmentRegistry.INSTANCE.registerCodec(ScorchedSkills.id("enemy_health"), EnemyHealthAugment.CODEC);
             TierAugmentRegistry.INSTANCE.registerCodec(ScorchedSkills.id("mob_traits"), MobTraitsAugment.CODEC);
             ScorchedGunsCompat.showLessSpreadAsGood();
@@ -72,6 +79,12 @@ public final class ApotheosisCompat {
         NeoForge.EVENT_BUS.addListener(ApotheosisCompat::afterHit);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ApotheosisCompat::onKill);
         NeoForge.EVENT_BUS.addListener(BonusDamage::afterTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, BloodedEffects::secondWind);
+        NeoForge.EVENT_BUS.addListener(CurrencyDrops::onDrops);
+        WorldTiers.raidReward(CurrencyDrops::onRaidWon);
+        Triggers.onReload(BloodedEffects::reloaded);
+        Shots.freeChance(gun -> BloodedAffix.of(gun, BloodedAffix.Effect.FREE_ROUND));
+        if (FMLEnvironment.dist.isClient()) NeoForge.EVENT_BUS.addListener(StampTooltip::add);
     }
 
     /** The gun behind this hit, as it was when it fired, or empty. Extra damage from talents and attributes is no hit of its own. */
@@ -94,8 +107,9 @@ public final class ApotheosisCompat {
     private static void beforeHit(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
         ItemStack weapon = weapon(event.getSource(), target);
-        if (weapon.isEmpty() || target.getHealth() >= target.getMaxHealth() * 0.5f) return;
-        float bonus = ability(weapon, GunAbilityAffix.Ability.FINISHER);
+        if (weapon.isEmpty()) return;
+        float bonus = target.getHealth() < target.getMaxHealth() * 0.5f ? ability(weapon, GunAbilityAffix.Ability.FINISHER) : 0;
+        if (Shots.wasLastRound(event.getSource())) bonus += BloodedAffix.of(weapon, BloodedAffix.Effect.LAST_ROUND);
         if (bonus > 0) event.setAmount(event.getAmount() * (1 + bonus));
     }
 
@@ -130,6 +144,7 @@ public final class ApotheosisCompat {
         ItemStack weapon = anyWeapon(event.getSource(), event.getEntity());
         if (weapon.isEmpty()) return;
         ServerPlayer shooter = (ServerPlayer) event.getSource().getEntity();
+        BloodedEffects.spread(shooter, event.getEntity(), weapon);
         float arcana = ability(weapon, GunAbilityAffix.Ability.KILL_ARCANA);
         if (arcana > 0) Mana.add(shooter, arcana);
         float share = ability(weapon, GunAbilityAffix.Ability.KILL_RELOAD);

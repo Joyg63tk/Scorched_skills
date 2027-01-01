@@ -1,0 +1,22 @@
+{
+  "type": "scorched_skills:blooded",
+  "definition": {
+    "affix_type": "ability",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 0
+    }
+  },
+  "effect": "second_wind",
+  "values": {
+    "apotheosis:common": 600,
+    "apotheosis:uncommon": 540,
+    "apotheosis:rare": 480,
+    "apotheosis:epic": 390,
+    "apotheosis:mythic": 300
+  },
+  "categories": [
+    "apotheosis:helmet",
+    "apotheosis:chestplate"
+  ]
+}
