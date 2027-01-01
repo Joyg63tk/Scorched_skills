@@ -113,6 +113,13 @@ neoForge {
             gameDirectory = project.file('run/buildup')
             systemProperty 'scorched_skills.demo', 'buildup'
         }
+        // Uses marks and cards in Apotheosis' tables, saves pictures and closes: gradlew runCurrencyDemo (Apotheosis in run/currency/mods)
+        currencyDemo {
+            client()
+            gameDirectory = project.file('run/currency')
+            systemProperty 'scorched_skills.demo', 'currency'
+            programArguments.addAll '--width', '1280', '--height', '900'
+        }
         server {
             server()
             gameDirectory = project.file('run')

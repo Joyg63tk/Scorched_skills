@@ -334,6 +334,7 @@ public final class ScorchedGunsCompat {
             projectile.getPersistentData().putBoolean(AIMED_TAG, isAiming(shooter));
             EnchantBonuses.stampBulletCopy(shooter, projectile.getWeapon());
             net.scorchedskills.status.Statuses.stamp(shooter, projectile);
+            net.scorchedskills.gun.Shots.stamp(projectile);
         }
     }
 

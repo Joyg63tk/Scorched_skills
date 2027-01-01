@@ -1,0 +1,48 @@
+{
+  "type": "scorched_skills:blooded",
+  "definition": {
+    "affix_type": "ability",
+    "exclusive_set": [],
+    "weights": {
+      "weight": 0
+    }
+  },
+  "effect": "free_round",
+  "values": {
+    "apotheosis:common": {
+      "min": 0.06,
+      "max": 0.1
+    },
+    "apotheosis:uncommon": {
+      "min": 0.08,
+      "max": 0.13
+    },
+    "apotheosis:rare": {
+      "min": 0.1,
+      "max": 0.17
+    },
+    "apotheosis:epic": {
+      "min": 0.14,
+      "max": 0.22
+    },
+    "apotheosis:mythic": {
+      "min": 0.18,
+      "max": 0.28
+    }
+  },
+  "categories": [
+    "scorched_skills:pistol",
+    "scorched_skills:magnum",
+    "scorched_skills:smg",
+    "scorched_skills:rifle",
+    "scorched_skills:lmg",
+    "scorched_skills:shotgun",
+    "scorched_skills:sniper",
+    "scorched_skills:heavy",
+    "scorched_skills:flamethrower",
+    "scorched_skills:shock",
+    "scorched_skills:plasma",
+    "scorched_skills:laser",
+    "scorched_skills:special"
+  ]
+}
