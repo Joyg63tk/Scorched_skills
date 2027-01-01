@@ -44,6 +44,8 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue STRIKE_SHARE;
     public static final ModConfigSpec.DoubleValue STRIKE_MIN_DAMAGE;
     public static final ModConfigSpec.DoubleValue STRIKE_RADIUS;
+    public static final ModConfigSpec.BooleanValue MOB_TRAITS;
+    public static final ModConfigSpec.DoubleValue PLATED_ARMOR, SWIFT_SPEED, REGENERATING_SHARE, SHIELD_SHARE, SHIELD_SECONDS, BLINK_SECONDS;
     public static final ModConfigSpec.BooleanValue STATUS_ON_PLAYERS;
     public static final ModConfigSpec.DoubleValue HOLY_CRIT;
     public static final ModConfigSpec.BooleanValue HOLY_HEALS_PLAYERS;
@@ -301,6 +303,16 @@ public final class SkillsConfig {
         INVADER_GUN_CHANCE = b.comment("Chance that an Invader of a kind that can use guns carries one of its world tier's best (1.0 = always).").defineInRange("invaderGunChance", 1.0, 0.0, 1.0);
         RAIDS_BY_WORLD_TIER = b.comment("Whether the world tier decides how strong the raids of Scorched Guns are that come at night. Otherwise it is the player's best gun so far.").define("raidsByWorldTier", true);
         LOWEST_TIER_RANGE = b.comment("Mobs and raids go by the player in the lowest world tier within this many blocks, to protect new players among experienced ones (0 = always by the nearest player, as in Apotheosis).").defineInRange("lowestTierRange", 48.0, 0.0, 512.0);
+        b.pop();
+
+        b.comment("Traits that some mobs have with Apotheosis, by world tier. How many mobs have them, and which, is in data/scorched_skills/tier_augments, for data packs to change.").push("mob_traits");
+        MOB_TRAITS = b.comment("Whether new mobs can have traits.").define("enabled", true);
+        PLATED_ARMOR = b.comment("Plated: extra armor. A Meltdown halves it.").defineInRange("platedArmor", 10.0, 0.0, 30.0);
+        SWIFT_SPEED = b.comment("Swift: extra speed (0.3 = 30% faster). Slowness makes up for it.").defineInRange("swiftSpeed", 0.3, 0.0, 5.0);
+        REGENERATING_SHARE = b.comment("Regenerating: the share of its max health a mob heals per second while it is not bleeding.").defineInRange("regeneratingShare", 0.02, 0.0, 1.0);
+        SHIELD_SHARE = b.comment("Shielded: how strong the shield is, as a share of the mob's max health.").defineInRange("shieldShare", 0.25, 0.0, 10.0);
+        SHIELD_SECONDS = b.comment("Shielded: seconds without damage until the shield is back.").defineInRange("shieldSeconds", 8.0, 0.0, 600.0);
+        BLINK_SECONDS = b.comment("Blinking: seconds between two teleports.").defineInRange("blinkSeconds", 4.0, 0.0, 600.0);
         b.pop();
 
         SPEC = b.build();

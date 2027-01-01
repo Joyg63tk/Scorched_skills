@@ -1,0 +1,16 @@
+{
+  "type": "scorched_skills:mob_traits",
+  "tier": "summit",
+  "target": "monsters",
+  "sort_index": 60,
+  "chance": 0.35,
+  "max": 2,
+  "traits": [
+    "plated",
+    "swift",
+    "regenerating",
+    "shrouded",
+    "shielded",
+    "blinking"
+  ]
+}

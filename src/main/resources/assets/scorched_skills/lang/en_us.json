@@ -1271,5 +1271,22 @@
   "advancements.scorched_skills.world_tier.summit": "To reach the Summit, slay the Wither, win an Iron, Wrecker or Ocean raid, and equip a full set of Rare gear",
   "advancements.apotheosis.progression.summit.criteria.win_gun_raid": "Win an Iron, Wrecker or Ocean raid, or a stronger one",
   "advancements.scorched_skills.world_tier.pinnacle": "Entering the Pinnacle requires freeing the End, winning one of the strongest raids, and acquiring a full set of Epic gear",
-  "advancements.apotheosis.progression.pinnacle.criteria.win_gun_raid": "Win an Asgharian, Treated Brass, Piglin or Deep Dark raid"
+  "advancements.apotheosis.progression.pinnacle.criteria.win_gun_raid": "Win an Asgharian, Treated Brass, Piglin or Deep Dark raid",
+  "trait.scorched_skills.plated": "Plated",
+  "trait.scorched_skills.plated.desc": "Extra armor. Meltdown (plasma) melts half of it.",
+  "trait.scorched_skills.swift": "Swift",
+  "trait.scorched_skills.swift.desc": "Faster. Slowness (cold) makes up for it.",
+  "trait.scorched_skills.regenerating": "Regenerating",
+  "trait.scorched_skills.regenerating.desc": "Heals all the time. Bleeding stops it.",
+  "trait.scorched_skills.shrouded": "Shrouded",
+  "trait.scorched_skills.shrouded.desc": "Nearly invisible until it attacks. Glowing (holy) reveals it.",
+  "trait.scorched_skills.shielded": "Shielded",
+  "trait.scorched_skills.shielded.desc": "Has a shield that comes back. A lightning strike breaks it.",
+  "trait.scorched_skills.blinking": "Blinking",
+  "trait.scorched_skills.blinking.desc": "Teleports when hit. A concussion (explosions) stops it.",
+  "augment.scorched_skills.mob_trait": "%s%% of enemies have a trait",
+  "augment.scorched_skills.mob_traits": "%s%% of enemies have up to %s traits",
+  "command.scorched_skills.traits": "Changed the traits of %s mob(s)",
+  "command.scorched_skills.unknown_trait": "There is no trait called %s",
+  "config.jade.plugin_scorched_skills.mob_traits": "Mob traits"
 }

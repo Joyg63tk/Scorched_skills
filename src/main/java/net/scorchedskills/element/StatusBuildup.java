@@ -20,6 +20,7 @@ import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.armor.FrostWitch;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.worldtier.MobTraits;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -33,7 +34,7 @@ public final class StatusBuildup {
     public static void onDamage(LivingDamageEvent.Post event) {
         LivingEntity target = event.getEntity();
         DamageSource source = event.getSource();
-        float damage = event.getNewDamage();
+        float damage = event.getNewDamage() + MobTraits.shielded(event);
         if (target.level().isClientSide || damage <= 0 || target.isDeadOrDying() || source.is(Element.NO_BUILDUP)) return;
         if (target instanceof Player && !SkillsConfig.STATUS_ON_PLAYERS.get()) return;
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;

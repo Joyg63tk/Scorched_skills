@@ -4,6 +4,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.scorchedskills.worldtier.MobTrait;
+import net.scorchedskills.worldtier.TraitView;
+import net.minecraft.ChatFormatting;
 import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.element.BuildupView;
 import snownee.jade.api.EntityAccessor;
@@ -21,7 +25,34 @@ import snownee.jade.api.ui.IElementHelper;
 public final class JadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        registration.registerEntityComponent(Traits.INSTANCE, Mob.class);
         registration.registerEntityComponent(StatusBars.INSTANCE, LivingEntity.class);
+    }
+
+    /** The traits in one line, and with Jade's key for details what each one does. */
+    private enum Traits implements IEntityComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation ID = ScorchedSkills.id("mob_traits");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
+            TraitView view = TraitView.of(accessor.getEntity());
+            if (view.traits().isEmpty()) return;
+            if (!accessor.showDetails()) {
+                tooltip.add(view.line());
+                return;
+            }
+            for (MobTrait trait : view.traits()) {
+                tooltip.add(view.label(trait));
+                tooltip.add(trait.description().copy().withStyle(ChatFormatting.GRAY));
+            }
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return ID;
+        }
     }
 
     /** Can be turned off in Jade's own settings, under its id. */

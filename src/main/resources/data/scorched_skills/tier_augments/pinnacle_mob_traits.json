@@ -1,0 +1,16 @@
+{
+  "type": "scorched_skills:mob_traits",
+  "tier": "pinnacle",
+  "target": "monsters",
+  "sort_index": 60,
+  "chance": 0.5,
+  "max": 3,
+  "traits": [
+    "plated",
+    "swift",
+    "regenerating",
+    "shrouded",
+    "shielded",
+    "blinking"
+  ]
+}

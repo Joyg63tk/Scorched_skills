@@ -64,6 +64,7 @@ public final class ApotheosisCompat {
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_ability"), GunAbilityAffix.CODEC);
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_damage"), GunDamageAffix.CODEC);
             TierAugmentRegistry.INSTANCE.registerCodec(ScorchedSkills.id("enemy_health"), EnemyHealthAugment.CODEC);
+            TierAugmentRegistry.INSTANCE.registerCodec(ScorchedSkills.id("mob_traits"), MobTraitsAugment.CODEC);
             ScorchedGunsCompat.showLessSpreadAsGood();
         }));
         WorldTiers.source(player -> WorldTier.getTier(player).ordinal());

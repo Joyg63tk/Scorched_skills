@@ -20,6 +20,7 @@ import net.scorchedskills.client.ScopeVision;
 import net.scorchedskills.dualwield.DualWield;
 import net.scorchedskills.dualwield.OffHandReload;
 import net.scorchedskills.element.BuildupView;
+import net.scorchedskills.worldtier.TraitView;
 import net.scorchedskills.enchant.EnchantBonuses;
 import net.scorchedskills.event.PlayerEvents;
 import net.scorchedskills.player.PlayerSkills;
@@ -64,6 +65,8 @@ public final class ModNetwork {
         }));
         r.playToClient(Payloads.SyncBuildup.TYPE, Payloads.SyncBuildup.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> BuildupView.receive(ctx.player().level(), p)));
+        r.playToClient(Payloads.SyncTraits.TYPE, Payloads.SyncTraits.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> TraitView.receive(ctx.player().level(), p)));
         r.playToServer(Payloads.UseSkill.TYPE, Payloads.UseSkill.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) ActiveSkills.use(player, p.slot());
         }));

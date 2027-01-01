@@ -41,6 +41,7 @@
     "client.GunMixin",
     "client.GunRenderingHandlerMixin",
     "client.HUDRenderHandlerMixin",
+    "client.LivingEntityRendererMixin",
     "client.LivingEntityVisionMixin",
     "client.MinecraftMixin",
     "client.NeatHealthBarMixin",

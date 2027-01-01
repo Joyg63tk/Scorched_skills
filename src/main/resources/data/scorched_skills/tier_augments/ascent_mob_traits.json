@@ -1,0 +1,14 @@
+{
+  "type": "scorched_skills:mob_traits",
+  "tier": "ascent",
+  "target": "monsters",
+  "sort_index": 60,
+  "chance": 0.25,
+  "max": 1,
+  "traits": [
+    "plated",
+    "swift",
+    "regenerating",
+    "shrouded"
+  ]
+}

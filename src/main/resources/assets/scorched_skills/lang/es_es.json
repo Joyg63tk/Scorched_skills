@@ -1271,5 +1271,22 @@
   "advancements.scorched_skills.world_tier.summit": "Para llegar a la Cima, mata al Wither, gana un asalto de hierro, de demoledor u oceánico y equipa un conjunto completo raro",
   "advancements.apotheosis.progression.summit.criteria.win_gun_raid": "Gana un asalto de hierro, de demoledor u oceánico, o uno más fuerte",
   "advancements.scorched_skills.world_tier.pinnacle": "Para entrar en el Pináculo hay que liberar el End, ganar uno de los asaltos más fuertes y conseguir un conjunto completo épico",
-  "advancements.apotheosis.progression.pinnacle.criteria.win_gun_raid": "Gana un asalto asgariano, del COG, piglin o de oscuridad profunda"
+  "advancements.apotheosis.progression.pinnacle.criteria.win_gun_raid": "Gana un asalto asgariano, del COG, piglin o de oscuridad profunda",
+  "trait.scorched_skills.plated": "Blindado",
+  "trait.scorched_skills.plated.desc": "Armadura adicional. La Fusión (plasma) derrite la mitad.",
+  "trait.scorched_skills.swift": "Veloz",
+  "trait.scorched_skills.swift.desc": "Más rápido. La Lentitud (frío) lo compensa.",
+  "trait.scorched_skills.regenerating": "Regenerador",
+  "trait.scorched_skills.regenerating.desc": "Se cura sin parar. Una hemorragia lo detiene.",
+  "trait.scorched_skills.shrouded": "Velado",
+  "trait.scorched_skills.shrouded.desc": "Casi invisible hasta que ataca. El Brillo (sagrado) lo delata.",
+  "trait.scorched_skills.shielded": "Escudado",
+  "trait.scorched_skills.shielded.desc": "Tiene un escudo que vuelve. La caída de un rayo lo rompe.",
+  "trait.scorched_skills.blinking": "Intermitente",
+  "trait.scorched_skills.blinking.desc": "Se teletransporta al recibir un golpe. Una conmoción (explosiones) lo detiene.",
+  "augment.scorched_skills.mob_trait": "El %s%% de los enemigos tiene un rasgo",
+  "augment.scorched_skills.mob_traits": "El %s%% de los enemigos tiene hasta %s rasgos",
+  "command.scorched_skills.traits": "Rasgos cambiados en %s criatura(s)",
+  "command.scorched_skills.unknown_trait": "No hay ningún rasgo llamado %s",
+  "config.jade.plugin_scorched_skills.mob_traits": "Rasgos de criaturas"
 }
