@@ -44,6 +44,10 @@ public final class SkillsConfig {
     public static final ModConfigSpec.DoubleValue STRIKE_SHARE;
     public static final ModConfigSpec.DoubleValue STRIKE_MIN_DAMAGE;
     public static final ModConfigSpec.DoubleValue STRIKE_RADIUS;
+    public static final ModConfigSpec.BooleanValue MOB_TRAITS;
+    public static final ModConfigSpec.DoubleValue PLATED_ARMOR, SWIFT_SPEED, REGENERATING_SHARE, SHIELD_SHARE, SHIELD_SECONDS, BLINK_SECONDS,
+            WARDED_REDUCTION, WARDED_RANGE, THICK_SKIN_REDUCTION, VOLATILE_DAMAGE, VOLATILE_RADIUS, COMMANDING_REDUCTION, COMMANDING_RANGE,
+            ENRAGED_BELOW, ENRAGED_SPEED, ENRAGED_DAMAGE, LEECHING_SHARE;
     public static final ModConfigSpec.BooleanValue STATUS_ON_PLAYERS;
     public static final ModConfigSpec.DoubleValue HOLY_CRIT;
     public static final ModConfigSpec.BooleanValue HOLY_HEALS_PLAYERS;
@@ -301,6 +305,27 @@ public final class SkillsConfig {
         INVADER_GUN_CHANCE = b.comment("Chance that an Invader of a kind that can use guns carries one of its world tier's best (1.0 = always).").defineInRange("invaderGunChance", 1.0, 0.0, 1.0);
         RAIDS_BY_WORLD_TIER = b.comment("Whether the world tier decides how strong the raids of Scorched Guns are that come at night. Otherwise it is the player's best gun so far.").define("raidsByWorldTier", true);
         LOWEST_TIER_RANGE = b.comment("Mobs and raids go by the player in the lowest world tier within this many blocks, to protect new players among experienced ones (0 = always by the nearest player, as in Apotheosis).").defineInRange("lowestTierRange", 48.0, 0.0, 512.0);
+        b.pop();
+
+        b.comment("Traits that some mobs have with Apotheosis, by world tier. How many mobs have them, and which, is in data/scorched_skills/tier_augments, for data packs to change.").push("mob_traits");
+        MOB_TRAITS = b.comment("Whether new mobs can have traits.").define("enabled", true);
+        PLATED_ARMOR = b.comment("Plated: extra armor. A Meltdown halves it.").defineInRange("platedArmor", 10.0, 0.0, 30.0);
+        SWIFT_SPEED = b.comment("Swift: extra speed (0.3 = 30% faster). Slowness makes up for it.").defineInRange("swiftSpeed", 0.3, 0.0, 5.0);
+        REGENERATING_SHARE = b.comment("Regenerating: the share of its max health a mob heals per second while it is not bleeding.").defineInRange("regeneratingShare", 0.02, 0.0, 1.0);
+        SHIELD_SHARE = b.comment("Shielded: how strong the shield is, as a share of the mob's max health.").defineInRange("shieldShare", 0.25, 0.0, 10.0);
+        SHIELD_SECONDS = b.comment("Shielded: seconds without damage until the shield is back.").defineInRange("shieldSeconds", 8.0, 0.0, 600.0);
+        BLINK_SECONDS = b.comment("Blinking: seconds between two teleports.").defineInRange("blinkSeconds", 4.0, 0.0, 600.0);
+        WARDED_REDUCTION = b.comment("Warded: how much less damage it takes from attackers that are far away (0.9 = 90% less).").defineInRange("wardedReduction", 0.9, 0.0, 1.0);
+        WARDED_RANGE = b.comment("Warded: blocks within which attackers deal full damage.").defineInRange("wardedRange", 8.0, 0.0, 256.0);
+        THICK_SKIN_REDUCTION = b.comment("Thick-Skinned: how much less damage it takes from projectiles that do not hit its head.").defineInRange("thickSkinReduction", 0.6, 0.0, 1.0);
+        VOLATILE_DAMAGE = b.comment("Volatile: damage in the middle of the explosion after its death. At the edge it is half.").defineInRange("volatileDamage", 16.0, 0.0, 1000.0);
+        VOLATILE_RADIUS = b.comment("Volatile: blocks the explosion reaches.").defineInRange("volatileRadius", 4.0, 0.5, 32.0);
+        COMMANDING_REDUCTION = b.comment("Commanding: how much less damage the other enemies around it take.").defineInRange("commandingReduction", 0.5, 0.0, 1.0);
+        COMMANDING_RANGE = b.comment("Commanding: blocks within which it protects them.").defineInRange("commandingRange", 8.0, 0.0, 64.0);
+        ENRAGED_BELOW = b.comment("Enraged: the share of its health below which the rage starts.").defineInRange("enragedBelow", 0.5, 0.0, 1.0);
+        ENRAGED_SPEED = b.comment("Enraged: extra speed during the rage.").defineInRange("enragedSpeed", 0.4, 0.0, 5.0);
+        ENRAGED_DAMAGE = b.comment("Enraged: extra damage during the rage, with guns too.").defineInRange("enragedDamage", 0.5, 0.0, 10.0);
+        LEECHING_SHARE = b.comment("Leeching: the share of its max health it heals when it hurts someone, at most once a second.").defineInRange("leechingShare", 0.1, 0.0, 1.0);
         b.pop();
 
         SPEC = b.build();

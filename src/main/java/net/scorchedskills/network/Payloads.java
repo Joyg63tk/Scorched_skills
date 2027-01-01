@@ -207,6 +207,19 @@ public final class Payloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Server to client: the traits of a mob, one bit each in the order of MobTrait, and how much of its shield is left in percent. */
+    public record SyncTraits(int entity, int traits, int shield) implements CustomPacketPayload {
+        public static final Type<SyncTraits> TYPE = new Type<>(ScorchedSkills.id("sync_traits"));
+        public static final StreamCodec<ByteBuf, SyncTraits> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SyncTraits::entity,
+                ByteBufCodecs.VAR_INT, SyncTraits::traits,
+                ByteBufCodecs.VAR_INT, SyncTraits::shield,
+                SyncTraits::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Client to server: a skill slot key was pressed. */
     public record UseSkill(int slot) implements CustomPacketPayload {
         public static final Type<UseSkill> TYPE = new Type<>(ScorchedSkills.id("use_skill"));

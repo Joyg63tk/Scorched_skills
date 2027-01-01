@@ -169,6 +169,37 @@ Apotheosis' world tiers decide which guns mobs carry and which Scorched Guns rai
   `data/scorched_skills/scorched_skills/mob_arsenal/<tier>.json`, the health in `data/scorched_skills/tier_augments/`, and the raid wins in
   `data/apotheosis/advancement/progression/`. The criterion `scorched_skills:raid_won` takes a `min_level`.
 
+### Mob traits
+
+With Apotheosis, some enemies have traits that make them harder to kill. Six have a counter among the statuses that guns build up, and six are beaten by position, aim and timing. None makes a mob immune to guns.
+
+| Trait | What it does | From | Counter |
+|---|---|---|---|
+| Plated | +10 armor | Frontier | Meltdown (plasma) halves the armor |
+| Swift | 30% faster | Frontier | Slowness (cold) |
+| Regenerating | heals 2% of its max health per second | Ascent | Lacerated (bleeding) stops it |
+| Shrouded | nearly invisible; shows for 5 seconds after each attack | Ascent | Glowing (holy) reveals it |
+| Shielded | a shield of 25% of its max health, back after 8 seconds without damage | Summit | a lightning strike breaks it |
+| Blinking | teleports 3 to 6 blocks when hit, at most every 4 seconds | Summit | Concussed (explosions) stops it |
+
+| Trait | What it does | From | How to beat it |
+|---|---|---|---|
+| Volatile | explodes 1.5 seconds after it dies: up to 16 damage within 4 blocks, to other mobs too; spares blocks | Frontier | step out of the ring |
+| Enraged | below half health 40% faster and 50% more damage | Frontier | finish it quickly |
+| Warded | 90% less damage from attackers more than 8 blocks away | Ascent | get close |
+| Leeching | heals 10% of its max health when it hurts someone, at most once a second | Ascent | dodge its attacks |
+| Thick-Skinned | 60% less damage from projectiles that miss its head | Summit | headshots, beams or melee |
+| Commanding | other enemies within 8 blocks take 50% less damage | Summit | kill it first |
+
+- **No stacking.** If several of these reduce the same hit, only the strongest counts. Burning, bleeding and other damage without an attacker ignores them.
+- **How many.** 15% of enemies have one trait in Frontier and 25% in Ascent. In Summit 35% have up to two, and in Pinnacle 50% have up to three.
+  Invaders and raid leaders always have the most their tier allows. Bosses such as the Wither have none.
+- **Only fair ones.** A mob never gets a trait whose counter does not work on it: skeletons cannot bleed, so they do not regenerate.
+- **Seeing them.** The traits stand next to the mob's name within 24 blocks. Neat shows them above its health bar, and Jade in its tooltip, with what they do while its details key is held.
+- **Changing it.** The server config section `mob_traits` has the numbers. Who gets how many is in `data/scorched_skills/tier_augments/<tier>_mob_traits.json`,
+  and the entity type tags `scorched_skills:without_traits` and `scorched_skills:without_trait/<trait>` leave mobs out.
+- **Trying them.** `/scskills traits <mobs> <trait ...|none>` changes the traits of mobs.
+
 ### Crafting currency
 
 Marks and cards change single affixes of any item that Apotheosis gives affixes to, in Apotheosis' own tables.
@@ -715,6 +746,7 @@ highlighted keyword to see its definition, or click it to keep the definition op
 - `/scskills xp add <players> <amount>` (op)
 - `/scskills mana set <players> <amount>` (op)
 - `/scskills reset <players>` (op, free)
+- `/scskills traits <mobs> <trait ...|none>` (op): gives mobs these traits instead of their own
 
 ## Testing
 

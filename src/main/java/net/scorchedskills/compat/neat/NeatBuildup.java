@@ -3,6 +3,8 @@ package net.scorchedskills.compat.neat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.scorchedskills.worldtier.TraitView;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -17,7 +19,7 @@ import vazkii.neat.NeatConfig;
 
 import java.util.List;
 
-/** An icon with a percentage for each status that builds up, above Neat's plate. Only loaded with Neat. */
+/** The traits of a mob and, above them, an icon with a percentage for each status that builds up, above Neat's plate. Only loaded with Neat. */
 public final class NeatBuildup {
     /** All icons next to each other, in the order of Element. Made by tools/status_icons.py. */
     private static final ResourceLocation ICONS = ScorchedSkills.id("textures/gui/status_icons.png");
@@ -30,10 +32,20 @@ public final class NeatBuildup {
     /** In Neat's own units: its health bar is centered on 0, and its plate starts above that. Below the plate is the creature's head. */
     public static void render(Entity entity, PoseStack pose, MultiBufferSource buffers) {
         List<BuildupView.Bar> all = BuildupView.of(entity);
-        if (all.isEmpty()) return;
+        TraitView traits = TraitView.of(entity);
+        if (all.isEmpty() && traits.traits().isEmpty()) return;
         NeatConfig.ConfigAccess config = NeatConfig.instance;
         // As high as Neat's background, which leaves room for the name, or the numbers without one.
         float y = -config.backgroundHeight() + (config.showEntityName() ? 0 : 4) - 1 - ICON;
+        if (!traits.traits().isEmpty()) {
+            Component line = traits.line();
+            pose.pushPose();
+            pose.translate(-Minecraft.getInstance().font.width(line) * TEXT_SCALE / 2, y + ICON - 7 * TEXT_SCALE - 0.5f, 0);
+            pose.scale(TEXT_SCALE, TEXT_SCALE, TEXT_SCALE);
+            Minecraft.getInstance().font.drawInBatch(line, 0, 0, 0xFFFFFFFF, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0x60000000, LightTexture.FULL_BRIGHT);
+            pose.popPose();
+            y -= 7 * TEXT_SCALE + 2;
+        }
         for (int from = 0; from < all.size(); from += PER_ROW) {
             row(all.subList(from, Math.min(all.size(), from + PER_ROW)), y, pose, buffers);
             y -= ICON + 1;

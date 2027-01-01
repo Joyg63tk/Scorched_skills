@@ -21,7 +21,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.scorchedskills.compat.apotheosis.EnemyHealthAugment;
+import net.scorchedskills.compat.apotheosis.MobTraitsAugment;
 import net.scorchedskills.worldtier.MobArsenal;
+import net.scorchedskills.worldtier.MobTrait;
+import net.scorchedskills.worldtier.MobTraits;
 import net.scorchedskills.worldtier.WorldTiers;
 import top.ribs.scguns.config.GunnerMobSpawner;
 import top.ribs.scguns.config.RaidConfig;
@@ -164,6 +167,39 @@ final class WorldTierChecks {
             if (Math.abs(invader.getMaxHealth() - 20 * leader[i]) > 0.01) problems.add("invader " + invader.getMaxHealth() + " in " + tier);
         }
         none(t, problems);
+    }
+
+    static void traitsFollowTheWorldTier(GameTestHelper t) {
+        List<String> problems = new ArrayList<>();
+        float[] chance = {0, 0.15f, 0.25f, 0.35f, 0.5f};
+        int[] max = {0, 1, 1, 2, 3}, kinds = {0, 4, 8, 12, 12};
+        for (WorldTier tier : WorldTier.values()) {
+            int i = tier.ordinal(), with = 0, most = 0;
+            Set<MobTrait> seen = new HashSet<>();
+            for (int n = 0; n < 1000; n++) {
+                Mob zombie = EntityType.ZOMBIE.create(t.getLevel());
+                applyTraits(t, zombie, tier);
+                Set<MobTrait> traits = MobTraits.of(zombie);
+                if (!traits.isEmpty()) with++;
+                most = Math.max(most, traits.size());
+                seen.addAll(traits);
+            }
+            // Five standard deviations.
+            if (Math.abs(with - 1000 * chance[i]) > 80) problems.add(with + " of 1000 have traits in " + tier);
+            if (most != max[i] || seen.size() != kinds[i]) problems.add("up to " + most + " of " + seen + " in " + tier);
+            Mob cow = EntityType.COW.create(t.getLevel()), wither = EntityType.WITHER.create(t.getLevel()), invader = EntityType.ZOMBIE.create(t.getLevel());
+            invader.getPersistentData().putBoolean(WorldTiers.INVADER, true);
+            for (int n = 0; n < 50; n++) for (Mob mob : List.of(cow, wither, invader)) applyTraits(t, mob, tier);
+            if (!MobTraits.of(cow).isEmpty() || !MobTraits.of(wither).isEmpty()) problems.add("a cow or a wither has traits in " + tier);
+            if (MobTraits.of(invader).size() != max[i]) problems.add("an Invader has " + MobTraits.of(invader) + " in " + tier);
+        }
+        none(t, problems);
+    }
+
+    private static void applyTraits(GameTestHelper t, Mob mob, WorldTier tier) {
+        for (TierAugment aug : TierAugmentRegistry.getAugments(tier, TierAugment.Target.MONSTERS)) {
+            if (aug instanceof MobTraitsAugment) aug.apply(t.getLevel(), mob);
+        }
     }
 
     /** A real raid and a real player: its leader keeps its weapon, gets the tier's health, and its death counts up to its level. */

@@ -10,6 +10,9 @@ import net.scorchedskills.element.BuildupView;
 import net.scorchedskills.xp.Fight;
 import net.scorchedskills.xp.Healers;
 
+import net.scorchedskills.worldtier.MobTraits;
+import net.scorchedskills.worldtier.TraitView;
+
 import java.util.function.Supplier;
 
 public final class ModAttachments {
@@ -37,6 +40,14 @@ public final class ModAttachments {
     /** On players: who healed them. */
     public static final Supplier<AttachmentType<Healers>> HEALERS = ATTACHMENT_TYPES.register("healers",
             () -> AttachmentType.builder(Healers::new).build());
+
+    /** On mobs: what the world tier gave them. */
+    public static final Supplier<AttachmentType<MobTraits>> TRAITS = ATTACHMENT_TYPES.register("traits",
+            () -> AttachmentType.builder(() -> new MobTraits()).serialize(MobTraits.CODEC).build());
+
+    /** On the client only: what the server said about the traits of a mob. */
+    public static final Supplier<AttachmentType<TraitView>> TRAIT_VIEW = ATTACHMENT_TYPES.register("trait_view",
+            () -> AttachmentType.builder(() -> TraitView.NONE).build());
 
     private ModAttachments() {}
 }

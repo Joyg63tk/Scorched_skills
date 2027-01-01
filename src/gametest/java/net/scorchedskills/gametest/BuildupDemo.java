@@ -16,6 +16,12 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.element.BuildupView;
 import net.scorchedskills.element.Element;
 
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.scorchedskills.worldtier.MobTrait;
+import net.scorchedskills.worldtier.MobTraits;
+import net.scorchedskills.worldtier.TraitView;
+
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -30,6 +36,61 @@ final class BuildupDemo {
     private static final Mob[] MOBS = new Mob[3];
 
     private BuildupDemo() {}
+
+    /** Mob traits, with or without Neat and Jade: gradlew runBuildupDemo -Ponly=traits */
+    private static void traits() {
+        Minecraft mc = Minecraft.getInstance();
+        List<List<MobTrait>> traits = List.of(List.of(MobTrait.PLATED), List.of(MobTrait.SHROUDED), List.of(MobTrait.SWIFT, MobTrait.SHIELDED, MobTrait.BLINKING));
+        then(30, () -> server(p -> {
+            p.server.setDifficulty(Difficulty.NORMAL, true);
+            p.serverLevel().setDayTime(6000);
+            BlockPos at = p.blockPosition();
+            p.connection.teleport(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 0);
+            p.getInventory().clearContent();
+            for (int i = 0; i < MOBS.length; i++) {
+                Mob mob = EntityType.HUSK.create(p.level());
+                mob.setNoAi(true);
+                mob.setPersistenceRequired();
+                mob.moveTo(at.getX() + 0.5 + (i - 1) * 2, at.getY(), at.getZ() - 2.5, 0, 0);
+                MobTraits.set(mob, traits.get(i));
+                p.level().addFreshEntity(mob);
+                MOBS[i] = mob;
+            }
+        }));
+        then(40, () -> {
+            mc.gui.getChat().clearMessages(true);
+            mc.getToasts().clear();
+            for (int i = 0; i < MOBS.length; i++) {
+                TraitView view = TraitView.of(mc.level.getEntity(MOBS[i].getId()));
+                expect("mob " + i + " shows " + view, view.traits().equals(traits.get(i)) && view.shield() == (i == 2 ? 100 : 0));
+            }
+            picture("traits");
+            hit(2, ours(Element.TOXIC), 2);
+            hit(2, ours(Element.LIGHTNING), 1);
+            server(p -> {
+                MOBS[1].addEffect(new MobEffectInstance(MobEffects.GLOWING, 200));
+                // In front of the third, within Jade's reach.
+                p.connection.teleport(p.getX() + 2, p.getY(), p.getZ() - 0.5, 180, 0);
+            });
+        });
+        then(20, () -> {
+            int shield = TraitView.of(mc.level.getEntity(MOBS[2].getId())).shield();
+            expect("the shield is at " + shield, shield > 0 && shield < 100);
+            picture("traits_hit");
+            server(p -> {
+                MobTraits.set(MOBS[0], List.of(MobTrait.WARDED, MobTrait.COMMANDING, MobTrait.THICK_SKINNED));
+                MobTraits.set(MOBS[1], List.of(MobTrait.VOLATILE));
+                MobTraits.set(MOBS[2], List.of(MobTrait.ENRAGED, MobTrait.LEECHING));
+                MOBS[1].removeAllEffects();
+                MOBS[2].setHealth(8);
+                p.connection.teleport(p.getX() - 2, p.getY(), p.getZ() + 5, 180, 15);
+                MOBS[1].hurt(p.damageSources().genericKill(), Float.MAX_VALUE);
+            });
+        });
+        then(18, () -> {
+            picture("traits_volatile");
+        });
+    }
 
     private static void hit(int mob, ResourceKey<DamageType> type, float damage) {
         server(p -> {
@@ -54,6 +115,10 @@ final class BuildupDemo {
     }
 
     static void plan() {
+        if (ArcanaDemo.ONLY.contains("traits")) {
+            traits();
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         for (String mod : List.of("neat", "jade")) expect(mod + " is installed", ModList.get().isLoaded(mod));
         then(30, () -> server(p -> {
