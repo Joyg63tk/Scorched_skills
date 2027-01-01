@@ -5,6 +5,8 @@ import dev.shadowsoffire.apotheosis.affix.AffixHelper;
 import dev.shadowsoffire.apotheosis.affix.AffixRegistry;
 import dev.shadowsoffire.apotheosis.loot.LootCategory;
 import dev.shadowsoffire.apotheosis.socket.SocketHelper;
+import dev.shadowsoffire.apotheosis.tiers.WorldTier;
+import dev.shadowsoffire.apotheosis.tiers.augments.TierAugmentRegistry;
 import dev.shadowsoffire.apothic_attributes.api.ALObjects;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,6 +25,7 @@ import net.scorchedskills.ScorchedSkills;
 import net.scorchedskills.arcana.Mana;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.worldtier.WorldTiers;
 
 import java.util.HashSet;
 import java.util.List;
@@ -60,8 +63,10 @@ public final class ApotheosisCompat {
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_ability"), GunAbilityAffix.CODEC);
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_damage"), GunDamageAffix.CODEC);
+            TierAugmentRegistry.INSTANCE.registerCodec(ScorchedSkills.id("enemy_health"), EnemyHealthAugment.CODEC);
             ScorchedGunsCompat.showLessSpreadAsGood();
         }));
+        WorldTiers.source(player -> WorldTier.getTier(player).ordinal());
         NeoForge.EVENT_BUS.addListener(ApotheosisCompat::beforeHit);
         NeoForge.EVENT_BUS.addListener(ApotheosisCompat::afterHit);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ApotheosisCompat::onKill);

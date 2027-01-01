@@ -32,6 +32,7 @@ import net.scorchedskills.weapon.GunnerSeat;
 import net.scorchedskills.weapon.WeaponContent;
 import net.scorchedskills.gear.GearContent;
 
+import net.scorchedskills.worldtier.RaidWonTrigger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,6 +59,7 @@ public class ScorchedSkills {
         ScopeContent.register(modBus);
         ArmorContent.register(modBus);
         ModItems.ITEMS.register(modBus);
+        RaidWonTrigger.TRIGGERS.register(modBus);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(GunAttributes::addToPlayers);
         modBus.addListener(ElementAttributes::addToPlayers);

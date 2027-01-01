@@ -1,0 +1,8 @@
+{
+  "type": "scorched_skills:enemy_health",
+  "tier": "pinnacle",
+  "target": "monsters",
+  "sort_index": 50,
+  "bonus": 5,
+  "boss_bonus": 2.5
+}

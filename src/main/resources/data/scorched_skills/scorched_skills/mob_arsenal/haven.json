@@ -1,0 +1,29 @@
+{
+  "drop_chance": 0.08,
+  "ai_difficulty": 1,
+  "guns": [
+    "scguns:musket",
+    "scguns:flintlock_pistol",
+    "scguns:handcannon",
+    "scguns:blunderbuss",
+    "scguns:doublet",
+    "scguns:repeating_musket",
+    "scguns:longarm",
+    "scguns:pax",
+    "scguns:winnie",
+    "scguns:callwell",
+    "scguns:saketini"
+  ],
+  "elite_guns": [
+    "scguns:fencer_carabine",
+    "scguns:fencer_thumper",
+    "scguns:winnie_millend",
+    "scguns:callwell_terminal"
+  ],
+  "elite_armor": {
+    "head": "minecraft:chainmail_helmet",
+    "chest": "minecraft:chainmail_chestplate",
+    "legs": "minecraft:chainmail_leggings",
+    "feet": "minecraft:chainmail_boots"
+  }
+}

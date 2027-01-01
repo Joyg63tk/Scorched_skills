@@ -1,0 +1,24 @@
+{
+  "drop_chance": 0.08,
+  "ai_difficulty": 1,
+  "guns": [
+    "scguns:scrapper",
+    "scguns:rusty_gnat",
+    "scguns:umax_pistol",
+    "scguns:makeshift_rifle",
+    "scguns:boomstick",
+    "scguns:bruiser"
+  ],
+  "elite_guns": [
+    "scguns:llr_director",
+    "scguns:birdfeeder",
+    "scguns:callwell_conversion",
+    "scguns:saketini_ironport"
+  ],
+  "elite_armor": {
+    "head": "scguns:scrap_helmet",
+    "chest": "scguns:scrap_chestplate",
+    "legs": "scguns:scrap_leggings",
+    "feet": "scguns:scrap_boots"
+  }
+}

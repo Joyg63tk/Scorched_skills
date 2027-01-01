@@ -1262,5 +1262,14 @@
   "item.scorched_skills.soul_vial.desc": "Each kill gives you back 8% of your max mana.",
   "gui.scorched_skills.buildup": "%s %s%%",
   "config.jade.plugin_scorched_skills": "Scorched Skills",
-  "config.jade.plugin_scorched_skills.status_buildup": "Status buildup"
+  "config.jade.plugin_scorched_skills.status_buildup": "Status buildup",
+  "augment.scorched_skills.enemy_health": "+%s%% Max Health (+%s%% for bosses, Invaders and raid leaders)",
+  "advancements.scorched_skills.world_tier.frontier": "Equip a full set of Affix items and win a Scorched Guns raid to progress into the Frontier.\nOnce unlocked, use CTRL+T to activate it",
+  "advancements.apotheosis.progression.frontier.criteria.win_gun_raid": "Win an Antique or Frontier raid, or a stronger one",
+  "advancements.scorched_skills.world_tier.ascent": "Equip a full set of Uncommon gear, slay an Invader and win a Copper raid to begin your Ascent",
+  "advancements.apotheosis.progression.ascent.criteria.win_gun_raid": "Win a Copper raid or a stronger one",
+  "advancements.scorched_skills.world_tier.summit": "To reach the Summit, slay the Wither, win an Iron, Wrecker or Ocean raid, and equip a full set of Rare gear",
+  "advancements.apotheosis.progression.summit.criteria.win_gun_raid": "Win an Iron, Wrecker or Ocean raid, or a stronger one",
+  "advancements.scorched_skills.world_tier.pinnacle": "Entering the Pinnacle requires freeing the End, winning one of the strongest raids, and acquiring a full set of Epic gear",
+  "advancements.apotheosis.progression.pinnacle.criteria.win_gun_raid": "Win an Asgharian, Treated Brass, Piglin or Deep Dark raid"
 }

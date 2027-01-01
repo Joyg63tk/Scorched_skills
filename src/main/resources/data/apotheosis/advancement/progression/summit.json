@@ -1,0 +1,154 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "apotheosis"
+    }
+  ],
+  "parent": "apotheosis:progression/ascent",
+  "criteria": {
+    "kill_wither": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:wither"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "rare_chest": {
+      "conditions": {
+        "items": {
+          "predicates": {
+            "apotheosis:item_with_rarity": {
+              "rarities": [
+                "apotheosis:rare",
+                "apotheosis:epic",
+                "apotheosis:mythic"
+              ]
+            }
+          }
+        },
+        "slots": "chest"
+      },
+      "trigger": "apotheosis:equipped_item"
+    },
+    "rare_feet": {
+      "conditions": {
+        "items": {
+          "predicates": {
+            "apotheosis:item_with_rarity": {
+              "rarities": [
+                "apotheosis:rare",
+                "apotheosis:epic",
+                "apotheosis:mythic"
+              ]
+            }
+          }
+        },
+        "slots": "feet"
+      },
+      "trigger": "apotheosis:equipped_item"
+    },
+    "rare_hand": {
+      "conditions": {
+        "items": {
+          "predicates": {
+            "apotheosis:item_with_rarity": {
+              "rarities": [
+                "apotheosis:rare",
+                "apotheosis:epic",
+                "apotheosis:mythic"
+              ]
+            }
+          }
+        },
+        "slots": "hand"
+      },
+      "trigger": "apotheosis:equipped_item"
+    },
+    "rare_helm": {
+      "conditions": {
+        "items": {
+          "predicates": {
+            "apotheosis:item_with_rarity": {
+              "rarities": [
+                "apotheosis:rare",
+                "apotheosis:epic",
+                "apotheosis:mythic"
+              ]
+            }
+          }
+        },
+        "slots": "head"
+      },
+      "trigger": "apotheosis:equipped_item"
+    },
+    "rare_legs": {
+      "conditions": {
+        "items": {
+          "predicates": {
+            "apotheosis:item_with_rarity": {
+              "rarities": [
+                "apotheosis:rare",
+                "apotheosis:epic",
+                "apotheosis:mythic"
+              ]
+            }
+          }
+        },
+        "slots": "legs"
+      },
+      "trigger": "apotheosis:equipped_item"
+    },
+    "win_gun_raid": {
+      "trigger": "scorched_skills:raid_won",
+      "conditions": {
+        "min_level": 3
+      }
+    }
+  },
+  "display": {
+    "background": "apotheosis:textures/advancements/bg/apoth.png",
+    "description": {
+      "translate": "advancements.scorched_skills.world_tier.summit"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancements.apotheosis.progression.summit.title"
+    }
+  },
+  "requirements": [
+    [
+      "rare_helm"
+    ],
+    [
+      "rare_chest"
+    ],
+    [
+      "rare_legs"
+    ],
+    [
+      "rare_feet"
+    ],
+    [
+      "rare_hand"
+    ],
+    [
+      "kill_wither"
+    ],
+    [
+      "win_gun_raid"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

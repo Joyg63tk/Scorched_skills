@@ -1,0 +1,34 @@
+{
+  "drop_chance": 0.06,
+  "ai_difficulty": 2,
+  "guns": [
+    "scguns:defender_pistol",
+    "scguns:trenchur",
+    "scguns:greaser_smg",
+    "scguns:m3_carabine",
+    "scguns:combat_shotgun",
+    "scguns:gyrojet_pistol",
+    "scguns:tl_runner",
+    "scguns:kalaskah",
+    "scguns:stiletto",
+    "scguns:mokova",
+    "scguns:mak_mkii",
+    "scguns:basker",
+    "scguns:marlin",
+    "scguns:floundergat"
+  ],
+  "elite_guns": [
+    "scguns:brawler",
+    "scguns:iron_javelin",
+    "scguns:iron_spear",
+    "scguns:stigg",
+    "scguns:killer_23",
+    "scguns:hyperbaria"
+  ],
+  "elite_armor": {
+    "head": "scguns:anthralite_helmet",
+    "chest": "scguns:anthralite_chestplate",
+    "legs": "scguns:anthralite_leggings",
+    "feet": "scguns:anthralite_boots"
+  }
+}

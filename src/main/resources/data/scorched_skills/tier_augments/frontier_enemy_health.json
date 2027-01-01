@@ -1,0 +1,8 @@
+{
+  "type": "scorched_skills:enemy_health",
+  "tier": "frontier",
+  "target": "monsters",
+  "sort_index": 50,
+  "bonus": 0.5,
+  "boss_bonus": 0.25
+}

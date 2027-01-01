@@ -1262,5 +1262,14 @@
   "item.scorched_skills.soul_vial.desc": "Cada muerte te devuelve un 8% de tu maná máximo.",
   "gui.scorched_skills.buildup": "%s %s%%",
   "config.jade.plugin_scorched_skills": "Scorched Skills",
-  "config.jade.plugin_scorched_skills.status_buildup": "Acumulación de estados"
+  "config.jade.plugin_scorched_skills.status_buildup": "Acumulación de estados",
+  "augment.scorched_skills.enemy_health": "+%s%% de salud máxima (+%s%% para jefes, invasores y líderes de asalto)",
+  "advancements.scorched_skills.world_tier.frontier": "Equipa un conjunto completo de objetos con afijos y gana un asalto de Scorched Guns para avanzar a la Frontera.\nCuando se desbloquee, usa CTRL+T para activarla",
+  "advancements.apotheosis.progression.frontier.criteria.win_gun_raid": "Gana un asalto antiguo o fronterizo, o uno más fuerte",
+  "advancements.scorched_skills.world_tier.ascent": "Equipa un conjunto completo poco común, mata a un invasor y gana un asalto de cobre para empezar tu Ascenso",
+  "advancements.apotheosis.progression.ascent.criteria.win_gun_raid": "Gana un asalto de cobre o uno más fuerte",
+  "advancements.scorched_skills.world_tier.summit": "Para llegar a la Cima, mata al Wither, gana un asalto de hierro, de demoledor u oceánico y equipa un conjunto completo raro",
+  "advancements.apotheosis.progression.summit.criteria.win_gun_raid": "Gana un asalto de hierro, de demoledor u oceánico, o uno más fuerte",
+  "advancements.scorched_skills.world_tier.pinnacle": "Para entrar en el Pináculo hay que liberar el End, ganar uno de los asaltos más fuertes y conseguir un conjunto completo épico",
+  "advancements.apotheosis.progression.pinnacle.criteria.win_gun_raid": "Gana un asalto asgariano, del COG, piglin o de oscuridad profunda"
 }
