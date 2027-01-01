@@ -244,6 +244,35 @@ Raise, Wild Card, Fold, Proof Mark and Armorer's Mark can also be crafted from s
 cheaper recipe with Luminous Crystal Shards. Chances and weights are in `data/scorched_skills/loot_table/rewards`, the Blooded affixes in
 `affixes/gun/blooded` and `affixes/armor/blooded`.
 
+### Unique gems
+
+Gems that change how something works instead of adding a number. Each is unique: one per item, and the same effect on several pieces never adds up.
+They only come from Invaders and won raids, from Frontier on, and have the four upper purities. A gem cutting table can improve them.
+
+| Gem | Goes into | Effect | Flawed to perfect |
+|---|---|---|---|
+| Bloodwell | chestplate | Life leech you have no room for becomes a shield, up to a share of max health | 20, 30, 40, 50% |
+| Last Stand | helmet | No healing above half health, but more damage at or below it | 30, 40, 50, 60% |
+| Conductor | boots | A share of the lightning buildup you cause counts as cold too | 50, 65, 80, 100% |
+| Blood Price | guns | Reloading costs health instead of ammo | 6, 5, 4, 3 health |
+| Glass Chamber | guns with 4 or more rounds | Half the magazine, but every round counts as the last one, and last rounds deal more damage | 10, 15, 20, 25% |
+
+- **Life leech** is life steal, lifesteal from talents and the leech of the Plague Doctor's trinket. With Last Stand, half health counts as full.
+- **Blood Price** is the health for a full basic magazine, times the strength of the ammo in the data map `arcana_ammo` (a rocket costs 5 times as much).
+  Larger magazines cost more. It never takes the last half heart: without enough health, the gun uses ammo. Rounds paid with health
+  give nothing back when unloaded. It wins over Arcana Feed, and works on mana guns.
+- **Glass Chamber** works with the Blooded affix for the last round, and with anything else that looks for it.
+- Guns that run on a battery take neither of the two.
+
+| World tier | From an Invader | From a raid | Purity |
+|---|---|---|---|
+| Frontier | 5% | 5% | flawed |
+| Ascent | 8% | 10% | flawed, normal |
+| Summit | 12% | 15% | normal, flawless |
+| Pinnacle | 15% | 20% | flawless, perfect |
+
+The gems are in `data/scorched_skills/gems/unique`, their drops in `loot_table/rewards/gem`, and their icons come from `python3 tools/gem_icons.py`.
+
 ## Holy damage and statuses
 
 Damage of an element leaves a status once it is a large enough share of the target's max health. This follows Path of Exile 2:
@@ -752,7 +781,8 @@ highlighted keyword to see its definition, or click it to keep the definition op
 
 `./gradlew runGameTestServer` runs the in-game tests in `src/gametest`. `./gradlew runArcanaDemo` plays a short check
 of active talents in a real client and saves pictures to `run/demo/frames/arcana/`. `./gradlew runScopeDemo` does the same for the vision scopes. `./gradlew runBuildupDemo` shows status buildup with
-Neat and Jade, whose jars go into `run/buildup/mods/`. `./gradlew runPonderDemo`
+Neat and Jade, whose jars go into `run/buildup/mods/`. `./gradlew runCurrencyDemo` needs Apotheosis, Placebo and Apothic Attributes in
+`run/currency/mods/`; with `-Ponly=gems` it pictures the unique gems. `./gradlew runPonderDemo`
 does the same for every ponder scene, or with `-Ponly=lift_keel,hover_skid` for some of them. `./gradlew runMachinesDemo`
 pictures the machines, or with `-Ponly=lifts` one part of them (`lifts`, `defense`, `weapons`). The scenes start
 from structures that `python3 tools/ponder_schematics.py` writes. Gradle brings Ars Nouveau, Sauce, Curios

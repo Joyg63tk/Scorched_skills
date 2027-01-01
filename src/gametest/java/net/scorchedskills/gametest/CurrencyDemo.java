@@ -5,11 +5,13 @@ import dev.shadowsoffire.apotheosis.affix.augmenting.AugmentingMenu;
 import dev.shadowsoffire.apotheosis.affix.reforging.ReforgingMenu;
 import dev.shadowsoffire.apotheosis.loot.LootController;
 import dev.shadowsoffire.apotheosis.loot.RarityRegistry;
+import dev.shadowsoffire.apotheosis.socket.gem.Purity;
 import dev.shadowsoffire.apotheosis.tiers.GenContext;
 import dev.shadowsoffire.apotheosis.tiers.WorldTier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -25,6 +27,7 @@ import net.scorchedskills.compat.apotheosis.crafting.CraftingContent;
 import net.scorchedskills.compat.apotheosis.crafting.GearCrafting;
 import net.scorchedskills.compat.apotheosis.crafting.Mark;
 import net.scorchedskills.compat.apotheosis.crafting.Stamps;
+import net.scorchedskills.gem.GemEffect;
 
 import static net.scorchedskills.gametest.ArcanaDemo.expect;
 import static net.scorchedskills.gametest.ArcanaDemo.picture;
@@ -92,7 +95,32 @@ final class CurrencyDemo {
         }));
     }
 
+    /** The unique gems: their icons and tooltips, and a gun with two of them. */
+    private static void gems() {
+        Minecraft mc = Minecraft.getInstance();
+        then(30, () -> server(p -> {
+            p.getInventory().clearContent();
+            int slot = 0;
+            for (GemEffect effect : GemEffect.values()) p.getInventory().setItem(slot++, UniqueGemChecks.gem(effect, Purity.PERFECT));
+            ItemStack gun = UniqueGemChecks.with(item("scguns:m3_carabine", 1), GemEffect.BLOOD_PRICE, Purity.PERFECT);
+            p.getInventory().setItem(slot, UniqueGemChecks.with(gun, GemEffect.GLASS_CHAMBER, Purity.PERFECT));
+        }));
+        then(20, () -> mc.setScreen(new InventoryScreen(mc.player)));
+        for (int i = 0; i <= GemEffect.values().length; i++) {
+            int slot = i;
+            then(10, () -> pointAtSlot(inventory(slot)));
+            then(10, () -> {
+                mc.getToasts().clear();
+                picture("gem_" + slot);
+            });
+        }
+    }
+
     static void plan() {
+        if (ArcanaDemo.ONLY.contains("gems")) {
+            gems();
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         int[] levels = {0};
         then(30, () -> server(p -> {

@@ -50,7 +50,7 @@ public final class BloodedAffix extends Affix {
     }
 
     /** With fewer rounds than this, too many shots would be the last one. */
-    private static final int LEAST_ROUNDS = 4;
+    static final int LEAST_ROUNDS = 4;
 
     public static final Codec<BloodedAffix> CODEC = RecordCodecBuilder.create(i -> i.group(
             affixDef(),

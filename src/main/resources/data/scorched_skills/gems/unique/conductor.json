@@ -1,0 +1,21 @@
+{
+  "type": "apotheosis:gem",
+  "weights": {
+    "weight": 0
+  },
+  "min_purity": "flawed",
+  "unique": true,
+  "bonuses": [
+    {
+      "type": "scorched_skills:unique",
+      "gem_class": "apotheosis:boots",
+      "effect": "conductor",
+      "values": {
+        "flawed": 0.5,
+        "normal": 0.65,
+        "flawless": 0.8,
+        "perfect": 1.0
+      }
+    }
+  ]
+}

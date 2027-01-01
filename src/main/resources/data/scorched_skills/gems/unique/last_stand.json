@@ -1,0 +1,21 @@
+{
+  "type": "apotheosis:gem",
+  "weights": {
+    "weight": 0
+  },
+  "min_purity": "flawed",
+  "unique": true,
+  "bonuses": [
+    {
+      "type": "scorched_skills:unique",
+      "gem_class": "apotheosis:helmet",
+      "effect": "last_stand",
+      "values": {
+        "flawed": 0.3,
+        "normal": 0.4,
+        "flawless": 0.5,
+        "perfect": 0.6
+      }
+    }
+  ]
+}

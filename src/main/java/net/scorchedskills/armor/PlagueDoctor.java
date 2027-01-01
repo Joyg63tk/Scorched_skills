@@ -35,6 +35,7 @@ import net.scorchedskills.element.Element;
 import net.scorchedskills.element.ElementAttributes;
 import net.scorchedskills.element.StatusBuildup;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.gem.Leech;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -166,7 +167,7 @@ public final class PlagueDoctor {
         if (event.getEntity().level().isClientSide || event.getNewDamage() <= 0 || !event.getSource().is(Tags.DamageTypes.IS_POISON)) return;
         Player doctor = poisoner(event.getEntity());
         if (doctor == null || doctor == event.getEntity() || !doctor.isAlive() || !wears(doctor, Part.TRINKET)) return;
-        doctor.heal(event.getNewDamage() * LEECH_HEALTH);
+        Leech.heal(doctor, event.getNewDamage() * LEECH_HEALTH);
         State state = state(doctor);
         long second = doctor.level().getGameTime() / 20;
         if (second != state.leechSecond) state.leeched = 0;

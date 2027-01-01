@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scorchedskills.compat.ScorchedGunsCompat;
+import net.scorchedskills.gem.GemEffect;
 
 import java.util.function.ToDoubleFunction;
 
@@ -23,7 +24,7 @@ public final class Shots {
     }
 
     public static void fire(Player player, ItemStack gun, Runnable shot) {
-        lastRound = ScorchedGunsCompat.loadedAmmo(gun) == 1;
+        lastRound = ScorchedGunsCompat.loadedAmmo(gun) == 1 || GemEffect.GLASS_CHAMBER.on(gun) > 0;
         // Rolled once, because Scorched Guns asks several times per shot.
         double chance = freeChance.applyAsDouble(gun);
         free = chance > 0 && player.getRandom().nextDouble() < chance;
@@ -43,7 +44,7 @@ public final class Shots {
         if (lastRound) bullet.getPersistentData().putBoolean(LAST_ROUND_TAG, true);
     }
 
-    /** Whether this hit came from the last round in the magazine. Beams hit while they are fired. */
+    /** Whether this hit came from the last round in the magazine, or one that counts as it. Beams hit while they are fired. */
     public static boolean wasLastRound(DamageSource source) {
         Entity bullet = source.getDirectEntity();
         return bullet == null || bullet == source.getEntity() ? lastRound : bullet.getPersistentData().getBoolean(LAST_ROUND_TAG);

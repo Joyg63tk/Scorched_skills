@@ -5,6 +5,7 @@ import dev.shadowsoffire.apotheosis.affix.AffixHelper;
 import dev.shadowsoffire.apotheosis.affix.AffixRegistry;
 import dev.shadowsoffire.apotheosis.loot.LootCategory;
 import dev.shadowsoffire.apotheosis.socket.SocketHelper;
+import dev.shadowsoffire.apotheosis.socket.gem.bonus.GemBonus;
 import dev.shadowsoffire.apotheosis.tiers.WorldTier;
 import dev.shadowsoffire.apotheosis.tiers.augments.TierAugmentRegistry;
 import dev.shadowsoffire.apothic_attributes.api.ALObjects;
@@ -29,6 +30,7 @@ import net.scorchedskills.compat.apotheosis.crafting.CraftingContent;
 import net.scorchedskills.compat.apotheosis.crafting.CurrencyDrops;
 import net.scorchedskills.compat.apotheosis.crafting.StampTooltip;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.gem.GemEffect;
 import net.scorchedskills.gun.Shots;
 import net.scorchedskills.worldtier.WorldTiers;
 
@@ -70,12 +72,17 @@ public final class ApotheosisCompat {
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_ability"), GunAbilityAffix.CODEC);
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("gun_damage"), GunDamageAffix.CODEC);
             AffixRegistry.INSTANCE.registerCodec(ScorchedSkills.id("blooded"), BloodedAffix.CODEC);
+            GemBonus.CODEC.register(ScorchedSkills.id("unique"), UniqueBonus.CODEC);
             TierAugmentRegistry.INSTANCE.registerCodec(ScorchedSkills.id("enemy_health"), EnemyHealthAugment.CODEC);
             TierAugmentRegistry.INSTANCE.registerCodec(ScorchedSkills.id("mob_traits"), MobTraitsAugment.CODEC);
             ScorchedGunsCompat.showLessSpreadAsGood();
         }));
         WorldTiers.source(player -> WorldTier.getTier(player).ordinal());
+        GemEffect.source(UniqueBonus::of);
         NeoForge.EVENT_BUS.addListener(ApotheosisCompat::beforeHit);
+        NeoForge.EVENT_BUS.addListener(UniqueBonus::refuseUseless);
+        NeoForge.EVENT_BUS.addListener(UniqueEffects::onHit);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, UniqueEffects::onHeal);
         NeoForge.EVENT_BUS.addListener(ApotheosisCompat::afterHit);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ApotheosisCompat::onKill);
         NeoForge.EVENT_BUS.addListener(BonusDamage::afterTick);
@@ -109,7 +116,7 @@ public final class ApotheosisCompat {
         ItemStack weapon = weapon(event.getSource(), target);
         if (weapon.isEmpty()) return;
         float bonus = target.getHealth() < target.getMaxHealth() * 0.5f ? ability(weapon, GunAbilityAffix.Ability.FINISHER) : 0;
-        if (Shots.wasLastRound(event.getSource())) bonus += BloodedAffix.of(weapon, BloodedAffix.Effect.LAST_ROUND);
+        if (Shots.wasLastRound(event.getSource())) bonus += BloodedAffix.of(weapon, BloodedAffix.Effect.LAST_ROUND) + GemEffect.GLASS_CHAMBER.on(weapon);
         if (bonus > 0) event.setAmount(event.getAmount() * (1 + bonus));
     }
 

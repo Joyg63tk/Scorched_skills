@@ -19,6 +19,21 @@
           "value": "scorched_skills:rewards/currency/frontier"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "scorched_skills:rewards/gem/frontier"
+        }
+      ]
     }
   ]
 }

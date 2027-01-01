@@ -20,6 +20,7 @@ import net.scorchedskills.SkillsConfig;
 import net.scorchedskills.armor.FrostWitch;
 import net.scorchedskills.compat.ScorchedGunsCompat;
 import net.scorchedskills.event.Triggers;
+import net.scorchedskills.gem.GemEffect;
 import net.scorchedskills.worldtier.MobTraits;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,6 +41,10 @@ public final class StatusBuildup {
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
         Set<Element> elements = Element.of(source, target);
         for (Element element : elements) add(target, attacker, element, damage);
+        if (attacker != null && attacker != target && elements.contains(Element.LIGHTNING) && !elements.contains(Element.COLD)) {
+            float cold = GemEffect.CONDUCTOR.worn(attacker);
+            if (cold > 0) add(target, attacker, Element.COLD, damage * cold);
+        }
         if (!elements.isEmpty()) BuildupSync.changed(target);
     }
 
