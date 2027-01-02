@@ -48,6 +48,8 @@ ELBOW_Y, WRIST_Y = 38.5, 24.5
 HIP = np.array([3.9, 34.0, 0.0])
 KNEE_Y, ANKLE_Y = 18.5, 3.2
 GUN = np.array([0.0, 56.3, 6.2])     # the point of the rifle that rests on the back
+MAG = GUN + (-6.6, 5.9, 0)           # middle of the magazine in the rifle
+SPARE = np.array([-3.6, 33.0, 7.6])  # middle of the spare magazine in its pocket
 
 
 def build():
@@ -130,7 +132,7 @@ def head():
         cube("head", "helm", (s * 3.5, 58.5, -4.7), (s * 4.3, 63.2, 1.8), (0, 0, s * 4), decal="cheek")
         box("head", "brass", (s * 4.35, 62.8, -2.9), (0.7, 1.5, 1.5))
     cube("head", "helm", (-4.3, 60.2, 2.6), (4.3, 63.4, 3.8), (-12, 0, 0))
-    cube("head", "helm", (-4.7, 58.4, 3.4), (4.7, 60.8, 4.3), (-28, 0, 0))
+    cube("head", "helm", (-4.7, 58.4, 2.8), (4.7, 60.8, 3.7), (-20, 0, 0))
     # torn burial veil behind the helmet, in front of the rifle's line
     cube("veil", "rag", (-3.9, 55.4, 3.9), (3.9, 61.6, 4.3))
     cube("veil_tip", "rag", (-3.6, 49.6, 4.0), (3.6, 56.0, 4.3), tatter=5)
@@ -274,6 +276,17 @@ def rifle():
     bone("magazine", r, GUN + (-6.5, 2.5, 0))
     g("magazine", "gunmetal", -9.6, -3.8, -9.4, -2.3, -1.9, 1.9, (0, 0, 4), decal="mag")
     g("magazine", "iron", -10.0, -3.4, -10.1, -9.1, -2.2, 2.2, (0, 0, 4))
+    # a spare one in a pocket on the back of the left hip, feed end up
+    bone("spare_magazine", "hips", SPARE)
+    for mat, a, c, o in (("gunmetal", (-2.9, -3.6, -1.9), (2.9, 3.5, 1.9), dict(decal="mag")), ("iron", (-3.3, -4.3, -2.2), (3.3, -3.3, 2.2), {})):
+        cube("spare_magazine", mat, SPARE + a, SPARE + c, (0, 0, 4), **o)
+    x, y, z = SPARE
+    cube("hips", "leather", (x - 3.9, y - 5.0, z + 2.3), (x + 3.9, y + 0.6, z + 3.0), strap=True)
+    cube("hips", "leather", (x - 3.9, y - 5.0, z - 2.9), (x + 3.9, y + 1.2, z - 2.3))
+    for s in (1, -1):
+        cube("hips", "leather", (x + s * 3.4, y - 5.0, z - 2.4), (x + s * 4.0, y + 0.6, z + 2.4))
+    cube("hips", "leather", (x - 3.6, y - 5.4, z - 2.5), (x + 3.6, y - 4.6, z + 2.6))
+    cube("hips", "brass", (x - 0.7, y - 1.6, z + 2.9), (x + 0.7, y - 0.2, z + 3.4))
     # stock: two struts, wooden cheek rest, coil-sprung butt pad
     g(r, "gunmetal", -27, -17, 0.2, 1.5, -0.7, 0.7)
     g(r, "gunmetal", -27, -17, -2.1, -0.8, -0.7, 0.7)
@@ -694,6 +707,13 @@ class Rig:
         R, t = self.frame(name)
         return R @ p + t
 
+    def place(self, name, R, t):
+        """Puts a bone at a world transform, whatever its parent does."""
+        R0, t0 = self.frame(BONES[name][0])
+        pv = BONES[name][1]
+        self.set(name, to_euler(R0.T @ R), R0.T @ (R @ pv + t - t0) - pv)
+        self.world.pop(name, None)
+
     def limb(self, upper, lower, end, target, pole, bend):
         """Two-bone reach. bend=+1 folds forward (elbow), -1 folds back (knee). pole: where the joint points."""
         parent, a = BONES[upper]
@@ -733,6 +753,28 @@ def span(t, a, b):
     return smooth((t - a) / (b - a))
 
 
+def track(t, *keys):
+    """A smooth curve through (time, value) keys that does not overshoot."""
+    ts = [k[0] for k in keys]
+    vs = np.array([np.asarray(k[1], float) for k in keys])
+    if t <= ts[0]:
+        return vs[0]
+    if t >= ts[-1]:
+        return vs[-1]
+    i = max(k for k in range(len(ts) - 1) if ts[k] <= t)
+    d = [(vs[k + 1] - vs[k]) / (ts[k + 1] - ts[k]) for k in range(len(ts) - 1)]
+
+    def slope(k):
+        if k in (0, len(ts) - 1):
+            return np.zeros_like(vs[0])
+        a, b = d[k - 1], d[k]
+        return np.where(a * b > 0, 2 * a * b / np.where(a + b == 0, 1, a + b), 0)
+    h = ts[i + 1] - ts[i]
+    u = (t - ts[i]) / h
+    return ((1 + 2 * u) * (1 - u) ** 2 * vs[i] + u * (1 - u) ** 2 * h * slope(i)
+            + u * u * (3 - 2 * u) * vs[i + 1] + u * u * (u - 1) * h * slope(i + 1))
+
+
 def mix(a, b, t):
     if isinstance(a, dict):
         return {k: mix(a[k], b[k], t) for k in a}
@@ -744,6 +786,8 @@ LEFT_STOCK = dict(p=np.array([-22.5, 0.2, 0.0]), R=cols((0, 0, 1), (0, -1, 0), (
 # Under the fore-end when raised. Modelled upside down, so "under" is +y here and the muzzle is +x.
 LEFT_FORE = dict(p=np.array([1.5, 1.0, 0.0]), R=cols((0, -1, 0), (0, 0, 1), (-1, 0, 0)))
 LEFT_MAG = dict(p=np.array([-6.6, 9.0, 0.0]), R=cols((0, -1, 0), (0, 0, 1), (-1, 0, 0)))
+# On the outer side of a magazine, fingers down.
+LEFT_SIDE = dict(p=np.array([-6.6, 5.0, 1.0]), R=cols((0, 0, -1), (0, -1, 0), (-1, 0, 0)))
 RIGHT_GRIP = dict(p=np.array([-14.7, 4.6, 0.0]), R=cols((0, 0, -1), (-1, 0, 0), (0, 1, 0)))
 RIGHT_BOLT = dict(p=np.array([-12.0, -0.8, -5.0]), R=cols((0, 0, -1), (-1, 0, 0), (0, 1, 0)))
 
@@ -752,7 +796,7 @@ CARRY = dict(
     jaw=6, foot_r=[5.2, 0, -1.5, -8, 0], foot_l=[-4.8, 0, 2.5, 8, 0],   # x, lift, z, toe-out, pitch
     aim=0, mount_p=[0, 0, 0], mount_r=[0, 0, 0], recoil=0,
     fore=0, grip=0, bolt=0, mag=0, hang=[1.0, 0, -1.5], curl_r=16, curl_l=62, pole_r=[.35, 0, 1], pole_l=[-.55, -1, -.15],
-    bolt_z=0, mag_p=[0, 0, 0], mag_r=[0, 0, 0], sway=[0, 0, 0], veil=4,
+    bolt_z=0, under=0, reach=[0, 0, 0], catch=[3, 0, 3], knee=[0, 0, -1], sway=[0, 0, 0], veil=4,
 )
 AIM = mix(CARRY, CARRY, 0)
 AIM.update(
@@ -760,7 +804,44 @@ AIM.update(
     jaw=12, foot_r=[6.4, 0, 6.0, -24, 0], foot_l=[-5.6, 0, -6.0, 6, 0], aim=1, fore=1, grip=1, curl_r=58, curl_l=60,
     pole_r=[.35, -.7, .9], pole_l=[-.75, -1, .1],
 )
+FALL = .46                                  # seconds the empty magazine falls
 GUN_AIM = np.array([11.2, 41.5, -19.0])      # where the rifle's rest point goes, braced under the right arm
+
+
+IN_POCKET = Rz(180)        # turns a magazine from how it sits in the carried rifle to how it sits in the pocket
+
+
+def mags(g, q):
+    """The magazine in the rifle can fall to the ground, the spare can travel from the pocket into the rifle."""
+    Rr, tr = g.frame("root")
+    Rg, tg = g.frame("rifle")
+    fell = q.get("fell")                                  # seconds since it was let go
+    if fell is not None:
+        R0, c0 = q["let_go"]
+        u = min(1, fell / FALL)
+        c = np.array([c0[0] + 1.5 * u, c0[1] + (2.2 - c0[1]) * u * u, c0[2] - 2.0 * u])
+        late = max(0.0, fell - FALL)
+        c[1] += 2.2 * max(0, math.sin(math.pi * min(1, late / .22)))          # one small bounce
+        c[2] -= 1.5 * min(1, late / .3)
+        R = Ry(-28 * min(1, (fell / (FALL + .25)))) @ Rz(90 * smooth(fell / (FALL + .06))) @ R0
+        g.place("magazine", Rr @ R, Rr @ (c - R @ MAG) + tr)
+    k = q.get("spare")
+    if k is not None:                                     # 0 in the pocket, 1 in the rifle
+        Rh, th = g.frame("hips")
+        home, seat = Rh @ SPARE + th, Rg @ MAG + tg
+        below = Rg @ (MAG + np.array([0, 6.5, 0])) + tg
+        c = track(k, (0, home), (.18, home + Rh @ np.array([-.5, 7.5, 1.5])), (.42, Rr @ np.array([-15.5, 34, 3.0]) + tr),
+                  (.66, Rr @ np.array([-8, 30, -12]) + tr), (.86, below), (1, seat))
+        b = span(k, .16, .80)
+        R = orth(Rh * (1 - b) + (Rg @ IN_POCKET.T) * b) if b < 1 else Rg @ IN_POCKET.T
+        g.place("spare_magazine", R, c - R @ SPARE)
+
+
+def rest_hand(to, p, R, Rr, tr):
+    if to is None or to[2] <= 0:
+        return p, R
+    p2, R2, k = to
+    return p * (1 - k) + (Rr @ np.asarray(p2, float) + tr) * k, R * (1 - k) + Rr @ R2 * k
 
 
 def solve(q):
@@ -771,20 +852,18 @@ def solve(q):
         g.set(b, q[b])
     g.set("jaw", (-float(q["jaw"]), 0, 0))
 
-    # rifle: carried in the chest's space, aimed in the body's space
+    # rifle: carried in the chest's space, otherwise placed in the body's space
     a = float(q["aim"])
     Rc, tc = g.frame("chest")
     Rr, tr = g.frame("root")
-    want_p = Rr @ (GUN_AIM + (0, 0, float(q["recoil"]))) + tr
+    w = q.get("gun") or dict(p=GUN_AIM + (0, 0, float(q["recoil"])), yaw=90, roll=-180, pitch=float(q.get("pitch", 0)), bank=0)
+    want_p = Rr @ np.asarray(w["p"], float) + tr
     aim_p = Rc.T @ (want_p - tc) - GUN
-    aim_r = to_euler(Rc.T @ Rr @ Rx(float(q.get("pitch", 0))))
-    arc = math.sin(math.pi * a)
-    mount_p = aim_p * a + np.array([-2.0, 3.0, -9.0]) * arc + np.asarray(q["mount_p"])
-    mount_r = aim_r * a + np.asarray(q["mount_r"])
-    g.set("rifle_mount", mount_r, mount_p)
-    g.set("rifle", (180 * smooth(a * 1.35 - .1), 90 * a, 0))
+    aim_r = to_euler(Rc.T @ Rr @ Rz(w["bank"]) @ Rx(w["pitch"]))
+    g.set("rifle_mount", aim_r * a + np.asarray(q["mount_r"]), aim_p * a + np.asarray(q["mount_p"]))
+    g.set("rifle", (w["roll"] * a, w["yaw"] * a, 0))
     g.set("bolt", pos=(-float(q["bolt_z"]), 0, 0))
-    g.set("magazine", q["mag_r"], q["mag_p"])
+    mags(g, q)
 
     def grip(h, s):
         R, t = g.frame("rifle")
@@ -795,12 +874,19 @@ def solve(q):
     p, R = grip(LEFT_STOCK, -1)
     p2, R2 = grip(LEFT_FORE, -1)
     k = float(q["fore"])
-    p, R = p * (1 - k) + p2 * k + np.array([-5.0, -1.5, -6.0]) * math.sin(math.pi * k), R * (1 - k) + R2 * k
+    p, R = p * (1 - k) + p2 * k + np.array([-5.0, -3.0, -3.0]) * math.sin(math.pi * k), R * (1 - k) + R2 * k
     k = float(q["mag"])
-    if k > 0:
-        h = dict(LEFT_MAG, p=LEFT_MAG["p"] + np.asarray(q["mag_p"]))
-        p2, R2 = grip(h, -1)
-        p, R = p * (1 - k) + p2 * k, R * (1 - k) + R2 * k
+    if k > 0:                     # holding the spare magazine: by its side, then from below to push it in
+        under = float(q["under"])
+        Rs, ts = g.frame("spare_magazine")
+        Rm, tm = Rs @ IN_POCKET, Rs @ (SPARE - IN_POCKET @ MAG) + ts
+        both = []
+        for h in (LEFT_SIDE, LEFT_MAG):
+            Rw = Rm @ h["R"]
+            both.append((Rm @ (GUN + h["p"]) + tm - Rw @ np.array([1.9, -3.2, 0]), Rw))
+        p2, R2 = (both[0][i] * (1 - under) + both[1][i] * under for i in (0, 1))
+        p, R = p * (1 - k) + p2 * k + Rr @ np.asarray(q["reach"], float) * math.sin(math.pi * k), R * (1 - k) + R2 * k
+    p, R = rest_hand(q.get("left_to"), p, R, Rr, tr)
     g.limb("arm_left", "forearm_left", "hand_left", p, q["pole_l"], 1)
     g.orient("hand_left", orth(R))
 
@@ -811,11 +897,13 @@ def solve(q):
     R = Rx(-swing[2] * 1.2) @ Ry(8)
     p2, R2 = grip(RIGHT_GRIP, 1)
     k = float(q["grip"])
-    p, R = p * (1 - k) + p2 * k + np.array([3.0, 0, 3.0]) * math.sin(math.pi * k), R * (1 - k) + R2 * k
+    p, R = p * (1 - k) + p2 * k + np.asarray(q["catch"]) * math.sin(math.pi * k), R * (1 - k) + R2 * k
+    p[1] = max(p[1], 8.8 + tr[1])                         # knuckles on the ground at the lowest
     k = float(q["bolt"])
     if k > 0:
         p2, R2 = grip(dict(RIGHT_BOLT, p=RIGHT_BOLT["p"] - (float(q["bolt_z"]), 0, 0)), 1)
         p, R = p * (1 - k) + p2 * k, R * (1 - k) + R2 * k
+    p, R = rest_hand(q.get("right_to"), p, R, Rr, tr)
     g.limb("arm_right", "forearm_right", "hand_right", p, q["pole_r"], 1)
     g.orient("hand_right", orth(R))
     for s, side in ((1, "right"), (-1, "left")):
@@ -830,9 +918,9 @@ def solve(q):
         F = Ry(toe) @ Rx(pitch)
         ball = np.array([x, lift, z]) + Ry(toe) @ np.array([0, 0, -3.6])     # feet roll over the ball
         ankle = ball + F @ np.array([0, ANKLE_Y, 3.6])
-        g.limb(f"leg_{side}", f"shin_{side}", f"foot_{side}", Rr @ ankle + tr, Rr @ Ry(toe) @ np.array([0, 0, -1.0]), -1)
+        g.limb(f"leg_{side}", f"shin_{side}", f"foot_{side}", Rr @ ankle + tr, Rr @ Ry(toe) @ (np.asarray(q["knee"], float) * (s, 1, 1)), -1)
         g.orient(f"foot_{side}", Rr @ F)
-        g.set(f"toes_{side}", (-min(pitch, 0) * .9, 0, 0))
+        g.set(f"toes_{side}", (-min(pitch, 0), 0, 0))
 
     # loose parts hang down, and give way to the thighs
     Rh, _ = g.frame("hips")
@@ -916,19 +1004,28 @@ def walk(t):
 
 
 def raise_rifle(t):
-    """Dip, heave the rifle over the head side and slam it into the hip."""
-    a = span(t, .18, .74)
-    q = mix(CARRY, AIM, span(t, .12, .78))
-    q["aim"] = a
-    q["fore"], q["grip"] = span(t, .30, .72), span(t, .46, .80)
-    q["foot_r"] = mix(CARRY["foot_r"], AIM["foot_r"], span(t, .22, .50))
-    q["foot_l"] = mix(CARRY["foot_l"], AIM["foot_l"], span(t, .50, .74))
-    q["foot_r"] = q["foot_r"] + np.array([0, 2.2 * math.sin(math.pi * max(0, min(1, (t - .22) / .28))), 0, 0, 0])
-    q["foot_l"] = q["foot_l"] + np.array([0, 2.6 * math.sin(math.pi * max(0, min(1, (t - .50) / .24))), 0, 0, 0])
-    dip = span(t, 0, .16) * (1 - span(t, .18, .42))
-    slam = span(t, .70, .79) * (1 - span(t, .80, 1))
-    return but(q, hips=[0, -dip * 1.8 - slam * 1.6, 0], chest=[-dip * 7 - slam * 5 + 9 * math.sin(math.pi * a), 0, 0],
-               head=[dip * 5 + slam * 4, 0, 0], recoil=0, sway=[slam * 7 - dip * 4, 0, slam * 8], jaw=slam * 8, veil=slam * 10)
+    """Dip, swing the rifle up over the head with the left arm, catch the grip with the right, drop into the stance."""
+    q = mix(CARRY, AIM, span(t, .52, .84))
+    up = span(t, .13, .36) * (1 - span(t, .46, .74))       # body stretched under the rifle
+    dip = span(t, 0, .10) * (1 - span(t, .12, .26))
+    slam = span(t, .76, .84) * (1 - span(t, .85, 1))
+    caught = span(t, .58, .63) * (1 - span(t, .64, .76))
+    q["aim"] = span(t, .11, .22)
+    path = track(t, (.11, (1.0, 53.5, -.5, 0, 0, 3)), (.24, (1.5, 66, 5.0, 0, 0, 17)), (.37, (2.5, 79.5, 0, 8, -10, 20)),
+                 (.48, (9, 77.5, -20, 46, -60, 8)), (.60, (13.2, 58.5, -27, 87, -145, 0)), (.72, (11.6, 45, -21.5, 88, -176, 0)),
+                 (.82, (*GUN_AIM, 90, -180, 0)))
+    q["gun"] = dict(p=path[:3], yaw=path[3], roll=path[4], bank=path[5], pitch=-5 * caught - 4 * slam)
+    q["fore"], q["grip"] = span(t, .63, .82), span(t, .34, .60)
+    q["catch"] = [5, -2, -7]
+    q["pole_l"] = track(t, (0, CARRY["pole_l"]), (.3, (-1, -.35, -.2)), (.6, (-1, -.8, .2)), (.8, AIM["pole_l"]))
+    q["pole_r"] = track(t, (0, CARRY["pole_r"]), (.45, (1, -.5, .2)), (.62, (.9, -.8, .5)), (.82, AIM["pole_r"]))
+    q["curl_l"] = 62 - 30 * math.sin(math.pi * q["fore"])
+    q["curl_r"] = track(t, (0, 16), (.45, -4), (.57, 0), (.63, 58))
+    q["foot_r"] = mix(CARRY["foot_r"], AIM["foot_r"], span(t, .40, .58)) + np.array([0, 2.4 * math.sin(math.pi * span(t, .40, .58)), 0, 0, 0])
+    q["foot_l"] = mix(CARRY["foot_l"], AIM["foot_l"], span(t, .58, .76)) + np.array([0, 2.6 * math.sin(math.pi * span(t, .58, .76)), 0, 0, 0])
+    return but(q, hips=[-.8 * up, up * 2.0 - dip * 2.2 - slam * 1.7 - caught * .8, 0], waist=[up * 8 - dip * 2, 0, up * 3],
+               chest=[up * 13 - dip * 7 - slam * 5 - caught * 4, -up * 6, up * 4], neck=[-up * 7, 0, 0],
+               head=[dip * 5 + slam * 4 - up * 8, 0, 0], sway=[slam * 7 - dip * 4 + up * 3, 0, slam * 8 - up * 5], jaw=slam * 8 + up * 9, veil=slam * 10)
 
 
 def lower_rifle(t):
@@ -949,87 +1046,133 @@ def fire(t):
                jaw=late * 16, bolt_z=cyc * 4, sway=[-late * 12, late * 3, -late * 14], veil=late * 22)
 
 
+RELOAD = 4.2
+SWAP = .985        # the spare becomes the magazine again, unseen: same place, same look
+
+
 def reload(t):
-    """Left hand pulls the box, brings a fresh one up from the belt, right hand racks the bolt."""
-    k = span(t, .04, .15) * (1 - span(t, .62, .74))
-    out = span(t, .17, .32) * (1 - span(t, .42, .57))
-    tip = span(t, 0, .12) * (1 - span(t, .62, .75))
-    rack = span(t, .70, .76) * (1 - span(t, .90, .97))
-    pull = span(t, .78, .83) * (1 - span(t, .85, .88))
-    seat = span(t, .55, .58) * (1 - span(t, .58, .66))
-    return but(dict(AIM, pitch=9 * tip - 3 * seat), mag=k, grip=0, bolt=rack, bolt_z=pull * 5,
-               mag_p=[-7 * out, 7 * out + 4 * math.sin(math.pi * out), 11 * out], mag_r=[0, 0, 0], recoil=pull * 2 - seat * .6,
-               neck=[-2 * tip, -5 * tip, 0], head=[-9 * tip, -7 * tip, 3 * tip], chest=[-3 * out, 3 * out, 2 * out],
-               hips=[0, -out * .8, 0], pole_r=[0, .2 * rack, 0], sway=[out * 2 + seat * 5, 0, seat * 6], jaw=5 * out + 6 * seat)
+    """The empty magazine drops to the ground, the left hand takes a full one from the back pocket, the right racks the bolt."""
+    s = t * RELOAD
+    tip = span(t, 0, .06) * (1 - span(t, .64, .74))
+    shake = math.sin(math.pi * span(t, .045, .095))
+    hand = span(t, .07, .25) * (1 - span(t, .70, .80))
+    back = span(t, .08, .24) * (1 - span(t, .34, .50))
+    move = track(t, (.27, 0), (.36, .18), (.46, .42), (.55, .66), (.62, .86), (.655, .88), (.69, 1))
+    seat = span(t, .675, .695) * (1 - span(t, .70, .77))
+    rack = span(t, .76, .81) * (1 - span(t, .93, .985))
+    pull = span(t, .83, .87) * (1 - span(t, .89, .915))
+    q = but(dict(AIM, pitch=7 * tip - 5 * shake - 3 * seat), mag=hand, grip=0, bolt=rack, bolt_z=pull * 5,
+            under=span(t, .55, .64), reach=[-9, -2, 3] if t < .5 else [-4, -4, 0], recoil=pull * 2 - seat * .8,
+            neck=[-2 * tip, -5 * tip, 0], head=[-7 * tip - 4 * back, -5 * tip - 10 * back, 3 * tip],
+            waist=[0, 3 * back, 0], chest=[-2 * back, 9 * back, -3 * back], hips=[0, -back * .8, 0],
+            pole_r=[0, .2 * rack, 0], sway=[back * 2 + seat * 5, 0, seat * 6], jaw=4 * back + 6 * seat)
+    q["pole_l"] = track(t, (.05, AIM["pole_l"]), (.20, (-1, .1, .9)), (.34, (-1, .1, .9)), (.44, (-.7, -.5, .9)), (.55, (-.9, -.6, .6)), (.75, AIM["pole_l"]))
+    q["curl_l"] = track(t, (.06, 60), (.14, 10), (.25, 6), (.28, 26), (.55, 26), (.64, 8), (.70, 4), (.80, 60))
+    if t < SWAP:
+        q["spare"] = float(move)
+        let_go = .07 * RELOAD
+        if s > let_go:
+            g = solve(reload(.07))
+            R, tt = g.frame("rifle")
+            q["let_go"], q["fell"] = (R, R @ MAG + tt), s - let_go
+    return q
+
+
+DEATH = 4.0
+KNEEL, TOPPLE, HIT = .78, 1.40, 2.05      # seconds: knees on the ground, falling over, chest on the ground
+ROLL = (HIT + .42, 3.75)                   # the rifle touches the ground, and lies still
 
 
 def death(t):
-    """The legs give way, the knees hit the ground, then the rifle drags the body face down."""
-    kneel, fall = span(t, .04, .36), smooth(max(0, min(1, (t - .42) / .30)) ** 1.5)
-    bounce = span(t, .70, .75) * (1 - span(t, .76, .86))
-    jolt = span(t, .32, .37) * (1 - span(t, .38, .48))
+    """The knees buckle, the trunk slumps, then the body pitches over the knees and the rifle rolls off ahead.
+    The balls of the feet never move, so nothing slides."""
+    s = t * DEATH
+    jolt = span(s, KNEEL - .06, KNEEL + .04) * (1 - span(s, KNEEL + .06, KNEEL + .32))
+    hit = span(s, HIT - .03, HIT + .06) * (1 - span(s, HIT + .08, HIT + .30))
+    fall = span(s, TOPPLE + .15, HIT)
     q = dict(CARRY)
-    q["death"] = (kneel, fall)
-    return but(q, waist=[-6 * kneel + 17 * fall, 0, 0], chest=[-8 * kneel - jolt * 7 + 22 * fall, 3 * fall, 0],
-               neck=[-10 * kneel + 2 * fall, 0, 0], head=[-14 * kneel + 6 * fall, 24 * fall, 0], jaw=16 * kneel,
-               hang=[2 * kneel, 0, 0], pole_l=[-.6 * kneel, .2 * kneel, .9 * kneel], curl_r=-6 * kneel, sway=[jolt * 8, 0, jolt * 10], veil=10 * fall - jolt * 6,
-               mount_p=[0, bounce * .8, 0])
+    q["death"] = s
+    y, z, hr, wa, ch, ne, he = track(s, (0, (-3, .8, -4, -11, -13, 1, 17)), (.16, (-3.4, 1.6, 0, -6, -7, 4, 24)), (.45, (-9, -3.2, 3, -9, -9, 2, 12)),
+                                     (KNEEL, (-15.9, -11.2, 6, -12, -9, -2, 4)), (KNEEL + .32, (-15.9, -12.0, -4, -21, -22, -12, -16)),
+                                     (TOPPLE, (-15.7, -13.2, -10, -25, -27, -14, -20)), (TOPPLE + .25, (-14.9, -19.6, -34, -22, -20, -6, -4)),
+                                     (TOPPLE + .46, (-19.6, -28.0, -64, -10, -8, 2, 6)), (HIT, (-29.3, -34.6, -89, 1, 4, 5, 6)))
+    q["hips"], q["hips_r"] = np.array([0, y + hit * .8, z]), np.array([hr, 0, 0])
+    q["waist"], q["chest"] = np.array([wa, 0, 2 * (1 - fall)]), np.array([ch + hit * 5 - jolt * 8, 0, 3 * (1 - fall)])
+    q["neck"], q["head"] = np.array([ne, 0, -2 + fall * 2]), np.array([he + hit * 3 - jolt * 12, fall * 30, -3])
+    pitch = track(s, (.10, 0), (KNEEL, -62), (HIT, -80))
+    for k in ("foot_r", "foot_l"):
+        f = np.array(CARRY[k], float)
+        f[4], f[1] = pitch, -pitch / 62 * .5
+        q[k] = f
+    q["knee"] = track(s, (TOPPLE, (0, 0, -1)), (HIT, (1, -.05, -.2)))
+    q["jaw"] = 6 + 16 * span(s, .05, .4)
+    q["curl_r"], q["curl_l"] = track(s, (.1, 16), (.6, 6), (HIT, 14)), track(s, (TOPPLE, 62), (TOPPLE + .3, 12), (HIT, 10))
+    q["sway"], q["veil"] = [jolt * 8, 0, jolt * 10], -jolt * 6
+    # hands: the right one trails on the ground, the left one loses the rifle as he goes over
+    flat_r, flat_l = cols((0, 1, 0), (0, 0, -1), (-1, 0, 0)), cols((0, -1, 0), (0, 0, 1), (-1, 0, 0))
+    q["right_to"] = ((18.5, 2.0, -38.0), flat_r, span(s, TOPPLE + .15, HIT + .08))
+    q["left_to"] = ((-20.0, 2.0, -66.0), flat_l, span(s, TOPPLE + .10, HIT + .05))
+    q["pole_r"] = track(s, (TOPPLE, CARRY["pole_r"]), (HIT, (1, .15, -.2)))
+    q["pole_l"] = track(s, (TOPPLE, CARRY["pole_l"]), (HIT, (-1, .25, .2)))
+    q["fall"] = span(s, TOPPLE + .10, TOPPLE + .50)
+    return q
 
 
 def solve_death(q):
-    kneel, fall = q["death"]
-    q = but(q, hips_r=[5 * kneel, 0, 0])
-    # while it kneels: hips come down and back over the heels, shins lie back
-    q["hips"] = np.array([0, -2.4 - 12.6 * kneel, .8 + 1.0 * kneel])
-    q["foot_r"] = mix(CARRY["foot_r"], [4.9, 0.2, 12.2, -4, -62], kneel)
-    q["foot_l"] = mix(CARRY["foot_l"], [-4.9, 0.2, 13.4, 4, -62], kneel)
+    s, fall = q["death"], q["fall"]
     g = solve(q)
-    if fall > 0:
-        # Now the thighs unfold and the trunk drops forward about the knees.
-        for side, bias in (("right", 0), ("left", 3)):
-            g.rot[f"leg_{side}"] = g.rot[f"leg_{side}"] * (1 - fall) + np.array([4 + bias, 0, 0]) * fall
-            g.rot[f"shin_{side}"] = g.rot[f"shin_{side}"] * (1 - fall) + np.array([-6 - bias, 0, 0]) * fall
-            g.rot[f"foot_{side}"] = g.rot[f"foot_{side}"] * (1 - fall) + np.array([-62, 0, 0]) * fall
-            g.rot[f"toes_{side}"] = g.rot[f"toes_{side}"] * (1 - fall)
-            g.rot[f"tasset_{side}"] = g.rot[f"tasset_{side}"] * (1 - fall)
-            g.rot[f"fauld_{side}"] = g.rot[f"fauld_{side}"] * (1 - fall) + np.array([8, 0, 0]) * fall
-        for b in ("belt_left", "belt_middle", "belt_right", "backcloth"):
-            for e in (b, b + "_end"):
-                g.rot[e] = g.rot[e] * (1 - fall) + np.array([-3 if b != "backcloth" else 2, 0, 0]) * fall
-        g.rot["hips"] = g.rot["hips"] * (1 - fall) + np.array([-87, 0, 0]) * fall
-        g.pos["hips"] = g.pos["hips"] * (1 - fall) + np.array([0, -29.6, 2.0]) * fall
-        # the free arm comes to rest beside the body
-        for b, e in (("arm_right", (-6, 0, 20)), ("forearm_right", (16, 0, 0)), ("hand_right", (4, 0, 0))):
-            g.rot[b] = g.rot[b] * (1 - fall) + np.array(e, float) * fall
+    if fall > 0:            # skirt and belts settle around the legs
+        flat = {"tasset_right": 0, "tasset_left": 0, "fauld_right": 8, "fauld_left": 8, "backcloth": 2, "backcloth_end": 2}
+        flat.update({f"belt_{b}{e}": -3 for b in ("left", "middle", "right") for e in ("", "_end")})
+        for b, x in flat.items():
+            g.rot[b] = g.rot[b] * (1 - fall) + np.array([x, 0, 0]) * fall
         g.world = {}
-    g.pos["root"] = np.array([0, max(0.0, -lowest(g)), 0])       # nothing sinks into the ground
-    g.world = {}
+    if s > HIT:             # the rifle leaves the back, hops over the helmet and rolls to a stop
+        q0 = death(HIT / DEATH)
+        R0, t0 = solve_death(q0).frame("rifle")
+        start = R0 @ GUN + t0
+        pitch0 = -93.0
+        u, v = min(1, (s - HIT) / (ROLL[0] - HIT)), max(0, min(1, (s - ROLL[0]) / (ROLL[1] - ROLL[0])))
+        out = 1 - (1 - v) ** 2
+        z = start[2] + (-79 - start[2]) * u - 29 * out
+        ang = pitch0 - 100 * u - 257 * out              # ends flat on its side, one turn later
+        R = Ry(-4 * u - 13 * out) @ Rx(ang)
+        ground = -lowest_of(g, "rifle", R, GUN)          # height at which this angle touches the ground
+        y = ground if u >= 1 else start[1] * (1 - u) + ground * u + 4 * 11.5 * u * (1 - u)
+        c = np.array([start[0] + 2 * u + 5 * out, y, z])
+        g.place("rifle_mount", R, c - R @ GUN)
+        g.world = {}
     return g
 
 
-def lowest(g):
+def corners(c):
+    x = np.array([[(c["lo"], c["hi"])[i >> k & 1][k] for k in range(3)] for i in range(8)])
+    return x if c["rot"] is None else (x - c["pivot"]) @ euler(c["rot"]).T + c["pivot"]
+
+
+def lowest_of(g, top, R, about):
+    """Lowest point of the rifle, turned by R about a point, relative to that point."""
     y = 0.0
     for c in CUBES:
-        if c["mat"] == "bullets":      # the belts just get squashed
-            continue
-        R, t = g.frame(c["bone"])
-        x = np.array([[(c["lo"], c["hi"])[i >> k & 1][k] for k in range(3)] for i in range(8)])
-        if c["rot"] is not None:
-            x = (x - c["pivot"]) @ euler(c["rot"]).T + c["pivot"]
-        y = min(y, float((x @ R.T + t)[:, 1].min()))
+        if c["bone"] in (top, "magazine", "bolt", "bipod"):
+            y = min(y, float(((corners(c) - about) @ R.T)[:, 1].min()))
     return y
 
 
 ANIMS = {   # name: (function, seconds, loops, samples per second)
     "idle": (idle, 5.0, True, 10),
     "walk": (walk, WALK_LENGTH, True, 20),
-    "raise_rifle": (raise_rifle, 1.5, False, 20),
+    "raise_rifle": (raise_rifle, 2.0, False, 24),
     "aim": (aim, 3.0, True, 8),
     "fire": (fire, 1.1, False, 30),
-    "reload": (reload, 3.6, False, 20),
-    "lower_rifle": (lower_rifle, 1.5, False, 20),
-    "death": (death, 2.4, False, 20),
+    "reload": (reload, RELOAD, False, 24),
+    "lower_rifle": (lower_rifle, 2.0, False, 24),
+    "death": (death, DEATH, False, 24),
 }
+
+
+STEP = .0001          # seconds between two keys that stand for a jump
+NEXT = {"raise_rifle": "aim", "fire": "aim", "reload": "aim", "lower_rifle": "idle"}
 
 
 def near(e, prev):
@@ -1064,10 +1207,15 @@ def bake(name):
     fn, length, loop, rate = ANIMS[name]
     n = int(round(length * rate))
     ts = np.linspace(0, length, n + 1)
+    if name == "reload":                              # both sides of the swap, a moment apart
+        ts = np.sort(np.append(ts[np.abs(ts - SWAP * length) > .01], [SWAP * length - STEP, SWAP * length]))
+    follows = solve(ANIMS[NEXT[name]][0](0)) if name in NEXT else None
+    if follows:
+        ts = np.append(ts[:-1], [length - STEP, length])
     rows = []
     worst = 0
-    for i in range(n + 1):
-        q = fn(i / n)
+    for s in ts:
+        q = fn(s / length)
         g = solve_death(q) if "death" in q else solve(q)
         worst = max(worst, g.stretch)
         rows.append(g)
@@ -1078,6 +1226,8 @@ def bake(name):
             prev = near(np.array(g.rot.get(b, np.zeros(3)), float), prev)
             rot.append(prev)
             pos.append(g.pos.get(b, np.zeros(3)))
+        if follows:       # the last key writes the same turn with the angles the next animation starts from
+            rot[-1] = near(rot[-1], near(np.array(follows.rot.get(b, np.zeros(3)), float), np.zeros(3)))
         rot, pos = np.array(rot), np.array(pos)
         if loop:
             rot[-1], pos[-1] = rot[0], pos[0]
@@ -1088,7 +1238,7 @@ def bake(name):
             idx = thin(ts, vals, tol)
             if np.abs(vals - vals[0]).max() < .01:
                 idx = [0]
-            e[key] = {f"{round(float(ts[i]), 4)}": {"vector": [r3(v) + 0 for v in vals[i] * sign]} for i in idx}
+            e[key] = {f"{round(float(ts[i]), 5)}": {"vector": [r3(v) + 0 for v in vals[i] * sign]} for i in idx}
         if e:
             bones[b] = e
     print(f"{name}: reach short by at most {worst:.2f} units")
